@@ -64,13 +64,14 @@ function ProfilesContent({
   const [tab, setTab] = useState<FilterStatus>(initialStatus);
   const [gender, setGender] = useState<FilterGender>("all");
   const [profileStatus, setProfileStatus] = useState<FilterProfileCompletionStatus>("all");
+  const [nonResponsiveOnly, setNonResponsiveOnly] = useState(false);
   const [search, setSearch] = useState(query);
   const [openProfileId, setOpenProfileId] = useState<string | null>(null);
 
   const effectiveTab = lockStatus ? initialStatus : tab;
   const filtered = useMemo(
-    () => data.filterRegistrations(effectiveTab, gender, search, profileStatus),
-    [data, effectiveTab, gender, profileStatus, search]
+    () => data.filterRegistrations(effectiveTab, gender, search, profileStatus, nonResponsiveOnly),
+    [data, effectiveTab, gender, profileStatus, search, nonResponsiveOnly]
   );
 
   useEffect(() => {
@@ -79,6 +80,7 @@ function ProfilesContent({
     setTab(TAB_DEFS.find(item => item.id === requestedStatus)?.id ?? initialStatus);
     setGender("all");
     setProfileStatus("all");
+    setNonResponsiveOnly(false);
     setOpenProfileId(params.get("profile"));
   }, [params, query, initialStatus]);
 
@@ -134,7 +136,7 @@ function ProfilesContent({
     <>
       <PageHead
         title={title}
-        subtitle={subtitle ?? `${data.counts.total} total · ${data.counts.approved} approved · ${data.counts.pending} pending`}
+        subtitle={subtitle ?? `${data.counts.total} total · ${data.counts.approved} approved · ${data.labels.error || data.labels.loading ? "—" : data.counts.pending} pending review`}
         actions={
           <>
             <button className="btn" onClick={exportCsv}>Export CSV</button>
@@ -154,7 +156,7 @@ function ProfilesContent({
                   className={`tab ${tab === id ? "active" : ""}`}
                   onClick={() => setTab(id)}
                 >
-                  {label} <span className="cnt">{c}</span>
+                  {label} <span className="cnt">{id === "pending" && (data.labels.error || data.labels.loading) ? "—" : c}</span>
                 </button>
               );
             })}
@@ -202,15 +204,21 @@ function ProfilesContent({
               {label}
             </button>
           ))}
+          <button type="button" className={`filt ${nonResponsiveOnly ? "active" : ""}`}
+            aria-pressed={nonResponsiveOnly} disabled={data.labels.loading || !!data.labels.error}
+            onClick={() => setNonResponsiveOnly(value => !value)}>Non responsive</button>
           <div style={{ marginLeft: "auto", fontSize: 11, color: "var(--mute)" }} className="mono">
             {filtered.length} shown
           </div>
         </div>
 
-        {data.isLoading ? (
+        {data.labels.error && <p role="alert">{data.labels.error} <button className="btn" onClick={() => void data.labels.reload()}>Retry labels</button></p>}
+        {data.isLoading || (nonResponsiveOnly && data.labels.loading) ? (
           <div className="coming-soon" style={{ padding: "60px 20px" }}>
             <p>Loading…</p>
           </div>
+        ) : data.labels.error && (effectiveTab === "pending" || nonResponsiveOnly) ? (
+          <p>Retry admin labels to view this queue.</p>
         ) : filtered.length === 0 ? (
           <div className="coming-soon" style={{ padding: "60px 20px" }}>
             <div className="lede">No matches.</div>
@@ -254,6 +262,7 @@ function ProfilesContent({
                   <td>
                     <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
                       <StatusPill status={r.status} />
+                      {data.labels.ids.has(r._id) && <Pill tone="plain">Non responsive</Pill>}
                       {data.waitlistIds.has(r._id) && <Pill tone="gold">Waitlisted</Pill>}
                     </div>
                   </td>
@@ -293,7 +302,11 @@ function ProfilesContent({
       >
         {openProfile && (
           <ProfileDetail
+            key={openProfile._id}
             profile={openProfile}
+            nonResponsive={data.labels.ids.has(openProfile._id)}
+            labelsUnavailable={data.labels.loading || !!data.labels.error}
+            onSetNonResponsive={data.labels.setLabel}
             registrationNumber={data.registrationNumbers.get(openProfile._id)}
             isWaitlisted={data.waitlistIds.has(openProfile._id)}
             onUpdateNotes={data.actions.updateAdminNotes}

@@ -137,6 +137,11 @@ const eventWaitlistStatus = v.union(
 );
 
 export default defineSchema({
+  // Kept separate so applicant/profile projections never expose admin labels.
+  adminApplicantLabels: defineTable({
+    registrationId: v.id("registrations"),
+    nonResponsive: v.boolean(),
+  }).index("by_registrationId", ["registrationId"]),
   registrations: defineTable({
     // Legacy/internal identifier. Keep for compatibility, but human-facing
     // applicant references should use publicApplicantNumber.

@@ -2,6 +2,8 @@
 
 import { useMutation, useQuery } from "convex/react";
 import { useMemo } from "react";
+import { isPendingReview, matchesAdminLabelFilter } from "@/lib/admin-label-filters";
+import { useNonResponsiveLabels } from "./use-non-responsive-labels";
 import { api } from "../../../../convex/_generated/api";
 import type { Id } from "../../../../convex/_generated/dataModel";
 
@@ -21,6 +23,7 @@ function useAllRegistrations() {
  * focused on rendering.
  */
 export function useRegistrations() {
+  const labels = useNonResponsiveLabels();
   const registrationsRaw = useAllRegistrations();
   const eventWaitlistedRegistrationIds = useQuery(api.events.getWaitlistedRegistrationIds);
 
@@ -30,7 +33,7 @@ export function useRegistrations() {
 
   const registrations = useMemo(() => registrationsRaw ?? [], [registrationsRaw]);
   const isLoading =
-    registrationsRaw === undefined || eventWaitlistedRegistrationIds === undefined;
+    registrationsRaw === undefined || eventWaitlistedRegistrationIds === undefined || labels.loading;
 
   const sortedRegistrations = useMemo(
     () => [...registrations].sort((a, b) => a._creationTime - b._creationTime),
@@ -61,22 +64,25 @@ export function useRegistrations() {
     () => ({
       total: registrations.length,
       approved: registrations.filter((r) => r.status === "approved").length,
-      pending: registrations.filter((r) => r.status === "pending").length,
+      pending: registrations.filter((r) => isPendingReview(r, labels.ids)).length,
       rejected: registrations.filter((r) => r.status === "rejected").length,
       waitlisted: waitlistIds.size,
       male: registrations.filter((r) => r.gender === "male").length,
       female: registrations.filter((r) => r.gender === "female").length,
     }),
-    [registrations, waitlistIds]
+    [registrations, waitlistIds, labels.ids]
   );
 
   const filterRegistrations = (
     status: FilterStatus,
     gender: FilterGender,
     search: string,
-    profileCompletionStatus: FilterProfileCompletionStatus = "all"
+    profileCompletionStatus: FilterProfileCompletionStatus = "all",
+    nonResponsiveOnly = false
   ) =>
     registrations.filter((reg) => {
+      if ((nonResponsiveOnly || status === "pending") && (labels.loading || labels.error)) return false;
+      if (!matchesAdminLabelFilter(reg, labels.ids, status, nonResponsiveOnly)) return false;
       if (status === "waitlisted") {
         if (!waitlistIds.has(reg._id)) return false;
       } else if (status !== "all" && reg.status !== status) {
@@ -112,6 +118,7 @@ export function useRegistrations() {
     updateNotesMutation({ id: id as Id<"registrations">, adminNotes });
 
   return {
+    labels,
     isLoading,
     registrations,
     sortedRegistrations,

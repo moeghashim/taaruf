@@ -828,3 +828,42 @@ export const revokeApproval = mutation({
     return args.id;
   },
 });
+
+// Only the authenticated Next admin proxy supplies this server-side secret.
+function requireLabelAdmin(adminSecret: string) {
+  if (!process.env.ADMIN_PASSWORD || adminSecret !== process.env.ADMIN_PASSWORD) {
+    throw new Error("Unauthorized");
+  }
+}
+
+export const getNonResponsiveLabels = query({
+  args: { adminSecret: v.string() },
+  returns: v.array(v.id("registrations")),
+  handler: async (ctx, { adminSecret }) => {
+    requireLabelAdmin(adminSecret);
+    // Complete set for the existing getAll admin surface, never a visible-page subset.
+    const ids: Id<"registrations">[] = [];
+    for await (const label of ctx.db.query("adminApplicantLabels")) {
+      if (label.nonResponsive) ids.push(label.registrationId);
+    }
+    return ids;
+  },
+});
+
+export const setNonResponsiveLabel = mutation({
+  args: { adminSecret: v.string(), id: v.id("registrations"), nonResponsive: v.boolean() },
+  returns: v.null(),
+  handler: async (ctx, { adminSecret, id, nonResponsive }) => {
+    requireLabelAdmin(adminSecret);
+    if (!await ctx.db.get(id)) throw new Error("Applicant not found");
+    const existing = await ctx.db.query("adminApplicantLabels")
+      .withIndex("by_registrationId", q => q.eq("registrationId", id)).unique();
+    if (nonResponsive && !existing) {
+      await ctx.db.insert("adminApplicantLabels", { registrationId: id, nonResponsive: true });
+    } else if (!nonResponsive && existing) {
+      await ctx.db.delete(existing._id);
+    }
+    // Deliberately no registration, lifecycle, history, scheduler or email writes.
+    return null;
+  },
+});

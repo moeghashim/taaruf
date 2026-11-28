@@ -1,0 +1,2 @@
+import { defineConfig } from "@playwright/test";
+export default defineConfig({ testDir: "./e2e", testMatch: "nonresponsive.spec.ts", outputDir: "./artifacts/nonresponsive/browser", use: { baseURL: "http://127.0.0.1:6798", headless: true, channel: "chrome" }, workers: 1, webServer: { command: "npx vite --config e2e/nonresponsive/vite.config.ts", url: "http://127.0.0.1:6798", reuseExistingServer: false } });
