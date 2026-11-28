@@ -47,3 +47,20 @@ test("full-set and pending filters, apply/remove, errors and mobile (synthetic o
   await filter.click();
   await expect(page.locator("tbody tr")).toHaveCount(122);
 });
+
+test("other admin changes refresh on focus and periodic revalidation", async ({ page }) => {
+  const ids = new Set<string>();
+  await page.clock.install();
+  await page.route("**/api/admin/non-responsive", route => route.fulfill({ json: { ids: [...ids] } }));
+  await page.goto("/");
+  await page.getByRole("button", { name: "Pending 125", exact: true }).click();
+  await expect(page.locator("tbody tr")).toHaveCount(125);
+  ids.add("synthetic-124");
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await expect(page.locator("tbody tr")).toHaveCount(124);
+  await expect(page.getByRole("button", { name: "Pending 124", exact: true })).toBeVisible();
+  ids.delete("synthetic-124");
+  await page.clock.fastForward(30_000);
+  await expect(page.locator("tbody tr")).toHaveCount(125);
+  await expect(page.getByRole("button", { name: "Pending 125", exact: true })).toBeVisible();
+});
