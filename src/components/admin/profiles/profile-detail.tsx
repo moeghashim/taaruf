@@ -10,6 +10,9 @@ import type { RegistrationDoc } from "@/components/admin/hooks/use-registrations
 
 type Props = {
   profile: RegistrationDoc;
+  nonResponsive: boolean;
+  labelsUnavailable: boolean;
+  onSetNonResponsive: (id: string, value: boolean) => Promise<unknown>;
   registrationNumber?: number;
   isWaitlisted: boolean;
   onUpdateNotes: (id: string, notes: string) => Promise<unknown>;
@@ -74,12 +77,17 @@ function summarizeInterestStatuses(interests: Array<{ adminStatus?: string; stat
 export function ProfileDetail({
   profile,
   registrationNumber,
+  nonResponsive,
+  labelsUnavailable,
+  onSetNonResponsive,
   isWaitlisted,
   onUpdateNotes,
   onUpdateStatus,
   onDelete,
   onClose,
 }: Props) {
+  const [savingLabel, setSavingLabel] = useState(false);
+  const [labelError, setLabelError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [failedPhotos, setFailedPhotos] = useState<string[]>([]);
   const eventHistory = useQuery(api.events.getByRegistration, {
@@ -172,9 +180,23 @@ export function ProfileDetail({
     <div style={{ padding: 20 }}>
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 20 }}>
         <StatusPill status={profile.status} />
+        {nonResponsive && <Pill tone="plain">Non responsive</Pill>}
         {isWaitlisted && <Pill tone="gold">Waitlisted</Pill>}
         {profile.paymentStatus && <StatusPill status={profile.paymentStatus} />}
       </div>
+
+      <section style={{ marginBottom: 20 }} aria-label="Admin label">
+        <button type="button" className="btn" disabled={labelsUnavailable || savingLabel}
+          onClick={async () => {
+            setSavingLabel(true); setLabelError(null);
+            try { await onSetNonResponsive(profile._id, !nonResponsive); }
+            catch (error) { setLabelError(error instanceof Error ? error.message : "Unable to save label. Please retry."); }
+            finally { setSavingLabel(false); }
+          }}>{savingLabel ? "Saving label…" : nonResponsive ? "Remove Non responsive label" : "Apply Non responsive label"}</button>
+        <p className="sub" style={{ marginTop: 8 }}>Admin-only label. Hides this profile from Pending review without changing approval, background checks, or matching.</p>
+        {labelsUnavailable && <p role="status">Admin labels unavailable. Refresh or retry labels to continue.</p>}
+        {labelError && <p role="alert">{labelError}</p>}
+      </section>
 
       {profile.imageUrls?.length ? (
         <>

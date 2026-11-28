@@ -600,3 +600,8 @@ Append-only learning log for commits and deploys. Add new entries only at the en
 
 ## 2026-10-20
 - PR #39 preview build: declared and locked @playwright/test in package.json/package-lock.json; missing dependency was masked by shared local node_modules. Updated review documentation. 77 tests and isolated-URL production build pass; no backend/config changes. <!-- project: github.com/moeghashim/clawscrewskill -->
+
+## 2026-11-28
+- Added admin-only “Non responsive” label storage/proxy, profile controls/filter and pending queue hide/restore (Layla6795/6798/6801); approval/background checks, applicant history, matching and email paths unchanged. Added backend/HTTP/filter tests and synthetic desktop/mobile browser harness. No live deployment or data edits.
+- Addressed PR212 automated review: use-non-responsive-labels.ts now revalidates other-admin changes on focus/visibility and a 30-second visible-page interval, with stale-response protection; added browser regression proof.
+- Recorded authorized third-party DCO remediation for PR212’s two implementation commits; original commit authorship preserved. This attestation does not authorize merging or live deployment; isolated preview verification remains required.
