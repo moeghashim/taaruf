@@ -19,7 +19,7 @@ for (const width of [390, 1280]) test("information flag set clear reload and pen
     if(path==="/api/admin/non-responsive") return route.fulfill({json:{ids:[]}});
     if(path==="/api/admin/bridge") {
       const body=req.postDataJSON(); if(body.kind!=="query") writes.push(body.name);
-      const result=body.name==="registrations.getAll"?rows:body.name==="interests.getByRegistration"?{inbound:[],outbound:[]}:body.name.includes("Page")?{page:[],isDone:true,continueCursor:""}:body.name.includes("settings")||body.name==="profileRejectionNotice.status"?null:[];
+      const result=body.name==="registrations.getAll"?rows:body.name==="interests.getByRegistration"?{inbound:[],outbound:[]}:(body.name.includes("Page") || body.name.startsWith("events.profileFilter"))?{page:[],isDone:true,continueCursor:""}:body.name.includes("settings")||body.name==="profileRejectionNotice.status"?null:[];
       return route.fulfill({json:{result}});
     }
     if(req.method()!=="GET") writes.push(path);
@@ -34,11 +34,12 @@ for (const width of [390, 1280]) test("information flag set clear reload and pen
   await expect(page.getByText("28 shown",{exact:true})).toBeVisible();
   await page.reload();
   await expect(row.getByText("Pending more information",{exact:true})).toBeVisible();
-  await page.screenshot({path:"/Users/moeghashim/taaruf/privateops/pending6887-list-"+width+".png",fullPage:true});
+  await page.screenshot({path:"/Users/moeghashim/taaruf/privateops/pending6887-list-"+width+".png",fullPage:false});
   await row.getByText("fixture0@example.invalid",{exact:true}).click();
   const detail=page.locator(".detail-pane.open");
   await expect(detail.getByText("Pending more information",{exact:true})).toBeVisible();
-  await page.screenshot({path:"/Users/moeghashim/taaruf/privateops/pending6887-detail-"+width+".png",fullPage:true});
+  await page.waitForTimeout(350);
+  await page.screenshot({path:"/Users/moeghashim/taaruf/privateops/pending6887-detail-"+width+".png",fullPage:false});
   fail=true;
   await detail.getByRole("button",{name:"Clear information flag",exact:true}).click();
   await expect(detail.getByRole("alert")).toContainText("Unable to save flag");
