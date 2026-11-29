@@ -989,12 +989,47 @@ export const setNonResponsiveLabel = mutation({
     if (!await ctx.db.get(id)) throw new Error("Applicant not found");
     const existing = await ctx.db.query("adminApplicantLabels")
       .withIndex("by_registrationId", q => q.eq("registrationId", id)).unique();
-    if (nonResponsive && !existing) {
+    if (existing) {
+      await ctx.db.patch(existing._id, { nonResponsive });
+    } else if (nonResponsive) {
       await ctx.db.insert("adminApplicantLabels", { registrationId: id, nonResponsive: true });
-    } else if (!nonResponsive && existing) {
-      await ctx.db.delete(existing._id);
     }
     // Deliberately no registration, lifecycle, history, scheduler or email writes.
+    return null;
+  },
+});
+
+export const getPendingInformationLabels = query({
+  args: { adminSecret: v.string() },
+  returns: v.array(v.id("registrations")),
+  handler: async (ctx, { adminSecret }) => {
+    requireAdmin(adminSecret);
+    const ids: Id<"registrations">[] = [];
+    for await (const label of ctx.db.query("adminApplicantLabels")) {
+      if (label.pendingMoreInformation) ids.push(label.registrationId);
+    }
+    return ids;
+  },
+});
+
+export const setPendingInformationLabel = mutation({
+  args: { adminSecret: v.string(), id: v.id("registrations"), pendingMoreInformation: v.boolean() },
+  returns: v.null(),
+  handler: async (ctx, { adminSecret, id, pendingMoreInformation }) => {
+    requireAdmin(adminSecret);
+    const registration = await ctx.db.get(id);
+    if (!registration) throw new Error("Applicant not found");
+    // A stale tab cannot add a flag after review. Clearing is always allowed.
+    if (pendingMoreInformation && (registration.status !== "pending" || registration.archivedAt != null)) {
+      throw new Error("Only active pending applicants can be flagged");
+    }
+    const existing = await ctx.db.query("adminApplicantLabels")
+      .withIndex("by_registrationId", q => q.eq("registrationId", id)).unique();
+    if (existing) await ctx.db.patch(existing._id, { pendingMoreInformation });
+    else if (pendingMoreInformation) await ctx.db.insert("adminApplicantLabels", {
+      registrationId: id, nonResponsive: false, pendingMoreInformation: true,
+    });
+    // No registration, access, scheduler, or email writes.
     return null;
   },
 });

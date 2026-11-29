@@ -1,4 +1,5 @@
 "use client";
+import { PendingInformationControl } from "./pending-information-control";
 import { formatEducation } from "@/lib/education";
 
 import { Component, Suspense, useEffect, useMemo, useState } from "react";
@@ -287,6 +288,10 @@ function ProfilesContent({
                       sub={r.email}
                       imageUrl={r.imageUrls?.[0]}
                     />
+                    {r.status === "pending" && !isArchivedProfile(r) && <div style={{ marginTop: 8 }}>
+                      {data.informationLabels.ids.has(r._id) && <Pill tone="amber">Pending more information</Pill>}
+                      <PendingInformationControl id={r._id} flagged={data.informationLabels.ids.has(r._id)} unavailable={data.informationLabels.loading || !!data.informationLabels.error} onSet={data.informationLabels.setLabel} />
+                    </div>}
                   </td>
                   <td>{r.age}</td>
                   <td>{r.ethnicity?.trim() ? r.ethnicity : "Not provided"}</td>
@@ -322,6 +327,7 @@ function ProfilesContent({
         {!isLoading && filtered.length > 0 && <nav className="filters" aria-label="Profiles pagination"><button className="btn" disabled={page === 1} onClick={() => setPagination({ key: filterKey, page: page - 1 })}>Previous</button><span aria-live="polite">Page {page} of {pages}</span><button className="btn" disabled={page === pages} onClick={() => setPagination({ key: filterKey, page: page + 1 })}>Next</button></nav>}
       </div>
 
+      {data.informationLabels.error && <p role="alert">Information flags unavailable. <button className="btn" onClick={() => void data.informationLabels.reload()}>Retry information flags</button></p>}
       <DetailPane
         open={!!openProfile}
         onClose={() => setOpenProfileId(null)}
@@ -342,6 +348,9 @@ function ProfilesContent({
         {openProfile && (
           <ProfileDetail
             profile={openProfile}
+            pendingMoreInformation={data.informationLabels.ids.has(openProfile._id)}
+            informationLabelsUnavailable={data.informationLabels.loading || !!data.informationLabels.error}
+            onSetPendingInformation={data.informationLabels.setLabel}
             nonResponsive={data.labels.ids.has(openProfile._id)}
             labelsUnavailable={data.labels.loading || !!data.labels.error}
             onSetNonResponsive={data.labels.setLabel}

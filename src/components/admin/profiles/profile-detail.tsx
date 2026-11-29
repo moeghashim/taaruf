@@ -1,4 +1,5 @@
 "use client";
+import { PendingInformationControl } from "./pending-information-control";
 import { ChangeEmailForm } from "./change-email-form";
 import { interestLifecycle, isArchivedInterest } from "@/lib/interest-lifecycle";
 import { refreshAdminData } from "@/components/admin/hooks/use-admin-transport";
@@ -14,6 +15,9 @@ import type { RegistrationDoc } from "@/components/admin/hooks/use-registrations
 
 type Props = {
   profile: RegistrationDoc & { archivedAt?: number };
+  pendingMoreInformation: boolean;
+  informationLabelsUnavailable: boolean;
+  onSetPendingInformation: (id: string, value: boolean) => Promise<unknown>;
   nonResponsive: boolean;
   labelsUnavailable: boolean;
   onSetNonResponsive: (id: string, value: boolean) => Promise<unknown>;
@@ -59,6 +63,7 @@ function ProfileDetailBody({
   profile,
   registrationNumber,
   nonResponsive, labelsUnavailable, onSetNonResponsive,
+  pendingMoreInformation, informationLabelsUnavailable, onSetPendingInformation,
   onUpdateNotes,
   onUpdateStatus,
   onDelete,
@@ -191,10 +196,16 @@ function ProfileDetailBody({
     <div style={{ padding: 20 }}>
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 20 }}>
         <StatusPill status={profile.status} />
+        {profile.status === "pending" && pendingMoreInformation && <Pill tone="amber">Pending more information</Pill>}
         {nonResponsive && <Pill tone="plain">Non responsive</Pill>}
         {profile.paymentStatus && <StatusPill status={profile.paymentStatus} />}
       </div>
 
+      {((profile.status === "pending" && !archived) || pendingMoreInformation) && <section style={{ marginBottom: 20 }} aria-label="Information flag">
+        <PendingInformationControl id={profile._id} flagged={pendingMoreInformation} unavailable={informationLabelsUnavailable} onSet={onSetPendingInformation} />
+        <p className="sub" style={{ marginTop: 8 }}>Admin-only flag. Keeps this applicant in Pending. No status change or email is sent.</p>
+        {informationLabelsUnavailable && <p role="status">Information flags unavailable. Refresh to retry.</p>}
+      </section>}
       <section style={{ marginBottom: 20 }} aria-label="Admin label">
         <button type="button" className="btn" disabled={labelsUnavailable || savingLabel}
           onClick={async () => {

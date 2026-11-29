@@ -208,6 +208,7 @@ export function DashboardPageClient() {
         {openProfile && (
           <ProfileDetail
             profile={openProfile}
+            pendingMoreInformation={data.informationLabels.ids.has(openProfile._id)} informationLabelsUnavailable={data.informationLabels.loading || !!data.informationLabels.error} onSetPendingInformation={data.informationLabels.setLabel}
             nonResponsive={data.labels.ids.has(openProfile._id)}
             labelsUnavailable={data.labels.loading || !!data.labels.error}
             onSetNonResponsive={data.labels.setLabel}

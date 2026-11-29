@@ -24,7 +24,8 @@ function ProfileContent({ registrationId, onClose, onDirtyChange }: {
   return <>
     <h3 style={{ padding: "16px 20px 0" }}>{profile.name} · Applicant #{profile.publicApplicantNumber ?? "—"}</h3>
     <ProfileDetail key={profile._id} profile={profile} registrationNumber={profile.publicApplicantNumber}
-      nonResponsive={data.labels.ids.has(profile._id)} labelsUnavailable={data.labels.loading || !!data.labels.error} onSetNonResponsive={data.labels.setLabel}
+      pendingMoreInformation={data.informationLabels.ids.has(profile._id)} informationLabelsUnavailable={data.informationLabels.loading || !!data.informationLabels.error} onSetPendingInformation={data.informationLabels.setLabel}
+            nonResponsive={data.labels.ids.has(profile._id)} labelsUnavailable={data.labels.loading || !!data.labels.error} onSetNonResponsive={data.labels.setLabel}
       onUpdateNotes={data.actions.updateAdminNotes}
       onUpdateStatus={data.actions.updateStatus} onDelete={data.actions.deleteRegistration}
       onClose={onClose} onDirtyChange={onDirtyChange} />
