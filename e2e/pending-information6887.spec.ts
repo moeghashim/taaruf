@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import crypto from "node:crypto";
-for (const width of [390, 1280]) test("information flag set clear reload and pending regressions " + width, async ({ page, context }) => {
+for (const width of [390, 1280]) test("information flag set clear reload and pending regressions " + width, async ({ page, context }, testInfo) => {
   await page.setViewportSize({ width, height: 900 });
   const base="http://127.0.0.1:3688";
   await context.addCookies([{name:"admin_token",value:crypto.createHash("sha256").update("synthetic6887synthetic6887").digest("hex"),url:base}]);
@@ -37,7 +37,7 @@ for (const width of [390, 1280]) test("information flag set clear reload and pen
   await toggle.focus(); await page.keyboard.press("Space");
   await expect(toggle).toHaveAttribute("aria-checked","true");
   await page.waitForTimeout(350);
-  await page.screenshot({path:"/Users/moeghashim/clawd/pending6887-review/6928-profile-on-"+width+".png"});
+  await page.screenshot({path:testInfo.outputPath("6928-profile-on-"+width+".png")});
   await page.getByRole("button",{name:"Close detail pane"}).click();
   await page.waitForTimeout(350);
   const status=row.locator("td").nth(5);
@@ -47,7 +47,7 @@ for (const width of [390, 1280]) test("information flag set clear reload and pen
   expect(flag!.x).toBeGreaterThan(pending!.x); expect(Math.abs(flag!.y-pending!.y)).toBeLessThan(3);
   await expect(page.getByText("28 shown",{exact:true})).toBeVisible();
   await status.getByText("Pending more information",{exact:true}).scrollIntoViewIfNeeded();
-  await page.screenshot({path:"/Users/moeghashim/clawd/pending6887-review/6928-list-on-"+width+".png"});
+  await page.screenshot({path:testInfo.outputPath("6928-list-on-"+width+".png")});
   await page.reload();
   await expect(status.getByText("Pending more information",{exact:true})).toBeVisible();
   await row.getByText("fixture0@example.invalid",{exact:true}).click();
@@ -60,7 +60,7 @@ for (const width of [390, 1280]) test("information flag set clear reload and pen
   await toggle.focus(); await page.keyboard.press("Enter");
   await expect(toggle).toHaveAttribute("aria-checked","false");
   await expect(status.getByText("Pending more information",{exact:true})).toHaveCount(0);
-  await page.screenshot({path:"/Users/moeghashim/clawd/pending6887-review/6928-profile-off-"+width+".png"});
+  await page.screenshot({path:testInfo.outputPath("6928-profile-off-"+width+".png")});
   await page.reload();
   await expect(status.getByText("Pending more information",{exact:true})).toHaveCount(0);
   ids.add("synthetic-0"); await page.evaluate(()=>window.dispatchEvent(new Event("focus")));
