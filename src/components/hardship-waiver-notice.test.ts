@@ -6,8 +6,11 @@ import { HardshipWaiverNotice } from "./hardship-waiver-notice";
 it("shows the exact conditional email instruction with a real mailto link", () => {
  const html=renderToStaticMarkup(createElement(HardshipWaiverNotice));
  expect(html).toContain('href="mailto:1plus1@plus1htx.org"');
- expect(html.replace(/<[^>]*>/g, "")).toBe("Need a financial hardship waiver? Click ‘Proceed to payment ($10)’ below to create your profile. When Stripe opens, you can close it without paying while you request a waiver. Email 1plus1@plus1htx.org so we can process your application accordingly.");
+ expect(html.replace(/<[^>]*>/g, "")).toBe("Need a financial hardship waiver? Click ‘Proceed to payment ($10)’ below to create your profile. When Stripe opens, email 1plus1@plus1htx.org so we can process your application accordingly. No other action is required from your end.");
  expect(html).toContain('role="note"');
+ expect(html).toContain("<strong>‘Proceed to payment ($10)’</strong>");
+ expect(html).toContain("<strong>1plus1@plus1htx.org</strong>");
+ expect(html).not.toContain("close it without paying");
 });
 it("keeps paid checkout unchanged and places notice before payment", () => {
  const source=readFileSync(new URL("./registration-form.tsx",import.meta.url),"utf8");
