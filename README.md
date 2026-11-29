@@ -57,6 +57,8 @@ stripe listen --forward-to localhost:3000/api/webhook
 
 For profile reviews, participant approvals, and final admin contact release, see the [interest workflow guide](docs/female-website-interest-flow.md). For event queue and confirmation behavior, see [event-only waitlists](docs/event-only-waitlists-review.md#implemented). For submission photo choices and revocation, see [photo consent](docs/issue58-photo-consent.md#behavior). For invalidated links and fresh sign-in recovery, see [capability cutoff and recovery](docs/capability-cutoff-recovery.md).
 
+In the admin profile list, the **Pending more information** badge appears immediately to the right of **Pending** for flagged, unarchived pending applicants. Open the applicant’s profile to turn the flag on or off; the list has no flag toggle. Existing saved flags are preserved. The flag does not change Pending membership, counts, filters, pagination, approval status, or email behavior.
+
 ## Create GitHub Repo & Deploy
 
 ```bash
