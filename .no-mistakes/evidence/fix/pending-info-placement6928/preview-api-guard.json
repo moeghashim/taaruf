@@ -1,0 +1,26 @@
+[
+  {
+    "method": "GET",
+    "path": "/api/admin/pending-information",
+    "status": 503,
+    "body": {
+      "error": "UI-review-only preview: API access is disabled until an isolated preview backend is configured. Do not submit real applicant data."
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/api/admin/pending-information",
+    "status": 503,
+    "body": {
+      "error": "UI-review-only preview: API access is disabled until an isolated preview backend is configured. Do not submit real applicant data."
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/api/admin/bridge",
+    "status": 503,
+    "body": {
+      "error": "UI-review-only preview: API access is disabled until an isolated preview backend is configured. Do not submit real applicant data."
+    }
+  }
+]

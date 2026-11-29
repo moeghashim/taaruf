@@ -1,0 +1,54 @@
+[
+  {
+    "width": 390,
+    "pendingShown": 28,
+    "page": "Page 1 of 2",
+    "filteredShown": 1,
+    "emptyMaleFilter": true,
+    "savedIds": [
+      "synthetic-1",
+      "synthetic-0"
+    ],
+    "flagWrites": [
+      {
+        "id": "synthetic-0",
+        "pendingMoreInformation": true
+      },
+      {
+        "id": "synthetic-0",
+        "pendingMoreInformation": false
+      },
+      {
+        "id": "synthetic-0",
+        "pendingMoreInformation": false
+      }
+    ],
+    "unexpectedWrites": []
+  },
+  {
+    "width": 1280,
+    "pendingShown": 28,
+    "page": "Page 1 of 2",
+    "filteredShown": 1,
+    "emptyMaleFilter": true,
+    "savedIds": [
+      "synthetic-1",
+      "synthetic-0"
+    ],
+    "flagWrites": [
+      {
+        "id": "synthetic-0",
+        "pendingMoreInformation": true
+      },
+      {
+        "id": "synthetic-0",
+        "pendingMoreInformation": false
+      },
+      {
+        "id": "synthetic-0",
+        "pendingMoreInformation": false
+      }
+    ],
+    "unexpectedWrites": []
+  }
+]
