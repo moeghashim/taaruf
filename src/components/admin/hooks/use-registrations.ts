@@ -1,6 +1,8 @@
 "use client";
 
 import { useAdminMutation as useMutation, useAdminQuery as useQuery } from "@/components/admin/hooks/use-admin-transport";
+import { isPendingReview, matchesAdminLabelFilter } from "@/lib/admin-label-filters";
+import { useNonResponsiveLabels } from "./use-non-responsive-labels";
 import { useMemo } from "react";
 import type { Id } from "../../../../convex/_generated/dataModel";
 
@@ -22,6 +24,7 @@ function useAllRegistrations() {
  * focused on rendering.
  */
 export function useRegistrations() {
+  const labels = useNonResponsiveLabels();
   const registrationsRaw = useAllRegistrations();
 
 
@@ -58,21 +61,24 @@ export function useRegistrations() {
       total: registrations.length,
       archived: registrations.filter(isArchivedProfile).length,
       approved: registrations.filter((r) => r.status === "approved").length,
-      pending: registrations.filter((r) => r.status === "pending").length,
+      pending: registrations.filter((r) => isPendingReview(r, labels.ids)).length,
       rejected: registrations.filter((r) => r.status === "rejected").length,
       male: registrations.filter((r) => r.gender === "male").length,
       female: registrations.filter((r) => r.gender === "female").length,
     }),
-    [registrations]
+    [registrations, labels.ids]
   );
 
   const filterRegistrations = (
     status: FilterStatus,
     gender: FilterGender,
     search: string,
-    profileCompletionStatus: FilterProfileCompletionStatus = "all"
+    profileCompletionStatus: FilterProfileCompletionStatus = "all",
+    nonResponsiveOnly = false
   ) =>
     registrations.filter((reg) => {
+      if ((nonResponsiveOnly || status === "pending") && (labels.loading || labels.error)) return false;
+      if (!matchesAdminLabelFilter(reg, labels.ids, status, nonResponsiveOnly)) return false;
       if (!matchesProfileListStatus(reg, status)) {
         return false;
       }
@@ -106,6 +112,7 @@ export function useRegistrations() {
     updateNotesMutation({ id: id as Id<"registrations">, adminNotes });
 
   return {
+    labels,
     isLoading,
     registrations,
     sortedRegistrations,

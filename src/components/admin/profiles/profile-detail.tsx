@@ -14,6 +14,9 @@ import type { RegistrationDoc } from "@/components/admin/hooks/use-registrations
 
 type Props = {
   profile: RegistrationDoc & { archivedAt?: number };
+  nonResponsive: boolean;
+  labelsUnavailable: boolean;
+  onSetNonResponsive: (id: string, value: boolean) => Promise<unknown>;
   registrationNumber?: number;
   onUpdateNotes: (id: string, notes: string) => Promise<unknown>;
   onUpdateStatus: (id: string, status: "approved" | "rejected") => Promise<unknown>;
@@ -55,6 +58,7 @@ export function ProfileDetail(props: Props) {
 function ProfileDetailBody({
   profile,
   registrationNumber,
+  nonResponsive, labelsUnavailable, onSetNonResponsive,
   onUpdateNotes,
   onUpdateStatus,
   onDelete,
@@ -64,6 +68,8 @@ function ProfileDetailBody({
   const [localArchive, setLocalArchive] = useState<{ id: string; at: number | null } | null>(null);
   const archivedAt = localArchive?.id === profile._id ? localArchive.at : profile.archivedAt;
   const archived = archivedAt != null;
+  const [savingLabel, setSavingLabel] = useState(false);
+  const [labelError, setLabelError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [failedPhotos, setFailedPhotos] = useState<string[]>([]);
   const rejectionNotice = useQuery("profileRejectionNotice.status", { registrationId: profile._id as Id<"registrations"> });
@@ -185,8 +191,22 @@ function ProfileDetailBody({
     <div style={{ padding: 20 }}>
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 20 }}>
         <StatusPill status={profile.status} />
+        {nonResponsive && <Pill tone="plain">Non responsive</Pill>}
         {profile.paymentStatus && <StatusPill status={profile.paymentStatus} />}
       </div>
+
+      <section style={{ marginBottom: 20 }} aria-label="Admin label">
+        <button type="button" className="btn" disabled={labelsUnavailable || savingLabel}
+          onClick={async () => {
+            setSavingLabel(true); setLabelError(null);
+            try { await onSetNonResponsive(profile._id, !nonResponsive); }
+            catch (error) { setLabelError(error instanceof Error ? error.message : "Unable to save label. Please retry."); }
+            finally { setSavingLabel(false); }
+          }}>{savingLabel ? "Saving label…" : nonResponsive ? "Remove Non responsive label" : "Apply Non responsive label"}</button>
+        <p className="sub" style={{ marginTop: 8 }}>Admin-only label. Hides this profile from Pending review without changing approval, background checks, or matching.</p>
+        {labelsUnavailable && <p role="status">Admin labels unavailable. Refresh or retry labels to continue.</p>}
+        {labelError && <p role="alert">{labelError}</p>}
+      </section>
 
       {profile.imageUrls?.length ? (
         <>
