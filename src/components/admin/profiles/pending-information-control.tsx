@@ -8,13 +8,13 @@ export function PendingInformationControl({ id, flagged, unavailable, onSet }: {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   return <div onClick={event => event.stopPropagation()}>
-    <button type="button" className="btn" aria-pressed={flagged} disabled={unavailable || saving}
+    <button type="button" role="switch" className="btn" aria-label="Pending more information" aria-checked={flagged} disabled={unavailable || saving}
       onClick={async () => {
         setSaving(true); setError(null);
         try { await onSet(id, !flagged); }
         catch { setError("Unable to save flag. Please retry."); }
         finally { setSaving(false); }
-      }}>{saving ? "Saving flag…" : flagged ? "Clear information flag" : "Flag: Pending more information"}</button>
+      }}>{saving ? "Saving…" : `Pending more information: ${flagged ? "On" : "Off"}`}</button>
     {error && <p role="alert">{error}</p>}
   </div>;
 }
