@@ -893,3 +893,6 @@ Append-only learning log for commits and deploys. Add new entries only at the en
 
 ## 2026-11-22
 -6718: Overview event cards hide ended events (including pending/unregistered), preserve history and all backend records.2216 tests and4 synthetic male/female desktop/mobile browser checks passed; types/lint passed. No live writes.
+
+## 2026-11-28 — archived pending6860
+- Filter archived profiles out of pending review eligibility (including nonresponsive pending filtering), shared counts and pagination. Preserve All/Archived history and restore pending eligibility when archival is cleared. Added five unit regressions and desktop/mobile synthetic browser coverage. Frontend only; no data writes or live deployment.
