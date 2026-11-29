@@ -1,4 +1,5 @@
 "use client";
+import { HardshipWaiverNotice } from "./hardship-waiver-notice";
 import { dateOfBirthError } from "@/lib/date-of-birth";
 import { educationOptions, isEducation } from "@/lib/education";
 
@@ -756,6 +757,8 @@ export function RegistrationForm({ event }: { event?: RegistrationEvent | null }
           </p>
         )}
         {submitError && <p className="notice error">{submitError}</p>}
+
+        <HardshipWaiverNotice />
 
         <button
           type="submit"
