@@ -7,10 +7,11 @@ import { adminRequestError, getAdminSecret, privateJson } from "@/lib/admin-serv
 export async function POST(request: NextRequest) {
   const denied = adminRequestError(request); if (denied) return denied;
   const body = await request.json().catch(() => null);
-  if (!body || typeof body !== "object" || Array.isArray(body) || Object.keys(body).some(key => !["action", "matchId"].includes(key)) || !["present", "release"].includes(body.action) || typeof body.matchId !== "string" || !/^[a-zA-Z0-9_-]{1,128}$/.test(body.matchId)) return privateJson({ error: "Invalid match action." }, 400);
+  if (!body || typeof body !== "object" || Array.isArray(body) || Object.keys(body).some(key => !["action", "matchId"].includes(key)) || !["present", "release", "invite"].includes(body.action) || typeof body.matchId !== "string" || !/^[a-zA-Z0-9_-]{1,128}$/.test(body.matchId)) return privateJson({ error: "Invalid match action." }, 400);
   try {
     const convex = getConvexClient();
     const args = { adminSecret: getAdminSecret(), matchId: body.matchId as Id<"matches"> };
+    if (body.action === "invite") { await convex.mutation(api.suggestionOptin.start, args); return privateJson({ success: true, message: "Suggestion saved. Only applicants who have not opted in are queued for an invitation; delivery is separately gated. Both must opt in before review." }); }
     if (body.action === "release") { await convex.mutation(api.matchmakerMatching.releaseContacts, args); return privateJson({ success: true, message: "Contacts released in both applicant portals." }); }
     const result = await convex.mutation(api.matchmakerMatching.present, {...args, emailReady: !!matchmakerDeliveryConfig()});
     // Only this explicit action invokes the separately gated sender. Permanent
