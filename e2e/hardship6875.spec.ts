@@ -6,7 +6,7 @@ for(const width of [390,1280]) test("payment waiver notice "+width,async({page})
  await page.goto((process.env.PORTAL_BASE||"http://localhost:3687")+"/register");
  const note=page.getByRole("note",{name:"Financial hardship waiver"});
  await note.scrollIntoViewIfNeeded();
- await expect(note).toHaveText("Need a financial hardship waiver? Email 1plus1@plus1htx.org to request one. If you are requesting a waiver, you must email us before we can process your application.");
+ await expect(note).toHaveText("Need a financial hardship waiver? Email 1plus1@plus1htx.org to request one. If you’re requesting a waiver, you can still create your account, but you must email us so we can process your application accordingly.");
  const link=note.getByRole("link",{name:"1plus1@plus1htx.org"});
  await expect(link).toHaveAttribute("href","mailto:1plus1@plus1htx.org");
  await link.focus();await expect(link).toBeFocused();
