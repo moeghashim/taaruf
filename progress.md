@@ -908,3 +908,8 @@ Append-only learning log for commits and deploys. Add new entries only at the en
 
 ## 2026-11-29
 - Request6903: added consent-gated suggestion invitations, per-recipient reminders and admin follow-up; authenticated opt-in integration, suppression controls, isolated tests; no live activation.
+## 2026-11-29 — hardship button clarification6924
+- Clarified the existing payment button creates a profile before Stripe payment; exact requested waiver instruction and clickable email. Preserved live0c69175 and all validation/payment/approval behavior. Updated exact-copy tests and verified mobile/desktop with no submissions.
+
+## 2026-11-29 — hardship wording6932/6933
+- Applied exact corrected notice including final period, removed close-Stripe instruction, emphasized button reference and clickable email. Updated exact-copy/no-old-instruction tests; no backend or checkout behavior changes.
