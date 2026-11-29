@@ -194,7 +194,21 @@ export default defineSchema({
     registrationStatus: v.optional(v.union(v.literal("pending"), v.literal("waitlisted"))),
     profileUrl: v.optional(v.string()),
   }).index("by_key", ["key"]),
+  suggestionOptins: defineTable({
+    matchId: v.id("matches"), state: v.union(v.literal("waiting"), v.literal("advanced"), v.literal("cancelled")), createdAt: v.number(),
+  }).index("by_matchId", ["matchId"]).index("by_state", ["state"]),
+  suggestionInvitations: defineTable({
+    suggestionId: v.id("suggestionOptins"), recipientId: v.id("registrations"), email: v.string(),
+    initialSentAt: v.optional(v.number()), reminderSentAt: v.optional(v.number()), escalatedAt: v.optional(v.number()),
+  }).index("by_suggestionId", ["suggestionId"]),
+  suggestionDeliveries: defineTable({
+    suggestionId: v.id("suggestionOptins"), recipientId: v.id("registrations"), key: v.string(),
+    kind: v.union(v.literal("invitation"), v.literal("reminder"), v.literal("review")),
+    state: v.union(v.literal("pending"), v.literal("sending"), v.literal("sent"), v.literal("cancelled"), v.literal("reconcile")),
+    email: v.string(), activationAt: v.optional(v.number()), attempts: v.number(), nextAt: v.number(), firstAttemptAt: v.optional(v.number()), providerId: v.optional(v.string()),
+  }).index("by_key", ["key"]).index("by_state_and_nextAt", ["state", "nextAt"]),
   registrations: defineTable({
+    matchingEmailSuppressed: v.optional(v.boolean()),
     // Permanent retirement: rollback must preserve securityRetiredAt.
     mergedIntoRegistrationId: v.optional(v.id("registrations")),
     securityRetiredAt: v.optional(v.number()),
@@ -485,6 +499,9 @@ export default defineSchema({
     createdAt: v.number(), activationAt: v.optional(v.number()), claimedAt: v.optional(v.number()), completedAt: v.optional(v.number()),
   }).index("by_key", ["key"]),
   matches: defineTable({
+    suggestionOptinStartedAt: v.optional(v.number()),
+    suggestionOptinAlertAt: v.optional(v.number()),
+    suggestionDeliveryAlertAt: v.optional(v.number()),
     matchmakerPresentedAt: v.optional(v.number()),
     matchmakerWithdrawnAt: v.optional(v.number()),
     matchmakerWithdrawnBy: v.optional(v.id("registrations")),

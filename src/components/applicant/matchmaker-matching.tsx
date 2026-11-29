@@ -10,7 +10,7 @@ import { applicantLoginHref } from "@/lib/applicant-destination";
 export const followupLabels = { contact_made: "Contact made", getting_to_know: "Still getting to know each other", not_proceeding: "Not proceeding", engaged: "Engaged" } as const;
 type Followup = { status: keyof typeof followupLabels; updatedAt: number };
 type Match = { _id: string; status: string; presentedAt?: number; contactShared: boolean; canWithdraw: boolean; canApprove: boolean; myApproval: boolean; withdrawnAt?: number; myFollowup?: Followup; partner: { publicApplicantNumber?: number; age?: number; gender?: string; maritalStatus?: string; education?: string; job?: string; ethnicity?: string; shareableBio?: string; spouseRequirement1?: string; spouseRequirement2?: string; spouseRequirement3?: string; name?: string; email?: string; phone?: string; images: {url: string; storageId: string}[] } | null };
-type Data = { emailEnabled?: boolean; optedIn: boolean; consentUpdatedAt?: number; matches: Match[] };
+type Data = { matchingEmailSuppressed?: boolean; emailEnabled?: boolean; optedIn: boolean; consentUpdatedAt?: number; matches: Match[] };
 const date = (time: number) => new Date(time).toLocaleString();
 export function MatchmakerMatching({ archived = false, viewerGender, onSessionExpired }: { archived?: boolean; viewerGender?: string; onSessionExpired?: () => void } = {}) {
   const [data, setData] = useState<Data | null>(null);
@@ -85,6 +85,7 @@ export function MatchmakerMatching({ archived = false, viewerGender, onSessionEx
         <div>{archived && <p>Your profile is archived. You can still opt out of future background matchmaking; opting in requires restoring availability.</p>}<p>Alhamdulillah, 1 Plus 1 has several matchmakers who are dedicated to finding matches within the pool, beyond events. Please check the box below if you would like to be considered for background matches.</p>
           <label style={{ display: "flex", alignItems: "start", gap: 10, marginTop: 16, paddingBlock: 8 }}><input type="checkbox" checked={data.optedIn} disabled={busy || loading || (archived && !data.optedIn)} onChange={event => void act({ action: "consent", optedIn: event.target.checked }, event.target.checked ? "You are now opted in to future background matches." : "You are opted out of future background matches.")} style={{ marginTop: 4, width: 18, height: 18, flexShrink: 0 }} /><span>{matchmakingConsentLabel}</span></label>
           <p style={{ color: "var(--mute)", fontSize: 13 }}>You can opt out at any time. This changes future introductions only; use Withdraw on an individual match before contacts are shared. Existing shared-contact records remain available.</p>
+          <label style={{display:"flex",gap:10,alignItems:"start",paddingBlock:8}}><input type="checkbox" checked={!data.matchingEmailSuppressed} disabled={busy || loading} onChange={event => void act({action:"emails",suppressed:!event.target.checked},"Matching email preference saved.")} /><span>Email me about matchmaker suggestions and opt-in reminders</span></label>
           {data.consentUpdatedAt && <small>Preference saved {date(data.consentUpdatedAt)}</small>}
         </div>
         {data.matches.length === 0 && <div><h3>No matchmaker introductions yet</h3><p>When the team presents a match, it will appear here.</p></div>}
