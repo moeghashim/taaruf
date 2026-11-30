@@ -916,3 +916,5 @@ Append-only learning log for commits and deploys. Add new entries only at the en
 
 ## 2026-11-30
 - Added shared Information tab for both participant portals, event/matchmaker process guidance and synthetic responsive navigation tests (Omar7084); no backend policy changes.
+
+- Consolidated Information copy to six short sections (283/290 words) per Omar7110; preserved matching rules and added word-count regression checks.

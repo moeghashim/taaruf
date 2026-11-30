@@ -27,10 +27,14 @@ for (const width of [320, 390, 1280]) for (const gender of ["male", "female"]) t
     await expect(nav.locator('[aria-current="page"]')).toHaveText("Information");
     // Existing streaming metadata can overwrite the client title on direct load.
     await expect(page.getByRole("heading", {name:"Information",exact:true})).toBeVisible();
-    await expect(guide.getByRole("heading",{level:3})).toHaveCount(7);
-    await expect(guide).toContainText("only one active match at a time, not just one match for life");
-    await expect(guide).toContainText("three submitted interests per event");
-    await expect(guide).toContainText(gender === "female" ? "Your outgoing interests start privately." : "Follow your sent interests.");
+    await expect(guide.getByRole("heading",{level:3})).toHaveCount(6);
+    await expect(guide).toContainText("only one active match at a time");
+    await expect(guide).toContainText("up to three interests per event");
+    await expect(guide).toContainText(gender === "female" ? "Your outgoing interests go privately to the team first." : "Check Outbound Interests");
+    const words = (await guide.innerText()).trim().split(/\s+/).length;
+    expect(words).toBeGreaterThanOrEqual(250);
+    expect(words).toBeLessThanOrEqual(350);
+    await expect(guide).not.toContainText("lifetime");
     const mail = guide.getByRole("link",{name:"1plus1@plus1htx.org"});
     await expect(mail).toHaveAttribute("href","mailto:1plus1@plus1htx.org");
     await mail.focus(); await expect(mail).toBeFocused();
