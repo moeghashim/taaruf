@@ -19,6 +19,9 @@ function rawErrorMessage(error: unknown) {
 function applicantInterestErrorResponse(error: unknown) {
   if (isApplicantActiveMatchConflict(error)) return NextResponse.json({ error: ACTIVE_MATCH_CONFLICT_MESSAGE }, { status: 409 });
   const message = rawErrorMessage(error);
+  if (message.includes("You have used all 3 withdrawals for this event")) {
+    return NextResponse.json({ error: "You have used all 3 withdrawals for this event. This interest has not been withdrawn and no submission slot has been returned." }, { status: 409 });
+  }
   if (/interest submissions|submission event|approved and have attended|expectedEventId/i.test(message)) {
     return NextResponse.json({ error: "Interest availability has changed. Submissions require an enabled event and approved, confirmed, checked-in attendance. Please check the updated availability and try again." }, { status: 409 });
   }

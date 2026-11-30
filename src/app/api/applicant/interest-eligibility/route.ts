@@ -18,6 +18,9 @@ export async function GET() {
       canSubmitInterest: dashboard.canSubmitInterest,
       interestSubmissionEventId: dashboard.interestSubmissionEventId,
       interestSubmissionLimit: dashboard.interestSubmissionLimit,
+      eventWithdrawalLimit: dashboard.eventWithdrawalLimit,
+      eventWithdrawalCount: dashboard.eventWithdrawalCount,
+      eventWithdrawalsRemaining: dashboard.eventWithdrawalsRemaining,
       interestSubmissions: dashboard.interestSubmissions,
     }, { headers });
   } catch (error) {

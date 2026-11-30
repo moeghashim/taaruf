@@ -9,6 +9,12 @@ import { POST } from "./route";
 afterEach(() => vi.unstubAllEnvs());
 beforeEach(() => { vi.clearAllMocks(); query.mockReset(); mutation.mockReset().mockResolvedValue({ interestId: "interest", private: true }); });
 function request(expectedEventId?: string, photoConsent: unknown = "no") { return new NextRequest("https://test.invalid/api/applicant/interests", { method: "POST", body: JSON.stringify({ action: "submit_number", photoConsent, applicantNumber: 42, applicantName: "First", expectedEventId }) }); }
+test("withdrawal limit returns a safe actionable conflict", async () => {
+ mutation.mockRejectedValue(new Error("[Request ID: private] You have used all 3 withdrawals for this event. Backend detail"));
+ const response = await POST(new NextRequest("https://test.invalid/api/applicant/interests", {method:"POST",body:JSON.stringify({action:"withdraw",interestId:"interest"})}));
+ expect(response.status).toBe(409);
+ expect(await response.json()).toEqual({error:"You have used all 3 withdrawals for this event. This interest has not been withdrawn and no submission slot has been returned."});
+});
 test("rejects submissions without the dashboard event", async () => { expect((await POST(request())).status).toBe(400); expect(mutation).not.toHaveBeenCalled(); });
 test("forwards the exact displayed event for atomic backend verification", async () => { expect((await POST(request("displayed-event"))).status).toBe(200); expect(mutation.mock.calls[0][1]).toMatchObject({ expectedEventId: "displayed-event", sessionHash: "private-hash" }); });
 test("stale event or OFF returns actionable conflict", async () => { mutation.mockRejectedValue(new Error("Interest submissions are unavailable or the selected event changed.")); const response = await POST(request("stale-event")); expect(response.status).toBe(409); expect((await response.json()).error).toContain("availability has changed"); });

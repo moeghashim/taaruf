@@ -1,3 +1,4 @@
+import { consumeEventWithdrawal, eventWithdrawalCount, isCountedWithdrawalEvent, EVENT_WITHDRAWAL_LIMIT } from "./eventInterestWithdrawals";
 import { pendingReciprocal, assertCanonicalAction, sharedMutual } from "./reciprocalConnection";
 import { acceptedInboundFirstName } from "./femaleInterestWorkflow";
 import { isSecurityRetired } from "./registrationSecurity";
@@ -266,9 +267,13 @@ async function serializeInterest(
   const closed = ["closed", "declined", "withdrawn"].includes(interest.status) || ["closed", "declined"].includes(internalStatus);
   const receiptOnly = viewer._id === interest.fromRegistrationId && (!!interest.canonicalInterestId || await sharedMutual(ctx, interest));
   const canRespond = !receiptOnly && viewer.status === "approved" && !closed && !paused && !interest.femaleWorkflow && direction === "inbound" && interest.visibility !== "internal_only" && ["awaiting_inbound_response", "kept_open"].includes(internalStatus);
+  const withdrawalCount = interest.eventId && await isCountedWithdrawalEvent(ctx, interest.eventId) ? await eventWithdrawalCount(ctx, viewer._id, interest.eventId) : null;
   const canFinalApprove = !receiptOnly && viewer.status === "approved" && !closed && !interest.femaleWorkflow && !paused && await interestBioVisible(ctx, interest) && ownFinalApproval === "pending" && !["contact_shared", "declined", "closed"].includes(internalStatus);
   return {
     interestId: interest._id,
+    withdrawalLimit: EVENT_WITHDRAWAL_LIMIT,
+    withdrawalCount,
+    withdrawalsRemaining: withdrawalCount === null ? null : Math.max(0, EVENT_WITHDRAWAL_LIMIT - withdrawalCount),
     receiptOnly,
     approvalNote: receiptOnly ? null : await applicantApprovalNote(ctx, interest, viewer._id),
     ...(interest.femaleWorkflow ? { femaleWorkflow: true } : {}),
@@ -301,8 +306,12 @@ export const getInterestEligibility = query({
     const event = await findEligibleInterestSubmissionEvent(ctx, registration._id);
     const submissions = event ? await ctx.db.query("interests")
       .withIndex("by_submission_quota", q => q.eq("fromRegistrationId", registration._id).eq("eventId", event._id).eq("source", "platform_submission").eq("testReset", undefined).eq("slotReturnedAt", undefined)).take(3) : [];
+    const withdrawals = event ? await eventWithdrawalCount(ctx, registration._id, event._id) : null;
     return {
       eventLogisticsRestricted: !canReceiveEventMessages(registration),
+      eventWithdrawalLimit: EVENT_WITHDRAWAL_LIMIT,
+      eventWithdrawalCount: withdrawals,
+      eventWithdrawalsRemaining: withdrawals === null ? null : Math.max(0, EVENT_WITHDRAWAL_LIMIT - withdrawals),
       interestSubmissionEventId: event?._id ?? null,
       interestSubmissions: submissions.map(row => ({ interestId: row._id, status: ["closed", "declined", "withdrawn"].includes(row.status) ? "closed" : "submitted" })),
       canSubmitInterest: registration.archivedAt === undefined && Boolean(event) && ["pending", "approved"].includes(registration.status) && registration.profileCompletionStatus === "completed",
@@ -353,10 +362,14 @@ export const getDashboard = query({
     // Exact event index prefix avoids crowding by the legacy 100-row history window.
     const noticeRows = eligibleEvent ? await ctx.db.query("interests")
       .withIndex("by_fromRegistrationId_and_eventId_and_source", q => q.eq("fromRegistrationId", registration._id).eq("eventId", eligibleEvent._id)).collect() : [];
+    const withdrawals = eligibleEvent ? await eventWithdrawalCount(ctx, registration._id, eligibleEvent._id) : null;
     return {
       eventLogisticsRestricted: !canReceiveEventMessages(registration),
       requestedConnectionId: args.connectionId ?? null,
       outboundDeclineCount: await outboundDeclineCount(ctx, noticeRows, registration._id, eligibleEvent?._id ?? null),
+      eventWithdrawalLimit: EVENT_WITHDRAWAL_LIMIT,
+      eventWithdrawalCount: withdrawals,
+      eventWithdrawalsRemaining: withdrawals === null ? null : Math.max(0, EVENT_WITHDRAWAL_LIMIT - withdrawals),
       interestSubmissionEventId: eligibleEvent?._id ?? null,
       interestSubmissions: submissions.map(row => ({ interestId: row._id, status: ["closed", "declined", "withdrawn"].includes(row.status) ? "closed" : "submitted" })),
       applicant: {
@@ -615,7 +628,7 @@ export const withdrawOutbound = mutation({
     if (interest.fromRegistrationId !== registration._id) {
       throw new Error("Interest does not belong to this applicant");
     }
-    if (interest.status === "withdrawn" && interest.slotReturnedAt !== undefined) return interest._id;
+    if (interest.status === "withdrawn" && (interest.slotReturnedAt !== undefined || interest.applicantWithdrawnAt !== undefined)) return interest._id;
     await assertCanonicalAction(ctx, interest);
     await assertMatchingParticipants(ctx, interest.fromRegistrationId, interest.toRegistrationId);
     if (interest.matchId || (interest.femaleWorkflow && (interest.femaleWorkflow.state !== "private_documented" || interest.visibility !== "internal_only" || (interest.adminStatus ?? "pending") !== "pending"))) throw new Error("This interest can no longer be withdrawn");
@@ -629,8 +642,10 @@ export const withdrawOutbound = mutation({
       throw new Error("This interest can no longer be withdrawn");
     }
 
+    if (interest.eventId && await isCountedWithdrawalEvent(ctx, interest.eventId)) await consumeEventWithdrawal(ctx, registration._id, interest.eventId);
     const now = Date.now();
     await ctx.db.patch(interest._id, {
+      applicantWithdrawnAt: now,
       status: "withdrawn",
       ...(interest.source === "platform_submission" ? { slotReturnedAt: now } : {}),
       adminStatus: interest.adminStatus === "matched" ? interest.adminStatus : "declined",
