@@ -10,3 +10,7 @@
 - Existing visual design retained using assigned brief as the subagent design direction; no font changes.
 
 Run local dev on port 37165, then `node_modules/.bin/playwright test -c playwright.withdrawal7165.config.ts`.
+
+## Additional actual backend evidence
+
+The separately authorized local Convex runtime acceptance now passes; see [runtime evidence](withdrawal7165-runtime.md) and `withdrawal7165-runtime.json`. This is separate from the mocked browser checks above. Production remains on hold.

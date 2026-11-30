@@ -21,7 +21,7 @@ The indexed ledger read/write, withdrawal, flow closure, audit and slot return a
 
 Dashboard and eligibility refresh expose the selected-event count/remaining; each interest exposes the viewer’s allowance for that interest’s own event, avoiding mixing historic/current event balances. `canWithdraw` continues to express stage eligibility; the UI additionally disables a capped action and explains why. The server is authoritative even with stale clients. Missing fields on a rolling-deploy response must not invent a zero balance.
 
-Synthetic Convex tests exercise production mutation/query functions against an in-memory schema. Browser tests mock API responses for both roles at 320/390/1280; these are UI evidence, **not** a hosted isolated-backend acceptance test. A guarded Vercel preview must not accept real applicant actions or be marked isolated without a separately approved isolated backend. No backend deployment is authorized in this task.
+Synthetic Convex tests exercise production mutation/query functions against an in-memory schema. Browser tests mock API responses for both roles at 320/390/1280; these are UI evidence, **not** a hosted isolated-backend acceptance test. A guarded Vercel preview must not accept real applicant actions or be marked isolated without a separately approved isolated backend. The later Omar7172 approval, replying to7171, authorizes a separately isolated synthetic-only test backend. Production deployment, real records, real credentials, emails and paid resources remain prohibited.
 
 ## Local verification
 
@@ -29,7 +29,7 @@ Synthetic Convex tests exercise production mutation/query functions against an i
 - Browser: **24/24** mocked Chromium cases across both roles and 320/390/1280px; reports/screenshots in `evidence/withdrawal7165*`.
 - App TypeScript, scoped ESLint and whitespace checks passed.
 - Regression review caught and fixed the manual-admin sentinel exclusion, narrow refresh projection, and additive-table merge inventory coverage before publication.
-- No hosted backend was deployed; Convex-test concurrent calls exercise transaction outcomes, not a live multi-client OCC stress run.
+- Actual local Convex runtime verification now passes: `node ops/withdrawal7165-runtime.mjs`. See `evidence/withdrawal7165-runtime.json` and `evidence/withdrawal7165-runtime.md` for version, isolation proof, scenario outcomes and cleanup. Requests bypass the client mutation queue; assertions read persisted tables and verify them again after restarting the backend. This is a running local backend, not convex-test or a hosted preview.
 
 ## Release plan — NOT executed
 
@@ -39,4 +39,4 @@ Synthetic Convex tests exercise production mutation/query functions against an i
 4. Deploy/promote the exact matching frontend after confirming the backend version. Check non-mutating authenticated projections and approved synthetic isolated tests; do not use real applicants for a fourth-withdrawal test. Confirm fourth-withdrawal messaging and per-event counts. Record activation/version/receipts.
 5. If frontend needs rollback, keep the enforced backend and additive schema/ledger in place and roll back frontend only; disclose temporarily missing counter UI. Prefer a forward backend fix. Do not roll backend back to unlimited-withdrawal code: that would open an uncounted interval. If enforcement itself is broken, stop affected writes via an approved incident procedure before any backend rollback; retain table and markers, never erase or decrement ledger. Re-enabling must resume the existing counts, not grant a new zero allowance. A rollback requiring schema removal or live data edits needs separate authorization.
 
-No production/frontend promotion, backend deployment, email, live-record edit, migration or configuration write is part of this review package.
+No production/frontend promotion, live backend deployment, email, live-record edit, migration or production configuration write is part of this review package. The authorized disposable local test deployment is separate and is removed after verification.
