@@ -913,3 +913,6 @@ Append-only learning log for commits and deploys. Add new entries only at the en
 
 ## 2026-11-29 — hardship wording6932/6933
 - Applied exact corrected notice including final period, removed close-Stripe instruction, emphasized button reference and clickable email. Updated exact-copy/no-old-instruction tests; no backend or checkout behavior changes.
+
+## 2026-11-30
+- Added shared Information tab for both participant portals, event/matchmaker process guidance and synthetic responsive navigation tests (Omar7084); no backend policy changes.

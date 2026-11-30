@@ -3,10 +3,12 @@ export const portalViews = [
   { id: "interests", label: "Applicant Interests", href: "#applicant-interests" },
   { id: "profile", label: "My Profile", href: "#profile" },
   { id: "matchmaker", label: "Matchmaker Matching", href: "#matchmaker-matching" },
+  { id: "information", label: "Information", href: "#information" },
 ] as const;
 export type PortalView = (typeof portalViews)[number]["id"];
-export const portalHashes = ["#overview", "#events", "#applicant-interests", "#inbound-interests", "#outbound-interests", "#private-documented-interests", "#profile", "#matchmaker-matching"];
+export const portalHashes = ["#overview", "#events", "#applicant-interests", "#inbound-interests", "#outbound-interests", "#private-documented-interests", "#profile", "#matchmaker-matching", "#information"];
 export function portalView(hash: string, search = ""): PortalView {
+  if (hash === "#information") return "information";
   if (hash === "#profile") return "profile";
   if (hash === "#matchmaker-matching") return "matchmaker";
   if (["#applicant-interests", "#inbound-interests", "#outbound-interests", "#private-documented-interests"].includes(hash)) return "interests";
