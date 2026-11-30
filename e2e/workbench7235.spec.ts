@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import crypto from "node:crypto";
+import { writeFile } from "node:fs/promises";
 for (const width of [1440, 390]) test("independent ribbons, full counts and guarded actions " + width, async ({page, context}, info) => {
  await page.setViewportSize({width, height:1000});
  await context.addCookies([{name:"admin_token",value:crypto.createHash("sha256").update("synthetic-workbenchsynthetic-salt").digest("hex"),url:"http://127.0.0.1:3143"}]);
@@ -83,4 +84,94 @@ for (const width of [1440, 390]) test("independent ribbons, full counts and guar
  await expect(mr).toContainText("Status unavailable | Admin check: refresh review details");
  fail=true;await page.evaluate(()=>window.dispatchEvent(new Event("admin-data-refresh")));await expect(page.getByRole("alert").filter({hasText:"Workbench data unavailable"})).toBeVisible();
  fail=false;await page.getByRole("button",{name:"Retry",exact:true}).click();await expect(mr).toBeVisible();
+});
+
+// Oracle: the approved workbench contract distinguishes prior disclosure from
+// explicit pending gates, and admin closure from a participant's decision.
+// This browser regression rejects a paused legacy match offering admin Decline.
+test("legacy disclosure, guarded requests and incomplete synthetic records", async ({ page, context }, info) => {
+ await page.setViewportSize({ width: 1440, height: 1000 });
+ await context.addCookies([{ name: "admin_token", value: crypto.createHash("sha256").update("synthetic-workbenchsynthetic-salt").digest("hex"), url: "http://127.0.0.1:3143" }]);
+ const brother = { _id: "brother", _creationTime: 1, name: "Synthetic Brother", gender: "male", age: 30, publicApplicantNumber: 71, status: "approved" };
+ const sister = { ...brother, _id: "sister", name: "Synthetic Sister", gender: "female", publicApplicantNumber: 72 };
+ const interest = (id: string, extra: Record<string, unknown> = {}) => ({ _id: id, eventId: "event", fromRegistrationId: "sister", toRegistrationId: "brother", fromRegistration: sister, toRegistration: brother, status: "active", visibility: "internal_only", workbenchReview: { label: "Waiting on sister #72 — Initial bio decision" }, match: null, ...extra });
+ const match = (id: string, extra: Record<string, unknown> = {}) => ({ _id: id, maleRegistrationId: "brother", femaleRegistrationId: "sister", maleRegistration: brother, femaleRegistration: sister, status: "paused", interestType: "mutual_interest", interestId: id + "-interest", interest: interest(id + "-interest", { matchId: id }), ...extra });
+ const matches = [match("legacy"), match("pending", { contactGate: "pending_admin_approval" }), match("ready", { status: "reviewing", contactGate: "pending_admin_approval" }), match("terminal", { status: "closed", contactGate: "contacts_released" }), match("missing", { maleRegistration: null, femaleRegistration: null, interest: null }), match("orphan", { interestType: "admin_suggested", interest: null })];
+ const interests = [interest("sister-share"), interest("close"), ...matches.filter(m => m.interest).map(m => ({ ...m.interest!, legacyContactsReleased: m._id === "legacy" || m._id === "pending" }))];
+ const writes: { path: string; body: Record<string, unknown> }[] = [];
+ let releaseLoading!: () => void;
+ const loading = new Promise<void>(resolve => { releaseLoading = resolve; });
+ const cursors: unknown[] = [];
+ await page.route("**/*", async route => {
+  const url = new URL(route.request().url());
+  if (url.hostname !== "127.0.0.1") return route.abort();
+  if (!url.pathname.startsWith("/api/")) return route.continue();
+  const body = route.request().postDataJSON();
+  if (!body) return route.fulfill({ json: {} });
+  if (url.pathname !== "/api/admin/bridge" || body.kind === "mutation") {
+   writes.push({ path: url.pathname, body });
+   return route.fulfill({ json: { result: body.args?.id } });
+  }
+  let result: unknown = [];
+  if (body.name === "registrations.getAll") result = [brother, sister];
+  if (body.name === "interests.getAll") result = interests;
+  if (body.name === "events.profileFilterCatalog") result = { page: [{ _id: "event", title: "Synthetic event", startsAt: 1 }], isDone: true, continueCursor: "" };
+  if (body.name === "matches.workbenchPage") {
+   await loading;
+   const cursor = body.args.paginationOpts.cursor;
+   cursors.push(cursor);
+   result = cursor === null ? { page: matches.slice(0, 2), isDone: false, continueCursor: "second" } : { page: matches.slice(2), isDone: true, continueCursor: "" };
+  }
+  return route.fulfill({ json: { result } });
+ });
+ await page.goto("/admin/workbench");
+ await expect(page.getByText("Loading...", { exact: true })).toBeVisible();
+ releaseLoading();
+ const ir = page.getByRole("region", { name: "Interests", exact: true });
+ const mr = page.getByRole("region", { name: "Matches", exact: true });
+ const pick = mr.getByLabel("Select match", { exact: true });
+ await expect(page.getByRole("region", { name: "Event filter" })).toContainText("6 interests · 6 matches");
+ expect(cursors).toContain("second");
+ expect((await ir.boundingBox())!.y).toBeLessThan((await mr.boundingBox())!.y);
+ await pick.selectOption("legacy");
+ await expect(mr.getByRole("button", { name: "Close match", exact: true })).toBeVisible();
+ await expect(mr.getByRole("button", { name: "Decline match", exact: true })).toHaveCount(0);
+ await expect(mr.getByRole("button", { name: "Resume", exact: true })).toBeVisible();
+ await page.evaluate(() => window.scrollTo(0, 0));
+ await page.screenshot({ path: info.outputPath("legacy-paused.png"), fullPage: true });
+ await pick.selectOption("pending");
+ await expect(mr.getByRole("button", { name: "Close match", exact: true })).toHaveCount(0);
+ await expect(mr.getByRole("button", { name: "Resume", exact: true })).toBeVisible();
+ page.once("dialog", d => d.accept());
+ await mr.getByRole("button", { name: "Decline match", exact: true }).click();
+ await expect.poll(() => writes.length).toBe(1);
+ expect(writes[0].body).toMatchObject({ kind: "mutation", name: "matches.updateStatus", args: { id: "pending", status: "declined", closedReason: "admin_declined" } });
+ await ir.getByLabel("Select interest", { exact: true }).selectOption("close");
+ page.once("dialog", d => d.dismiss());
+ await ir.getByRole("button", { name: "Close interest", exact: true }).click();
+ expect(writes).toHaveLength(1);
+ page.once("dialog", d => d.accept());
+ await ir.getByRole("button", { name: "Close interest", exact: true }).click();
+ await expect.poll(() => writes.length).toBe(2);
+ expect(writes[1].body).toMatchObject({ kind: "mutation", name: "interests.updateStatus", args: { id: "close", status: "closed" } });
+ await expect(page.getByRole("status").filter({ hasText: "Interest closed by admin." })).toBeVisible();
+ await ir.getByLabel("Select interest", { exact: true }).selectOption("sister-share");
+ await ir.getByRole("button", { name: "Share requester profile", exact: true }).click();
+ await expect.poll(() => writes.length).toBe(3);
+ expect(writes[2]).toEqual({ path: "/api/admin/female-review", body: { action: "create", interestId: "sister-share" } });
+ await expect(ir.getByRole("status").filter({ hasText: "Requester profile shared" })).toBeVisible();
+ await pick.selectOption("ready");
+ await expect(mr.getByRole("button", { name: "Share contacts", exact: true })).toBeVisible();
+ page.once("dialog", d => d.dismiss());
+ await mr.getByRole("button", { name: "Share contacts", exact: true }).click();
+ expect(writes).toHaveLength(3);
+ await pick.selectOption("terminal");
+ for (const name of ["Decline match", "Close match", "Pause match", "Share contacts"]) await expect(mr.getByRole("button", { name, exact: true })).toHaveCount(0);
+ await pick.selectOption("missing");
+ await expect(mr).toContainText("Requester — → Target —");
+ await expect(mr).toContainText("Status unavailable | Admin check: refresh review details");
+ await page.getByLabel("Filter workbench by event").selectOption("matchmaker");
+ await expect(page.getByRole("region", { name: "Event filter" })).toContainText("0 interests · 0 matches");
+ await writeFile(info.outputPath("synthetic-action-requests.json"), JSON.stringify(writes, null, 2));
+ await info.attach("synthetic-action-requests", { body: JSON.stringify(writes, null, 2), contentType: "application/json" });
 });
