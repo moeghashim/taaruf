@@ -1,0 +1,62 @@
+[
+  {
+    "name": "Information navigation and copy 320 male",
+    "status": "passed",
+    "durationMs": 3903,
+    "attachments": []
+  },
+  {
+    "name": "Information navigation and copy 320 female",
+    "status": "passed",
+    "durationMs": 1609,
+    "attachments": []
+  },
+  {
+    "name": "Information navigation and copy 390 male",
+    "status": "passed",
+    "durationMs": 1797,
+    "attachments": []
+  },
+  {
+    "name": "Information navigation and copy 390 female",
+    "status": "passed",
+    "durationMs": 1993,
+    "attachments": []
+  },
+  {
+    "name": "Information navigation and copy 1280 male",
+    "status": "passed",
+    "durationMs": 1899,
+    "attachments": []
+  },
+  {
+    "name": "Information navigation and copy 1280 female",
+    "status": "passed",
+    "durationMs": 1721,
+    "attachments": []
+  },
+  {
+    "name": "Eligible male submits without reading Information using synthetic APIs",
+    "status": "passed",
+    "durationMs": 1036,
+    "attachments": [
+      {
+        "name": "synthetic-submission.json",
+        "contentType": "application/json",
+        "body": "ewogICJnZW5kZXIiOiAibWFsZSIsCiAgIndyaXRlcyI6IFsKICAgIHsKICAgICAgInBhdGgiOiAiL2FwaS9hcHBsaWNhbnQvaW50ZXJlc3RzIiwKICAgICAgImJvZHkiOiB7CiAgICAgICAgImFjdGlvbiI6ICJsb29rdXBfbmFtZSIsCiAgICAgICAgImFwcGxpY2FudE51bWJlciI6IDEyMywKICAgICAgICAiZXhwZWN0ZWRFdmVudElkIjogInN5bnRoZXRpYy1ldmVudCIKICAgICAgfQogICAgfSwKICAgIHsKICAgICAgInBhdGgiOiAiL2FwaS9hcHBsaWNhbnQvaW50ZXJlc3RzIiwKICAgICAgImJvZHkiOiB7CiAgICAgICAgImFjdGlvbiI6ICJzdWJtaXRfbnVtYmVyIiwKICAgICAgICAiZXhwZWN0ZWRFdmVudElkIjogInN5bnRoZXRpYy1ldmVudCIsCiAgICAgICAgImFwcGxpY2FudE51bWJlciI6IDEyMwogICAgICB9CiAgICB9CiAgXSwKICAibWV0cmljcyI6IHsKICAgICJmb250IjogIlwiSW50ZXIgVGlnaHRcIiwgXCJJbnRlciBUaWdodCBGYWxsYmFja1wiLCBzYW5zLXNlcmlmIiwKICAgICJzaXplIjogIjE0cHgiLAogICAgIm1hcmdpbiI6ICIyMHB4IiwKICAgICJvdGhlckZvbnQiOiAiXCJJbnRlciBUaWdodFwiLCBcIkludGVyIFRpZ2h0IEZhbGxiYWNrXCIsIHNhbnMtc2VyaWYiLAogICAgIm90aGVyU2l6ZSI6ICIxNHB4IiwKICAgICJvdGhlck1hcmdpbiI6ICIyMHB4IgogIH0KfQ=="
+      }
+    ]
+  },
+  {
+    "name": "Eligible female submits without reading Information using synthetic APIs",
+    "status": "passed",
+    "durationMs": 1066,
+    "attachments": [
+      {
+        "name": "synthetic-submission.json",
+        "contentType": "application/json",
+        "body": "ewogICJnZW5kZXIiOiAiZmVtYWxlIiwKICAid3JpdGVzIjogWwogICAgewogICAgICAicGF0aCI6ICIvYXBpL2FwcGxpY2FudC9pbnRlcmVzdHMiLAogICAgICAiYm9keSI6IHsKICAgICAgICAiYWN0aW9uIjogImxvb2t1cF9uYW1lIiwKICAgICAgICAiYXBwbGljYW50TnVtYmVyIjogMTIzLAogICAgICAgICJleHBlY3RlZEV2ZW50SWQiOiAic3ludGhldGljLWV2ZW50IgogICAgICB9CiAgICB9LAogICAgewogICAgICAicGF0aCI6ICIvYXBpL2FwcGxpY2FudC9pbnRlcmVzdHMiLAogICAgICAiYm9keSI6IHsKICAgICAgICAiYWN0aW9uIjogInN1Ym1pdF9udW1iZXIiLAogICAgICAgICJleHBlY3RlZEV2ZW50SWQiOiAic3ludGhldGljLWV2ZW50IiwKICAgICAgICAiYXBwbGljYW50TnVtYmVyIjogMTIzCiAgICAgIH0KICAgIH0KICBdLAogICJtZXRyaWNzIjogewogICAgImZvbnQiOiAiXCJJbnRlciBUaWdodFwiLCBcIkludGVyIFRpZ2h0IEZhbGxiYWNrXCIsIHNhbnMtc2VyaWYiLAogICAgInNpemUiOiAiMTRweCIsCiAgICAibWFyZ2luIjogIjIwcHgiLAogICAgIm90aGVyRm9udCI6ICJcIkludGVyIFRpZ2h0XCIsIFwiSW50ZXIgVGlnaHQgRmFsbGJhY2tcIiwgc2Fucy1zZXJpZiIsCiAgICAib3RoZXJTaXplIjogIjE0cHgiLAogICAgIm90aGVyTWFyZ2luIjogIjIwcHgiCiAgfQp9"
+      }
+    ]
+  }
+]

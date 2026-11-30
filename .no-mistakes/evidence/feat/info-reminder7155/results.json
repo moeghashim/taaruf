@@ -1,0 +1,372 @@
+{
+  "config": {
+    "configFile": "{run-worktree}/privateops/info-reminder7155/playwright.config.mjs",
+    "rootDir": "{run-worktree}",
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "~/.no-mistakes/evidence/01M8PN8258DSRB9TKTY8CSKAGZ/browser",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "{run-worktree}",
+        "testIgnore": [],
+        "testMatch": [
+          "e2e/portal-information7084.spec.ts",
+          "privateops/info-reminder7155/nonblocking.spec.ts"
+        ],
+        "timeout": 60000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "~/.no-mistakes/evidence/01M8PN8258DSRB9TKTY8CSKAGZ/results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.60.0",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "e2e/portal-information7084.spec.ts",
+      "file": "e2e/portal-information7084.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "Information navigation and copy 320 male",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3903,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T16:42:31.443Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "0c96886367b87285c78e-09a93e19cd9f77314cad",
+          "file": "e2e/portal-information7084.spec.ts",
+          "line": 4,
+          "column": 84
+        },
+        {
+          "title": "Information navigation and copy 320 female",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1609,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T16:42:35.408Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "0c96886367b87285c78e-e5608e66db7c106fed11",
+          "file": "e2e/portal-information7084.spec.ts",
+          "line": 4,
+          "column": 84
+        },
+        {
+          "title": "Information navigation and copy 390 male",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1797,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T16:42:37.021Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "0c96886367b87285c78e-b2306a87ed000fe38617",
+          "file": "e2e/portal-information7084.spec.ts",
+          "line": 4,
+          "column": 84
+        },
+        {
+          "title": "Information navigation and copy 390 female",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1993,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T16:42:38.822Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "0c96886367b87285c78e-4d6c755c229e43f60d71",
+          "file": "e2e/portal-information7084.spec.ts",
+          "line": 4,
+          "column": 84
+        },
+        {
+          "title": "Information navigation and copy 1280 male",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1899,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T16:42:40.821Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "0c96886367b87285c78e-6beb7f3c825798f166cb",
+          "file": "e2e/portal-information7084.spec.ts",
+          "line": 4,
+          "column": 84
+        },
+        {
+          "title": "Information navigation and copy 1280 female",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1721,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T16:42:42.725Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "0c96886367b87285c78e-85f3762cba5e11bbaa44",
+          "file": "e2e/portal-information7084.spec.ts",
+          "line": 4,
+          "column": 84
+        }
+      ]
+    },
+    {
+      "title": "privateops/info-reminder7155/nonblocking.spec.ts",
+      "file": "privateops/info-reminder7155/nonblocking.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "Eligible male submits without reading Information using synthetic APIs",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1036,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T16:42:44.453Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "synthetic-submission.json",
+                      "contentType": "application/json",
+                      "body": "ewogICJnZW5kZXIiOiAibWFsZSIsCiAgIndyaXRlcyI6IFsKICAgIHsKICAgICAgInBhdGgiOiAiL2FwaS9hcHBsaWNhbnQvaW50ZXJlc3RzIiwKICAgICAgImJvZHkiOiB7CiAgICAgICAgImFjdGlvbiI6ICJsb29rdXBfbmFtZSIsCiAgICAgICAgImFwcGxpY2FudE51bWJlciI6IDEyMywKICAgICAgICAiZXhwZWN0ZWRFdmVudElkIjogInN5bnRoZXRpYy1ldmVudCIKICAgICAgfQogICAgfSwKICAgIHsKICAgICAgInBhdGgiOiAiL2FwaS9hcHBsaWNhbnQvaW50ZXJlc3RzIiwKICAgICAgImJvZHkiOiB7CiAgICAgICAgImFjdGlvbiI6ICJzdWJtaXRfbnVtYmVyIiwKICAgICAgICAiZXhwZWN0ZWRFdmVudElkIjogInN5bnRoZXRpYy1ldmVudCIsCiAgICAgICAgImFwcGxpY2FudE51bWJlciI6IDEyMwogICAgICB9CiAgICB9CiAgXSwKICAibWV0cmljcyI6IHsKICAgICJmb250IjogIlwiSW50ZXIgVGlnaHRcIiwgXCJJbnRlciBUaWdodCBGYWxsYmFja1wiLCBzYW5zLXNlcmlmIiwKICAgICJzaXplIjogIjE0cHgiLAogICAgIm1hcmdpbiI6ICIyMHB4IiwKICAgICJvdGhlckZvbnQiOiAiXCJJbnRlciBUaWdodFwiLCBcIkludGVyIFRpZ2h0IEZhbGxiYWNrXCIsIHNhbnMtc2VyaWYiLAogICAgIm90aGVyU2l6ZSI6ICIxNHB4IiwKICAgICJvdGhlck1hcmdpbiI6ICIyMHB4IgogIH0KfQ=="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "7a46b377468e9adf9402-eec4fe0d2583bab113cb",
+          "file": "privateops/info-reminder7155/nonblocking.spec.ts",
+          "line": 4,
+          "column": 44
+        },
+        {
+          "title": "Eligible female submits without reading Information using synthetic APIs",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1066,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T16:42:45.493Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "synthetic-submission.json",
+                      "contentType": "application/json",
+                      "body": "ewogICJnZW5kZXIiOiAiZmVtYWxlIiwKICAid3JpdGVzIjogWwogICAgewogICAgICAicGF0aCI6ICIvYXBpL2FwcGxpY2FudC9pbnRlcmVzdHMiLAogICAgICAiYm9keSI6IHsKICAgICAgICAiYWN0aW9uIjogImxvb2t1cF9uYW1lIiwKICAgICAgICAiYXBwbGljYW50TnVtYmVyIjogMTIzLAogICAgICAgICJleHBlY3RlZEV2ZW50SWQiOiAic3ludGhldGljLWV2ZW50IgogICAgICB9CiAgICB9LAogICAgewogICAgICAicGF0aCI6ICIvYXBpL2FwcGxpY2FudC9pbnRlcmVzdHMiLAogICAgICAiYm9keSI6IHsKICAgICAgICAiYWN0aW9uIjogInN1Ym1pdF9udW1iZXIiLAogICAgICAgICJleHBlY3RlZEV2ZW50SWQiOiAic3ludGhldGljLWV2ZW50IiwKICAgICAgICAiYXBwbGljYW50TnVtYmVyIjogMTIzCiAgICAgIH0KICAgIH0KICBdLAogICJtZXRyaWNzIjogewogICAgImZvbnQiOiAiXCJJbnRlciBUaWdodFwiLCBcIkludGVyIFRpZ2h0IEZhbGxiYWNrXCIsIHNhbnMtc2VyaWYiLAogICAgInNpemUiOiAiMTRweCIsCiAgICAibWFyZ2luIjogIjIwcHgiLAogICAgIm90aGVyRm9udCI6ICJcIkludGVyIFRpZ2h0XCIsIFwiSW50ZXIgVGlnaHQgRmFsbGJhY2tcIiwgc2Fucy1zZXJpZiIsCiAgICAib3RoZXJTaXplIjogIjE0cHgiLAogICAgIm90aGVyTWFyZ2luIjogIjIwcHgiCiAgfQp9"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "7a46b377468e9adf9402-af525e1b4b9cc07fe06d",
+          "file": "privateops/info-reminder7155/nonblocking.spec.ts",
+          "line": 4,
+          "column": 44
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-11-30T16:42:31.207Z",
+    "duration": 15382.661,
+    "expected": 8,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

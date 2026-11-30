@@ -1,0 +1,5 @@
+Local Next.js portal at http://127.0.0.1:3715; Chromium; synthetic applicant APIs only.
+Six navigation/copy/font/responsive cases and two unread-guide submissions passed.
+Initial Turbopack startup produced a next/font font-query loader error and was stopped; rerun used npx next dev (webpack), exit 0 after shutdown.
+Webpack reported JetBrains Mono fallback; body Inter Tight and Cormorant headings rendered and assertions passed.
+No backend deployment, real applicant data, email, push, or pipeline-control commands used.
