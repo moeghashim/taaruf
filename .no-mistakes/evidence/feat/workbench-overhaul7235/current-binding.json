@@ -1,0 +1,10 @@
+{
+  "source": "8748a56da278beed492fa58bbe3383ff8fb2aa3a",
+  "deployment": "woozy-viper-313",
+  "url": "https://woozy-viper-313.convex.cloud",
+  "moduleHashesMatched": 114,
+  "sourceHashesMatched": 448,
+  "mailDisabled": true,
+  "noProviderSecrets": true,
+  "provisioned": false
+}

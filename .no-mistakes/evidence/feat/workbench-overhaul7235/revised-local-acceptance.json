@@ -1,0 +1,36 @@
+{
+  "source": "8748a56da278beed492fa58bbe3383ff8fb2aa3a",
+  "deployment": "woozy-viper-313",
+  "backend": "https://woozy-viper-313.convex.cloud",
+  "frontend": "http://127.0.0.1:3143",
+  "acceptance": "Automated authenticated local frontend against isolated hosted synthetic backend; personal hosted preview review superseded by Omar7254",
+  "hostedFrontendPassed": false,
+  "priorActionEvidenceReused": [
+    "runtime-results.json",
+    "runtime-state.json",
+    "runtime-final-smoke.json",
+    "dataset-results.json"
+  ],
+  "checks": [
+    "Unauthenticated and incorrect-password requests rejected; real sign-in succeeds",
+    "Real bridge loads all 1032 persisted synthetic interests and 22 matches",
+    "Previous interest and legacy match closures remain persisted after fresh sign-in",
+    "Desktop1440 and mobile390 render canonical stage without overflow; screenshots at scroll top",
+    "Fresh reload retains complete hosted dataset"
+  ],
+  "verdict": "pass",
+  "cleanup": "Browser and owned Next server stopped",
+  "sourceHashesMatched": true,
+  "currentDeployedModuleHashesMatched": 114,
+  "noProductionChanges": true,
+  "noNewInfrastructureOrSpend": true,
+  "noBackendWritesInRecheck": true,
+  "hostedFrontendLimitation": "No hosted frontend deployed or passed. Revised technical acceptance uses authenticated localhost against the already authorized isolated synthetic hosted backend; personal reviewer access is no longer required.",
+  "setupCorrections": [
+    "Used explicit selectedDeploymentName authorization after project prod selection resolved another deployment; no connection to that deployment was made.",
+    "Removed unsupported --webpack option for Next 15; default dev mode uses webpack.",
+    "Selected original complete synthetic consent record for final-approval assertion; incomplete runtime record correctly reports public applicant number missing."
+  ],
+  "reusedEvidenceReason": "Exact source file hashes and all 114 currently deployed backend module hashes match prior passing runtime evidence; prior action and guard scenarios remain valid.",
+  "verificationExitCode": 0
+}

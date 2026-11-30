@@ -1,0 +1,52 @@
+ ⚠ Warning: Next.js inferred your workspace root, but it may not be correct.
+ We detected multiple lockfiles and selected the directory of ~/package-lock.json as the root directory.
+ To silence this warning, set `outputFileTracingRoot` in your Next.js config, or consider removing one of the lockfiles if it's not needed.
+   See https://nextjs.org/docs/app/api-reference/config/next-config-js/output#caveats for more information.
+ Detected additional lockfiles: 
+   * {run-worktree}/package-lock.json
+
+   ▲ Next.js 15.5.14
+   - Local:        http://127.0.0.1:3143
+   - Network:      http://127.0.0.1:3143
+
+ ✓ Starting...
+ ✓ Ready in 842ms
+ ✓ Compiled /admin/workbench in 418ms (1001 modules)
+ GET /admin/workbench 200 in 578ms
+ GET /admin/workbench 200 in 25ms
+ ✓ Compiled /icon.svg in 156ms (715 modules)
+ GET /icon.svg?e9db3031a9b6505e 200 in 241ms
+(node:35605) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ ✓ Compiled /api/admin/bridge in 339ms (1104 modules)
+ POST /api/admin/bridge 401 in 369ms
+ GET /admin/workbench 200 in 59ms
+ ✓ Compiled /api/admin/auth in 98ms (1092 modules)
+ GET /icon.svg?e9db3031a9b6505e 200 in 91ms
+ POST /api/admin/auth 401 in 114ms
+ POST /api/admin/auth 200 in 4ms
+ GET /admin/workbench 200 in 65ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 4ms
+ ✓ Compiled /api/admin/pending-information in 130ms (1096 modules)
+ GET /api/admin/non-responsive 200 in 283ms
+ POST /api/admin/bridge 200 in 295ms
+ GET /api/admin/pending-information 200 in 300ms
+ POST /api/admin/bridge 200 in 309ms
+ POST /api/admin/bridge 200 in 314ms
+ POST /api/admin/bridge 200 in 68ms
+ POST /api/admin/bridge 200 in 77ms
+ POST /api/admin/bridge 200 in 1322ms
+ POST /api/admin/bridge 200 in 67ms
+ POST /api/admin/bridge 200 in 69ms
+ POST /api/admin/bridge 200 in 74ms
+ GET /admin/workbench 200 in 34ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 4ms
+ POST /api/admin/bridge 200 in 66ms
+ POST /api/admin/bridge 200 in 72ms
+ POST /api/admin/bridge 200 in 83ms
+ GET /api/admin/non-responsive 200 in 86ms
+ GET /api/admin/pending-information 200 in 105ms
+ POST /api/admin/bridge 200 in 63ms
+ POST /api/admin/bridge 200 in 86ms
+ POST /api/admin/bridge 200 in 886ms
+[?25h

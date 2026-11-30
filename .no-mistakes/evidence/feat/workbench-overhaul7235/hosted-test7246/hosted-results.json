@@ -1,0 +1,57 @@
+{
+  "sourceSha": "f5fcffc8623492603c14302a6888ed2c773b1f07",
+  "deployment": "woozy-viper-313",
+  "url": "https://woozy-viper-313.convex.cloud",
+  "checks": [
+    {
+      "name": "admin credential rejection is atomic",
+      "result": "pass"
+    },
+    {
+      "name": "admin interest closure persists flow and audit without quota or financial changes",
+      "result": "pass"
+    },
+    {
+      "name": "linked interest closure rejected without partial changes",
+      "result": "pass"
+    },
+    {
+      "name": "pending consent blocks release atomically",
+      "result": "pass"
+    },
+    {
+      "name": "single active match blocks second release atomically",
+      "result": "pass"
+    },
+    {
+      "name": "terminal match cannot pause or release",
+      "result": "pass"
+    },
+    {
+      "name": "legacy pause and resume preserve disclosure, final closure synchronizes flow",
+      "result": "pass"
+    },
+    {
+      "name": "pre-release decline records admin reason without participant decline",
+      "result": "pass"
+    },
+    {
+      "name": "initial sister sharing does not grant final consent or create match",
+      "result": "pass"
+    },
+    {
+      "name": "explicit pending gate releases only synthetic approved pair",
+      "result": "pass"
+    },
+    {
+      "name": "no withdrawals slots refunds payment or outbound delivery changed",
+      "result": "pass"
+    },
+    {
+      "name": "fresh independent client reads persisted closure and admin audit",
+      "result": "pass"
+    }
+  ],
+  "startedAt": "2026-11-30T23:22:10.578Z",
+  "completedAt": "2026-11-30T23:22:14.256Z"
+}

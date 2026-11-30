@@ -1,0 +1,47 @@
+{
+  "verdict": "inconclusive",
+  "backendVerdict": "pass",
+  "testedHeadSha": "f5fcffc8623492603c14302a6888ed2c773b1f07",
+  "backend": {
+    "teamId": 558732,
+    "projectId": 3537737,
+    "deploymentName": "woozy-viper-313",
+    "url": "https://woozy-viper-313.convex.cloud",
+    "type": "dev",
+    "isolation": "New project in existing synthetic-only team; account metadata read successfully, null paid subscription, default usage state. Empty tables verified before synthetic seeding. Existing live deployments never accessed or modified.",
+    "testedChecks": 12,
+    "seedFixtureRemoved": true,
+    "moduleHashesCaptured": true,
+    "sourceFilesMatched": true,
+    "credentialsInEvidence": false
+  },
+  "finding": {
+    "id": "hosted-preview-cost-blocked",
+    "severity": "warning",
+    "action": "ask-user",
+    "description": "Hosted backend persistence and guards now pass. Full hosted frontend acceptance remains untested. Vercel automatically assigned a new test project to existing Pro team team_19uDiFitURIwGkCKj5eE5kdX although personal user metadata reports Hobby; new project removed (HTTP 204) without any frontend deploy. Pro can incur on-demand usage after included allocations, and a no-cost frontend path or unused included allowance was not established. Explicit cost authorization or an accessible isolated free frontend target is required before deployment. No billing settings or subscriptions changed."
+  },
+  "limits": [
+    "No hosted frontend preview URL, authenticated hosted browser flow, desktop/mobile recapture, or hosted filter/refresh/error screenshots produced in this correction. Prior fixture-based browser evidence is not substituted for these.",
+    "Direct public Convex mutation/query tests used actual hosted persistence, plus internal test-only seeding and snapshots; no Next server bridge or browser interception in these hosted checks.",
+    "The fixture initially used invalid flowStatus awaiting_admin_contact_share; schema rejected the seed atomically. Changed the test-only fixture to valid awaiting_final_approvals, verified database still empty, then seeded and all 12 assertions passed. No product root-cause defect reproduced.",
+    "Final smoke queried both real workbench pages after fixture removal and verified persisted closure/release. All 114 remaining deployed module hashes equal tested hashes.",
+    "No linters, static analysis, full suite, pipeline control, push, PR, CI, production deployment, real applicant access, payment credentials, mail credentials, or real email operations. No browser/server children started."
+  ],
+  "commands": [
+    {
+      "command": "convex dev --once --typecheck disable --codegen disable --tail-logs disable --env-file .env.local (isolated source copy only)",
+      "exitCode": 0
+    },
+    {
+      "command": "node privateops/workbench7235/verify-hosted.mjs",
+      "exitCode": 0,
+      "passed": 12
+    },
+    {
+      "command": "Final public workbench queries and remote module hash verification",
+      "exitCode": 0
+    }
+  ],
+  "cleanup": "Temporary fixture removed from hosted deployment; unused frontend project removed; temporary working-tree runtime/config/data removed after archiving secret-free evidence. Synthetic backend retained for authorized preview follow-up."
+}

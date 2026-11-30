@@ -1,0 +1,122 @@
+{
+  "source": "8748a56da278beed492fa58bbe3383ff8fb2aa3a",
+  "convex": {
+    "teamId": 558732,
+    "team": "taaruf-synthetic-verification-6087",
+    "projectId": 3537737,
+    "project": "workbench-7235-synthetic-acceptance",
+    "deployment": "woozy-viper-313",
+    "url": "https://woozy-viper-313.convex.cloud",
+    "initialProfiles": 18,
+    "initialProfilesAllSynthetic": true,
+    "initialProfilesAllExampleInvalid": true,
+    "productionAccessed": false
+  },
+  "frontend": {
+    "surface": "localhost Next webpack dev server with real admin sign-in and real hosted Convex API",
+    "hostedPreview": false,
+    "vercelTeam": "team_19uDiFitURIwGkCKj5eE5kdX",
+    "plan": "pro",
+    "billingStatus": "active",
+    "costAuthorization": false,
+    "reason": "No free frontend target or guaranteed unused included allowance established; no paid commitment permitted. Prior test project was removed without deployment."
+  },
+  "disabledSettings": [
+    [
+      "APPROVAL_WELCOME_NOTICE_APPROVED",
+      "false"
+    ],
+    [
+      "CONTACT_RELEASE_EMAIL_ENABLED",
+      "false"
+    ],
+    [
+      "FEMALE_WORKFLOW_EMAIL_MODE",
+      "disabled"
+    ],
+    [
+      "FEMALE_WORKFLOW_PRODUCTION_APPROVED",
+      "false"
+    ],
+    [
+      "MATCHMAKER_EMAIL_ENABLED",
+      "false"
+    ],
+    [
+      "PROFILE_REJECTION_NOTICE_APPROVED",
+      "false"
+    ],
+    [
+      "SUGGESTION_OPTIN_ENABLED",
+      "false"
+    ]
+  ],
+  "retainedSyntheticIds": {
+    "blocked": {
+      "female": "p57874z6mjpgv5w1wz1ewfc5hh8k7pj7",
+      "flow": "md7e22k5q892868vcz8vm0shdx8k6zpk",
+      "interest": "ms7dz04vecrwew3jpzydjm24e98k6mak",
+      "male": "p57axzbfr0j76zp0vnp9bq8y7x8k6jh7",
+      "match": "mx77gfx4s5ypzssxzr738szhcn8k7akb"
+    },
+    "close": {
+      "female": "p576eg1km5fe8tgjess87txz8n8k65pr",
+      "flow": "md722ydtfynfwe8zyx563j4drx8k61q7",
+      "interest": "ms79ym0k8ady25rf6pzgzj9jqd8k65sg",
+      "male": "p5773jkj2hcmtz61jwjnwzars98k7r6n"
+    },
+    "consent": {
+      "female": "p5781qrgsbk0zvaggpsp94rvrs8k7zh9",
+      "flow": "md7batjh2m2zvqaba95aha84198k67yz",
+      "interest": "ms769sj7snkxc6cdx3tamgs0r58k6rx3",
+      "male": "p5761ksn2babyvkzbkcea6esq98k6fm3",
+      "match": "mx732vw62rsfgajgj8zpm842jd8k7jay"
+    },
+    "decline": {
+      "female": "p57feby7svp5xs2bss9mp6ns6s8k6b12",
+      "flow": "md758hv2v1xpnmr0rd033fsqgh8k7c77",
+      "interest": "ms73y7n7dagkha1j0wk07yq9nn8k6p8c",
+      "male": "p577zs7b8m43b6bwt5k1kyqcjs8k6d2n",
+      "match": "mx70qqk5ee3f6kfs6g4v6x5n8s8k6p27"
+    },
+    "female": {
+      "female": "p5745cfeg9fzj5yzahrs61dq4h8k6v00",
+      "flow": "md7a9323v8fha3bb3awgmxte8s8k6np1",
+      "interest": "ms76ptxv117qbpm5mmk77071fh8k6kwe",
+      "male": "p5770vrf9kyjtff4t63076nq5x8k7rm4"
+    },
+    "legacy": {
+      "female": "p57at627adfbchnnfz7e2b9dkd8k652z",
+      "flow": "md7bfjaw4csm23qt4wrr1jewv98k6hvy",
+      "interest": "ms76zafh0gr4f2ptpb73wxhddh8k6b9f",
+      "male": "p57d3wpbp0yan3b723esgrbhp98k796p",
+      "match": "mx7c696aahkq1382db6ejfwgv18k7aqj"
+    },
+    "pending": {
+      "female": "p5742hbp7ahnw1tg09nhg48v8s8k626t",
+      "flow": "md7827rr29rvaxgx96dhmm0jeh8k7k4x",
+      "interest": "ms7cwmfkbjhc111g7rarkvazax8k6yyf",
+      "male": "p573degqzjwwk4ywpszz2r2dt18k66q5",
+      "match": "mx764r39abh3eekd0797fez60d8k792f"
+    },
+    "stage": {
+      "female": "p5700xy5wdge1d80yg8j6csfdh8k73en",
+      "flow": "md7fa1tbsaxwsvjrt6zy4nte4x8k74f7",
+      "interest": "ms7bxxsa3g8nyhdm1rcqszd83n8k6gcp",
+      "male": "p571gbe612vg94nb4zhr3x2k7d8k76vz",
+      "match": "mx7dtejjtxxp6gk3e9v4sv2mq58k6t8v"
+    },
+    "terminal": {
+      "female": "p57avhavwrx5j14jjz4dxrm9258k663j",
+      "flow": "md7dkc49sb38ge5hf223q9rerx8k6esg",
+      "interest": "ms73e9s9vha7x3hsbymks98m7d8k7b7j",
+      "male": "p57bnwayw50krt3k8q7zxyxazs8k6ype"
+    }
+  },
+  "bulk": {
+    "event": "m170s6gkgm3fshrv032kagdn718k7f0b",
+    "first": "ms77ykrt5s2m1ekgp46y9sxv918k7jdm",
+    "inserted": 1005,
+    "last": "ms7b0741asj1n601ze37hky3rh8k709v"
+  }
+}

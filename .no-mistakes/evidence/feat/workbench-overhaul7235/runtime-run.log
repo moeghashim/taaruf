@@ -1,0 +1,12 @@
+PASS Unauthenticated admin bridge denies mutation
+PASS Admin signs in through real auth endpoint and loads hosted synthetic records
+PASS Close interest confirms, persists linked flow and one admin audit; retry cannot rewrite
+PASS Linked and terminal interests reject admin relabeling atomically
+PASS Missing final consent and single-active guard reject synthetic contact release
+PASS Wrong backend credential rejects public mutation
+PASS Sister requester share uses real endpoint, keeps both final approvals pending
+PASS Legacy flow-only disclosure survives pause, refresh, Resume and admin Close
+PASS Pre-release decline persists admin reason and retains participant approvals
+PASS Explicit pending gate exposes Share contacts, only approved synthetic pair releases
+PASS Real hosted data renders independent filters, canonical stage and mobile layout after refresh
+PASS Synthetic actions leave quotas, slot returns and payment state unchanged; no provider delivery

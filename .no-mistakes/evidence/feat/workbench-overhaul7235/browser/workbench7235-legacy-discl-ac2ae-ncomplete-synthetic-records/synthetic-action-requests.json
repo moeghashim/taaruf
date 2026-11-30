@@ -1,0 +1,32 @@
+[
+  {
+    "path": "/api/admin/bridge",
+    "body": {
+      "kind": "mutation",
+      "name": "matches.updateStatus",
+      "args": {
+        "id": "pending",
+        "status": "declined",
+        "closedReason": "admin_declined"
+      }
+    }
+  },
+  {
+    "path": "/api/admin/bridge",
+    "body": {
+      "kind": "mutation",
+      "name": "interests.updateStatus",
+      "args": {
+        "id": "close",
+        "status": "closed"
+      }
+    }
+  },
+  {
+    "path": "/api/admin/female-review",
+    "body": {
+      "action": "create",
+      "interestId": "sister-share"
+    }
+  }
+]

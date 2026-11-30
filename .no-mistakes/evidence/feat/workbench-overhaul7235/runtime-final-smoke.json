@@ -1,0 +1,16 @@
+{
+  "source": "8748a56da278beed492fa58bbe3383ff8fb2aa3a",
+  "deployment": "woozy-viper-313",
+  "fixtureRemoved": true,
+  "remainingModuleHashesMatchTested": true,
+  "modules": 114,
+  "interests": 1032,
+  "closedInterest": "ms79ym0k8ady25rf6pzgzj9jqd8k65sg",
+  "legacyMatch": {
+    "id": "mx7c696aahkq1382db6ejfwgv18k7aqj",
+    "status": "closed",
+    "closedReason": "admin_closed"
+  },
+  "convexRun": "interests:updateStatus (synthetic already-closed retry)",
+  "exitCode": 0
+}

@@ -1,0 +1,31 @@
+{
+  "source": "8748a56da278beed492fa58bbe3383ff8fb2aa3a",
+  "backend": "https://woozy-viper-313.convex.cloud",
+  "frontend": "http://127.0.0.1:3143",
+  "results": [
+    {
+      "name": "Real frontend waits for complete hosted pagination before publishing ribbons",
+      "result": "pass"
+    },
+    {
+      "name": "Shared event shows all 1005 duplicate-pair historical records without truncation",
+      "result": "pass"
+    },
+    {
+      "name": "Independent status and selections retain zero-count selection across event scope",
+      "result": "pass"
+    },
+    {
+      "name": "Virtual Matchmaker source aggregates native unlinked introductions without inventing events",
+      "result": "pass"
+    },
+    {
+      "name": "Keyboard opens admin action confirmation; canonical linked-interest status appears above profiles",
+      "result": "pass"
+    },
+    {
+      "name": "Dropped real backend request gives visible error; Retry loads complete data",
+      "result": "pass"
+    }
+  ]
+}

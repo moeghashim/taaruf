@@ -1,0 +1,55 @@
+{
+  "source": "8748a56da278beed492fa58bbe3383ff8fb2aa3a",
+  "backend": "https://woozy-viper-313.convex.cloud",
+  "frontend": "http://127.0.0.1:3143",
+  "checks": [
+    {
+      "name": "Unauthenticated admin bridge denies mutation",
+      "result": "pass"
+    },
+    {
+      "name": "Admin signs in through real auth endpoint and loads hosted synthetic records",
+      "result": "pass"
+    },
+    {
+      "name": "Close interest confirms, persists linked flow and one admin audit; retry cannot rewrite",
+      "result": "pass"
+    },
+    {
+      "name": "Linked and terminal interests reject admin relabeling atomically",
+      "result": "pass"
+    },
+    {
+      "name": "Missing final consent and single-active guard reject synthetic contact release",
+      "result": "pass"
+    },
+    {
+      "name": "Wrong backend credential rejects public mutation",
+      "result": "pass"
+    },
+    {
+      "name": "Sister requester share uses real endpoint, keeps both final approvals pending",
+      "result": "pass"
+    },
+    {
+      "name": "Legacy flow-only disclosure survives pause, refresh, Resume and admin Close",
+      "result": "pass"
+    },
+    {
+      "name": "Pre-release decline persists admin reason and retains participant approvals",
+      "result": "pass"
+    },
+    {
+      "name": "Explicit pending gate exposes Share contacts, only approved synthetic pair releases",
+      "result": "pass"
+    },
+    {
+      "name": "Real hosted data renders independent filters, canonical stage and mobile layout after refresh",
+      "result": "pass"
+    },
+    {
+      "name": "Synthetic actions leave quotas, slot returns and payment state unchanged; no provider delivery",
+      "result": "pass"
+    }
+  ]
+}

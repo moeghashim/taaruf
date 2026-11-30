@@ -1,0 +1,6 @@
+PASS Real frontend waits for complete hosted pagination before publishing ribbons
+PASS Shared event shows all 1005 duplicate-pair historical records without truncation
+PASS Independent status and selections retain zero-count selection across event scope
+PASS Virtual Matchmaker source aggregates native unlinked introductions without inventing events
+PASS Keyboard opens admin action confirmation; canonical linked-interest status appears above profiles
+PASS Dropped real backend request gives visible error; Retry loads complete data

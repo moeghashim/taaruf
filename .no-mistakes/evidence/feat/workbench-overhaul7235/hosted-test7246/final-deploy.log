@@ -1,0 +1,5 @@
+(node:30150) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+- Preparing Convex functions...
+
+✔ 17:23:32 Convex functions ready! (1.05s)

@@ -1,0 +1,8 @@
+{
+  "projectCreatedThenRemoved": "prj_nrBlVcp6JAZXsmywsK5S2SRSuHbQ",
+  "accountPlan": "pro",
+  "deploymentAttempted": false,
+  "blocker": "Vercel assigned the new test project to the existing Pro team despite the personal user reporting Hobby. No no-cost isolated frontend deployment path or unused included allowance was established. No paid usage, billing configuration changes, or frontend deployment authorized by inference.",
+  "pricingSource": "https://vercel.com/docs/plans/pro-plan",
+  "cleanupStatus": 204
+}

@@ -1,0 +1,14 @@
+(node:28004) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+(node:28005) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:28005) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:28005) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 e2e/workbench7235.spec.ts:3:38 › independent ribbons, full counts and guarded actions 1440 (4.7s)
+  ✓  2 e2e/workbench7235.spec.ts:3:38 › independent ribbons, full counts and guarded actions 390 (2.2s)
+
+  2 passed (7.9s)

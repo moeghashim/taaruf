@@ -1,0 +1,34 @@
+[
+  {
+    "name": "APPROVAL_WELCOME_NOTICE_APPROVED",
+    "value": "false"
+  },
+  {
+    "name": "ATTENDANCE_ADMIN_SECRET",
+    "value": "[redacted]"
+  },
+  {
+    "name": "CONTACT_RELEASE_EMAIL_ENABLED",
+    "value": "false"
+  },
+  {
+    "name": "FEMALE_WORKFLOW_EMAIL_MODE",
+    "value": "disabled"
+  },
+  {
+    "name": "FEMALE_WORKFLOW_PRODUCTION_APPROVED",
+    "value": "false"
+  },
+  {
+    "name": "MATCHMAKER_EMAIL_ENABLED",
+    "value": "false"
+  },
+  {
+    "name": "PROFILE_REJECTION_NOTICE_APPROVED",
+    "value": "false"
+  },
+  {
+    "name": "SUGGESTION_OPTIN_ENABLED",
+    "value": "false"
+  }
+]

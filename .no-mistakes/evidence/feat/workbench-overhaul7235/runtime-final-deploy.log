@@ -1,0 +1,8 @@
+(node:32772) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+- Preparing Convex functions...
+
+[36mA minor update is available for Convex[39m [2m(1.34.1 → 1.51.0)[22m
+[2mChangelog:[22m [4mhttps://github.com/get-convex/convex-js/blob/main/CHANGELOG.md#changelog[24m
+Your Convex AI files are out of date. Run npx convex ai-files update to get the latest.
+✔ 17:33:38 Convex functions ready! (1.15s)
