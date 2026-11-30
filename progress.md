@@ -918,3 +918,11 @@ Append-only learning log for commits and deploys. Add new entries only at the en
 - Added shared Information tab for both participant portals, event/matchmaker process guidance and synthetic responsive navigation tests (Omar7084); no backend policy changes.
 
 - Consolidated Information copy to six short sections (283/290 words) per Omar7110; preserved matching rules and added word-count regression checks.
+
+- Staged Omar7117 exact male-only Information draft locally; female copy unchanged. Audit flags withdrawal cap, button-label and anonymous-decline-notice mismatches; publication held pending clarification.
+
+- Staged exact sisters copy Omar7122 alongside held male draft; audited explicit admin-sharing withdrawal cutoff and final approval wording. No publication or policy changes.
+
+- Applied Omar7126 exact draft decisions: bio-review Accept labels only, male final-approval paragraph aligned with sisters; retained future-policy claims and recorded next withdrawal-limit task dependencies.
+
+- Finished approved Information copy ahead of future withdrawal-limit work per Omar7131; inherited site sans/serif tokens and body sizing, responsive navigation/font checks. Counter follow-up: zero at rollout, per applicant/event, no history/carryover.

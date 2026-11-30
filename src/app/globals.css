@@ -1318,9 +1318,9 @@
 [data-admin] .selected-profile-review .review-decision { margin-top: 14px; }
 
 /* Shared participant Information reading surface. */
-[data-admin] .portal-information { max-width: 74ch; color: var(--ink); font-size: 15px; line-height: 1.75; padding-block: 12px 28px; }
+[data-admin] .portal-information { max-width: 74ch; color: var(--ink); padding-block: 12px 28px; }
 [data-admin] .portal-information h2 { font-size: 28px; line-height: 1.25; margin-bottom: 16px; }
-[data-admin] .portal-information h3 { font-size: 20px; line-height: 1.4; margin-bottom: 12px; }
+[data-admin] .portal-information h3 { font-size: 22px; line-height: 1.4; margin-bottom: 12px; }
 [data-admin] .portal-information p + p { margin-top: 14px; }
 [data-admin] .portal-information-sections { display: grid; gap: 32px; margin-top: 32px; }
 [data-admin] .portal-information ol, [data-admin] .portal-information ul { padding-left: 24px; }

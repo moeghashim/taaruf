@@ -30,10 +30,15 @@ for (const width of [320, 390, 1280]) for (const gender of ["male", "female"]) t
     await expect(guide.getByRole("heading",{level:3})).toHaveCount(6);
     await expect(guide).toContainText("only one active match at a time");
     await expect(guide).toContainText("up to three interests per event");
-    await expect(guide).toContainText(gender === "female" ? "Your outgoing interests go privately to the team first." : "Check Outbound Interests");
+    await expect(guide).toContainText(gender === "female" ? "Private Documented Interests" : "Outbound Interests");
     const words = (await guide.innerText()).trim().split(/\s+/).length;
-    expect(words).toBeGreaterThanOrEqual(250);
-    expect(words).toBeLessThanOrEqual(350);
+    expect(words).toBeGreaterThanOrEqual(350);
+    expect(words).toBeLessThanOrEqual(550);
+    await expect(guide).toContainText("Accepting is not a final decision.");
+    const fonts = await guide.evaluate(el => ({ body: getComputedStyle(el).fontFamily, shell: getComputedStyle(el.closest("[data-admin]")!).fontFamily, heading: getComputedStyle(el.querySelector("h3")!).fontFamily, existing: getComputedStyle(document.querySelector(".page-head h1")!).fontFamily }));
+    expect(fonts.body).toBe(fonts.shell);
+    expect(fonts.heading).toContain("Cormorant");
+    expect(fonts.existing).toContain("Cormorant");
     await expect(guide).not.toContainText("lifetime");
     const mail = guide.getByRole("link",{name:"1plus1@plus1htx.org"});
     await expect(mail).toHaveAttribute("href","mailto:1plus1@plus1htx.org");
