@@ -217,6 +217,35 @@ export const updateStatus = mutation({
       throw new Error("Interest not found");
     }
 
+    if (args.status === "closed") {
+      // Administrative closure is not a participant decision, withdrawal, or refund.
+      if (interest.matchId || interest.status === "converted_to_match") throw new Error("Use the official match operation to close a linked match");
+      if (["declined", "withdrawn"].includes(interest.status)) throw new Error("Interest is no longer active");
+      if (interest.status === "closed") return args.id; // Retry must not rewrite history.
+      const flow = await ctx.db.query("interestFlows").withIndex("by_interestId", q => q.eq("interestId", interest._id)).unique();
+      if (flow && ["closed", "declined"].includes(flow.flowStatus)) throw new Error("Interest flow is no longer active");
+      if (interest.femaleWorkflow && ["declined", "revoked"].includes(interest.femaleWorkflow.state)) throw new Error("Interest workflow is no longer active");
+      const now = Date.now();
+      const reason = `Administrative closure (not a participant decision).${args.notes?.trim() ? ` Reason: ${args.notes.trim()}` : ""}`;
+      // Legacy admin-entered interests may have no flow. Create only neutral
+      // pending decisions so the existing event schema can retain an admin audit.
+      const flowId = flow?._id ?? await ctx.db.insert("interestFlows", {
+        interestId: interest._id, fromRegistrationId: interest.fromRegistrationId, toRegistrationId: interest.toRegistrationId,
+        flowStatus: "closed", recipientDecision: "pending", requesterFinalApproval: "pending",
+        recipientFinalApproval: "pending", photoDecision: "pending", closedReason: reason, createdAt: now, updatedAt: now,
+      });
+      if (flow) await ctx.db.patch(flowId, { flowStatus: "closed", closedReason: reason, updatedAt: now });
+      await ctx.db.insert("interestFlowEvents", {
+        interestFlowId: flowId, interestId: interest._id, actor: "admin",
+        eventType: "admin_closed", message: reason, createdAt: now,
+      });
+      await ctx.db.patch(interest._id, {
+        status: "closed", notes: args.notes ?? interest.notes, updatedAt: now,
+        ...(interest.femaleWorkflow ? { femaleWorkflow: { ...interest.femaleWorkflow, state: "revoked" as const } } : {}),
+      });
+      return args.id;
+    }
+
     if (!["closed", "declined", "withdrawn"].includes(args.status)) {
       if (["closed", "declined", "withdrawn"].includes(interest.status)) throw new Error("Interest is no longer active");
       if (interest.matchId) {
