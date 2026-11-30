@@ -55,7 +55,7 @@ stripe listen --forward-to localhost:3000/api/webhook
 | `/admin` | Admin dashboard (password protected) |
 | `/me` | Applicant portal with Overview, Applicant Interests, My Profile, Matchmaker Matching, and Information |
 
-The applicant portal opens on Overview (`/me#overview`). Use Applicant Interests (`/me#applicant-interests`) for interest activity, My Profile (`/me#profile`) for profile edits, Matchmaker Matching (`/me#matchmaker-matching`) for introductions, and Information (`/me#information`) for the matching guide tailored to brothers or sisters. Event registrations remain on Overview.
+The applicant portal opens on Overview (`/me#overview`). Use Applicant Interests (`/me#applicant-interests`) for interest activity, My Profile (`/me#profile`) for profile edits, Matchmaker Matching (`/me#matchmaker-matching`) for introductions, and Information (`/me#information`) for the matching guide tailored to brothers or sisters. Event registrations remain on Overview. Applicant Interests includes a non-blocking reminder linking to Information; the matching guide introduces event check-in before submitting an interest. These are guidance-only UI changes and do not change eligibility.
 
 For profile reviews, participant approvals, and final admin contact release, see the [interest workflow guide](docs/female-website-interest-flow.md). For event queue and confirmation behavior, see [event-only waitlists](docs/event-only-waitlists-review.md#implemented). For submission photo choices and revocation, see [photo consent](docs/issue58-photo-consent.md#behavior). For invalidated links and fresh sign-in recovery, see [capability cutoff and recovery](docs/capability-cutoff-recovery.md).
 

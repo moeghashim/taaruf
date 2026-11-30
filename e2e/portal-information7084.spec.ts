@@ -20,7 +20,19 @@ for (const width of [320, 390, 1280]) for (const gender of ["male", "female"]) t
       if (url.pathname === "/api/applicant/matchmaker") return route.fulfill({json:{optedIn:false,matches:[]}});
       return route.fulfill({status:404,json:{error:"Unmocked API blocked"}});
     });
-    await page.goto("/me#information");
+    await page.goto("/me#applicant-interests");
+    const reminder = page.locator("#applicant-interests .portal-next");
+    await expect(reminder).toHaveText("Before submitting or responding to an interest, please read the Information tab to understand the matching process.");
+    const infoLink = reminder.getByRole("link", {name:"Information tab",exact:true});
+    await expect(infoLink).toHaveAttribute("href", "#information");
+    await infoLink.focus(); await expect(infoLink).toBeFocused();
+    await page.screenshot({path:testInfo.outputPath("reminder.png"),fullPage:true});
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/#information$/);
+    await page.goBack(); await expect(reminder).toBeVisible();
+    await expect(page).toHaveURL(/#applicant-interests$/);
+    await infoLink.click();
+    await expect(page).toHaveURL(/#information$/);
     const nav = page.getByRole("navigation", {name:"Applicant pages"});
     const guide = page.getByRole("article", {name:"Your guide to matching"});
     await expect(guide).toBeVisible();
@@ -28,6 +40,7 @@ for (const width of [320, 390, 1280]) for (const gender of ["male", "female"]) t
     // Existing streaming metadata can overwrite the client title on direct load.
     await expect(page.getByRole("heading", {name:"Information",exact:true})).toBeVisible();
     await expect(guide.getByRole("heading",{level:3})).toHaveCount(6);
+    await expect(guide.locator("section").first().locator("p").first()).toHaveText("After checking-in into an event, and under Applicant Interests, enter the Applicant number, confirm that the first name is correct, and select Submit interest. You can submit up to three interests per event. Follow the eligibility instructions and available slots shown in your portal.");
     await expect(guide).toContainText("only one active match at a time");
     await expect(guide).toContainText("up to three interests per event");
     await expect(guide).toContainText(gender === "female" ? "Private Documented Interests" : "Outbound Interests");
@@ -42,6 +55,7 @@ for (const width of [320, 390, 1280]) for (const gender of ["male", "female"]) t
     await expect(guide).not.toContainText("lifetime");
     const mail = guide.getByRole("link",{name:"1plus1@plus1htx.org"});
     await expect(mail).toHaveAttribute("href","mailto:1plus1@plus1htx.org");
+    await page.keyboard.press("Tab"); // Restore keyboard modality after testing pointer activation.
     await mail.focus(); await expect(mail).toBeFocused();
     expect(await mail.evaluate(el => getComputedStyle(el).outlineStyle)).not.toBe("none");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
