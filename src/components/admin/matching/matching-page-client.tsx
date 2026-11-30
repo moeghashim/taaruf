@@ -1,7 +1,7 @@
 "use client";
 
 import { workbenchMatchActions } from "@/lib/workbench-match-actions";
-import { workbenchInterestLabel } from "@/lib/workbench-interest-label";
+import { conciseWorkbenchStatus, workbenchInterestLabel } from "@/lib/workbench-interest-label";
 import { comparisonProfileDetails } from "./comparison-profile-details";
 import { useMutualInterests } from "@/components/admin/hooks/use-mutual-interests";
 import type { MutualEvidence } from "../../../../convex/mutualInterest";
@@ -37,6 +37,8 @@ type ShareStatus = Doc<"profileShares">["status"];
 
 type InterestRecord = Doc<"interests"> & {
   mutual?: MutualEvidence | null;
+  legacyContactsReleased?: boolean;
+  workbenchReview?: { label: string } | null;
   fromRegistration: RegistrationWithImages | null;
   toRegistration: RegistrationWithImages | null;
   match: Doc<"matches"> | null;
@@ -44,6 +46,7 @@ type InterestRecord = Doc<"interests"> & {
 };
 
 type MatchRecord = Doc<"matches"> & {
+  legacyContactsReleased?: boolean;
   maleRegistration: RegistrationWithImages | null;
   femaleRegistration: RegistrationWithImages | null;
   interest: Doc<"interests"> | null;
@@ -232,6 +235,8 @@ function Notice({ text }: { text: string | null }) {
   if (!text) return null;
   return (
     <div
+      role="status"
+      aria-live="polite"
       style={{
         border: "1px solid var(--line)",
         background: "var(--bg-tint)",
@@ -1036,20 +1041,23 @@ function WorkbenchReview({ selectedInterest, selectedMatch, interests, matches, 
  interests: InterestRecord[]; matches: MatchRecord[]; data: MatchingData; eventScope: string; mode: "interest" | "match";
  busy: string | null; run: (label: string, action: () => Promise<unknown>, success: string) => Promise<void>; setMessage: (message: string) => void;
 }) {
+ const reviewedMatchId = selectedMatch?._id ?? selectedInterest?.matchId;
+ const linkedInterest = selectedInterest ?? (selectedMatch?.interest ? interests.find(i => i._id === selectedMatch.interestId) : undefined);
  const requesterIsFemale = selectedMatch?.interest?.fromRegistrationId === selectedMatch?.femaleRegistrationId;
  const left = (requesterIsFemale ? selectedMatch?.femaleRegistration : selectedMatch?.maleRegistration) ?? selectedInterest?.fromRegistration ?? null;
  const right = (requesterIsFemale ? selectedMatch?.maleRegistration : selectedMatch?.femaleRegistration) ?? selectedInterest?.toRegistration ?? null;
  return <><div>            <div style={{ padding: 16 }}>
               {!selectedInterest && !selectedMatch && <p role="status">{interests.length || matches.length ? "Select an interest or match to review." : "No interests or matches in this event filter."}</p>}
               <p><strong>{mode === "interest" ? "Interest review" : "Match review"}</strong> · Requester {left?.name ?? "—"} → Target {right?.name ?? "—"}</p>
-              {(() => { const interest = selectedInterest ?? interests.find(i => i._id === selectedMatch?.interestId); return interest?.mutual ? <MutualBadge interest={interest} /> : <p>No reciprocal submissions recorded for this event.</p>; })()}
+              {linkedInterest?.mutual ? <MutualBadge interest={linkedInterest} /> : <p>No reciprocal submissions recorded for this event.</p>}
+              {selectedMatch && !isMatchmaker(selectedMatch) && <p>{conciseWorkbenchStatus(linkedInterest?.workbenchReview?.label)}</p>}
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 240px), 1fr))", gap: 16 }}>
                 {[left, right].map((person) => person && <section key={person._id}>
-                  <details><summary>{person.name}: other interests and workflows in this filter</summary>
-                  {data.matches.some(m => m._id !== selectedMatch?._id && [m.maleRegistrationId, m.femaleRegistrationId].includes(person._id) && !["closed", "declined", "paused"].includes(m.status) && !inEventScope(matchEventId(m), eventScope)) && <p><strong>Another active match exists outside this filter.</strong> Global safety checks still apply.</p>}
+                  {data.matches.some(m => m._id !== reviewedMatchId && [m.maleRegistrationId, m.femaleRegistrationId].includes(person._id) && !["closed", "declined", "paused"].includes(m.status) && !inEventScope(matchEventId(m), eventScope)) && <p><strong>Another active match exists outside this filter.</strong> Global safety checks still apply.</p>}
                   <p>{person.activeMatchId ? "Contacts already released in an active connection. A second release is blocked." : "No released active connection"}</p>
+                  {matches.filter((m) => m._id !== reviewedMatchId && [m.maleRegistrationId, m.femaleRegistrationId].includes(person._id) && !["closed", "declined", "paused"].includes(m.status)).map((m) => <p key={m._id}><strong>Other active match:</strong> {m.maleRegistration?.name} + {m.femaleRegistration?.name} · {titleize(m.status)}</p>)}
+                  <details><summary>{person.name}: other interests and workflows in this filter</summary>
                   {interests.filter((i) => (i.fromRegistrationId === person._id || i.toRegistrationId === person._id) && i._id !== selectedInterest?._id && i._id !== selectedMatch?.interestId).map((i) => <p key={i._id} style={{ opacity: isOpenInterest(i.status) ? 1 : 0.5 }}>#{i.fromRegistration?.publicApplicantNumber} {i.fromRegistration?.name} → #{i.toRegistration?.publicApplicantNumber} {i.toRegistration?.name} · {interestLifecycle(i)}</p>)}
-                  {matches.filter((m) => m._id !== selectedMatch?._id && [m.maleRegistrationId, m.femaleRegistrationId].includes(person._id) && !["closed", "declined", "paused"].includes(m.status)).map((m) => <p key={m._id}><strong>Other active match:</strong> {m.maleRegistration?.name} + {m.femaleRegistration?.name} · {titleize(m.status)}</p>)}
                   </details>
                 </section>)}
               </div>
@@ -1169,7 +1177,7 @@ export function WorkbenchPageClient() {
               <div className="panel-head"><h2>{title}</h2><span aria-live="polite">{visible.length} of {rows.length}</span></div>
               <div className="filters">
                 <label>{title} status <select aria-label={title + " status"} value={status} onChange={event => mode === "interest" ? setInterestStatus(event.target.value) : setMatchStatus(event.target.value)}>
-                  <option value="all">All statuses</option>{[...new Set(rows.map(row => row.status))].sort().map(value => <option key={value} value={value}>{titleize(value)} ({rows.filter(row => row.status === value).length})</option>)}
+                  <option value="all">All statuses</option>{[...new Set([...rows.map(row => row.status), ...(status === "all" ? [] : [status])])].sort().map(value => <option key={value} value={value}>{titleize(value)} ({rows.filter(row => row.status === value).length})</option>)}
                 </select></label>
                 <label style={{ minWidth: 0, flex: "1 1 320px" }}>Select {mode}
                   <select aria-label={"Select " + mode} value={mode === "interest" ? selectedInterest?._id ?? "" : selectedMatch?._id ?? ""} style={{ width: "100%", minWidth: 0, minHeight: 44 }} onChange={event => { if (mode === "interest") setSelectedInterestId(event.target.value); else setSelectedMatchId(event.target.value); setMessage(null); }}>

@@ -21,3 +21,7 @@ Full synthetic Vitest suite: 2321 tests / 178 files passed. Includes 19 new real
 Hosted native-backend acceptance requires new explicit authorization to provision/configure an isolated backend. Existing preview middleware remains fail-closed; a UI-only deployment is not full hosted acceptance. DCO certification must cover exact new source contributions, never inherit an older certificate.
 
 Fresh read-only baseline 2026-11-30T22:46:59.968Z: both live aliases at ec2eb9660a08a4d99a49f31fa5ef30228c21833f, dpl_GJo6PJq4yQsNEnzGWKwjkZamuAPb. Backend hashes exactly match withdrawal7183 receipt. Integration base e98158b1dc01dbcfb3ea23efa7d13e820441d663 preserves PR220/221/222; origin/main is older and not the release base.
+
+## Review corrections
+
+Legacy disclosure evidence already validated by the complete admin interest scan now travels into the shared workbench match projection, including evidence from reciprocal flows. Paused timestamp-only legacy matches retain Close instead of administrative Decline; an explicit pending gate still takes precedence. Both ribbons retain selected zero-count statuses when event or mutual scope changes. Safety warnings remain visible while historical context is collapsed, action results are announced, and ordinary match details show the canonical linked-interest review stage or an explicit unavailable message. Browser regression assertions cover those behaviors and scroll to the document top before desktop/mobile full-page captures.

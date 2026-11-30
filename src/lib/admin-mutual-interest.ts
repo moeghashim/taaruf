@@ -50,5 +50,5 @@ export async function adminMutualInterests(client: Pick<ConvexHttpClient, "consi
   const evidence = mutualEvidence(rows.map(i => ({ ...i, participantsExist: !!i.fromRegistration && !!i.toRegistration, eventExists: !!i.event, eventCancelled: i.event?.status === "cancelled", legacyReleased: !!i.matchId && legacyReleasedMatches.has(i.matchId) })));
   const audit = new Map<string, Interest[]>();
   for (const row of rows) if (row.canonicalInterestId) { const group = audit.get(row.canonicalInterestId) ?? []; group.push(row); audit.set(row.canonicalInterestId, group); }
-  return rows.filter(i => !i.canonicalInterestId).map(i => ({ ...i, mutual: evidence.get(i._id) ?? null, expressionAudit: audit.get(i._id) ?? [] }));
+  return rows.filter(i => !i.canonicalInterestId).map(i => ({ ...i, legacyContactsReleased: !!i.matchId && legacyReleasedMatches.has(i.matchId), mutual: evidence.get(i._id) ?? null, expressionAudit: audit.get(i._id) ?? [] }));
 }

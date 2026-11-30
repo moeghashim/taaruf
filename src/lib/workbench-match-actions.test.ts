@@ -15,3 +15,9 @@ test("missing, reset and terminal matches have no lifecycle action", () => {
  for (const status of ["closed", "declined"] as const) expect(workbenchMatchActions(match({ status, contactGate: "contacts_released" }))).toEqual([]);
  expect(workbenchMatchActions(match({ status: "reviewing", testResetAt: 1 }))).toEqual([]);
 });
+
+test("linked-flow disclosure is legacy evidence only when no explicit gate exists", () => {
+ const legacy = { ...match({ status: "paused" }), legacyContactsReleased: true };
+ expect(workbenchMatchActions(legacy)).toEqual(["closed"]);
+ expect(workbenchMatchActions({ ...legacy, contactGate: "pending_admin_approval" })).toEqual(["declined"]);
+});
