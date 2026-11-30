@@ -18,7 +18,7 @@ Interest stage and waiting party consume the existing canonical workbenchReview 
 
 Full synthetic Vitest suite: 2321 tests / 178 files passed. Includes 19 new real Convex mutation admin-close tests plus existing consent/withdrawal/lifecycle regression coverage. Browser fixture exercises 1005 interests, independent selections/statuses, sister-to-brother direction, virtual source scope, destructive confirmation cancellation and exact admin mutation, mobile/desktop overflow and retry. All browser API writes are intercepted; no real records or emails. Manual Impeccable detector: no findings.
 
-Hosted native-backend acceptance requires new explicit authorization to provision/configure an isolated backend. Existing preview middleware remains fail-closed; a UI-only deployment is not full hosted acceptance. DCO certification must cover exact new source contributions, never inherit an older certificate.
+Hosted acceptance requires a separately authorized, verified isolated synthetic backend and an authenticated hosted frontend connected only to it. The latest validation leaves the hosted frontend acceptance unverified: completing it requires explicit cost authorization or an accessible no-cost isolated frontend target. Existing preview middleware remains fail-closed; a UI-only deployment is not full hosted acceptance. DCO certification must cover exact new source contributions, never inherit an older certificate.
 
 Fresh read-only baseline 2026-11-30T22:46:59.968Z: both live aliases at ec2eb9660a08a4d99a49f31fa5ef30228c21833f, dpl_GJo6PJq4yQsNEnzGWKwjkZamuAPb. Backend hashes exactly match withdrawal7183 receipt. Integration base e98158b1dc01dbcfb3ea23efa7d13e820441d663 preserves PR220/221/222; origin/main is older and not the release base.
 

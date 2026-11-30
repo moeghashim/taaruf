@@ -63,6 +63,8 @@ For profile reviews, participant approvals, and final admin contact release, see
 
 In the admin profile list, the **Pending more information** badge appears immediately to the right of **Pending** for flagged, unarchived pending applicants. Open the applicant’s profile to turn the flag on or off; the list has no flag toggle. Existing saved flags are preserved. The flag does not change Pending membership, counts, filters, pagination, approval status, or email behavior.
 
+Use `/admin/workbench` to review interests and matches. See the [workbench guide](docs/workbench7235.md) for independent ribbon selections, filters, and administrative actions, and the [event-filter reference](docs/workbench-event-filter.md) for event provenance and loading behavior.
+
 ## Create GitHub Repo & Deploy
 
 ```bash
