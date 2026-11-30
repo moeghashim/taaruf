@@ -926,3 +926,6 @@ Append-only learning log for commits and deploys. Add new entries only at the en
 - Applied Omar7126 exact draft decisions: bio-review Accept labels only, male final-approval paragraph aligned with sisters; retained future-policy claims and recorded next withdrawal-limit task dependencies.
 
 - Finished approved Information copy ahead of future withdrawal-limit work per Omar7131; inherited site sans/serif tokens and body sizing, responsive navigation/font checks. Counter follow-up: zero at rollout, per applicant/event, no history/carryover.
+
+## 2026-11-30
+- Added non-blocking Applicant Interests Information link for both portals and exact event check-in opening requested7155; preserved remaining guide copy/eligibility. Updated README and six synthetic browser cases together; 2268 tests, TypeScript and scoped lint pass.

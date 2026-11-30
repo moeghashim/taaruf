@@ -1377,6 +1377,7 @@ export default function ApplicantDashboardPage() {
             <p className="portal-next"><a href="#applicant-interests">Review applicant interests</a> · <a href="#profile">Update my profile</a></p>
             </div>
             <div hidden={view !== "interests"} id="applicant-interests">
+            <p className="portal-next">Before submitting or responding to an interest, please read the <a href="#information">Information tab</a> to understand the matching process.</p>
 
             <div className="panel interest-submit-panel">
               <div className="panel-head">
