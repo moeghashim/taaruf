@@ -1,0 +1,13 @@
+{
+  "runtimeExitStatus": 0,
+  "browserExitStatus": 0,
+  "targetedTestExitStatus": 0,
+  "nextServerStopped": true,
+  "transientRunnerAndConfigRemoved": true,
+  "nextBuildOutputRemoved": true,
+  "sourceChanges": false,
+  "ports": {
+    "37165": "closed",
+    "47165": "closed"
+  }
+}

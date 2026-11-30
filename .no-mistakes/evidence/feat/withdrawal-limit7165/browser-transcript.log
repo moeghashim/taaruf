@@ -1,0 +1,36 @@
+(node:90043) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+
+Running 24 tests using 1 worker
+
+(node:90045) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:90045) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:90045) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 e2e/withdrawal7165.spec.ts:5:7 › 320 male withdrawals 0 (3.5s)
+  ✓   2 e2e/withdrawal7165.spec.ts:5:7 › 320 male withdrawals 1 (1.2s)
+  ✓   3 e2e/withdrawal7165.spec.ts:5:7 › 320 male withdrawals 2 (1.2s)
+  ✓   4 e2e/withdrawal7165.spec.ts:5:7 › 320 male withdrawals 3 (903ms)
+  ✓   5 e2e/withdrawal7165.spec.ts:5:7 › 320 female withdrawals 0 (1.3s)
+  ✓   6 e2e/withdrawal7165.spec.ts:5:7 › 320 female withdrawals 1 (1.1s)
+  ✓   7 e2e/withdrawal7165.spec.ts:5:7 › 320 female withdrawals 2 (1.4s)
+  ✓   8 e2e/withdrawal7165.spec.ts:5:7 › 320 female withdrawals 3 (813ms)
+  ✓   9 e2e/withdrawal7165.spec.ts:5:7 › 390 male withdrawals 0 (1.1s)
+  ✓  10 e2e/withdrawal7165.spec.ts:5:7 › 390 male withdrawals 1 (874ms)
+  ✓  11 e2e/withdrawal7165.spec.ts:5:7 › 390 male withdrawals 2 (1.2s)
+  ✓  12 e2e/withdrawal7165.spec.ts:5:7 › 390 male withdrawals 3 (616ms)
+  ✓  13 e2e/withdrawal7165.spec.ts:5:7 › 390 female withdrawals 0 (1.2s)
+  ✓  14 e2e/withdrawal7165.spec.ts:5:7 › 390 female withdrawals 1 (969ms)
+  ✓  15 e2e/withdrawal7165.spec.ts:5:7 › 390 female withdrawals 2 (1.1s)
+  ✓  16 e2e/withdrawal7165.spec.ts:5:7 › 390 female withdrawals 3 (768ms)
+  ✓  17 e2e/withdrawal7165.spec.ts:5:7 › 1280 male withdrawals 0 (1.1s)
+  ✓  18 e2e/withdrawal7165.spec.ts:5:7 › 1280 male withdrawals 1 (1.1s)
+  ✓  19 e2e/withdrawal7165.spec.ts:5:7 › 1280 male withdrawals 2 (1.2s)
+  ✓  20 e2e/withdrawal7165.spec.ts:5:7 › 1280 male withdrawals 3 (1.2s)
+  ✓  21 e2e/withdrawal7165.spec.ts:5:7 › 1280 female withdrawals 0 (1.0s)
+  ✓  22 e2e/withdrawal7165.spec.ts:5:7 › 1280 female withdrawals 1 (1.0s)
+  ✓  23 e2e/withdrawal7165.spec.ts:5:7 › 1280 female withdrawals 2 (1.2s)
+  ✓  24 e2e/withdrawal7165.spec.ts:5:7 › 1280 female withdrawals 3 (772ms)
+
+  24 passed (29.2s)

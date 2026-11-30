@@ -1,0 +1,9 @@
+
+ RUN  v4.1.6 {run-worktree}
+
+
+ Test Files  3 passed (3)
+      Tests  56 passed (56)
+   Start at  11:33:52
+   Duration  663ms (transform 297ms, setup 0ms, import 420ms, tests 346ms, environment 68ms)
+

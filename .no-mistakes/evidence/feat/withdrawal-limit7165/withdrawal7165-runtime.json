@@ -1,0 +1,68 @@
+{
+  "command": "node ops/withdrawal7165-runtime.mjs",
+  "startedAt": "2026-11-30T17:33:39.831Z",
+  "sourceCommit": "096bfb9a05db960e2a5b9ff5ec747f6312e2db0a",
+  "version": "precompiled-2026-11-21-cf39368",
+  "name": "withdrawal7165-e4e84d3d-9351-4be3-91ef-2e449893b0fa",
+  "url": "http://127.0.0.1:47165",
+  "oracle": "task7165: three new successes per applicant/event, retries unchanged, failures atomic, historical ignored",
+  "checks": [
+    "fresh deployed schema contains zero applicants before seeding",
+    "male: rejected fourth also rolls back flow creation performed before quota check",
+    "male: 0..3 persisted successes, one charged-slot return each, unchanged retries, atomic fourth rejection",
+    "male: distinct first-ledger insert race and near-cap OCC race preserve exactly one ledger, flow audit, charge and withdrawal outcomes",
+    "male: three concurrent identical requests consume and refund once",
+    "male: deletion/recreation cannot reset count; applicant and event ledgers isolated",
+    "male: historical withdrawals ignored on reads and retries",
+    "male: all three manual event origins count, cap at three and never credit platform slots",
+    "male: four non-event manual-admin withdrawals remain excluded",
+    "male: absent/expired/revoked auth, ownership, archive, approval and invalid stage leave all persisted tables unchanged",
+    "female: rejected fourth also rolls back flow creation performed before quota check",
+    "female: 0..3 persisted successes, one charged-slot return each, unchanged retries, atomic fourth rejection",
+    "female: distinct first-ledger insert race and near-cap OCC race preserve exactly one ledger, flow audit, charge and withdrawal outcomes",
+    "female: three concurrent identical requests consume and refund once",
+    "female: deletion/recreation cannot reset count; applicant and event ledgers isolated",
+    "female: historical withdrawals ignored on reads and retries",
+    "female: all three manual event origins count, cap at three and never credit platform slots",
+    "female: four non-event manual-admin withdrawals remain excluded",
+    "female: absent/expired/revoked auth, ownership, archive, approval and invalid stage leave all persisted tables unchanged",
+    "Keep Open remains withdrawable after event submissions close/cancel",
+    "all persisted observations survive a full backend process restart"
+  ],
+  "binarySha256": "c20e92b96ec806211410938c58d9321251d784984eb2a9c62e527a322b955d92",
+  "isolation": {
+    "freshDatabase": true,
+    "bind": "127.0.0.1",
+    "inheritedEnvironment": [
+      "PATH",
+      "TMPDIR",
+      "DISABLE_BEACON",
+      "SENTRY_DSN",
+      "CONVEX_OVERRIDE_ACCESS_TOKEN",
+      "CONVEX_PROVISION_HOST"
+    ],
+    "initialEnvironmentEmpty": true,
+    "onlyBackendVariable": "ATTENDANCE_ADMIN_SECRET (synthetic)",
+    "beaconDisabled": true,
+    "actionFetchProxy": "http://127.0.0.1:1 (deny outbound)",
+    "credentials": "fresh random instance secret; synthetic admin/session values only",
+    "productionConfigurationRead": false
+  },
+  "fixtureRows": {
+    "applicantSessions": 380,
+    "eventInterestWithdrawals": 21,
+    "eventRegistrations": 760,
+    "events": 76,
+    "femaleWorkflowOutbox": 0,
+    "interestFlowEvents": 206,
+    "interestFlows": 90,
+    "interests": 86,
+    "registrations": 380
+  },
+  "verdict": "pass",
+  "finishedAt": "2026-11-30T17:33:50.168Z",
+  "cleanup": {
+    "backendStopped": true,
+    "temporaryDatabaseBinaryAndCopiedBackendRemoved": true
+  }
+}
