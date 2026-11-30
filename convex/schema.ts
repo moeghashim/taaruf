@@ -325,7 +325,15 @@ export default defineSchema({
   }).index("by_kind_and_status_and_nextAttemptAt", ["kind", "status", "nextAttemptAt"]).index("by_key", ["key"]).index("by_interestId", ["interestId"]).index("by_interestId_and_status", ["interestId", "status"]).index("by_status_and_nextAttemptAt", ["status", "nextAttemptAt"]).index("by_providerCooldownUntil", ["providerCooldownUntil"]),
   // Legacy hourly counters retained for compatibility; no longer read or written.
   interestLookups: defineTable({ registrationId: v.id("registrations"), windowStart: v.number(), count: v.number() }).index("by_registrationId", ["registrationId"]),
+  // Activation-only ledger: absence means zero. Never derive from interest history.
+  eventInterestWithdrawals: defineTable({
+    registrationId: v.id("registrations"),
+    eventId: v.id("events"),
+    count: v.number(),
+    updatedAt: v.number(),
+  }).index("by_registrationId_and_eventId", ["registrationId", "eventId"]),
   interests: defineTable({
+    applicantWithdrawnAt: v.optional(v.number()),
     adminRemovedAt: v.optional(v.number()),
     canonicalInterestId: v.optional(v.id("interests")),
     canonicalizedAt: v.optional(v.number()),
