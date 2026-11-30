@@ -1,8 +1,8 @@
 import { expect, test } from "vitest";
 import { portalView, portalViews, portalHashes } from "./applicant-portal-view";
 import { applicantDestination, applicantLoginHref } from "./applicant-destination";
-test("four distinct canonical views and default overview", () => {
-  expect(portalViews.map(view => portalView(view.href))).toEqual(["overview", "interests", "profile", "matchmaker"]);
+test("five distinct canonical views and default overview", () => {
+  expect(portalViews.map(view => portalView(view.href))).toEqual(["overview", "interests", "profile", "matchmaker", "information"]);
   expect(portalView("")).toBe("overview");
   expect(portalView("", "?connection=synthetic")).toBe("interests");
   expect(portalView("#overview", "?connection=synthetic")).toBe("overview");

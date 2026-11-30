@@ -2,6 +2,7 @@
 
 import { overviewEvents } from "@/lib/overview-events";
 import { terminalConnectionAction, withoutSelectedConnection, unavailableConnection } from "@/lib/connection-refresh";
+import { PortalInformation } from "@/components/applicant/portal-information";
 import { SupportRibbon } from "@/components/applicant/support-ribbon";
 import { ContactGuidance } from "@/components/applicant/contact-guidance";
 import { interestCategories, visibleWorkflowReviews, selectedWorkflowReview } from "@/lib/interest-categories";
@@ -1270,6 +1271,7 @@ export default function ApplicantDashboardPage() {
               <ReceivedInterestRibbon interests={[...data.inbound, ...data.outbound, ...data.privateDocumented]} approved={data.applicant.status === "approved"} onReviews={setReviews} />
               {data.applicant.status === "approved" && <MatchmakerNotifications />}
             </section>}
+            {view === "information" && <PortalInformation gender={data.applicant.gender} />}
             {view === "matchmaker" && <MatchmakerMatching viewerGender={data.applicant.gender} archived={archived} onSessionExpired={onMatchmakerSessionExpired} />}
             <div hidden={view !== "overview"} id="overview">
             <div className="stats">
