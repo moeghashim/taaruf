@@ -1,5 +1,4 @@
 "use client";
-import { PendingInformationControl } from "./pending-information-control";
 import { formatEducation } from "@/lib/education";
 
 import { Component, Suspense, useEffect, useMemo, useState } from "react";
@@ -288,10 +287,7 @@ function ProfilesContent({
                       sub={r.email}
                       imageUrl={r.imageUrls?.[0]}
                     />
-                    {r.status === "pending" && !isArchivedProfile(r) && <div style={{ marginTop: 8 }}>
-                      {data.informationLabels.ids.has(r._id) && <Pill tone="amber">Pending more information</Pill>}
-                      <PendingInformationControl id={r._id} flagged={data.informationLabels.ids.has(r._id)} unavailable={data.informationLabels.loading || !!data.informationLabels.error} onSet={data.informationLabels.setLabel} />
-                    </div>}
+
                   </td>
                   <td>{r.age}</td>
                   <td>{r.ethnicity?.trim() ? r.ethnicity : "Not provided"}</td>
@@ -303,7 +299,10 @@ function ProfilesContent({
                   </td>
                   <td>
                     <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
-                      <StatusPill status={r.status} />
+                      <span style={{ display: "inline-flex", alignItems: "center", gap: 4, whiteSpace: "nowrap" }}>
+                        <StatusPill status={r.status} />
+                        {r.status === "pending" && !isArchivedProfile(r) && data.informationLabels.ids.has(r._id) && <Pill tone="amber">Pending more information</Pill>}
+                      </span>
                       {data.labels.ids.has(r._id) && <Pill tone="plain">Non responsive</Pill>}
                       {isArchivedProfile(r) && <Pill tone="plain">Archived</Pill>}
                     </div>
