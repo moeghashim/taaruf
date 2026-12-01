@@ -1046,10 +1046,9 @@ function WorkbenchReview({ selectedInterest, selectedMatch, interests, matches, 
  const requesterIsFemale = selectedMatch?.interest?.fromRegistrationId === selectedMatch?.femaleRegistrationId;
  const left = (requesterIsFemale ? selectedMatch?.femaleRegistration : selectedMatch?.maleRegistration) ?? selectedInterest?.fromRegistration ?? null;
  const right = (requesterIsFemale ? selectedMatch?.maleRegistration : selectedMatch?.femaleRegistration) ?? selectedInterest?.toRegistration ?? null;
+ if (!selectedInterest && !selectedMatch) return null;
  return <><div>            <div style={{ padding: 16 }}>
-              {!selectedInterest && !selectedMatch && <p role="status">{interests.length || matches.length ? "Select an interest or match to review." : "No interests or matches in this event filter."}</p>}
-              <p><strong>{mode === "interest" ? "Interest review" : "Match review"}</strong> · Requester {left?.name ?? "—"} → Target {right?.name ?? "—"}</p>
-              {linkedInterest?.mutual ? <MutualBadge interest={linkedInterest} /> : <p>No reciprocal submissions recorded for this event.</p>}
+              {linkedInterest?.mutual && <MutualBadge interest={linkedInterest} />}
               {selectedMatch && !isMatchmaker(selectedMatch) && <p>{conciseWorkbenchStatus(linkedInterest?.workbenchReview?.label)}</p>}
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 240px), 1fr))", gap: 16 }}>
                 {[left, right].map((person) => person && <section key={person._id}>
@@ -1173,13 +1172,13 @@ export function WorkbenchPageClient() {
             const status = mode === "interest" ? interestStatus : matchStatus;
             const visible = rows.filter(row => status === "all" || row.status === status);
             const title = mode === "interest" ? "Interests" : "Matches";
-            return <section key={mode} className="panel" aria-label={title}>
+            return <section key={mode} className="panel workbench-ribbon" aria-label={title}>
               <div className="panel-head"><h2>{title}</h2><span aria-live="polite">{visible.length} of {rows.length}</span></div>
-              <div className="filters">
-                <label>{title} status <select aria-label={title + " status"} value={status} onChange={event => mode === "interest" ? setInterestStatus(event.target.value) : setMatchStatus(event.target.value)}>
+              <div className="filters workbench-controls">
+                <label className="workbench-field">{title} status <select aria-label={title + " status"} value={status} onChange={event => mode === "interest" ? setInterestStatus(event.target.value) : setMatchStatus(event.target.value)}>
                   <option value="all">All statuses</option>{[...new Set([...rows.map(row => row.status), ...(status === "all" ? [] : [status])])].sort().map(value => <option key={value} value={value}>{titleize(value)} ({rows.filter(row => row.status === value).length})</option>)}
                 </select></label>
-                <label style={{ minWidth: 0, flex: "1 1 320px" }}>Select {mode}
+                <label className="workbench-field" style={{ minWidth: 0, flex: "1 1 320px" }}>Select {mode}
                   <select aria-label={"Select " + mode} value={mode === "interest" ? selectedInterest?._id ?? "" : selectedMatch?._id ?? ""} style={{ width: "100%", minWidth: 0, minHeight: 44 }} onChange={event => { if (mode === "interest") setSelectedInterestId(event.target.value); else setSelectedMatchId(event.target.value); setMessage(null); }}>
                     <option value="">Select an {mode === "interest" ? "interest" : "existing match"}</option>
                     {visible.map(row => <option key={row._id} value={row._id}>{mode === "interest" ? workbenchInterestLabel(row as InterestRecord) : matchLabel(row as MatchRecord)}</option>)}
