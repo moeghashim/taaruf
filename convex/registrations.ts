@@ -893,13 +893,8 @@ export const deleteRegistration = mutation({
   // so the deleted applicant number can never be re-issued to a new registration.
   handler: async (ctx, args) => {
     requireAdmin(args.adminSecret);
-    const registration = await ctx.db.get(args.id);
-    assertNotSecurityRetired(registration);
-    if (registration?.archivedAt != null) throw new Error("Archived profile history cannot be deleted through this action");
-    const birthday = await ctx.db.query("registrationBirthdays").withIndex("by_registrationId", q => q.eq("registrationId", args.id)).unique();
-    if (birthday) await ctx.db.delete(birthday._id);
-    await ctx.db.delete(args.id);
-    return args.id;
+    assertNotSecurityRetired(await ctx.db.get(args.id));
+    throw new Error("Use the permanent deletion preview and typed confirmation flow");
   },
 });
 

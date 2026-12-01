@@ -31,7 +31,7 @@ export function useRegistrations() {
 
 
   const updateStatusMutation = useMutation("registrations.updateStatus");
-  const deleteMutation = useMutation("registrations.deleteRegistration");
+
   const updateNotesMutation = useMutation("registrations.updateAdminNotes");
 
   const registrations = useMemo(() => registrationsRaw ?? [], [registrationsRaw]);
@@ -107,8 +107,20 @@ export function useRegistrations() {
   const updateStatus = (id: string, status: "approved" | "rejected") =>
     updateStatusMutation({ id: id as Id<"registrations">, status });
 
-  const deleteRegistration = (id: string) =>
-    deleteMutation({ id: id as Id<"registrations"> });
+  const deleteRegistration = async (id: string) => {
+    const request = async (kind: string, name: string, args: unknown) => {
+      const response = await fetch("/api/admin/bridge", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind, name, args }) });
+      if (!response.ok) throw new Error("Unable to complete permanent deletion. Refresh and preview again.");
+      return (await response.json()).result;
+    };
+    const preview = await request("query", "permanentDeletion.preview", { id });
+    if (preview.blockers.length) throw new Error("Deletion blocked: " + preview.blockers.join("; "));
+    const confirmation = window.prompt("Permanently erase this profile and " + preview.photos + " photos? This cannot be undone. External receipts/backups are not erased. Type " + preview.confirmation);
+    if (confirmation === null) throw new Error("Deletion cancelled.");
+    if (confirmation !== preview.confirmation) throw new Error("Confirmation did not match.");
+    await request("mutation", "permanentDeletion.erase", { id, fingerprint: preview.fingerprint, confirmation });
+    window.dispatchEvent(new Event("admin-data-refresh"));
+  };
 
   const updateAdminNotes = (id: string, adminNotes: string) =>
     updateNotesMutation({ id: id as Id<"registrations">, adminNotes });

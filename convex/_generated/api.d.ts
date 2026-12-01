@@ -1,4 +1,5 @@
 import type * as privateDecisionNotes from "../privateDecisionNotes.js";
+import type * as permanentDeletion from "../permanentDeletion.js";
 import type * as suggestionOptin from "../suggestionOptin.js";
 /* eslint-disable */
 /**
@@ -61,6 +62,7 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   privateDecisionNotes: typeof privateDecisionNotes;
+ permanentDeletion: typeof permanentDeletion;
   suggestionOptin: typeof suggestionOptin;
   profileContentCopy: typeof profileContentCopy;
   reopen315: typeof reopen315;

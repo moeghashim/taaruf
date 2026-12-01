@@ -1,6 +1,9 @@
+// Synthetic transaction tests only; the deployable gate is hard-coded closed.
+vi.mock("./permanentDeletionReleaseGate", () => ({ permanentDeletionReleaseBlockers: () => [] }));
+
 process.env.ATTENDANCE_ADMIN_SECRET ??= "synthetic-admin-test";
 import { convexTest } from "convex-test";
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { api } from "./_generated/api";
 import schema from "./schema";
 import { modules } from "./test.setup";
@@ -87,7 +90,7 @@ describe("applicant number", () => {
     expect(second?.applicantNumber).toBe(2);
     expect(second?.publicApplicantNumber).toBe(2);
 
-    await t.mutation(api.registrations.deleteRegistration, { adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!,  id: secondId });
+    await eraseWithPreview(t, secondId);
 
     const thirdId = await t.mutation(api.registrations.create, { adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!,
       ...baseRegistrationArgs,
@@ -115,8 +118,8 @@ describe("applicant number", () => {
       email: "applicant2@example.com",
     });
 
-    await t.mutation(api.registrations.deleteRegistration, { adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!,  id: firstId });
-    await t.mutation(api.registrations.deleteRegistration, { adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!,  id: secondId });
+    await eraseWithPreview(t, firstId);
+    await eraseWithPreview(t, secondId);
 
     const newId = await t.mutation(api.registrations.create, { adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!,
       ...baseRegistrationArgs,
@@ -267,3 +270,10 @@ describe('signup matchmaking consent', () => {
     expect(await t.run(ctx=>ctx.db.query('registrations').collect())).toEqual([]);
   });
 });
+
+async function eraseWithPreview(t: ReturnType<typeof convexTest>, id: Id<"registrations">) {
+ const adminSecret = process.env.ATTENDANCE_ADMIN_SECRET!;
+ const preview = await t.query(api.permanentDeletion.preview, { adminSecret, id });
+ expect(preview.blockers).toEqual([]);
+ await t.mutation(api.permanentDeletion.erase, { adminSecret, id, fingerprint: preview.fingerprint, confirmation: preview.confirmation });
+}

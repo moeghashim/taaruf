@@ -144,6 +144,7 @@ export default defineSchema({
     interestId: v.optional(v.id("interests")), matchId: v.optional(v.id("matches")),
     action: v.string(), stage: v.string(), note: v.optional(v.string()), requestId: v.optional(v.string()), createdAt: v.number(),
   }).index("by_actor_request", ["authorRegistrationId", "requestId"]).index("by_interest", ["interestId"]).index("by_match", ["matchId"]),
+ deletedApplicants: defineTable({registrationId: v.id("registrations"), applicantNumber: v.optional(v.number()), feeStatus: v.union(v.literal("paid"), v.literal("unpaid"), v.literal("refunded"), v.literal("unknown")), fingerprint: v.string(), confirmation: v.string()}).index("by_registrationId", ["registrationId"]),
   adminApplicantLabels: defineTable({ registrationId: v.id("registrations"), nonResponsive: v.boolean(), pendingMoreInformation: v.optional(v.boolean()) }).index("by_registrationId", ["registrationId"]),
   adminNameChangeAudits: defineTable({ registrationId: v.id("registrations"), oldName: v.string(), newName: v.string(), actor: v.literal("authenticated_shared_admin"), reason: v.string(), createdAt: v.number() }).index("by_registrationId", ["registrationId"]),
   profileContentCopyAudits: defineTable({
