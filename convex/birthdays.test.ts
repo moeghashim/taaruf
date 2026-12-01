@@ -139,10 +139,10 @@ test.each([undefined, "", " ", null, 1990, "2000-02-30", "2001-02-29", "2000-1-0
   expect(await t.run(ctx => ctx.db.query("registrationBirthdays").collect())).toEqual([]);
   expect(await t.run(ctx => ctx.db.query("settings").collect())).toEqual([]);
 });
-test.each(["2008-11-10", "1926-11-11", "2000-02-29"])("direct signup accepts existing eligibility boundary %s", async dateOfBirth => {
+test.each([["2008-11-10", 18], ["1926-11-11", 99], ["2000-02-29", 26]] as const)("direct signup accepts existing eligibility boundary %s", async (dateOfBirth, expectedAge) => {
   const t = convexTest(schema, modules);
   const id = await t.mutation(api.registrations.create, { ...base, dateOfBirth });
-  expect((await t.run(ctx => ctx.db.get(id)))?.age).toBe(validateDateOfBirth(dateOfBirth));
+  expect((await t.run(ctx => ctx.db.get(id)))?.age).toBe(expectedAge);
 });
 test("legacy owners can edit other fields while leaving missing DOB untouched", async () => {
   const { t, id, update } = await fixture();
