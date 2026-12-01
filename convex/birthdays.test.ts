@@ -1,3 +1,6 @@
+// Synthetic transaction tests only; the deployable gate is hard-coded closed.
+vi.mock("./permanentDeletionReleaseGate", () => ({ permanentDeletionReleaseBlockers: () => [] }));
+
 import { convexTest } from "convex-test";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { api, internal } from "./_generated/api";
@@ -90,7 +93,8 @@ test("admin age rolls over without profile writes; clock changes only on a new l
   expect((await t.query(api.registrations.getByEmail, { ...admin, email: base.email }))?.age).toBe(26);
   expect((await t.run(ctx => ctx.db.get(id)))?.age).toBe(25);
   expect(await t.run(ctx => ctx.db.query("settings").withIndex("by_key", q => q.eq("key", "birthdayCalendarDay")).unique())).toMatchObject({ value: "2026-11-11" });
-  await t.mutation(api.registrations.deleteRegistration, { ...admin, id });
+  const deletion = await t.query(api.permanentDeletion.preview, { ...admin, id });
+  await t.mutation(api.permanentDeletion.erase, { ...admin, id, fingerprint: deletion.fingerprint, confirmation: deletion.confirmation });
   expect(await t.run(ctx => ctx.db.query("registrationBirthdays").collect())).toEqual([]);
 });
 

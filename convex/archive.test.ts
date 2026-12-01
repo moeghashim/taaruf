@@ -90,7 +90,7 @@ test("concurrent archives close active relationships once and retain decisions/h
 test("archived profile cannot be deleted or reactivated by legacy profile controls", async () => {
  vi.stubEnv("ATTENDANCE_ADMIN_SECRET", "secret");
  const t=convexTest(schema,modules);const id=await t.run(async ctx=>{const id=await member(ctx,"archived");await ctx.db.patch(id,{archivedAt:1});return id;});
- await expect(t.mutation(api.registrations.deleteRegistration,{id,adminSecret:"secret"})).rejects.toThrow("history");
+ await expect(t.mutation(api.registrations.deleteRegistration,{id,adminSecret:"secret"})).rejects.toThrow("preview");
  await expect(t.mutation(api.registrations.updateStatus,{id,adminSecret:"secret",status:"approved"})).rejects.toThrow("archived");
  await expect(t.mutation(api.registrations.updateSearchStatus,{id,adminSecret:"secret",searchStatus:"active"})).rejects.toThrow("archived");
  expect(await t.run(ctx=>ctx.db.get(id))).not.toBeNull();

@@ -1,6 +1,8 @@
 import { api } from '../../convex/_generated/api';
 // Creation/reset/contact sharing retain their dedicated guarded routes.
 export const adminQueries = {
+ 'permanentDeletion.preview': api.permanentDeletion.preview,
+ 'permanentDeletion.register': api.permanentDeletion.register,
  'profileRejectionNotice.status': api.profileRejectionNotice.status,
  'registrations.getAll': api.registrations.getAll,
  'interests.getAll': api.interests.getAll,
@@ -18,7 +20,7 @@ export const adminQueries = {
 } as const;
 export const adminMutations = {
  'registrations.updateStatus': api.registrations.updateStatus,
- 'registrations.deleteRegistration': api.registrations.deleteRegistration,
+ 'permanentDeletion.erase': api.permanentDeletion.erase,
  'registrations.updateAdminNotes': api.registrations.updateAdminNotes,
  'interests.updateStatus': api.interests.updateStatus,
  'interests.updateAdminStatus': api.interests.updateAdminStatus,

@@ -1,3 +1,4 @@
+import type * as permanentDeletion from "../permanentDeletion.js";
 import type * as suggestionOptin from "../suggestionOptin.js";
 /* eslint-disable */
 /**
@@ -59,6 +60,7 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+ permanentDeletion: typeof permanentDeletion;
   suggestionOptin: typeof suggestionOptin;
   profileContentCopy: typeof profileContentCopy;
   reopen315: typeof reopen315;

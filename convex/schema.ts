@@ -138,6 +138,7 @@ const eventWaitlistStatus = v.union(
 );
 
 export default defineSchema({
+ deletedApplicants: defineTable({registrationId: v.id("registrations"), applicantNumber: v.optional(v.number()), feeStatus: v.union(v.literal("paid"), v.literal("unpaid"), v.literal("refunded"), v.literal("unknown")), fingerprint: v.string(), confirmation: v.string()}).index("by_registrationId", ["registrationId"]),
   adminApplicantLabels: defineTable({ registrationId: v.id("registrations"), nonResponsive: v.boolean(), pendingMoreInformation: v.optional(v.boolean()) }).index("by_registrationId", ["registrationId"]),
   adminNameChangeAudits: defineTable({ registrationId: v.id("registrations"), oldName: v.string(), newName: v.string(), actor: v.literal("authenticated_shared_admin"), reason: v.string(), createdAt: v.number() }).index("by_registrationId", ["registrationId"]),
   profileContentCopyAudits: defineTable({
