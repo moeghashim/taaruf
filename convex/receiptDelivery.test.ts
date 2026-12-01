@@ -74,8 +74,8 @@ it("overlapping event checkouts retain immutable links after latest session chan
   return ["one","two"];
  });
  const args={name:"New",email:"new@example.invalid",age:28,gender:"male" as const,maritalStatus:"single",education:"College",job:"Job",phone:"999"};
- const registrationId=await t.mutation(api.registrations.create,{ adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!, ...args,eventCode:eventCodes[0],stripeSessionId:"cs_first"});
- await t.mutation(api.registrations.create,{ adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!, ...args,eventCode:eventCodes[1],stripeSessionId:"cs_second"});
+ const registrationId=await t.mutation(api.registrations.create,{ dateOfBirth: "1996-01-01", adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!, ...args,eventCode:eventCodes[0],stripeSessionId:"cs_first"});
+ await t.mutation(api.registrations.create,{ dateOfBirth: "1996-01-01", adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!, ...args,eventCode:eventCodes[1],stripeSessionId:"cs_second"});
  const first=await t.query(api.registrations.resolveCheckoutReceipt,{stripeSessionId:"cs_first",adminSecret:secret});
  const second=await t.query(api.registrations.resolveCheckoutReceipt,{stripeSessionId:"cs_second",adminSecret:secret});
  expect(first?.registrationId).toBe(registrationId);

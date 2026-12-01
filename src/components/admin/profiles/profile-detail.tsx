@@ -73,6 +73,7 @@ function ProfileDetailBody({
   const [localArchive, setLocalArchive] = useState<{ id: string; at: number | null } | null>(null);
   const archivedAt = localArchive?.id === profile._id ? localArchive.at : profile.archivedAt;
   const archived = archivedAt != null;
+  const statusLocked = archived || profile.securityRetiredAt != null;
   const [savingLabel, setSavingLabel] = useState(false);
   const [labelError, setLabelError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -153,15 +154,15 @@ function ProfileDetailBody({
     }
   };
 
-  const revokeApproval = async () => {
-    if (!window.confirm("Revoke approval and return to pending review? Already-shared contacts cannot be recalled.")) return;
+  const returnToPending = async () => {
+    if (!window.confirm("Return this application to pending review without approving it? Unsent decision emails will be cancelled. Emails already sent or in flight and already-shared contacts cannot be recalled.")) return;
     setBusyAction("revoke"); setActionError(null);
     try {
       const response = await fetch("/api/admin/revoke-approval", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ registrationId: profile._id }) });
       const result = await response.json();
       if (response.ok) refreshAdminData();
       if (!response.ok) throw new Error(result.error);
-    } catch (error) { setActionError(error instanceof Error ? error.message : "Unable to revoke approval"); }
+    } catch (error) { setActionError(error instanceof Error ? error.message : "Unable to return application to pending"); }
     finally { setBusyAction(null); }
   };
 
@@ -467,10 +468,13 @@ function ProfileDetailBody({
            rejectionNotice.state === "sending" ? "Application notice dispatch started — it may no longer be recalled." :
            "Application notice held for provider reconciliation — do not resend."}
         </p>}
-        {profile.status === "rejected" && <button className="btn" onClick={() => handleStatus("approved")} disabled={busyAction !== null}>Reverse rejection and approve profile</button>}
+        {!statusLocked && profile.status === "rejected" && <button className="btn" onClick={() => handleStatus("approved")} disabled={busyAction !== null}>Approve profile</button>}
         {actionError && <p role="alert">{actionError}</p>}
-        {!archived && profile.status === "approved" && <button className="btn" onClick={revokeApproval} disabled={busyAction !== null}>{busyAction === "revoke" ? "Revoking…" : "Revoke profile approval"}</button>}
-        {!archived && profile.status === "pending" && (
+        {!statusLocked && (profile.status === "approved" || profile.status === "rejected") && <>
+          <button className="btn" onClick={returnToPending} disabled={busyAction !== null}>{busyAction === "revoke" ? "Returning to pending…" : "Return to pending"}</button>
+          <p className="text-sm text-muted-foreground">Returns the application to review without approving it or sending a welcome email. Unsent decision emails are cancelled; emails already sent or in flight cannot be recalled. Existing history and shared contacts remain unchanged.</p>
+        </>}
+        {!statusLocked && profile.status === "pending" && (
           <>
             <button
               className="btn btn-primary"
