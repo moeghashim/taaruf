@@ -3,7 +3,7 @@
 Based on serving release a8c0790fe82cdfba5b186de2ddfe274416dcae60. Omar3077 approved the separate **No recorded event** option.
 
 - Interests use their persisted eventId, never participant event registrations.
-- Matches use a valid primary interest: matching interest ID, reciprocal match backlink, correct distinct participant pair, no test-reset marker. Otherwise they appear only in All events / No recorded event.
+- Matches use a valid primary interest: matching interest ID, reciprocal match backlink, correct distinct participant pair, no test-reset marker. Matches without that provenance are excluded from named events and included in All events / No recorded event. The virtual [Matchmaker matching scope](workbench7235.md) applies its own source criteria.
 - Both selectors, contextual records, counts and nested match actions use normalized scoped records. Reciprocal interests may reference the same valid match only within its event.
 - Event changes clear selections and notices. Invalid/stale deep links never fall back to a different record. Use event, interest or match URL parameters for initial selection.
 - Authenticated bounded queries scan all pages (100 rows/page), including empty pages after reset filtering; no 1000-record limit. Only complete scans are displayed. Errors hide stale data and offer Retry.

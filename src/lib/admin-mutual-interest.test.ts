@@ -1,4 +1,7 @@
 import { expect, test, vi } from "vitest";
+import { scopedWorkbenchRecords } from "./workbench-event-filter";
+import { workbenchMatchActions } from "./workbench-match-actions";
+import type { Doc } from "../../convex/_generated/dataModel";
 import { adminMutualInterests } from "./admin-mutual-interest";
 import type { ConvexHttpClient } from "convex/browser";
 const people = [{_id:"a"},{_id:"b"}];
@@ -13,7 +16,9 @@ test.each(["closed","paused"])("legacy timestamp-only %s history needs validated
 });
 test("mismatched legacy flow never invents completion",async()=>{
  const query=vi.fn().mockResolvedValueOnce(page([row(),row(true)])).mockResolvedValueOnce(page([{interestId:"i",fromRegistrationId:"x",toRegistrationId:"b",contactSharedAt:2}]));
- expect((await adminMutualInterests({consistentQuery:query} as unknown as ConvexHttpClient,"test")).every(i=>i.mutual===null)).toBe(true);
+ const result = await adminMutualInterests({consistentQuery:query} as unknown as ConvexHttpClient,"test");
+ expect(result.every(i=>i.mutual===null)).toBe(true);
+ expect(result.every(i=>!i.legacyContactsReleased)).toBe(true);
 });
 test("aborted request does not start another page",async()=>{
  const controller=new AbortController();controller.abort();const query=vi.fn();
@@ -38,4 +43,15 @@ test("before explicit share both independent directional rows remain actionable"
  const query=vi.fn().mockResolvedValueOnce(page(rows)).mockResolvedValueOnce(page([]));
  const result=await adminMutualInterests({consistentQuery:query} as unknown as ConvexHttpClient,"test");
  expect(result.map(r=>r._id)).toEqual(["i","r"]);expect(result.every(r=>r.expressionAudit.length===0)).toBe(true);
+});
+
+for (const reverse of [false, true]) test.each(["contact_shared", "paused"])(`legacy disclosure keeps post-release actions, reverse=${reverse}, status=%s`, async status => {
+ const linked = { ...m, status };
+ const rows = [row(), row(true)].map(i => ({ ...i, match: linked, status: "converted_to_match" }));
+ const directed = rows[reverse ? 1 : 0];
+ const query = vi.fn().mockResolvedValueOnce(page(rows)).mockResolvedValueOnce(page([{ interestId: directed._id, fromRegistrationId: directed.fromRegistrationId, toRegistrationId: directed.toRegistrationId, contactSharedAt: 2 }]));
+ const interests = await adminMutualInterests({ consistentQuery: query } as unknown as ConvexHttpClient, "test");
+ const result = scopedWorkbenchRecords(interests, [{ ...linked, interest: rows[0] }], "all");
+ expect(result.matches).toHaveLength(1);
+ expect(workbenchMatchActions(result.matches[0] as unknown as Doc<"matches">)).toEqual(status === "paused" ? ["closed"] : ["paused", "closed"]);
 });

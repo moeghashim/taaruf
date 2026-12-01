@@ -931,3 +931,5 @@ Append-only learning log for commits and deploys. Add new entries only at the en
 - Added non-blocking Applicant Interests Information link for both portals and exact event check-in opening requested7155; preserved remaining guide copy/eligibility. Updated README and six synthetic browser cases together; 2268 tests, TypeScript and scoped lint pass.
 
 - Implemented task7165 durable activation-only three-withdrawal event ledger, atomic cap/refund/idempotence and both-portal counters/errors. Added synthetic integration/responsive evidence and rollout/rollback endpoint audit; preserved Keep Open and non-event/manual sentinel matching. No live deployment or records changed. <!-- project: github.com/moeghashim/clawscrewskill -->
+
+- Implemented7235 independent workbench ribbons, virtual matchmaker scope, disclosure-aware confirmed admin actions and audited interest closure; documented semantics and synthetic validation (2321 tests, desktop/mobile browser). No live deployment. <!-- project: github.com/moeghashim/clawscrewskill -->
