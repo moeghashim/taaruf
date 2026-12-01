@@ -1,4 +1,5 @@
 'use client';
+import { ARCHIVED_PROFILE_DELETE_CODE, ARCHIVED_PROFILE_DELETE_MESSAGE } from '@/lib/admin-delete-policy';
 import { useCallback, useEffect, useState } from 'react';
 import type { FunctionArgs, FunctionReturnType } from 'convex/server';
 import type { adminQueries, adminMutations } from '@/lib/admin-operations';
@@ -14,6 +15,10 @@ async function call(kind: 'query' | 'mutation', name: string, args: unknown, sig
  try {
   const response = await fetch('/api/admin/bridge', { method: 'POST', credentials: 'same-origin', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind, name, args }), signal });
   if (!response.ok) {
+   if (response.status === 409 && kind === 'mutation' && name === 'registrations.deleteRegistration') {
+    const failure = await response.json().catch(() => null);
+    if (failure?.code === ARCHIVED_PROFILE_DELETE_CODE) throw new AdminRequestError(ARCHIVED_PROFILE_DELETE_MESSAGE);
+   }
    const message = response.status === 401 ? 'Your admin session has expired. Sign in again.' : response.status === 403 ? 'Admin access denied.' : 'Admin request failed. Refresh and try again.';
    throw new AdminRequestError(message, response.status === 408 || response.status === 429 || response.status >= 500);
   }
