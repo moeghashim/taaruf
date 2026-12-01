@@ -34,5 +34,6 @@ test("registration requires a valid eligible birthday without submitting", async
     input.form!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
   });
   await expect(birthday).toHaveAttribute("aria-invalid", "true");
+  await expect(page.locator("#birthday-error")).toHaveText("Enter your date of birth.");
   expect(writes).toEqual([]);
 });

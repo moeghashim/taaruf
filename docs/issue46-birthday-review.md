@@ -14,7 +14,7 @@ The inherited preview middleware fails closed for API requests unless `PREVIEW_B
 
 DOB is a calendar date, not an instant. Ages use the program’s America/Chicago calendar day; February 29 birthdays age on March 1 in non-leap years. Existing numeric ages remain the fallback for profiles with unknown DOB. Never infer a birthday from a stored age. No bulk backfill is authorized or needed.
 
-New signup and changed birthdays retain the existing 18–99 eligibility bounds. Aging an existing record does not silently remove program membership.
+New signup requires a valid birthday, including direct calls to `registrations.create`; a numeric age alone is rejected. The registration form validates on change, blur and submit, with accessible inline errors. New signup and changed birthdays retain the existing 18–99 eligibility bounds. Legacy owners can still edit other profile fields without supplying an unknown birthday. Aging an existing record does not silently remove program membership.
 
 ## Validation
 

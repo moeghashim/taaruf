@@ -49,7 +49,7 @@ stripe listen --forward-to localhost:3000/api/webhook
 | Route | Description |
 |-------|-------------|
 | `/` | Landing page with open/waitlist labels |
-| `/register` | Registration form |
+| `/register` | Registration form; see [birthday requirements](docs/issue46-birthday-review.md#compatibility--migration) |
 | `/success` | Payment success page |
 | `/cancelled` | Payment cancelled page |
 | `/admin` | Admin dashboard (password protected) |
@@ -60,6 +60,8 @@ The applicant portal opens on Overview (`/me#overview`). Use Applicant Interests
 Event-interest withdrawals are limited to three successful applicant withdrawals per applicant/event, counted only after backend activation. See the [withdrawal policy, endpoint audit and rollout/rollback plan](docs/withdrawal-limit7165.md). Existing Keep Open withdrawal eligibility is preserved.
 
 For profile reviews, participant approvals, and final admin contact release, see the [interest workflow guide](docs/female-website-interest-flow.md). For event queue and confirmation behavior, see [event-only waitlists](docs/event-only-waitlists-review.md#implemented). For submission photo choices and revocation, see [photo consent](docs/issue58-photo-consent.md#behavior). For invalidated links and fresh sign-in recovery, see [capability cutoff and recovery](docs/capability-cutoff-recovery.md).
+
+For returning approved or rejected applications to review, see [Return to pending](docs/return-to-pending.md).
 
 In the admin profile list, the **Pending more information** badge appears immediately to the right of **Pending** for flagged, unarchived pending applicants. Open the applicant’s profile to turn the flag on or off; the list has no flag toggle. Existing saved flags are preserved. The flag does not change Pending membership, counts, filters, pagination, approval status, or email behavior.
 

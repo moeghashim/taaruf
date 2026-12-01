@@ -298,7 +298,7 @@ export function RegistrationForm({ event }: { event?: RegistrationEvent | null }
                 />
                 <p id="birthday-help" className="muted">You must be 18–99. Your age is shared with matches, not your date of birth.</p>
                 {field.state.meta.errors?.length > 0 && (
-                  <p id="birthday-error" className="field-error" aria-live="polite">{field.state.meta.errors.join(", ")}</p>
+                  <p id="birthday-error" className="field-error" aria-live="polite">{[...new Set(field.state.meta.errors)].join(", ")}</p>
                 )}
               </div>
             )}
