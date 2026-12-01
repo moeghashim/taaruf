@@ -1,0 +1,659 @@
+{
+  "command": "node .test-phase/runtime.mjs",
+  "startedAt": "2026-12-01T22:57:33.297Z",
+  "sourceCommit": "e187000f00df64997ff7679a07f2f1003a0d965f",
+  "version": "precompiled-2026-11-21-cf39368",
+  "name": "blocked7477-e58bd9ed-2759-4ba1-9824-f14cc909a193",
+  "url": "http://127.0.0.1:47477",
+  "oracle": "Omar7477/7487: all open blocked interests grouped independent of stage/direction, terminal history excluded; authorized read-only projection",
+  "checks": [
+    "32 actual-runtime combinations: both initiation directions, all four open stages, either participant blocked, linked-flow present/missing; getAll/workbenchPage agree; stored state unchanged; closing blocker clears projection",
+    "terminal interests/flows/completed linked matches excluded with another active match present; paused and private drafts follow existing availability semantics",
+    "real public HTTP client denied missing/wrong admin credentials on both projections; authorized repeated reads leave applicant/workflow/match/outbox state unchanged"
+  ],
+  "binarySha256": "c20e92b96ec806211410938c58d9321251d784984eb2a9c62e527a322b955d92",
+  "isolation": {
+    "freshDatabase": true,
+    "bind": "127.0.0.1",
+    "inheritedEnvironment": [
+      "PATH",
+      "TMPDIR",
+      "DISABLE_BEACON",
+      "SENTRY_DSN",
+      "CONVEX_OVERRIDE_ACCESS_TOKEN",
+      "CONVEX_PROVISION_HOST"
+    ],
+    "initialEnvironmentEmpty": true,
+    "onlyBackendVariable": "ATTENDANCE_ADMIN_SECRET (synthetic)",
+    "beaconDisabled": true,
+    "actionFetchProxy": "http://127.0.0.1:1 (deny outbound)",
+    "credentials": "fresh random instance secret; synthetic admin/session values only",
+    "productionConfigurationRead": false
+  },
+  "observations": [
+    {
+      "scenario": "open-stage-direction-missing-flow",
+      "female": false,
+      "status": "new",
+      "participant": "brother",
+      "missing": false,
+      "blocked": {
+        "blockedByActiveMatch": true,
+        "label": "Blocked \u2014 brother #215 has another active match; Waiting on both \u2014 Final approval: brother #215 and sister #216",
+        "stageLabel": "Waiting on both \u2014 Final approval: brother #215 and sister #216"
+      },
+      "afterBlockerClosed": {
+        "blockedByActiveMatch": false,
+        "label": "Waiting on both \u2014 Final approval: brother #215 and sister #216"
+      }
+    },
+    {
+      "scenario": "open-stage-direction-missing-flow",
+      "female": false,
+      "status": "new",
+      "participant": "brother",
+      "missing": true,
+      "blocked": {
+        "blockedByActiveMatch": true,
+        "label": "Admin check \u2014 Linked flow missing; explicit consent required"
+      },
+      "afterBlockerClosed": {
+        "blockedByActiveMatch": false,
+        "label": "Admin check \u2014 Linked flow missing; explicit consent required"
+      }
+    },
+    {
+      "scenario": "open-stage-direction-missing-flow",
+      "female": false,
+      "status": "new",
+      "participant": "sister",
+      "missing": false,
+      "blocked": {
+        "blockedByActiveMatch": true,
+        "label": "Blocked \u2014 sister #216 has another active match; Waiting on both \u2014 Final approval: brother #215 and sister #216",
+        "stageLabel": "Waiting on both \u2014 Final approval: brother #215 and sister #216"
+      },
+      "afterBlockerClosed": {
+        "blockedByActiveMatch": false,
+        "label": "Waiting on both \u2014 Final approval: brother #215 and sister #216"
+      }
+    },
+    {
+      "scenario": "open-stage-direction-missing-flow",
+      "female": false,
+      "status": "new",
+      "participant": "sister",
+      "missing": true,
+      "blocked": {
+        "blockedByActiveMatch": true,
+        "label": "Admin check \u2014 Linked flow missing; explicit consent required"
+      },
+      "afterBlockerClosed": {
+        "blockedByActiveMatch": false,
+        "label": "Admin check \u2014 Linked flow missing; explicit consent required"
+      }
+    },
+    {
+      "scenario": "open-stage-direction-missing-flow",
+      "female": false,
+      "status": "queued",
+      "participant": "brother",
+      "missing": false,
+      "blocked": {
+        "blockedByActiveMatch": true,
+        "label": "Queued \u2014 brother #215 has another active match; Waiting on both \u2014 Final approval: brother #215 and sister #216",
+        "stageLabel": "Waiting on both \u2014 Final approval: brother #215 and sister #216"
+      },
+      "afterBlockerClosed": {
+        "blockedByActiveMatch": false,
+        "label": "Queued \u2014 Admin check \u2014 Queue/defer blocker not recorded; Waiting on both \u2014 Final approval: brother #215 and sister #216",
+        "stageLabel": "Waiting on both \u2014 Final approval: brother #215 and sister #216"
+      }
+    },
+    {
+      "scenario": "open-stage-direction-missing-flow",
+      "female": false,
+      "status": "queued",
+      "participant": "brother",
+      "missing": true,
+      "blocked": {
+        "blockedByActiveMatch": true,
+        "label": "Admin check \u2014 Linked flow missing; explicit consent required"
+      },
+      "afterBlockerClosed": {
+        "blockedByActiveMatch": false,
+        "label": "Admin check \u2014 Linked flow missing; explicit consent required"
+      }
+    },
+    {
+      "scenario": "open-stage-direction-missing-flow",
+      "female": false,
+      "status": "queued",
+      "participant": "sister",
+      "missing": false,
+      "blocked": {
+        "blockedByActiveMatch": true,
+        "label": "Queued \u2014 sister #216 has another active match; Waiting on both \u2014 Final approval: brother #215 and sister #216",
+        "stageLabel": "Waiting on both \u2014 Final approval: brother #215 and sister #216"
+      },
+      "afterBlockerClosed": {
+        "blockedByActiveMatch": false,
+        "label": "Queued \u2014 Admin check \u2014 Queue/defer blocker not recorded; Waiting on both \u2014 Final approval: brother #215 and sister #216",
+        "stageLabel": "Waiting on both \u2014 Final approval: brother #215 and sister #216"
+      }
+    },
+    {
+      "scenario": "open-stage-direction-missing-flow",
+      "female": false,
+      "status": "queued",
+      "participant": "sister",
+      "missing": true,
+      "blocked": {
+        "blockedByActiveMatch": true,
+        "label": "Admin check \u2014 Linked flow missing; explicit consent required"
+      },
+      "afterBlockerClosed": {
+        "blockedByActiveMatch": false,
+        "label": "Admin check \u2014 Linked flow missing; explicit consent required"
+      }
+    },
+    {
+      "scenario": "open-stage-direction-missing-flow",
+      "female": false,
+      "status": "active",
+      "participant": "brother",
+      "missing": false,
+      "blocked": {
+        "blockedByActiveMatch": true,
+        "label": "Blocked \u2014 brother #215 has another active match; Waiting on both \u2014 Final approval: brother #215 and sister #216",
+        "stageLabel": "Waiting on both \u2014 Final approval: brother #215 and sister #216"
+      },
+      "afterBlockerClosed": {
+        "blockedByActiveMatch": false,
+        "label": "Waiting on both \u2014 Final approval: brother #215 and sister #216"
+      }
+    },
+    {
+      "scenario": "open-stage-direction-missing-flow",
+      "female": false,
+      "status": "active",
+      "participant": "brother",
+      "missing": true,
+      "blocked": {
+        "blockedByActiveMatch": true,
+        "label": "Admin check \u2014 Linked flow missing; explicit consent required"
+      },
+      "afterBlockerClosed": {
+        "blockedByActiveMatch": false,
+        "label": "Admin check \u2014 Linked flow missing; explicit consent required"
+      }
+    },
+    {
+      "scenario": "open-stage-direction-missing-flow",
+      "female": false,
+      "status": "active",
+      "participant": "sister",
+      "missing": false,
+      "blocked": {
+        "blockedByActiveMatch": true,
+        "label": "Blocked \u2014 sister #216 has another active match; Waiting on both \u2014 Final approval: brother #215 and sister #216",
+        "stageLabel": "Waiting on both \u2014 Final approval: brother #215 and sister #216"
+      },
+      "afterBlockerClosed": {
+        "blockedByActiveMatch": false,
+        "label": "Waiting on both \u2014 Final approval: brother #215 and sister #216"
+      }
+    },
+    {
+      "scenario": "open-stage-direction-missing-flow",
+      "female": false,
+      "status": "active",
+      "participant": "sister",
+      "missing": true,
+      "blocked": {
+        "blockedByActiveMatch": true,
+        "label": "Admin check \u2014 Linked flow missing; explicit consent required"
+      },
+      "afterBlockerClosed": {
+        "blockedByActiveMatch": false,
+        "label": "Admin check \u2014 Linked flow missing; explicit consent required"
+      }
+    },
+    {
+      "scenario": "open-stage-direction-missing-flow",
+      "female": false,
+      "status": "deferred",
+      "participant": "brother",
+      "missing": false,
+      "blocked": {
+        "blockedByActiveMatch": true,
+        "label": "Deferred \u2014 brother #215 has another active match; Waiting on both \u2014 Final approval: brother #215 and sister #216",
+        "stageLabel": "Waiting on both \u2014 Final approval: brother #215 and sister #216"
+      },
+      "afterBlockerClosed": {
+        "blockedByActiveMatch": false,
+        "label": "Deferred \u2014 Admin check \u2014 Queue/defer blocker not recorded; Waiting on both \u2014 Final approval: brother #215 and sister #216",
+        "stageLabel": "Waiting on both \u2014 Final approval: brother #215 and sister #216"
+      }
+    },
+    {
+      "scenario": "open-stage-direction-missing-flow",
+      "female": false,
+      "status": "deferred",
+      "participant": "brother",
+      "missing": true,
+      "blocked": {
+        "blockedByActiveMatch": true,
+        "label": "Admin check \u2014 Linked flow missing; explicit consent required"
+      },
+      "afterBlockerClosed": {
+        "blockedByActiveMatch": false,
+        "label": "Admin check \u2014 Linked flow missing; explicit consent required"
+      }
+    },
+    {
+      "scenario": "open-stage-direction-missing-flow",
+      "female": false,
+      "status": "deferred",
+      "participant": "sister",
+      "missing": false,
+      "blocked": {
+        "blockedByActiveMatch": true,
+        "label": "Deferred \u2014 sister #216 has another active match; Waiting on both \u2014 Final approval: brother #215 and sister #216",
+        "stageLabel": "Waiting on both \u2014 Final approval: brother #215 and sister #216"
+      },
+      "afterBlockerClosed": {
+        "blockedByActiveMatch": false,
+        "label": "Deferred \u2014 Admin check \u2014 Queue/defer blocker not recorded; Waiting on both \u2014 Final approval: brother #215 and sister #216",
+        "stageLabel": "Waiting on both \u2014 Final approval: brother #215 and sister #216"
+      }
+    },
+    {
+      "scenario": "open-stage-direction-missing-flow",
+      "female": false,
+      "status": "deferred",
+      "participant": "sister",
+      "missing": true,
+      "blocked": {
+        "blockedByActiveMatch": true,
+        "label": "Admin check \u2014 Linked flow missing; explicit consent required"
+      },
+      "afterBlockerClosed": {
+        "blockedByActiveMatch": false,
+        "label": "Admin check \u2014 Linked flow missing; explicit consent required"
+      }
+    },
+    {
+      "scenario": "open-stage-direction-missing-flow",
+      "female": true,
+      "status": "new",
+      "participant": "brother",
+      "missing": false,
+      "blocked": {
+        "blockedByActiveMatch": true,
+        "label": "Blocked \u2014 brother #215 has another active match; Waiting on both \u2014 Final approval: brother #215 and sister #216",
+        "stageLabel": "Waiting on both \u2014 Final approval: brother #215 and sister #216"
+      },
+      "afterBlockerClosed": {
+        "blockedByActiveMatch": false,
+        "label": "Waiting on both \u2014 Final approval: brother #215 and sister #216"
+      }
+    },
+    {
+      "scenario": "open-stage-direction-missing-flow",
+      "female": true,
+      "status": "new",
+      "participant": "brother",
+      "missing": true,
+      "blocked": {
+        "blockedByActiveMatch": true,
+        "label": "Admin check \u2014 Linked flow missing; explicit consent required"
+      },
+      "afterBlockerClosed": {
+        "blockedByActiveMatch": false,
+        "label": "Admin check \u2014 Linked flow missing; explicit consent required"
+      }
+    },
+    {
+      "scenario": "open-stage-direction-missing-flow",
+      "female": true,
+      "status": "new",
+      "participant": "sister",
+      "missing": false,
+      "blocked": {
+        "blockedByActiveMatch": true,
+        "label": "Blocked \u2014 sister #216 has another active match; Waiting on both \u2014 Final approval: brother #215 and sister #216",
+        "stageLabel": "Waiting on both \u2014 Final approval: brother #215 and sister #216"
+      },
+      "afterBlockerClosed": {
+        "blockedByActiveMatch": false,
+        "label": "Waiting on both \u2014 Final approval: brother #215 and sister #216"
+      }
+    },
+    {
+      "scenario": "open-stage-direction-missing-flow",
+      "female": true,
+      "status": "new",
+      "participant": "sister",
+      "missing": true,
+      "blocked": {
+        "blockedByActiveMatch": true,
+        "label": "Admin check \u2014 Linked flow missing; explicit consent required"
+      },
+      "afterBlockerClosed": {
+        "blockedByActiveMatch": false,
+        "label": "Admin check \u2014 Linked flow missing; explicit consent required"
+      }
+    },
+    {
+      "scenario": "open-stage-direction-missing-flow",
+      "female": true,
+      "status": "queued",
+      "participant": "brother",
+      "missing": false,
+      "blocked": {
+        "blockedByActiveMatch": true,
+        "label": "Queued \u2014 brother #215 has another active match; Waiting on both \u2014 Final approval: brother #215 and sister #216",
+        "stageLabel": "Waiting on both \u2014 Final approval: brother #215 and sister #216"
+      },
+      "afterBlockerClosed": {
+        "blockedByActiveMatch": false,
+        "label": "Queued \u2014 Admin check \u2014 Queue/defer blocker not recorded; Waiting on both \u2014 Final approval: brother #215 and sister #216",
+        "stageLabel": "Waiting on both \u2014 Final approval: brother #215 and sister #216"
+      }
+    },
+    {
+      "scenario": "open-stage-direction-missing-flow",
+      "female": true,
+      "status": "queued",
+      "participant": "brother",
+      "missing": true,
+      "blocked": {
+        "blockedByActiveMatch": true,
+        "label": "Admin check \u2014 Linked flow missing; explicit consent required"
+      },
+      "afterBlockerClosed": {
+        "blockedByActiveMatch": false,
+        "label": "Admin check \u2014 Linked flow missing; explicit consent required"
+      }
+    },
+    {
+      "scenario": "open-stage-direction-missing-flow",
+      "female": true,
+      "status": "queued",
+      "participant": "sister",
+      "missing": false,
+      "blocked": {
+        "blockedByActiveMatch": true,
+        "label": "Queued \u2014 sister #216 has another active match; Waiting on both \u2014 Final approval: brother #215 and sister #216",
+        "stageLabel": "Waiting on both \u2014 Final approval: brother #215 and sister #216"
+      },
+      "afterBlockerClosed": {
+        "blockedByActiveMatch": false,
+        "label": "Queued \u2014 Admin check \u2014 Queue/defer blocker not recorded; Waiting on both \u2014 Final approval: brother #215 and sister #216",
+        "stageLabel": "Waiting on both \u2014 Final approval: brother #215 and sister #216"
+      }
+    },
+    {
+      "scenario": "open-stage-direction-missing-flow",
+      "female": true,
+      "status": "queued",
+      "participant": "sister",
+      "missing": true,
+      "blocked": {
+        "blockedByActiveMatch": true,
+        "label": "Admin check \u2014 Linked flow missing; explicit consent required"
+      },
+      "afterBlockerClosed": {
+        "blockedByActiveMatch": false,
+        "label": "Admin check \u2014 Linked flow missing; explicit consent required"
+      }
+    },
+    {
+      "scenario": "open-stage-direction-missing-flow",
+      "female": true,
+      "status": "active",
+      "participant": "brother",
+      "missing": false,
+      "blocked": {
+        "blockedByActiveMatch": true,
+        "label": "Blocked \u2014 brother #215 has another active match; Waiting on both \u2014 Final approval: brother #215 and sister #216",
+        "stageLabel": "Waiting on both \u2014 Final approval: brother #215 and sister #216"
+      },
+      "afterBlockerClosed": {
+        "blockedByActiveMatch": false,
+        "label": "Waiting on both \u2014 Final approval: brother #215 and sister #216"
+      }
+    },
+    {
+      "scenario": "open-stage-direction-missing-flow",
+      "female": true,
+      "status": "active",
+      "participant": "brother",
+      "missing": true,
+      "blocked": {
+        "blockedByActiveMatch": true,
+        "label": "Admin check \u2014 Linked flow missing; explicit consent required"
+      },
+      "afterBlockerClosed": {
+        "blockedByActiveMatch": false,
+        "label": "Admin check \u2014 Linked flow missing; explicit consent required"
+      }
+    },
+    {
+      "scenario": "open-stage-direction-missing-flow",
+      "female": true,
+      "status": "active",
+      "participant": "sister",
+      "missing": false,
+      "blocked": {
+        "blockedByActiveMatch": true,
+        "label": "Blocked \u2014 sister #216 has another active match; Waiting on both \u2014 Final approval: brother #215 and sister #216",
+        "stageLabel": "Waiting on both \u2014 Final approval: brother #215 and sister #216"
+      },
+      "afterBlockerClosed": {
+        "blockedByActiveMatch": false,
+        "label": "Waiting on both \u2014 Final approval: brother #215 and sister #216"
+      }
+    },
+    {
+      "scenario": "open-stage-direction-missing-flow",
+      "female": true,
+      "status": "active",
+      "participant": "sister",
+      "missing": true,
+      "blocked": {
+        "blockedByActiveMatch": true,
+        "label": "Admin check \u2014 Linked flow missing; explicit consent required"
+      },
+      "afterBlockerClosed": {
+        "blockedByActiveMatch": false,
+        "label": "Admin check \u2014 Linked flow missing; explicit consent required"
+      }
+    },
+    {
+      "scenario": "open-stage-direction-missing-flow",
+      "female": true,
+      "status": "deferred",
+      "participant": "brother",
+      "missing": false,
+      "blocked": {
+        "blockedByActiveMatch": true,
+        "label": "Deferred \u2014 brother #215 has another active match; Waiting on both \u2014 Final approval: brother #215 and sister #216",
+        "stageLabel": "Waiting on both \u2014 Final approval: brother #215 and sister #216"
+      },
+      "afterBlockerClosed": {
+        "blockedByActiveMatch": false,
+        "label": "Deferred \u2014 Admin check \u2014 Queue/defer blocker not recorded; Waiting on both \u2014 Final approval: brother #215 and sister #216",
+        "stageLabel": "Waiting on both \u2014 Final approval: brother #215 and sister #216"
+      }
+    },
+    {
+      "scenario": "open-stage-direction-missing-flow",
+      "female": true,
+      "status": "deferred",
+      "participant": "brother",
+      "missing": true,
+      "blocked": {
+        "blockedByActiveMatch": true,
+        "label": "Admin check \u2014 Linked flow missing; explicit consent required"
+      },
+      "afterBlockerClosed": {
+        "blockedByActiveMatch": false,
+        "label": "Admin check \u2014 Linked flow missing; explicit consent required"
+      }
+    },
+    {
+      "scenario": "open-stage-direction-missing-flow",
+      "female": true,
+      "status": "deferred",
+      "participant": "sister",
+      "missing": false,
+      "blocked": {
+        "blockedByActiveMatch": true,
+        "label": "Deferred \u2014 sister #216 has another active match; Waiting on both \u2014 Final approval: brother #215 and sister #216",
+        "stageLabel": "Waiting on both \u2014 Final approval: brother #215 and sister #216"
+      },
+      "afterBlockerClosed": {
+        "blockedByActiveMatch": false,
+        "label": "Deferred \u2014 Admin check \u2014 Queue/defer blocker not recorded; Waiting on both \u2014 Final approval: brother #215 and sister #216",
+        "stageLabel": "Waiting on both \u2014 Final approval: brother #215 and sister #216"
+      }
+    },
+    {
+      "scenario": "open-stage-direction-missing-flow",
+      "female": true,
+      "status": "deferred",
+      "participant": "sister",
+      "missing": true,
+      "blocked": {
+        "blockedByActiveMatch": true,
+        "label": "Admin check \u2014 Linked flow missing; explicit consent required"
+      },
+      "afterBlockerClosed": {
+        "blockedByActiveMatch": false,
+        "label": "Admin check \u2014 Linked flow missing; explicit consent required"
+      }
+    },
+    {
+      "scenario": "terminal-interest",
+      "status": "closed",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Closed \u2014 Interest closed"
+      }
+    },
+    {
+      "scenario": "terminal-interest",
+      "status": "declined",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Closed \u2014 Interest declined"
+      }
+    },
+    {
+      "scenario": "terminal-interest",
+      "status": "withdrawn",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Closed \u2014 Interest withdrawn"
+      }
+    },
+    {
+      "scenario": "completed-linked-match",
+      "status": "closed",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Closed \u2014 Linked match is no longer active"
+      }
+    },
+    {
+      "scenario": "completed-linked-match",
+      "status": "declined",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Closed \u2014 Linked match is no longer active"
+      }
+    },
+    {
+      "scenario": "completed-linked-match",
+      "status": "contact_shared",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Contacts released \u2014 brother #215 and sister #216"
+      }
+    },
+    {
+      "scenario": "terminal-flow",
+      "flowStatus": "closed",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Admin check \u2014 Interest is no longer active"
+      }
+    },
+    {
+      "scenario": "terminal-flow",
+      "flowStatus": "declined",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Admin check \u2014 Interest is no longer active"
+      }
+    },
+    {
+      "scenario": "terminal-flow",
+      "flowStatus": "contact_shared",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Blocked \u2014 brother #215 has another active match; Waiting on both \u2014 Final approval: brother #215 and sister #216",
+        "stageLabel": "Waiting on both \u2014 Final approval: brother #215 and sister #216"
+      }
+    },
+    {
+      "scenario": "authoritative-other-match-status",
+      "status": "closed",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Waiting on both \u2014 Final approval: brother #215 and sister #216"
+      }
+    },
+    {
+      "scenario": "authoritative-other-match-status",
+      "status": "declined",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Waiting on both \u2014 Final approval: brother #215 and sister #216"
+      }
+    },
+    {
+      "scenario": "authoritative-other-match-status",
+      "status": "paused",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Waiting on both \u2014 Final approval: brother #215 and sister #216"
+      }
+    },
+    {
+      "scenario": "authoritative-other-match-status",
+      "status": "reviewing",
+      "review": {
+        "blockedByActiveMatch": true,
+        "label": "Blocked \u2014 brother #215 has another active match; Waiting on both \u2014 Final approval: brother #215 and sister #216",
+        "stageLabel": "Waiting on both \u2014 Final approval: brother #215 and sister #216"
+      }
+    },
+    {
+      "scenario": "private-draft-versus-presented",
+      "presented": {
+        "blockedByActiveMatch": true,
+        "label": "Blocked \u2014 brother #215 has another active match; Waiting on both \u2014 Final approval: brother #215 and sister #216",
+        "stageLabel": "Waiting on both \u2014 Final approval: brother #215 and sister #216"
+      }
+    }
+  ],
+  "verdict": "pass",
+  "finishedAt": "2026-12-01T22:57:59.965Z",
+  "cleanup": {
+    "backendStopped": true,
+    "temporaryDatabaseBinaryAndCopiedBackendRemoved": true
+  }
+}

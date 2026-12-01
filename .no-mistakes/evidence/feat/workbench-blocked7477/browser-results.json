@@ -1,0 +1,160 @@
+{
+  "config": {
+    "configFile": "{run-worktree}/.test-phase/browser.config.ts",
+    "rootDir": "{run-worktree}/.test-phase",
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "~/.no-mistakes/evidence/01M8SX30BGZWYC1S05W9F10WZN/browser",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "{run-worktree}/.test-phase",
+        "testIgnore": [],
+        "testMatch": [
+          "workbench-blocked7477.spec.ts"
+        ],
+        "timeout": 30000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "~/.no-mistakes/evidence/01M8SX30BGZWYC1S05W9F10WZN/browser-results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.60.0",
+    "workers": 1,
+    "webServer": {
+      "command": "npm run dev -- --hostname 127.0.0.1 --port 3749",
+      "cwd": "{run-worktree}",
+      "url": "http://127.0.0.1:3749/admin",
+      "timeout": 120000,
+      "reuseExistingServer": false,
+      "env": {
+        "ADMIN_PASSWORD": "synthetic-workbench",
+        "ADMIN_TOKEN_SALT": "synthetic-salt",
+        "NEXT_PUBLIC_CONVEX_URL": "https://synthetic.invalid",
+        "CONVEX_URL": "https://synthetic.invalid",
+        "ATTENDANCE_ADMIN_SECRET": "synthetic"
+      }
+    }
+  },
+  "suites": [
+    {
+      "title": "workbench-blocked7477.spec.ts",
+      "file": "workbench-blocked7477.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "unified blocked category, stages and scoped counts 1440",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3499,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-01T22:58:08.652Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5c9fdf4339df735b7843-ecee9a35706437ba9618",
+          "file": "workbench-blocked7477.spec.ts",
+          "line": 9,
+          "column": 36
+        },
+        {
+          "title": "unified blocked category, stages and scoped counts 390",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1164,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-01T22:58:13.590Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5c9fdf4339df735b7843-377c836c926252192000",
+          "file": "workbench-blocked7477.spec.ts",
+          "line": 9,
+          "column": 36
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-01T22:57:51.353Z",
+    "duration": 23525.572,
+    "expected": 2,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

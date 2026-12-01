@@ -1,0 +1,6 @@
+Source: e187000f00df64997ff7679a07f2f1003a0d965f
+Targeted baseline: npx vitest run convex/workbenchReview.test.ts convex/workbenchReviewPerformance.test.ts src/lib/workbench-interest-category.test.ts src/lib/workbench-interest-label.test.ts (exit 0)
+Runtime: node .test-phase/runtime.mjs (exit 0); real isolated Convex backend 127.0.0.1:47477; official pinned binary, disposable SQLite; actual authorized getAll and workbenchPage outputs in runtime.json.
+Browser: npx playwright test --config .test-phase/browser.config.ts (exit 0); copied supplied harness, changed only local port 3747 to 3749; real Next from current worktree, synthetic HTTP responses, WebSockets and external HTTP blocked. Desktop 1440 and mobile 390 screenshots visually inspected.
+Original port 3747 was occupied; no reuse or modification of existing server.
+No production deployment, external writes, or source changes.
