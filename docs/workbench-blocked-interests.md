@@ -1,6 +1,6 @@
 # Blocked interests in the admin workbench
 
-The Interests status filter includes **Blocked by active match**. This is a read-only presentation category, not a stored interest status. Blocked rows remain in All and are excluded from their ordinary Queued, Active, New or Deferred bucket. Event, mutual-only and matchmaker scopes are applied before category counts; availability remains global.
+The Interests status filter includes **Blocked by active match**. This is a read-only presentation category, not a stored interest status. Blocked rows remain in All and are excluded from their ordinary stored-status bucket, including Queued, Active, New, Deferred or Converted to match. Event, mutual-only and matchmaker scopes are applied before category counts; availability remains global.
 
 The authorized admin review payload supplies blockedByActiveMatch independently of review-stage validation, so a missing linked flow does not conceal an availability block. The projection calls the existing hasBlockingMatch helper (both participant indexes, pointer safety, private-draft/reset/paused exceptions and bounded-history behavior). It intentionally retains that helper's conservative stale-pointer/overflow behavior; it does not change matching enforcement. Terminal interests, terminal flows and completed linked matches are not reclassified.
 

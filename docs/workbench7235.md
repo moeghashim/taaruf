@@ -2,6 +2,8 @@
 
 The existing Operate design, fonts, tokens and profile comparison are retained. Interests precede Matches; each has its own status and selected record. Shared event changes clear both selections. Status filtering hides an out-of-filter selection without mutating records. Complete paginated interests/matches supply counts; no client truncation. Historical context remains available under native details disclosures.
 
+For the derived interest category and its separate review-stage display, see [Blocked interests in the admin workbench](workbench-blocked-interests.md).
+
 Matchmaker matching is a virtual source filter, not an event: only unlinked admin-suggested/admin-recommendation matches qualify. It includes private introductions and subsequent matches. Orphaned event links are not matchmaker introductions. Named events still require valid reciprocal match/interest provenance.
 
 Interest stage and waiting party consume the existing canonical workbenchReview projection through workbenchInterestLabel; initial acceptance never becomes final approval in this UI. Sister requester sharing uses the existing female workflow endpoint and its authorization. Initial sharing eligibility remains distinct from global joining/contact-release eligibility.
