@@ -1,0 +1,42 @@
+(node:34144) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[1A[2K[2m[WebServer] [22m(node:34180) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1A[2K[2m[WebServer] [22m ⚠ Warning: Next.js inferred your workspace root, but it may not be correct.
+[2m[WebServer] [22m We detected multiple lockfiles and selected the directory of ~/package-lock.json as the root directory.
+[2m[WebServer] [22m To silence this warning, set `turbopack.root` in your Next.js config, or consider removing one of the lockfiles if it's not needed.
+[2m[WebServer] [22m   See https://nextjs.org/docs/app/api-reference/config/next-config-js/turbopack#root-directory for more information.
+[2m[WebServer] [22m Detected additional lockfiles: 
+[2m[WebServer] [22m   * {run-worktree}/package-lock.json
+[2m[WebServer] [22m
+
+[1A[2K[2m[WebServer] [22m(node:34187) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1A[2K[2m[WebServer] [22m(node:34195) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1A[2K[2m[WebServer] [22m(node:34195) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+
+
+Running 7 tests using 1 worker
+
+[1A[2K(node:34200) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K(node:34200) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+
+[1A[2K(node:34200) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K[1/7] e2e/workbench7340.spec.ts:27:58 › independent ribbons, full counts and guarded actions 1440
+[1A[2K[2/7] e2e/workbench7340.spec.ts:27:58 › independent ribbons, full counts and guarded actions 768
+[1A[2K[3/7] e2e/workbench7340.spec.ts:27:58 › independent ribbons, full counts and guarded actions 641
+[1A[2K[4/7] e2e/workbench7340.spec.ts:27:58 › independent ribbons, full counts and guarded actions 640
+[1A[2K[5/7] e2e/workbench7340.spec.ts:27:58 › independent ribbons, full counts and guarded actions 390
+[1A[2K[6/7] e2e/workbench7340.spec.ts:27:58 › independent ribbons, full counts and guarded actions 320
+[1A[2K[7/7] e2e/workbench7340.spec.ts:136:5 › legacy disclosure, guarded requests and incomplete synthetic records
+[1A[2K  7 passed (17.8s)

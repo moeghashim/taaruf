@@ -1,0 +1,96 @@
+(node:33621) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[1A[2K[2m[WebServer] [22m(node:33652) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1A[2K[2m[WebServer] [22m ⚠ Warning: Next.js inferred your workspace root, but it may not be correct.
+[2m[WebServer] [22m We detected multiple lockfiles and selected the directory of ~/package-lock.json as the root directory.
+[2m[WebServer] [22m To silence this warning, set `turbopack.root` in your Next.js config, or consider removing one of the lockfiles if it's not needed.
+[2m[WebServer] [22m   See https://nextjs.org/docs/app/api-reference/config/next-config-js/turbopack#root-directory for more information.
+[2m[WebServer] [22m Detected additional lockfiles: 
+[2m[WebServer] [22m   * {run-worktree}/package-lock.json
+[2m[WebServer] [22m
+
+[1A[2K[2m[WebServer] [22m(node:33653) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1A[2K[2m[WebServer] [22m(node:33655) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1A[2K[2m[WebServer] [22m(node:33655) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+
+
+Running 7 tests using 1 worker
+
+[1A[2K(node:33656) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K(node:33656) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+
+[1A[2K(node:33656) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K[1/7] e2e/workbench7340.spec.ts:21:58 › independent ribbons, full counts and guarded actions 1440
+[1A[2K  1) e2e/workbench7340.spec.ts:21:58 › independent ribbons, full counts and guarded actions 1440 ───
+
+    [31mTest timeout of 30000ms exceeded while running "beforeEach" hook.[39m
+
+      3 | import { writeFile } from "node:fs/promises";
+      4 |
+    > 5 | test.beforeEach(async ({ page }) => {
+        |      ^
+      6 |  const blocked: string[] = [];
+      7 |  await page.routeWebSocket("**/*", socket => {
+      8 |   blocked.push(socket.url());
+        at {run-worktree}/e2e/workbench7340.spec.ts:5:6
+
+    Error: page.evaluate: Test timeout of 30000ms exceeded.
+
+      10 |  });
+      11 |  const urls = ["ws://127.0.0.1:3148/isolation-probe", "wss://external.invalid/isolation-probe"];
+    > 12 |  const outcomes = await page.evaluate(urls => Promise.all(urls.map(url => new Promise<string>(resolve => {
+         |                              ^
+      13 |   const socket = new WebSocket(url);
+      14 |   socket.onopen = () => resolve("opened");
+      15 |   socket.onclose = () => resolve("closed");
+        at {run-worktree}/e2e/workbench7340.spec.ts:12:30
+
+    Error Context: test-results/workbench7340/workbench7340-independent--7d0a4-ts-and-guarded-actions-1440/error-context.md
+
+
+[1A[2K(node:34005) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K(node:34005) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+
+[1A[2K(node:34005) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K[2/7] e2e/workbench7340.spec.ts:21:58 › independent ribbons, full counts and guarded actions 768
+[1A[2K  2) e2e/workbench7340.spec.ts:21:58 › independent ribbons, full counts and guarded actions 768 ────
+
+    Test was interrupted.
+
+    Error: page.evaluate: Test ended.
+
+      10 |  });
+      11 |  const urls = ["ws://127.0.0.1:3148/isolation-probe", "wss://external.invalid/isolation-probe"];
+    > 12 |  const outcomes = await page.evaluate(urls => Promise.all(urls.map(url => new Promise<string>(resolve => {
+         |                              ^
+      13 |   const socket = new WebSocket(url);
+      14 |   socket.onopen = () => resolve("opened");
+      15 |   socket.onclose = () => resolve("closed");
+        at {run-worktree}/e2e/workbench7340.spec.ts:12:30
+
+    Error Context: test-results/workbench7340/workbench7340-independent--7b545-nts-and-guarded-actions-768/error-context.md
+
+
+[1A[2K  1 failed
+    e2e/workbench7340.spec.ts:21:58 › independent ribbons, full counts and guarded actions 1440 ────
+  1 interrupted
+    e2e/workbench7340.spec.ts:21:58 › independent ribbons, full counts and guarded actions 768 ─────
+  5 did not run
