@@ -1,6 +1,7 @@
 "use client";
 
 import { workbenchMatchActions } from "@/lib/workbench-match-actions";
+import { workbenchInterestCategory, BLOCKED_INTEREST_LABEL } from "@/lib/workbench-interest-category";
 import { conciseWorkbenchStatus, workbenchInterestLabel } from "@/lib/workbench-interest-label";
 import { comparisonProfileDetails } from "./comparison-profile-details";
 import { useMutualInterests } from "@/components/admin/hooks/use-mutual-interests";
@@ -38,7 +39,7 @@ type ShareStatus = Doc<"profileShares">["status"];
 type InterestRecord = Doc<"interests"> & {
   mutual?: MutualEvidence | null;
   legacyContactsReleased?: boolean;
-  workbenchReview?: { label: string } | null;
+  workbenchReview?: import("@/lib/workbench-interest-category").WorkbenchReview | null;
   fromRegistration: RegistrationWithImages | null;
   toRegistration: RegistrationWithImages | null;
   match: Doc<"matches"> | null;
@@ -1116,7 +1117,7 @@ export function WorkbenchPageClient() {
   }, [searchParams]);
 
 
-  const selectedInterest = interests.find(i => i._id === selectedInterestId && (interestStatus === "all" || i.status === interestStatus)) ?? null;
+  const selectedInterest = interests.find(i => i._id === selectedInterestId && (interestStatus === "all" || workbenchInterestCategory(i) === interestStatus)) ?? null;
   const selectedMatch = matches.find(m => m._id === selectedMatchId && (matchStatus === "all" || m.status === matchStatus)) ?? null;
   useEffect(() => {
     if (data.isLoading) return;
@@ -1170,13 +1171,14 @@ export function WorkbenchPageClient() {
           {(["interest", "match"] as const).map(mode => {
             const rows = mode === "interest" ? interests : matches;
             const status = mode === "interest" ? interestStatus : matchStatus;
-            const visible = rows.filter(row => status === "all" || row.status === status);
+            const category = (row: typeof rows[number]) => mode === "interest" ? workbenchInterestCategory(row) : row.status;
+            const visible = rows.filter(row => status === "all" || category(row) === status);
             const title = mode === "interest" ? "Interests" : "Matches";
             return <section key={mode} className="panel workbench-ribbon" aria-label={title}>
               <div className="panel-head"><h2>{title}</h2><span aria-live="polite">{visible.length} of {rows.length}</span></div>
               <div className="filters workbench-controls">
                 <label className="workbench-field">{title} status <select aria-label={title + " status"} value={status} onChange={event => mode === "interest" ? setInterestStatus(event.target.value) : setMatchStatus(event.target.value)}>
-                  <option value="all">All statuses</option>{[...new Set([...rows.map(row => row.status), ...(status === "all" ? [] : [status])])].sort().map(value => <option key={value} value={value}>{titleize(value)} ({rows.filter(row => row.status === value).length})</option>)}
+                  <option value="all">All statuses</option>{[...new Set([...rows.map(category), ...(mode === "interest" ? ["blocked_by_active_match"] : []), ...(status === "all" ? [] : [status])])].sort().map(value => <option key={value} value={value}>{value === "blocked_by_active_match" ? BLOCKED_INTEREST_LABEL : titleize(value)} ({rows.filter(row => category(row) === value).length})</option>)}
                 </select></label>
                 <label className="workbench-field" style={{ minWidth: 0, flex: "1 1 320px" }}>Select {mode}
                   <select aria-label={"Select " + mode} value={mode === "interest" ? selectedInterest?._id ?? "" : selectedMatch?._id ?? ""} style={{ width: "100%", minWidth: 0, minHeight: 44 }} onChange={event => { if (mode === "interest") setSelectedInterestId(event.target.value); else setSelectedMatchId(event.target.value); setMessage(null); }}>
@@ -1186,6 +1188,7 @@ export function WorkbenchPageClient() {
                 </label>
               </div>
               {visible.length === 0 && <p role="status" style={{ padding: 16 }}>No {title.toLowerCase()} match these filters. Choose another status or event.</p>}
+              {mode === "interest" && selectedInterest?.workbenchReview?.blockedByActiveMatch && <div style={{ padding: 16 }}><p><strong>{BLOCKED_INTEREST_LABEL}</strong></p><p>Review stage: {selectedInterest.workbenchReview.stageLabel ?? selectedInterest.workbenchReview.label}</p></div>}
               <WorkbenchReview selectedInterest={mode === "interest" ? selectedInterest : null} selectedMatch={mode === "match" ? selectedMatch : null} interests={interests} matches={matches} data={data} eventScope={eventScope} mode={mode} busy={busy} run={run} setMessage={setMessage} />
             </section>;
           })}

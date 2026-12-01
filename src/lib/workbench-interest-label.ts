@@ -1,7 +1,7 @@
 import type { Doc } from "../../convex/_generated/dataModel";
 
 type Person = Pick<Doc<"registrations">, "name" | "publicApplicantNumber">;
-type Interest = { fromRegistration?: Person | null; toRegistration?: Person | null; workbenchReview?: { label: string } | null };
+type Interest = { fromRegistration?: Person | null; toRegistration?: Person | null; workbenchReview?: import("@/lib/workbench-interest-category").WorkbenchReview | null };
 const person = (p?: Person | null) => `#${p?.publicApplicantNumber ?? "?"} ${p?.name?.trim() || "Name unavailable"}`;
 
 /** Presentation only: consume the canonical, provenance-checked admin projection. */
@@ -28,5 +28,5 @@ export function conciseWorkbenchStatus(label?: string): string {
 }
 
 export function workbenchInterestLabel(interest: Interest): string {
-  return `${person(interest.fromRegistration)} → ${person(interest.toRegistration)} | ${conciseWorkbenchStatus(interest.workbenchReview?.label)}`;
+  return `${person(interest.fromRegistration)} → ${person(interest.toRegistration)} | ${interest.workbenchReview?.blockedByActiveMatch ? "Blocked by active match | Review stage: " + (interest.workbenchReview.stageLabel ?? interest.workbenchReview.label) : conciseWorkbenchStatus(interest.workbenchReview?.label)}`;
 }
