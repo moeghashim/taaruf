@@ -139,6 +139,7 @@ const eventWaitlistStatus = v.union(
 
 export default defineSchema({
   adminApplicantLabels: defineTable({ registrationId: v.id("registrations"), nonResponsive: v.boolean(), pendingMoreInformation: v.optional(v.boolean()) }).index("by_registrationId", ["registrationId"]),
+  adminApplicationStatusAudits: defineTable({ registrationId: v.id("registrations"), previousStatus: v.union(v.literal("approved"), v.literal("rejected")), status: v.literal("pending"), actor: v.literal("authenticated_shared_admin"), createdAt: v.number() }).index("by_registrationId", ["registrationId"]),
   adminNameChangeAudits: defineTable({ registrationId: v.id("registrations"), oldName: v.string(), newName: v.string(), actor: v.literal("authenticated_shared_admin"), reason: v.string(), createdAt: v.number() }).index("by_registrationId", ["registrationId"]),
   profileContentCopyAudits: defineTable({
     operationKey: v.string(), request: v.string(), sourceId: v.id("registrations"), targetId: v.id("registrations"),
