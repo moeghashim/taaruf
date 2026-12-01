@@ -1,6 +1,6 @@
 # 1 Plus 1 Matching & Taaruf
 
-A premium Islamic matchmaking registration platform. Collects registrations with $10 Stripe payments, supports configurable male/female slot limits (default 40 each), and includes a full admin dashboard.
+A premium Islamic matchmaking registration platform. Collects registrations with $10 Stripe payments, supports event-specific male/female capacity and waitlists, and includes a full admin dashboard.
 
 ## Tech Stack
 
@@ -28,15 +28,7 @@ This will prompt you to create a Convex project and set `NEXT_PUBLIC_CONVEX_URL`
 
 ### 3. Configure environment variables
 
-Copy `.env.example` to `.env.local` and fill in:
-
-```
-NEXT_PUBLIC_CONVEX_URL=       # Set automatically by `npx convex dev`
-STRIPE_SECRET_KEY=            # From Stripe Dashboard > API Keys
-STRIPE_WEBHOOK_SECRET=        # From Stripe Dashboard > Webhooks
-NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=  # From Stripe Dashboard
-ADMIN_PASSWORD=               # Password for /admin dashboard
-```
+Copy [.env.example](.env.example) to `.env.local` and fill in its documented variables. Follow its separate Next server and Convex credential configuration instructions.
 
 ### 4. Run development server
 
@@ -56,11 +48,22 @@ stripe listen --forward-to localhost:3000/api/webhook
 
 | Route | Description |
 |-------|-------------|
-| `/` | Landing page with slot counters |
+| `/` | Landing page with open/waitlist labels |
 | `/register` | Registration form |
 | `/success` | Payment success page |
 | `/cancelled` | Payment cancelled page |
 | `/admin` | Admin dashboard (password protected) |
+| `/me` | Applicant portal with Overview, Applicant Interests, My Profile, Matchmaker Matching, and Information |
+
+The applicant portal opens on Overview (`/me#overview`). Use Applicant Interests (`/me#applicant-interests`) for interest activity, My Profile (`/me#profile`) for profile edits, Matchmaker Matching (`/me#matchmaker-matching`) for introductions, and Information (`/me#information`) for the matching guide tailored to brothers or sisters. Event registrations remain on Overview. Applicant Interests includes a non-blocking reminder linking to Information; the matching guide introduces event check-in before submitting an interest. These are guidance-only UI changes and do not change eligibility.
+
+Event-interest withdrawals are limited to three successful applicant withdrawals per applicant/event, counted only after backend activation. See the [withdrawal policy, endpoint audit and rollout/rollback plan](docs/withdrawal-limit7165.md). Existing Keep Open withdrawal eligibility is preserved.
+
+For profile reviews, participant approvals, and final admin contact release, see the [interest workflow guide](docs/female-website-interest-flow.md). For event queue and confirmation behavior, see [event-only waitlists](docs/event-only-waitlists-review.md#implemented). For submission photo choices and revocation, see [photo consent](docs/issue58-photo-consent.md#behavior). For invalidated links and fresh sign-in recovery, see [capability cutoff and recovery](docs/capability-cutoff-recovery.md).
+
+In the admin profile list, the **Pending more information** badge appears immediately to the right of **Pending** for flagged, unarchived pending applicants. Open the applicant’s profile to turn the flag on or off; the list has no flag toggle. Existing saved flags are preserved. The flag does not change Pending membership, counts, filters, pagination, approval status, or email behavior.
+
+Use `/admin/workbench` to review interests and matches. See the [workbench guide](docs/workbench7235.md) for independent ribbon selections, filters, and administrative actions, and the [event-filter reference](docs/workbench-event-filter.md) for event provenance and loading behavior.
 
 ## Create GitHub Repo & Deploy
 

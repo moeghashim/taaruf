@@ -12,7 +12,7 @@ Base: main 2cff643bc6b349af243656814611df48d87877bc, verified against live GitHu
 ## Preserved #37 behavior (combined diff vs base)
 - One card message at a time, no inputs in State A, exact first-name instruction and three two-input rows with individual buttons in State B. Existing portal styling, spacing and responsive layout.
 - Exact first token of stored name, Unicode NFKC/case/whitespace normalization; no fuzzy matching, surname/full-name fallback or applicant directory.
-- Three lifetime platform-submission slots per event (withdrawn/declined still consume slots). Duplicate recipient rejected, old-event submissions do not consume new-event slots. Indexed quota read + insert is one Convex transaction; public manual create cannot impersonate platform submission. Existing admin/manual open-interest policy retained.
+- Three platform-submission slots per event; current withdrawal limits and slot returns are owned by the [withdrawal policy](withdrawal-limit7165.md#contract). Duplicate recipient rejected, old-event submissions do not consume new-event slots. Indexed quota read + insert is one Convex transaction; public manual create cannot impersonate platform submission. Existing admin/manual open-interest policy retained.
 - Latest-event semantics retained from #37: among up to 100 most recent started matching-series events, exclude draft/cancelled/manual, select greatest endsAt (existing ordering). Scheduled but underway qualifies; future/Real Talk does not supersede. No seven-day expiry gate. New qualifying event locks old attendees until its own approval AND check-in. This is not newest-created event or newest attended event.
 - Refresh/page load reflects check-in and revocation; no new realtime transport.
 

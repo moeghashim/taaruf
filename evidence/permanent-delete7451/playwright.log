@@ -1,0 +1,13 @@
+(node:54940) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+
+Running 4 tests using 1 worker
+
+(node:54942) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+  ✓  1 e2e/permanent-delete7451.spec.ts:6:6 › release-stop and minimal register at 1280 (872ms)
+  ✓  2 e2e/permanent-delete7451.spec.ts:6:6 › release-stop and minimal register at 390 (740ms)
+  ✓  3 e2e/permanent-delete7451.spec.ts:6:6 › release-stop and minimal register at 320 (737ms)
+  ✓  4 e2e/permanent-delete7451.spec.ts:54:5 › local HTTP admin shell denies unauthenticated access (46ms)
+
+  4 passed (2.8s)
