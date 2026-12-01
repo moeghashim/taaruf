@@ -4,7 +4,7 @@ Preserves the deployed admin Inter Tight typography (13px desktop, 14px at width
 
 ## Predeployment verification
 
-Run `npx playwright test --config playwright.workbench7340.config.ts`. The configuration starts a local synthetic server, blocks external traffic and intercepts all API requests. Outputs and screenshots resolve inside the checkout at `test-results/workbench7340`. Tests cover six widths (320–1440), independent filters and selections, requester/target panels, mutual badges, guarded actions, empty/error states and incumbent typography. Also run `npm test`, `npx tsc --noEmit` and scoped ESLint. These checks do not assert that undeployed code is already on production.
+Run `npx playwright test --config playwright.workbench7340.config.ts`. The configuration starts a local synthetic server; tests block external traffic and intercept all API requests. Shared setup blocks all WebSockets before navigation in every case and verifies interception and closure of local and external socket probes. Outputs and screenshots resolve inside the checkout at `test-results/workbench7340`. Tests cover six widths (320–1440), independent filters and selections, requester/target panels, mutual badges, guarded actions, empty/error states and incumbent typography. Also run `npm test`, `npx tsc --noEmit` and scoped ESLint. These checks do not assert that undeployed code is already on production.
 
 ## Mandatory post-deployment verification
 

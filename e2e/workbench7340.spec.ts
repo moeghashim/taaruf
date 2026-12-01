@@ -1,6 +1,23 @@
 import { test, expect } from "@playwright/test";
 import crypto from "node:crypto";
 import { writeFile } from "node:fs/promises";
+
+test.beforeEach(async ({ page }) => {
+ const blocked: string[] = [];
+ await page.routeWebSocket("**/*", socket => {
+  blocked.push(socket.url());
+  socket.close();
+ });
+ const urls = ["ws://127.0.0.1:3148/isolation-probe", "wss://external.invalid/isolation-probe"];
+ const outcomes = await page.evaluate(urls => Promise.all(urls.map(url => new Promise<string>(resolve => {
+  const socket = new WebSocket(url);
+  socket.onopen = () => resolve("opened");
+  socket.onclose = () => resolve("closed");
+ }))), urls);
+ expect(outcomes).toEqual(["closed", "closed"]);
+ expect(blocked.sort()).toEqual([...urls].sort());
+});
+
 for (const width of [1440, 768, 641, 640, 390, 320]) test("independent ribbons, full counts and guarded actions " + width, async ({page, context}, info) => {
  await page.setViewportSize({width, height:1000});
  await context.addCookies([{name:"admin_token",value:crypto.createHash("sha256").update("synthetic-workbenchsynthetic-salt").digest("hex"),url:"http://127.0.0.1:3148"}]);
@@ -12,7 +29,6 @@ for (const width of [1440, 768, 641, 640, 390, 320]) test("independent ribbons, 
  Object.assign(interests[1004],{matchId:"ordinary",workbenchReview:{label:"Waiting on brother #1 — Final approval (sister approved)"},match:ordinary});
  matches.push(ordinary);
  const writes: {name:string;args:Record<string,unknown>}[]=[]; let fail=false;
- await page.routeWebSocket("**/*", socket=>socket.close());
  await page.route("**/*",async route=>{
  const url=new URL(route.request().url()); if(url.hostname!=="127.0.0.1")return route.abort();
  if(!url.pathname.startsWith("/api/"))return route.continue();
