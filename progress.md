@@ -936,3 +936,9 @@ Append-only learning log for commits and deploys. Add new entries only at the en
 
 ## 2026-12-01
 - Fresh7340 minimal ribbon alignment/copy cleanup in matching-page-client.tsx and globals.css; added portable synthetic browser coverage/config and phase-separated docs. Preserved incumbent typography, review panels and all lifecycle/backend logic. <!-- project: github.com/moeghashim/clawscrewskill -->
+
+## 2026-12-01 — return to pending7293
+- Added explicit admin return-to-pending action, guarded transactional email cancellation and append-only status audit, preserving receipts/history and existing eligibility policy. Added synthetic transition/UI tests and release limitations in docs/return-to-pending.md. Reconciled atop verified live4696a6f after connectivity restored.
+
+## 2026-12-01
+- Append-only DCO remediation: LG <layla@plus1htx.org> explicitly certified a0bfc8bc20105d5fe49ee32e398b3ee6d0620ecd (Layla7438); original commits and authors preserved.

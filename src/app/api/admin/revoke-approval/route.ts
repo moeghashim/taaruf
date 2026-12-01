@@ -17,5 +17,5 @@ export async function POST(request: NextRequest) {
     if (!url || !registrationId) throw new Error("Invalid request");
     await new ConvexHttpClient(url).mutation(api.registrations.revokeApproval, { id: registrationId as Id<"registrations">, adminSecret: getAdminSecret() });
     return NextResponse.json({ success: true });
-  } catch { return NextResponse.json({ error: "Unable to revoke" }, { status: 400 }); }
+  } catch { return NextResponse.json({ error: "Unable to return application to pending" }, { status: 400 }); }
 }

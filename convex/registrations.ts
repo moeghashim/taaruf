@@ -568,6 +568,7 @@ export const updateStatus = mutation({
   },
   handler: async (ctx, args) => {
     requireAdmin(args.adminSecret);
+    if (args.status === "pending") return await returnProfileToPending(ctx, args.id);
     if (args.status === "waitlisted") throw new Error("Global profile waitlisting is retired; use an event registration");
     const previous = await ctx.db.get(args.id);
     if (!previous) throw new Error("Profile not found");
@@ -903,15 +904,27 @@ export const deleteRegistration = mutation({
   },
 });
 
+// Shared by the legacy revoke endpoint and explicit pending status updates.
+// No match/contact/history deletion: existing privacy eligibility guards still apply.
+async function returnProfileToPending(ctx: MutationCtx, id: Id<"registrations">) {
+  const previous = await ctx.db.get(id);
+  if (!previous) throw new Error("Profile not found");
+  assertNotSecurityRetired(previous);
+  if (previous.archivedAt != null) throw new Error("Profile is archived");
+  if (previous.status === "pending") return id;
+  if (previous.status !== "approved" && previous.status !== "rejected") throw new Error("Profile cannot be returned to pending");
+  await rejectionNoticeTransition(ctx, previous, "pending");
+  await approvalWelcomeTransition(ctx, previous, "pending");
+  await ctx.db.insert("adminApplicationStatusAudits", { registrationId: id, previousStatus: previous.status, status: "pending", actor: "authenticated_shared_admin", createdAt: Date.now() });
+  await ctx.db.patch(id, { status: "pending" });
+  return id;
+}
+
 export const revokeApproval = mutation({
   args: { id: v.id("registrations"), adminSecret: v.optional(v.string()) },
   handler: async (ctx, args) => {
     requireAdmin(args.adminSecret);
-    requireAdmin(args.adminSecret);
-    const person = await ctx.db.get(args.id);
-    if (!person || person.status !== "approved") throw new Error("Applicant is not approved");
-    await ctx.db.patch(args.id, { status: "pending" });
-    return args.id;
+    return await returnProfileToPending(ctx, args.id);
   },
 });
 
