@@ -1316,3 +1316,25 @@
 [data-admin] .selected-profile-review .profile-requirements > p { font-size: 13px; }
 [data-admin] .inline-review-content > .review-decision,
 [data-admin] .selected-profile-review .review-decision { margin-top: 14px; }
+
+/* Shared participant Information reading surface. */
+[data-admin] .portal-information { max-width: 74ch; color: var(--ink); padding-block: 12px 28px; }
+[data-admin] .portal-information h2 { font-size: 28px; line-height: 1.25; margin-bottom: 16px; }
+[data-admin] .portal-information h3 { font-size: 22px; line-height: 1.4; margin-bottom: 12px; }
+[data-admin] .portal-information p + p { margin-top: 14px; }
+[data-admin] .portal-information-sections { display: grid; gap: 32px; margin-top: 32px; }
+[data-admin] .portal-information ol, [data-admin] .portal-information ul { padding-left: 24px; }
+[data-admin] .portal-information ol { list-style: decimal; }
+[data-admin] .portal-information ul { list-style: disc; }
+[data-admin] .portal-information li + li { margin-top: 14px; }
+[data-admin] .portal-information strong { font-weight: 600; }
+[data-admin] .portal-information-help { border-top: 1px solid var(--line); margin-top: 32px; padding-top: 24px; }
+[data-admin] .portal-information-help a { text-decoration: underline; text-underline-offset: 4px; overflow-wrap: anywhere; }
+[data-admin] .portal-information-help a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+@media (max-width: 480px) { [data-admin] .portal-information h2 { font-size: 25px; } }
+
+/* Keep workbench type and spacing; align ribbon controls with the event filter. */
+[data-admin] .workbench-controls { align-items: end; }
+[data-admin] .workbench-field { display: grid; min-width: 0; gap: 8px; }
+[data-admin] .workbench-field select { width: 100%; min-width: 0; min-height: 44px; padding: 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--ink); }
+[data-admin] .workbench-field select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

@@ -2,6 +2,7 @@
 
 import { overviewEvents } from "@/lib/overview-events";
 import { terminalConnectionAction, withoutSelectedConnection, unavailableConnection } from "@/lib/connection-refresh";
+import { PortalInformation } from "@/components/applicant/portal-information";
 import { SupportRibbon } from "@/components/applicant/support-ribbon";
 import { ContactGuidance } from "@/components/applicant/contact-guidance";
 import { interestCategories, visibleWorkflowReviews, selectedWorkflowReview } from "@/lib/interest-categories";
@@ -48,6 +49,9 @@ type DashboardInterest = {
   canRespond: boolean;
   canFinalApprove: boolean;
   canWithdraw: boolean;
+  withdrawalLimit?: number;
+  withdrawalCount?: number | null;
+  withdrawalsRemaining?: number | null;
   photoDecision: string;
   senderPhotoConsent: "yes" | "no" | null;
   senderPhotoConsentRevokedAt: number | null;
@@ -94,6 +98,9 @@ type DashboardData = {
   history?: { interestId: string; status: string; ownDecision: string | null; ownInitialDecision?: string | null; ownFinalApproval?: string }[];
   canSubmitInterest: boolean;
   interestSubmissionLimit: number;
+  eventWithdrawalLimit?: number;
+  eventWithdrawalCount?: number | null;
+  eventWithdrawalsRemaining?: number | null;
   interestSubmissionEventId: string | null;
   interestSubmissions: { interestId: string; status: string }[];
 };
@@ -358,6 +365,7 @@ function ProfileSideCard({
   const canRespond = canRespondToInterest(interest);
   const canFinalApprove = !interest.paused && canFinalApproveInterest(interest);
   const canWithdraw = canWithdrawInterest(interest);
+  const withdrawalLimitReached = interest.withdrawalsRemaining === 0;
   const canClose = canCloseConnection(interest);
   const profileFacts = counterparty.fullProfileVisible ? profileFactsFor(counterparty) : [];
 
@@ -505,18 +513,30 @@ function ProfileSideCard({
       )}
 
       {canWithdraw && (
+        <div>
+          {interest.withdrawalCount != null && interest.withdrawalsRemaining != null && (
+            <p id={`withdrawal-${interest.interestId}`} className="portal-next" aria-live="polite">
+              Withdrawals for this interest’s event: {interest.withdrawalCount} of {interest.withdrawalLimit ?? 3} used · {interest.withdrawalsRemaining} remaining.
+              {withdrawalLimitReached && " You’ve reached the withdrawal limit for this event. This interest cannot be withdrawn."}
+            </p>
+          )}
         <div className="action-row">
           <button
             type="button"
             className="btn btn-ghost"
-            disabled={busy}
+            disabled={busy || withdrawalLimitReached}
+            aria-describedby={interest.withdrawalCount != null ? `withdrawal-${interest.interestId}` : undefined}
             onClick={() => {
-              if (typeof window !== "undefined" && !window.confirm("Withdraw this interest? This cannot be undone.")) return;
+              const explanation = interest.withdrawalsRemaining != null
+                ? ` This uses 1 of your ${interest.withdrawalLimit ?? 3} withdrawals for this event (${interest.withdrawalsRemaining - 1} remaining afterward) and returns any interest slot charged for this interest.`
+                : " This returns any interest slot charged for this interest.";
+              if (typeof window !== "undefined" && !window.confirm(`Withdraw this interest?${explanation} This cannot be undone.`)) return;
               onAction({ action: "withdraw", interestId: interest.interestId });
             }}
           >
             Withdraw
           </button>
+        </div>
         </div>
       )}
 
@@ -1270,6 +1290,7 @@ export default function ApplicantDashboardPage() {
               <ReceivedInterestRibbon interests={[...data.inbound, ...data.outbound, ...data.privateDocumented]} approved={data.applicant.status === "approved"} onReviews={setReviews} />
               {data.applicant.status === "approved" && <MatchmakerNotifications />}
             </section>}
+            {view === "information" && <PortalInformation gender={data.applicant.gender} />}
             {view === "matchmaker" && <MatchmakerMatching viewerGender={data.applicant.gender} archived={archived} onSessionExpired={onMatchmakerSessionExpired} />}
             <div hidden={view !== "overview"} id="overview">
             <div className="stats">
@@ -1375,6 +1396,7 @@ export default function ApplicantDashboardPage() {
             <p className="portal-next"><a href="#applicant-interests">Review applicant interests</a> · <a href="#profile">Update my profile</a></p>
             </div>
             <div hidden={view !== "interests"} id="applicant-interests">
+            <p className="portal-next">Before submitting or responding to an interest, please read the <a href="#information">Information tab</a> to understand the matching process.</p>
 
             <div className="panel interest-submit-panel">
               <div className="panel-head">
@@ -1385,6 +1407,14 @@ export default function ApplicantDashboardPage() {
                     : "Interest submissions will open after being approved and checked in for the next event"}</p>
                 </div>
               </div>
+              {data.eventWithdrawalCount != null && data.eventWithdrawalsRemaining != null && (
+                <p className="portal-next" style={{ paddingInline: 20 }} aria-live="polite" data-testid="event-withdrawal-budget">
+                  Withdrawals for your current event: {data.eventWithdrawalCount} of {data.eventWithdrawalLimit ?? 3} used · {data.eventWithdrawalsRemaining} remaining.
+                  {data.eventWithdrawalsRemaining === 0
+                    ? " You’ve reached the withdrawal limit for this event. You can still use any available interest slots."
+                    : " Withdrawing uses one withdrawal and returns any interest slot charged for that interest."}
+                </p>
+              )}
               {eligibilityError && <p role="status" className="notice error">{eligibilityError}</p>}
               {!archived && data.canSubmitInterest && [0, 1, 2].map(index => {
                 const submitted = data.interestSubmissions?.[index];

@@ -2,6 +2,7 @@
 
 import { useAdminMutation as useMutation, useAdminQuery as useQuery } from "@/components/admin/hooks/use-admin-transport";
 import { isPendingReview, matchesAdminLabelFilter } from "@/lib/admin-label-filters";
+import { usePendingInformationLabels } from "./use-pending-information-labels";
 import { useNonResponsiveLabels } from "./use-non-responsive-labels";
 import { useMemo } from "react";
 import type { Id } from "../../../../convex/_generated/dataModel";
@@ -25,6 +26,7 @@ function useAllRegistrations() {
  */
 export function useRegistrations() {
   const labels = useNonResponsiveLabels();
+  const informationLabels = usePendingInformationLabels();
   const registrationsRaw = useAllRegistrations();
 
 
@@ -113,6 +115,7 @@ export function useRegistrations() {
 
   return {
     labels,
+    informationLabels,
     isLoading,
     registrations,
     sortedRegistrations,

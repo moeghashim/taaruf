@@ -1,6 +1,6 @@
 # Applicant portal organization — preview only
 
-Four distinct views: /me (Overview default), /me#applicant-interests, /me#profile, /me#matchmaker-matching. Native fragment links support history and refresh; existing section and connection links remain valid. Profile state stays mounted across views; unload/logout warns, session expiry retains dirty edits.
+For the current views and destinations, see [applicant portal navigation](../README.md#pages). Native fragment links support history and refresh; existing section and connection links remain valid. Profile state stays mounted across views; unload/logout warns, session expiry retains dirty edits.
 
 Preserves cream/green serif identity, existing actions and permissions. Events on Overview; reviews/submission/inbound/outbound/private on Applicant Interests; all profile edits including DOB/education on My Profile. No backend changes, real records or emails.
 

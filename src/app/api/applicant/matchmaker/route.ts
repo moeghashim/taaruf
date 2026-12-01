@@ -29,11 +29,14 @@ export async function POST(request: NextRequest) {
   catch { return privateJson({ error: "Invalid request origin." }, 403); }
   const body = await request.json().catch(() => null);
   if (!body || typeof body !== "object" || Array.isArray(body)) return privateJson({ error: "Invalid request." }, 400);
-  const allowed = body.action === "consent" ? ["action", "optedIn"] : body.action === "followup" ? ["action", "matchId", "status"] : ["action", "matchId"];
+  const allowed = body.action === "emails" ? ["action", "suppressed"] : body.action === "consent" ? ["action", "optedIn"] : body.action === "followup" ? ["action", "matchId", "status"] : ["action", "matchId"];
   if (Object.keys(body).some(key => !allowed.includes(key))) return privateJson({ error: "Invalid request." }, 400);
   try {
     const convex = getConvexClient();
-    if (body.action === "consent") {
+    if (body.action === "emails") {
+      if (typeof body.suppressed !== "boolean") return privateJson({error:"Choose an email preference."},400);
+      await convex.mutation(api.matchmakerMatching.setEmailPreference,{sessionHash,suppressed:body.suppressed});
+    } else if (body.action === "consent") {
       if (typeof body.optedIn !== "boolean") return privateJson({ error: "Choose whether to opt in." }, 400);
       await convex.mutation(api.matchmakerMatching.setConsent, { sessionHash, optedIn: body.optedIn });
     } else {

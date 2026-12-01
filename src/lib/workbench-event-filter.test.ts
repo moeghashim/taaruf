@@ -52,3 +52,14 @@ test("ordinary history and new test profiles remain selectable, reset matches ca
  expect(result.matches.find(m => m._id === "m")).toBeUndefined();
  expect(scopedWorkbenchRecords([{ ...interest, match, testReset: {} }], [], "all").interests).toEqual([]);
 });
+
+test("virtual matchmaker scope aggregates introductions, not orphaned event links", () => {
+ const draft = { ...match, _id: "draft", interestId: undefined, interest: null, interestType: "admin_suggested" };
+ const introduced = { ...draft, _id: "introduced", initiatedBy: "admin_recommendation" };
+ const orphan = { ...match, _id: "orphan", interest: null };
+ const result = scopedWorkbenchRecords([{ ...interest, match }], [match, draft, introduced, orphan], "matchmaker");
+ expect(result.interests).toEqual([]);
+ expect(result.matches.map(row => row._id)).toEqual(["draft", "introduced"]);
+ expect(scopedWorkbenchRecords([], [draft], "a").matches).toEqual([]);
+ expect(scopedWorkbenchRecords([], [draft], "unscoped").matches).toHaveLength(1);
+});

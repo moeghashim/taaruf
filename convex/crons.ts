@@ -20,4 +20,7 @@ crons.interval("deliver contact release emails", { minutes: 1 }, internal.contac
 
 crons.interval("deliver approval welcome notices", { minutes: 1 }, internal.approvalWelcomeNotice.drain, {});
 
+crons.interval("check suggestion opt-in deadlines", { hours: 1 }, internal.suggestionOptin.tick, {});
+crons.interval("deliver suggestion opt-in notices", { minutes: 1 }, internal.suggestionOptin.drain, {});
+
 export default crons;

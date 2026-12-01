@@ -896,3 +896,43 @@ Append-only learning log for commits and deploys. Add new entries only at the en
 
 ## 2026-11-28 — archived pending6860
 - Filter archived profiles out of pending review eligibility (including nonresponsive pending filtering), shared counts and pagination. Preserve All/Archived history and restore pending eligibility when archival is cleared. Added five unit regressions and desktop/mobile synthetic browser coverage. Frontend only; no data writes or live deployment.
+
+## 2026-11-29 — hardship waiver6875
+- Added accessible email-waiver notice immediately before registration payment, preserving normal paid checkout. Explicit conditional requirement to email1plus1@plus1htx.org; no automatic approval, inbox verification or new backend enforcement. Added exact-copy/link tests and desktop/mobile no-submission browser coverage.
+
+## 2026-11-29 — hardship wording6880
+- Revised existing waiver notice to exact requested account-creation wording and updated copy/browser tests. Source inspection confirms registration is saved payment-pending before redirect to Stripe; no skip-checkout flow or waiver approval added. Copy revision only, not release/DCO approval.
+
+## 2026-11-29
+- Added private reversible Pending more information flag in existing adminApplicantLabels storage, authenticated routes/hooks and pending list/shared profile detail. Preserves approval/access/queue semantics and independent Non responsive labels. Added persistence/auth/nonpending/coexistence tests and desktop/mobile synthetic evidence; no live backend deployment or participant writes. <!-- project: github.com/moeghashim/clawscrewskill -->
+
+## 2026-11-29
+- Request6903: added consent-gated suggestion invitations, per-recipient reminders and admin follow-up; authenticated opt-in integration, suppression controls, isolated tests; no live activation.
+## 2026-11-29 — hardship button clarification6924
+- Clarified the existing payment button creates a profile before Stripe payment; exact requested waiver instruction and clickable email. Preserved live0c69175 and all validation/payment/approval behavior. Updated exact-copy tests and verified mobile/desktop with no submissions.
+
+## 2026-11-29 — hardship wording6932/6933
+- Applied exact corrected notice including final period, removed close-Stripe instruction, emphasized button reference and clickable email. Updated exact-copy/no-old-instruction tests; no backend or checkout behavior changes.
+
+## 2026-11-30
+- Added shared Information tab for both participant portals, event/matchmaker process guidance and synthetic responsive navigation tests (Omar7084); no backend policy changes.
+
+- Consolidated Information copy to six short sections (283/290 words) per Omar7110; preserved matching rules and added word-count regression checks.
+
+- Staged Omar7117 exact male-only Information draft locally; female copy unchanged. Audit flags withdrawal cap, button-label and anonymous-decline-notice mismatches; publication held pending clarification.
+
+- Staged exact sisters copy Omar7122 alongside held male draft; audited explicit admin-sharing withdrawal cutoff and final approval wording. No publication or policy changes.
+
+- Applied Omar7126 exact draft decisions: bio-review Accept labels only, male final-approval paragraph aligned with sisters; retained future-policy claims and recorded next withdrawal-limit task dependencies.
+
+- Finished approved Information copy ahead of future withdrawal-limit work per Omar7131; inherited site sans/serif tokens and body sizing, responsive navigation/font checks. Counter follow-up: zero at rollout, per applicant/event, no history/carryover.
+
+## 2026-11-30
+- Added non-blocking Applicant Interests Information link for both portals and exact event check-in opening requested7155; preserved remaining guide copy/eligibility. Updated README and six synthetic browser cases together; 2268 tests, TypeScript and scoped lint pass.
+
+- Implemented task7165 durable activation-only three-withdrawal event ledger, atomic cap/refund/idempotence and both-portal counters/errors. Added synthetic integration/responsive evidence and rollout/rollback endpoint audit; preserved Keep Open and non-event/manual sentinel matching. No live deployment or records changed. <!-- project: github.com/moeghashim/clawscrewskill -->
+
+- Implemented7235 independent workbench ribbons, virtual matchmaker scope, disclosure-aware confirmed admin actions and audited interest closure; documented semantics and synthetic validation (2321 tests, desktop/mobile browser). No live deployment. <!-- project: github.com/moeghashim/clawscrewskill -->
+
+## 2026-12-01
+- Fresh7340 minimal ribbon alignment/copy cleanup in matching-page-client.tsx and globals.css; added portable synthetic browser coverage/config and phase-separated docs. Preserved incumbent typography, review panels and all lifecycle/backend logic. <!-- project: github.com/moeghashim/clawscrewskill -->
