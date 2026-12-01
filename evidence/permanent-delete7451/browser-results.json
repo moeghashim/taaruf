@@ -1,0 +1,233 @@
+{
+  "config": {
+    "configFile": "/Users/moeghashim/taaruf/.worktrees/permanent-delete7451/playwright.permanent-delete7451.config.ts",
+    "rootDir": "/Users/moeghashim/taaruf/.worktrees/permanent-delete7451/e2e",
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/Users/moeghashim/taaruf/.worktrees/permanent-delete7451/evidence/permanent-delete7451/browser",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/Users/moeghashim/taaruf/.worktrees/permanent-delete7451/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "permanent-delete7451.spec.ts"
+        ],
+        "timeout": 20000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "./evidence/permanent-delete7451/browser-results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.60.0",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "permanent-delete7451.spec.ts",
+      "file": "permanent-delete7451.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "release-stop and minimal register at 1280",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 20000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1603,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-01T21:13:36.494Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "synthetic-api-calls",
+                      "contentType": "application/json",
+                      "body": "WwogIHsKICAgICJraW5kIjogInF1ZXJ5IiwKICAgICJuYW1lIjogInNldHRpbmdzLmdldCIsCiAgICAiYXJncyI6IHsKICAgICAgImtleSI6ICJhZG1pbl9uYW1lIgogICAgfQogIH0sCiAgewogICAgImtpbmQiOiAicXVlcnkiLAogICAgIm5hbWUiOiAicmVnaXN0cmF0aW9ucy5nZXRBbGwiLAogICAgImFyZ3MiOiB7fQogIH0sCiAgewogICAgImtpbmQiOiAicXVlcnkiLAogICAgIm5hbWUiOiAiZXZlbnRzLnByb2ZpbGVGaWx0ZXJDYXRhbG9nIiwKICAgICJhcmdzIjogewogICAgICAicGFnaW5hdGlvbk9wdHMiOiB7CiAgICAgICAgIm51bUl0ZW1zIjogMTAwLAogICAgICAgICJjdXJzb3IiOiBudWxsCiAgICAgIH0KICAgIH0KICB9LAogIHsKICAgICJraW5kIjogInF1ZXJ5IiwKICAgICJuYW1lIjogInByb2ZpbGVSZWplY3Rpb25Ob3RpY2Uuc3RhdHVzIiwKICAgICJhcmdzIjogewogICAgICAicmVnaXN0cmF0aW9uSWQiOiAic3ludGhldGljLXJlZ2lzdHJhdGlvbiIKICAgIH0KICB9LAogIHsKICAgICJraW5kIjogInF1ZXJ5IiwKICAgICJuYW1lIjogImV2ZW50cy5nZXRCeVJlZ2lzdHJhdGlvbiIsCiAgICAiYXJncyI6IHsKICAgICAgInJlZ2lzdHJhdGlvbklkIjogInN5bnRoZXRpYy1yZWdpc3RyYXRpb24iCiAgICB9CiAgfSwKICB7CiAgICAia2luZCI6ICJxdWVyeSIsCiAgICAibmFtZSI6ICJpbnRlcmVzdHMuZ2V0QnlSZWdpc3RyYXRpb24iLAogICAgImFyZ3MiOiB7CiAgICAgICJyZWdpc3RyYXRpb25JZCI6ICJzeW50aGV0aWMtcmVnaXN0cmF0aW9uIgogICAgfQogIH0sCiAgewogICAgImtpbmQiOiAicXVlcnkiLAogICAgIm5hbWUiOiAicGVybWFuZW50RGVsZXRpb24ucHJldmlldyIsCiAgICAiYXJncyI6IHsKICAgICAgImlkIjogInN5bnRoZXRpYy1yZWdpc3RyYXRpb24iCiAgICB9CiAgfSwKICB7CiAgICAia2luZCI6ICJxdWVyeSIsCiAgICAibmFtZSI6ICJwZXJtYW5lbnREZWxldGlvbi5yZWdpc3RlciIsCiAgICAiYXJncyI6IHt9CiAgfSwKICB7CiAgICAia2luZCI6ICJxdWVyeSIsCiAgICAibmFtZSI6ICJzZXR0aW5ncy5nZXQiLAogICAgImFyZ3MiOiB7CiAgICAgICJrZXkiOiAiYWRtaW5fbmFtZSIKICAgIH0KICB9Cl0="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "563c365733ad0c173cf2-487600837e1d37137fa8",
+          "file": "permanent-delete7451.spec.ts",
+          "line": 6,
+          "column": 6
+        },
+        {
+          "title": "release-stop and minimal register at 390",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 20000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1107,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-01T21:13:38.574Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "synthetic-api-calls",
+                      "contentType": "application/json",
+                      "body": "WwogIHsKICAgICJraW5kIjogInF1ZXJ5IiwKICAgICJuYW1lIjogInNldHRpbmdzLmdldCIsCiAgICAiYXJncyI6IHsKICAgICAgImtleSI6ICJhZG1pbl9uYW1lIgogICAgfQogIH0sCiAgewogICAgImtpbmQiOiAicXVlcnkiLAogICAgIm5hbWUiOiAicmVnaXN0cmF0aW9ucy5nZXRBbGwiLAogICAgImFyZ3MiOiB7fQogIH0sCiAgewogICAgImtpbmQiOiAicXVlcnkiLAogICAgIm5hbWUiOiAiZXZlbnRzLnByb2ZpbGVGaWx0ZXJDYXRhbG9nIiwKICAgICJhcmdzIjogewogICAgICAicGFnaW5hdGlvbk9wdHMiOiB7CiAgICAgICAgIm51bUl0ZW1zIjogMTAwLAogICAgICAgICJjdXJzb3IiOiBudWxsCiAgICAgIH0KICAgIH0KICB9LAogIHsKICAgICJraW5kIjogInF1ZXJ5IiwKICAgICJuYW1lIjogInByb2ZpbGVSZWplY3Rpb25Ob3RpY2Uuc3RhdHVzIiwKICAgICJhcmdzIjogewogICAgICAicmVnaXN0cmF0aW9uSWQiOiAic3ludGhldGljLXJlZ2lzdHJhdGlvbiIKICAgIH0KICB9LAogIHsKICAgICJraW5kIjogInF1ZXJ5IiwKICAgICJuYW1lIjogImV2ZW50cy5nZXRCeVJlZ2lzdHJhdGlvbiIsCiAgICAiYXJncyI6IHsKICAgICAgInJlZ2lzdHJhdGlvbklkIjogInN5bnRoZXRpYy1yZWdpc3RyYXRpb24iCiAgICB9CiAgfSwKICB7CiAgICAia2luZCI6ICJxdWVyeSIsCiAgICAibmFtZSI6ICJpbnRlcmVzdHMuZ2V0QnlSZWdpc3RyYXRpb24iLAogICAgImFyZ3MiOiB7CiAgICAgICJyZWdpc3RyYXRpb25JZCI6ICJzeW50aGV0aWMtcmVnaXN0cmF0aW9uIgogICAgfQogIH0sCiAgewogICAgImtpbmQiOiAicXVlcnkiLAogICAgIm5hbWUiOiAicGVybWFuZW50RGVsZXRpb24ucHJldmlldyIsCiAgICAiYXJncyI6IHsKICAgICAgImlkIjogInN5bnRoZXRpYy1yZWdpc3RyYXRpb24iCiAgICB9CiAgfSwKICB7CiAgICAia2luZCI6ICJxdWVyeSIsCiAgICAibmFtZSI6ICJwZXJtYW5lbnREZWxldGlvbi5yZWdpc3RlciIsCiAgICAiYXJncyI6IHt9CiAgfSwKICB7CiAgICAia2luZCI6ICJxdWVyeSIsCiAgICAibmFtZSI6ICJzZXR0aW5ncy5nZXQiLAogICAgImFyZ3MiOiB7CiAgICAgICJrZXkiOiAiYWRtaW5fbmFtZSIKICAgIH0KICB9Cl0="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "563c365733ad0c173cf2-173c04046f897039d54c",
+          "file": "permanent-delete7451.spec.ts",
+          "line": 6,
+          "column": 6
+        },
+        {
+          "title": "release-stop and minimal register at 320",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 20000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1091,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-01T21:13:39.701Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "synthetic-api-calls",
+                      "contentType": "application/json",
+                      "body": "WwogIHsKICAgICJraW5kIjogInF1ZXJ5IiwKICAgICJuYW1lIjogInNldHRpbmdzLmdldCIsCiAgICAiYXJncyI6IHsKICAgICAgImtleSI6ICJhZG1pbl9uYW1lIgogICAgfQogIH0sCiAgewogICAgImtpbmQiOiAicXVlcnkiLAogICAgIm5hbWUiOiAicmVnaXN0cmF0aW9ucy5nZXRBbGwiLAogICAgImFyZ3MiOiB7fQogIH0sCiAgewogICAgImtpbmQiOiAicXVlcnkiLAogICAgIm5hbWUiOiAiZXZlbnRzLnByb2ZpbGVGaWx0ZXJDYXRhbG9nIiwKICAgICJhcmdzIjogewogICAgICAicGFnaW5hdGlvbk9wdHMiOiB7CiAgICAgICAgIm51bUl0ZW1zIjogMTAwLAogICAgICAgICJjdXJzb3IiOiBudWxsCiAgICAgIH0KICAgIH0KICB9LAogIHsKICAgICJraW5kIjogInF1ZXJ5IiwKICAgICJuYW1lIjogInByb2ZpbGVSZWplY3Rpb25Ob3RpY2Uuc3RhdHVzIiwKICAgICJhcmdzIjogewogICAgICAicmVnaXN0cmF0aW9uSWQiOiAic3ludGhldGljLXJlZ2lzdHJhdGlvbiIKICAgIH0KICB9LAogIHsKICAgICJraW5kIjogInF1ZXJ5IiwKICAgICJuYW1lIjogImV2ZW50cy5nZXRCeVJlZ2lzdHJhdGlvbiIsCiAgICAiYXJncyI6IHsKICAgICAgInJlZ2lzdHJhdGlvbklkIjogInN5bnRoZXRpYy1yZWdpc3RyYXRpb24iCiAgICB9CiAgfSwKICB7CiAgICAia2luZCI6ICJxdWVyeSIsCiAgICAibmFtZSI6ICJpbnRlcmVzdHMuZ2V0QnlSZWdpc3RyYXRpb24iLAogICAgImFyZ3MiOiB7CiAgICAgICJyZWdpc3RyYXRpb25JZCI6ICJzeW50aGV0aWMtcmVnaXN0cmF0aW9uIgogICAgfQogIH0sCiAgewogICAgImtpbmQiOiAicXVlcnkiLAogICAgIm5hbWUiOiAicGVybWFuZW50RGVsZXRpb24ucHJldmlldyIsCiAgICAiYXJncyI6IHsKICAgICAgImlkIjogInN5bnRoZXRpYy1yZWdpc3RyYXRpb24iCiAgICB9CiAgfSwKICB7CiAgICAia2luZCI6ICJxdWVyeSIsCiAgICAibmFtZSI6ICJwZXJtYW5lbnREZWxldGlvbi5yZWdpc3RlciIsCiAgICAiYXJncyI6IHt9CiAgfSwKICB7CiAgICAia2luZCI6ICJxdWVyeSIsCiAgICAibmFtZSI6ICJzZXR0aW5ncy5nZXQiLAogICAgImFyZ3MiOiB7CiAgICAgICJrZXkiOiAiYWRtaW5fbmFtZSIKICAgIH0KICB9Cl0="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "563c365733ad0c173cf2-f6df3a7d41cee54677b8",
+          "file": "permanent-delete7451.spec.ts",
+          "line": 6,
+          "column": 6
+        },
+        {
+          "title": "local HTTP admin shell denies unauthenticated access",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 20000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 114,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-01T21:13:40.810Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "563c365733ad0c173cf2-82912f941fe8809ccd2a",
+          "file": "permanent-delete7451.spec.ts",
+          "line": 54,
+          "column": 5
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-01T21:13:35.834Z",
+    "duration": 5146.847000000001,
+    "expected": 4,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}
