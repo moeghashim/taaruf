@@ -1,0 +1,1327 @@
+{
+  "surface": "Real Convex local backend on 127.0.0.1:33210 with synthetic records; no external delivery configuration",
+  "date": "2026-12-01 America/Chicago",
+  "checks": [
+    {
+      "name": "signup rejects DOB without persisted writes",
+      "input": "omitted",
+      "result": "pass"
+    },
+    {
+      "name": "signup rejects DOB without persisted writes",
+      "input": "",
+      "result": "pass"
+    },
+    {
+      "name": "signup rejects DOB without persisted writes",
+      "input": " ",
+      "result": "pass"
+    },
+    {
+      "name": "signup rejects DOB without persisted writes",
+      "input": "omitted",
+      "result": "pass"
+    },
+    {
+      "name": "signup rejects DOB without persisted writes",
+      "input": 1990,
+      "result": "pass"
+    },
+    {
+      "name": "signup rejects DOB without persisted writes",
+      "input": "2000-02-30",
+      "result": "pass"
+    },
+    {
+      "name": "signup rejects DOB without persisted writes",
+      "input": "2001-02-29",
+      "result": "pass"
+    },
+    {
+      "name": "signup rejects DOB without persisted writes",
+      "input": "2000-1-01",
+      "result": "pass"
+    },
+    {
+      "name": "signup rejects DOB without persisted writes",
+      "input": "2999-01-01",
+      "result": "pass"
+    },
+    {
+      "name": "signup rejects DOB without persisted writes",
+      "input": "2008-12-02",
+      "result": "pass"
+    },
+    {
+      "name": "signup rejects DOB without persisted writes",
+      "input": "1926-12-01",
+      "result": "pass"
+    },
+    {
+      "name": "signup persists independently expected age and private birthday",
+      "dateOfBirth": "2008-12-01",
+      "expectedAge": 18,
+      "storedAge": 18,
+      "result": "pass"
+    },
+    {
+      "name": "signup persists independently expected age and private birthday",
+      "dateOfBirth": "1926-12-02",
+      "expectedAge": 99,
+      "storedAge": 99,
+      "result": "pass"
+    },
+    {
+      "name": "signup persists independently expected age and private birthday",
+      "dateOfBirth": "2000-02-29",
+      "expectedAge": 26,
+      "storedAge": 26,
+      "result": "pass"
+    },
+    {
+      "name": "legacy owners edit via both interfaces without supplying DOB; numeric age preserved",
+      "result": "pass"
+    },
+    {
+      "name": "return approved-accepted via updateStatus preserves unrelated data, one audit and repeat no-op",
+      "noticeBefore": {
+        "_creationTime": 1796161897591.8933,
+        "_id": "k176y08ry1bmzgncwfvwft9xkn8k8ps7",
+        "attempts": 1,
+        "createdAt": 1,
+        "email": "approved-accepted@example.invalid",
+        "firstAttemptAt": 2,
+        "nextAttemptAt": 9999999999999,
+        "notBefore": 1,
+        "payload": {
+          "from": "synthetic@example.invalid",
+          "reply_to": "synthetic@example.invalid",
+          "subject": "Synthetic",
+          "text": "Synthetic",
+          "to": [
+            "approved-accepted@example.invalid"
+          ]
+        },
+        "providerId": "synthetic-receipt",
+        "registrationId": "p97bqypsg2r7tsp8ch6p8gxa6x8k89re",
+        "state": "accepted",
+        "updatedAt": 1
+      },
+      "noticeAfter": {
+        "_creationTime": 1796161897591.8933,
+        "_id": "k176y08ry1bmzgncwfvwft9xkn8k8ps7",
+        "attempts": 1,
+        "createdAt": 1,
+        "email": "approved-accepted@example.invalid",
+        "firstAttemptAt": 2,
+        "nextAttemptAt": 9999999999999,
+        "notBefore": 1,
+        "payload": {
+          "from": "synthetic@example.invalid",
+          "reply_to": "synthetic@example.invalid",
+          "subject": "Synthetic",
+          "text": "Synthetic",
+          "to": [
+            "approved-accepted@example.invalid"
+          ]
+        },
+        "providerId": "synthetic-receipt",
+        "registrationId": "p97bqypsg2r7tsp8ch6p8gxa6x8k89re",
+        "state": "accepted",
+        "updatedAt": 1
+      },
+      "result": "pass"
+    },
+    {
+      "name": "return approved-pending via updateStatus preserves unrelated data, one audit and repeat no-op",
+      "noticeBefore": {
+        "_creationTime": 1796161897591.8923,
+        "_id": "k174spqzmnadwh401wq8byy0yd8k96y7",
+        "attempts": 0,
+        "createdAt": 1,
+        "email": "approved-pending@example.invalid",
+        "nextAttemptAt": 9999999999999,
+        "notBefore": 1,
+        "registrationId": "p97b4ff5cvert6k5rqd30xmp1s8k94fs",
+        "state": "pending",
+        "updatedAt": 1
+      },
+      "noticeAfter": {
+        "_creationTime": 1796161897591.8923,
+        "_id": "k174spqzmnadwh401wq8byy0yd8k96y7",
+        "attempts": 0,
+        "createdAt": 1,
+        "detail": "Profile approval reversed; any in-flight acceptance requires reconciliation",
+        "email": "approved-pending@example.invalid",
+        "nextAttemptAt": 9999999999999,
+        "notBefore": 1,
+        "registrationId": "p97b4ff5cvert6k5rqd30xmp1s8k94fs",
+        "state": "cancelled",
+        "updatedAt": 1796161897732
+      },
+      "result": "pass"
+    },
+    {
+      "name": "return approved-sending via updateStatus preserves unrelated data, one audit and repeat no-op",
+      "noticeBefore": {
+        "_creationTime": 1796161897591.8928,
+        "_id": "k1743wd42rdw00esk6am3r9kds8k9z84",
+        "attempts": 1,
+        "createdAt": 1,
+        "email": "approved-sending@example.invalid",
+        "firstAttemptAt": 2,
+        "nextAttemptAt": 9999999999999,
+        "notBefore": 1,
+        "payload": {
+          "from": "synthetic@example.invalid",
+          "reply_to": "synthetic@example.invalid",
+          "subject": "Synthetic",
+          "text": "Synthetic",
+          "to": [
+            "approved-sending@example.invalid"
+          ]
+        },
+        "registrationId": "p9781s9aktv85mpexmj2nr0gan8k82pm",
+        "state": "sending",
+        "updatedAt": 1
+      },
+      "noticeAfter": {
+        "_creationTime": 1796161897591.8928,
+        "_id": "k1743wd42rdw00esk6am3r9kds8k9z84",
+        "attempts": 1,
+        "createdAt": 1,
+        "detail": "Profile approval reversed; any in-flight acceptance requires reconciliation",
+        "email": "approved-sending@example.invalid",
+        "firstAttemptAt": 2,
+        "nextAttemptAt": 9999999999999,
+        "notBefore": 1,
+        "payload": {
+          "from": "synthetic@example.invalid",
+          "reply_to": "synthetic@example.invalid",
+          "subject": "Synthetic",
+          "text": "Synthetic",
+          "to": [
+            "approved-sending@example.invalid"
+          ]
+        },
+        "registrationId": "p9781s9aktv85mpexmj2nr0gan8k82pm",
+        "state": "needs_reconciliation",
+        "updatedAt": 1796161897742
+      },
+      "result": "pass"
+    },
+    {
+      "name": "return rejected-accepted via revokeApproval preserves unrelated data, one audit and repeat no-op",
+      "noticeBefore": {
+        "_creationTime": 1796161897591.8948,
+        "_id": "nn74drhe96dp9g5a4vx3e703hd8k92cr",
+        "attempts": 1,
+        "createdAt": 1,
+        "email": "rejected-accepted@example.invalid",
+        "firstAttemptAt": 2,
+        "nextAttemptAt": 9999999999999,
+        "notBefore": 1,
+        "payload": {
+          "from": "synthetic@example.invalid",
+          "subject": "Synthetic",
+          "text": "Synthetic",
+          "to": [
+            "rejected-accepted@example.invalid"
+          ]
+        },
+        "providerId": "synthetic-receipt",
+        "registrationId": "p97fwyqr67t7wad9mswphhdc7d8k9799",
+        "state": "accepted",
+        "updatedAt": 1
+      },
+      "noticeAfter": {
+        "_creationTime": 1796161897591.8948,
+        "_id": "nn74drhe96dp9g5a4vx3e703hd8k92cr",
+        "attempts": 1,
+        "createdAt": 1,
+        "email": "rejected-accepted@example.invalid",
+        "firstAttemptAt": 2,
+        "nextAttemptAt": 9999999999999,
+        "notBefore": 1,
+        "payload": {
+          "from": "synthetic@example.invalid",
+          "subject": "Synthetic",
+          "text": "Synthetic",
+          "to": [
+            "rejected-accepted@example.invalid"
+          ]
+        },
+        "providerId": "synthetic-receipt",
+        "registrationId": "p97fwyqr67t7wad9mswphhdc7d8k9799",
+        "state": "accepted",
+        "updatedAt": 1
+      },
+      "result": "pass"
+    },
+    {
+      "name": "return rejected-pending via revokeApproval preserves unrelated data, one audit and repeat no-op",
+      "noticeBefore": {
+        "_creationTime": 1796161897591.8938,
+        "_id": "nn71yzxayvbyr7mzr0xkzt9b7x8k9jv1",
+        "attempts": 0,
+        "createdAt": 1,
+        "email": "rejected-pending@example.invalid",
+        "nextAttemptAt": 9999999999999,
+        "notBefore": 1,
+        "registrationId": "p975bg0ehbndnegnt4bhs2fv1d8k8p60",
+        "state": "pending",
+        "updatedAt": 1
+      },
+      "noticeAfter": {
+        "_creationTime": 1796161897591.8938,
+        "_id": "nn71yzxayvbyr7mzr0xkzt9b7x8k9jv1",
+        "attempts": 0,
+        "createdAt": 1,
+        "detail": "Profile rejection reversed; any in-flight acceptance requires reconciliation",
+        "email": "rejected-pending@example.invalid",
+        "nextAttemptAt": 9999999999999,
+        "notBefore": 1,
+        "registrationId": "p975bg0ehbndnegnt4bhs2fv1d8k8p60",
+        "state": "cancelled",
+        "updatedAt": 1796161897761
+      },
+      "result": "pass"
+    },
+    {
+      "name": "return rejected-sending via revokeApproval preserves unrelated data, one audit and repeat no-op",
+      "noticeBefore": {
+        "_creationTime": 1796161897591.8943,
+        "_id": "nn758175w4n6wm3xsat64vpbch8k906t",
+        "attempts": 1,
+        "createdAt": 1,
+        "email": "rejected-sending@example.invalid",
+        "firstAttemptAt": 2,
+        "nextAttemptAt": 9999999999999,
+        "notBefore": 1,
+        "payload": {
+          "from": "synthetic@example.invalid",
+          "subject": "Synthetic",
+          "text": "Synthetic",
+          "to": [
+            "rejected-sending@example.invalid"
+          ]
+        },
+        "registrationId": "p97bxrek7b60nxzqgtenpa2tsh8k9gcq",
+        "state": "sending",
+        "updatedAt": 1
+      },
+      "noticeAfter": {
+        "_creationTime": 1796161897591.8943,
+        "_id": "nn758175w4n6wm3xsat64vpbch8k906t",
+        "attempts": 1,
+        "createdAt": 1,
+        "detail": "Profile rejection reversed; any in-flight acceptance requires reconciliation",
+        "email": "rejected-sending@example.invalid",
+        "firstAttemptAt": 2,
+        "nextAttemptAt": 9999999999999,
+        "notBefore": 1,
+        "payload": {
+          "from": "synthetic@example.invalid",
+          "subject": "Synthetic",
+          "text": "Synthetic",
+          "to": [
+            "rejected-sending@example.invalid"
+          ]
+        },
+        "registrationId": "p97bxrek7b60nxzqgtenpa2tsh8k9gcq",
+        "state": "needs_reconciliation",
+        "updatedAt": 1796161897771
+      },
+      "result": "pass"
+    },
+    {
+      "name": "both return entry points reject archivedAt-pending without writes",
+      "result": "pass"
+    },
+    {
+      "name": "both return entry points reject archivedAt-rejected without writes",
+      "result": "pass"
+    },
+    {
+      "name": "both return entry points reject securityRetiredAt-pending without writes",
+      "result": "pass"
+    },
+    {
+      "name": "both return entry points reject securityRetiredAt-rejected without writes",
+      "result": "pass"
+    },
+    {
+      "name": "missing and incorrect admin credentials rejected by both entry points without writes",
+      "result": "pass"
+    },
+    {
+      "name": "separate explicit approval still approves a returned profile",
+      "result": "pass"
+    }
+  ],
+  "beforeReturn": {
+    "audits": [],
+    "birthdays": [
+      {
+        "_creationTime": 1796161897648.5317,
+        "_id": "p17421v7wjj4s0vqkyjx2e083x8k8x2a",
+        "dateOfBirth": "2008-12-01",
+        "registrationId": "p9766a81tsg1s84bryd815b2dn8k9n08"
+      },
+      {
+        "_creationTime": 1796161897659.6091,
+        "_id": "p17cbfe4geqsvnr3j0v9ycfh5s8k89wh",
+        "dateOfBirth": "1926-12-02",
+        "registrationId": "p9733kav6waccr0w9wr1q50f0n8k9b97"
+      },
+      {
+        "_creationTime": 1796161897670.1882,
+        "_id": "p17emajfwefw5ek9txn9p8p6298k88ta",
+        "dateOfBirth": "2000-02-29",
+        "registrationId": "p9714gs9qdwpa8hvx2tf1t5ems8k9gdt"
+      }
+    ],
+    "matches": [
+      {
+        "_creationTime": 1796161897591.8962,
+        "_id": "n173yw4vjm6j8sw7eg5yf37hrd8k87vc",
+        "adminNotes": "History preserved",
+        "adminReleasedAt": 1,
+        "contactGate": "contacts_released",
+        "createdAt": 1,
+        "femaleRegistrationId": "p97dgmnxnv1pg92qzfd12k0kt58k9nm4",
+        "interestType": "admin_suggested",
+        "maleRegistrationId": "p97b4ff5cvert6k5rqd30xmp1s8k94fs",
+        "status": "new",
+        "updatedAt": 1
+      }
+    ],
+    "registrations": [
+      {
+        "_creationTime": 1796161897591.892,
+        "_id": "p97b4ff5cvert6k5rqd30xmp1s8k94fs",
+        "adminNotes": "Preserve notes",
+        "age": 30,
+        "createdAt": 1,
+        "education": "College",
+        "email": "approved-pending@example.invalid",
+        "gender": "male",
+        "job": "Engineer",
+        "maritalStatus": "single",
+        "name": "Synthetic approved-pending",
+        "paymentStatus": "paid",
+        "phone": "000",
+        "publicApplicantNumber": 9000,
+        "status": "approved",
+        "stripeSessionId": "synthetic-session-approved-pending"
+      },
+      {
+        "_creationTime": 1796161897591.8926,
+        "_id": "p9781s9aktv85mpexmj2nr0gan8k82pm",
+        "adminNotes": "Preserve notes",
+        "age": 30,
+        "createdAt": 1,
+        "education": "College",
+        "email": "approved-sending@example.invalid",
+        "gender": "male",
+        "job": "Engineer",
+        "maritalStatus": "single",
+        "name": "Synthetic approved-sending",
+        "paymentStatus": "paid",
+        "phone": "000",
+        "publicApplicantNumber": 9001,
+        "status": "approved",
+        "stripeSessionId": "synthetic-session-approved-sending"
+      },
+      {
+        "_creationTime": 1796161897591.893,
+        "_id": "p97bqypsg2r7tsp8ch6p8gxa6x8k89re",
+        "adminNotes": "Preserve notes",
+        "age": 30,
+        "createdAt": 1,
+        "education": "College",
+        "email": "approved-accepted@example.invalid",
+        "gender": "male",
+        "job": "Engineer",
+        "maritalStatus": "single",
+        "name": "Synthetic approved-accepted",
+        "paymentStatus": "paid",
+        "phone": "000",
+        "publicApplicantNumber": 9002,
+        "status": "approved",
+        "stripeSessionId": "synthetic-session-approved-accepted"
+      },
+      {
+        "_creationTime": 1796161897591.8936,
+        "_id": "p975bg0ehbndnegnt4bhs2fv1d8k8p60",
+        "adminNotes": "Preserve notes",
+        "age": 30,
+        "createdAt": 1,
+        "education": "College",
+        "email": "rejected-pending@example.invalid",
+        "gender": "male",
+        "job": "Engineer",
+        "maritalStatus": "single",
+        "name": "Synthetic rejected-pending",
+        "paymentStatus": "paid",
+        "phone": "000",
+        "publicApplicantNumber": 9003,
+        "status": "rejected",
+        "stripeSessionId": "synthetic-session-rejected-pending"
+      },
+      {
+        "_creationTime": 1796161897591.894,
+        "_id": "p97bxrek7b60nxzqgtenpa2tsh8k9gcq",
+        "adminNotes": "Preserve notes",
+        "age": 30,
+        "createdAt": 1,
+        "education": "College",
+        "email": "rejected-sending@example.invalid",
+        "gender": "male",
+        "job": "Engineer",
+        "maritalStatus": "single",
+        "name": "Synthetic rejected-sending",
+        "paymentStatus": "paid",
+        "phone": "000",
+        "publicApplicantNumber": 9004,
+        "status": "rejected",
+        "stripeSessionId": "synthetic-session-rejected-sending"
+      },
+      {
+        "_creationTime": 1796161897591.8945,
+        "_id": "p97fwyqr67t7wad9mswphhdc7d8k9799",
+        "adminNotes": "Preserve notes",
+        "age": 30,
+        "createdAt": 1,
+        "education": "College",
+        "email": "rejected-accepted@example.invalid",
+        "gender": "male",
+        "job": "Engineer",
+        "maritalStatus": "single",
+        "name": "Synthetic rejected-accepted",
+        "paymentStatus": "paid",
+        "phone": "000",
+        "publicApplicantNumber": 9005,
+        "status": "rejected",
+        "stripeSessionId": "synthetic-session-rejected-accepted"
+      },
+      {
+        "_creationTime": 1796161897591.895,
+        "_id": "p97ds1sdajtq0xzcbr4pxg72kd8k80r5",
+        "age": 30,
+        "archivedAt": 0,
+        "createdAt": 1,
+        "education": "College",
+        "email": "archivedAtpending@example.invalid",
+        "gender": "male",
+        "job": "Engineer",
+        "maritalStatus": "single",
+        "name": "Synthetic locked",
+        "phone": "000",
+        "status": "pending"
+      },
+      {
+        "_creationTime": 1796161897591.8953,
+        "_id": "p975hy1tgeg6pj64cg5e89gphn8k9h5b",
+        "age": 30,
+        "archivedAt": 0,
+        "createdAt": 1,
+        "education": "College",
+        "email": "archivedAtrejected@example.invalid",
+        "gender": "male",
+        "job": "Engineer",
+        "maritalStatus": "single",
+        "name": "Synthetic locked",
+        "phone": "000",
+        "status": "rejected"
+      },
+      {
+        "_creationTime": 1796161897591.8955,
+        "_id": "p979w6hh4wkcegwzm3ht1bnjgd8k8tpd",
+        "age": 30,
+        "createdAt": 1,
+        "education": "College",
+        "email": "securityRetiredAtpending@example.invalid",
+        "gender": "male",
+        "job": "Engineer",
+        "maritalStatus": "single",
+        "name": "Synthetic locked",
+        "phone": "000",
+        "securityRetiredAt": 0,
+        "status": "pending"
+      },
+      {
+        "_creationTime": 1796161897591.8958,
+        "_id": "p97ezea2w9qszt343ryxxede1h8k8nta",
+        "age": 30,
+        "createdAt": 1,
+        "education": "College",
+        "email": "securityRetiredAtrejected@example.invalid",
+        "gender": "male",
+        "job": "Engineer",
+        "maritalStatus": "single",
+        "name": "Synthetic locked",
+        "phone": "000",
+        "securityRetiredAt": 0,
+        "status": "rejected"
+      },
+      {
+        "_creationTime": 1796161897591.896,
+        "_id": "p97dgmnxnv1pg92qzfd12k0kt58k9nm4",
+        "age": 30,
+        "createdAt": 1,
+        "describeYourself": "Synthetic biography",
+        "education": "phd",
+        "email": "legacy@example.invalid",
+        "ethnicity": "Arab",
+        "gender": "female",
+        "hijabResponse": "yes",
+        "imageStorageIds": [
+          "kg2fpt2s2s0v0kpakzeyktxxe18k8zfc"
+        ],
+        "interestSubmissionNumbers": [],
+        "job": "Engineer",
+        "lookingFor": "Kind, Patient, Practicing",
+        "maritalStatus": "single",
+        "name": "Synthetic legacy",
+        "phone": "000",
+        "photoSharingPermission": "no",
+        "prayerCommitment": "always_five",
+        "profileAccessToken": "synthetic-legacy-token",
+        "profileCompletedAt": 1796161897712,
+        "profileCompletionStatus": "completed",
+        "profileLastUpdatedAt": 1796161897715,
+        "shareableBio": "Synthetic biography",
+        "spouseRequirement1": "Kind",
+        "spouseRequirement2": "Patient",
+        "spouseRequirement3": "Practicing",
+        "status": "pending"
+      },
+      {
+        "_creationTime": 1796161897648.5315,
+        "_id": "p9766a81tsg1s84bryd815b2dn8k9n08",
+        "age": 18,
+        "applicantNumber": 1,
+        "backgroundMatchmakingOptIn": false,
+        "createdAt": 1796161897648,
+        "education": "College",
+        "email": "2008-12-01@example.invalid",
+        "emailCanonical": "2008-12-01@example.invalid",
+        "gender": "female",
+        "interestSubmissionNumbers": [],
+        "job": "Engineer",
+        "maritalStatus": "single",
+        "name": "Synthetic signup",
+        "nameCanonical": "synthetic signup",
+        "paymentStatus": "pending",
+        "phone": "000",
+        "profileCompletionStatus": "not_started",
+        "publicApplicantNumber": 9006,
+        "searchStatus": "active",
+        "status": "pending"
+      },
+      {
+        "_creationTime": 1796161897659.609,
+        "_id": "p9733kav6waccr0w9wr1q50f0n8k9b97",
+        "age": 99,
+        "applicantNumber": 2,
+        "backgroundMatchmakingOptIn": false,
+        "createdAt": 1796161897659,
+        "education": "College",
+        "email": "1926-12-02@example.invalid",
+        "emailCanonical": "1926-12-02@example.invalid",
+        "gender": "female",
+        "interestSubmissionNumbers": [],
+        "job": "Engineer",
+        "maritalStatus": "single",
+        "name": "Synthetic signup",
+        "nameCanonical": "synthetic signup",
+        "paymentStatus": "pending",
+        "phone": "000",
+        "profileCompletionStatus": "not_started",
+        "publicApplicantNumber": 9007,
+        "searchStatus": "active",
+        "status": "pending"
+      },
+      {
+        "_creationTime": 1796161897670.188,
+        "_id": "p9714gs9qdwpa8hvx2tf1t5ems8k9gdt",
+        "age": 26,
+        "applicantNumber": 3,
+        "backgroundMatchmakingOptIn": false,
+        "createdAt": 1796161897670,
+        "education": "College",
+        "email": "2000-02-29@example.invalid",
+        "emailCanonical": "2000-02-29@example.invalid",
+        "gender": "female",
+        "interestSubmissionNumbers": [],
+        "job": "Engineer",
+        "maritalStatus": "single",
+        "name": "Synthetic signup",
+        "nameCanonical": "synthetic signup",
+        "paymentStatus": "pending",
+        "phone": "000",
+        "profileCompletionStatus": "not_started",
+        "publicApplicantNumber": 9008,
+        "searchStatus": "active",
+        "status": "pending"
+      }
+    ],
+    "rejections": [
+      {
+        "_creationTime": 1796161897591.8938,
+        "_id": "nn71yzxayvbyr7mzr0xkzt9b7x8k9jv1",
+        "attempts": 0,
+        "createdAt": 1,
+        "email": "rejected-pending@example.invalid",
+        "nextAttemptAt": 9999999999999,
+        "notBefore": 1,
+        "registrationId": "p975bg0ehbndnegnt4bhs2fv1d8k8p60",
+        "state": "pending",
+        "updatedAt": 1
+      },
+      {
+        "_creationTime": 1796161897591.8943,
+        "_id": "nn758175w4n6wm3xsat64vpbch8k906t",
+        "attempts": 1,
+        "createdAt": 1,
+        "email": "rejected-sending@example.invalid",
+        "firstAttemptAt": 2,
+        "nextAttemptAt": 9999999999999,
+        "notBefore": 1,
+        "payload": {
+          "from": "synthetic@example.invalid",
+          "subject": "Synthetic",
+          "text": "Synthetic",
+          "to": [
+            "rejected-sending@example.invalid"
+          ]
+        },
+        "registrationId": "p97bxrek7b60nxzqgtenpa2tsh8k9gcq",
+        "state": "sending",
+        "updatedAt": 1
+      },
+      {
+        "_creationTime": 1796161897591.8948,
+        "_id": "nn74drhe96dp9g5a4vx3e703hd8k92cr",
+        "attempts": 1,
+        "createdAt": 1,
+        "email": "rejected-accepted@example.invalid",
+        "firstAttemptAt": 2,
+        "nextAttemptAt": 9999999999999,
+        "notBefore": 1,
+        "payload": {
+          "from": "synthetic@example.invalid",
+          "subject": "Synthetic",
+          "text": "Synthetic",
+          "to": [
+            "rejected-accepted@example.invalid"
+          ]
+        },
+        "providerId": "synthetic-receipt",
+        "registrationId": "p97fwyqr67t7wad9mswphhdc7d8k9799",
+        "state": "accepted",
+        "updatedAt": 1
+      }
+    ],
+    "settings": [
+      {
+        "_creationTime": 1796161897648.531,
+        "_id": "ph7dwnw48b01t9jnb95m220mzx8k9py7",
+        "key": "applicantNumberHighWaterMark",
+        "value": "3"
+      },
+      {
+        "_creationTime": 1796161897648.5312,
+        "_id": "ph70p8phkj429s538txcsspcz18k9jq7",
+        "key": "publicApplicantNumberHighWaterMark",
+        "value": "9008"
+      }
+    ],
+    "shares": [
+      {
+        "_creationTime": 1796161897591.8965,
+        "_id": "ns7fefhcfqnvygnsmy5a3vw0bh8k98f4",
+        "createdAt": 1,
+        "includeImages": false,
+        "matchId": "n173yw4vjm6j8sw7eg5yf37hrd8k87vc",
+        "ownerRegistrationId": "p97b4ff5cvert6k5rqd30xmp1s8k94fs",
+        "recipientRegistrationId": "p97dgmnxnv1pg92qzfd12k0kt58k9nm4",
+        "shareToken": "synthetic-shared-history",
+        "status": "shared",
+        "updatedAt": 1
+      }
+    ],
+    "welcomes": [
+      {
+        "_creationTime": 1796161897591.8923,
+        "_id": "k174spqzmnadwh401wq8byy0yd8k96y7",
+        "attempts": 0,
+        "createdAt": 1,
+        "email": "approved-pending@example.invalid",
+        "nextAttemptAt": 9999999999999,
+        "notBefore": 1,
+        "registrationId": "p97b4ff5cvert6k5rqd30xmp1s8k94fs",
+        "state": "pending",
+        "updatedAt": 1
+      },
+      {
+        "_creationTime": 1796161897591.8928,
+        "_id": "k1743wd42rdw00esk6am3r9kds8k9z84",
+        "attempts": 1,
+        "createdAt": 1,
+        "email": "approved-sending@example.invalid",
+        "firstAttemptAt": 2,
+        "nextAttemptAt": 9999999999999,
+        "notBefore": 1,
+        "payload": {
+          "from": "synthetic@example.invalid",
+          "reply_to": "synthetic@example.invalid",
+          "subject": "Synthetic",
+          "text": "Synthetic",
+          "to": [
+            "approved-sending@example.invalid"
+          ]
+        },
+        "registrationId": "p9781s9aktv85mpexmj2nr0gan8k82pm",
+        "state": "sending",
+        "updatedAt": 1
+      },
+      {
+        "_creationTime": 1796161897591.8933,
+        "_id": "k176y08ry1bmzgncwfvwft9xkn8k8ps7",
+        "attempts": 1,
+        "createdAt": 1,
+        "email": "approved-accepted@example.invalid",
+        "firstAttemptAt": 2,
+        "nextAttemptAt": 9999999999999,
+        "notBefore": 1,
+        "payload": {
+          "from": "synthetic@example.invalid",
+          "reply_to": "synthetic@example.invalid",
+          "subject": "Synthetic",
+          "text": "Synthetic",
+          "to": [
+            "approved-accepted@example.invalid"
+          ]
+        },
+        "providerId": "synthetic-receipt",
+        "registrationId": "p97bqypsg2r7tsp8ch6p8gxa6x8k89re",
+        "state": "accepted",
+        "updatedAt": 1
+      }
+    ]
+  },
+  "finalState": {
+    "audits": [
+      {
+        "_creationTime": 1796161897722.571,
+        "_id": "j97726yaesjzz414qcpkwaa5gx8k8s49",
+        "actor": "authenticated_shared_admin",
+        "createdAt": 1796161897722,
+        "previousStatus": "approved",
+        "registrationId": "p97bqypsg2r7tsp8ch6p8gxa6x8k89re",
+        "status": "pending"
+      },
+      {
+        "_creationTime": 1796161897732.849,
+        "_id": "j971shzn64bfqb6yvj2yzt14898k99z6",
+        "actor": "authenticated_shared_admin",
+        "createdAt": 1796161897732,
+        "previousStatus": "approved",
+        "registrationId": "p97b4ff5cvert6k5rqd30xmp1s8k94fs",
+        "status": "pending"
+      },
+      {
+        "_creationTime": 1796161897742.266,
+        "_id": "j975mn0y8kt339dxk3x8e0nt9d8k8711",
+        "actor": "authenticated_shared_admin",
+        "createdAt": 1796161897742,
+        "previousStatus": "approved",
+        "registrationId": "p9781s9aktv85mpexmj2nr0gan8k82pm",
+        "status": "pending"
+      },
+      {
+        "_creationTime": 1796161897752.61,
+        "_id": "j977t3msy25whhj92wqzf5artx8k9q3t",
+        "actor": "authenticated_shared_admin",
+        "createdAt": 1796161897752,
+        "previousStatus": "rejected",
+        "registrationId": "p97fwyqr67t7wad9mswphhdc7d8k9799",
+        "status": "pending"
+      },
+      {
+        "_creationTime": 1796161897761.675,
+        "_id": "j970hmcy8a4axfw14djdd6kdf58k8weq",
+        "actor": "authenticated_shared_admin",
+        "createdAt": 1796161897761,
+        "previousStatus": "rejected",
+        "registrationId": "p975bg0ehbndnegnt4bhs2fv1d8k8p60",
+        "status": "pending"
+      },
+      {
+        "_creationTime": 1796161897771.498,
+        "_id": "j9759q8hvvkds63pjxh9f1f92s8k8tbg",
+        "actor": "authenticated_shared_admin",
+        "createdAt": 1796161897771,
+        "previousStatus": "rejected",
+        "registrationId": "p97bxrek7b60nxzqgtenpa2tsh8k9gcq",
+        "status": "pending"
+      }
+    ],
+    "birthdays": [
+      {
+        "_creationTime": 1796161897648.5317,
+        "_id": "p17421v7wjj4s0vqkyjx2e083x8k8x2a",
+        "dateOfBirth": "2008-12-01",
+        "registrationId": "p9766a81tsg1s84bryd815b2dn8k9n08"
+      },
+      {
+        "_creationTime": 1796161897659.6091,
+        "_id": "p17cbfe4geqsvnr3j0v9ycfh5s8k89wh",
+        "dateOfBirth": "1926-12-02",
+        "registrationId": "p9733kav6waccr0w9wr1q50f0n8k9b97"
+      },
+      {
+        "_creationTime": 1796161897670.1882,
+        "_id": "p17emajfwefw5ek9txn9p8p6298k88ta",
+        "dateOfBirth": "2000-02-29",
+        "registrationId": "p9714gs9qdwpa8hvx2tf1t5ems8k9gdt"
+      }
+    ],
+    "matches": [
+      {
+        "_creationTime": 1796161897591.8962,
+        "_id": "n173yw4vjm6j8sw7eg5yf37hrd8k87vc",
+        "adminNotes": "History preserved",
+        "adminReleasedAt": 1,
+        "contactGate": "contacts_released",
+        "createdAt": 1,
+        "femaleRegistrationId": "p97dgmnxnv1pg92qzfd12k0kt58k9nm4",
+        "interestType": "admin_suggested",
+        "maleRegistrationId": "p97b4ff5cvert6k5rqd30xmp1s8k94fs",
+        "status": "new",
+        "updatedAt": 1
+      }
+    ],
+    "registrations": [
+      {
+        "_creationTime": 1796161897591.892,
+        "_id": "p97b4ff5cvert6k5rqd30xmp1s8k94fs",
+        "adminNotes": "Preserve notes",
+        "age": 30,
+        "createdAt": 1,
+        "education": "College",
+        "email": "approved-pending@example.invalid",
+        "gender": "male",
+        "job": "Engineer",
+        "maritalStatus": "single",
+        "name": "Synthetic approved-pending",
+        "paymentStatus": "paid",
+        "phone": "000",
+        "publicApplicantNumber": 9000,
+        "status": "pending",
+        "stripeSessionId": "synthetic-session-approved-pending"
+      },
+      {
+        "_creationTime": 1796161897591.8926,
+        "_id": "p9781s9aktv85mpexmj2nr0gan8k82pm",
+        "adminNotes": "Preserve notes",
+        "age": 30,
+        "createdAt": 1,
+        "education": "College",
+        "email": "approved-sending@example.invalid",
+        "gender": "male",
+        "job": "Engineer",
+        "maritalStatus": "single",
+        "name": "Synthetic approved-sending",
+        "paymentStatus": "paid",
+        "phone": "000",
+        "publicApplicantNumber": 9001,
+        "status": "pending",
+        "stripeSessionId": "synthetic-session-approved-sending"
+      },
+      {
+        "_creationTime": 1796161897591.893,
+        "_id": "p97bqypsg2r7tsp8ch6p8gxa6x8k89re",
+        "adminNotes": "Preserve notes",
+        "age": 30,
+        "createdAt": 1,
+        "education": "College",
+        "email": "approved-accepted@example.invalid",
+        "gender": "male",
+        "job": "Engineer",
+        "maritalStatus": "single",
+        "name": "Synthetic approved-accepted",
+        "paymentStatus": "paid",
+        "phone": "000",
+        "publicApplicantNumber": 9002,
+        "status": "pending",
+        "stripeSessionId": "synthetic-session-approved-accepted"
+      },
+      {
+        "_creationTime": 1796161897591.8936,
+        "_id": "p975bg0ehbndnegnt4bhs2fv1d8k8p60",
+        "adminNotes": "Preserve notes",
+        "age": 30,
+        "createdAt": 1,
+        "education": "College",
+        "email": "rejected-pending@example.invalid",
+        "gender": "male",
+        "job": "Engineer",
+        "maritalStatus": "single",
+        "name": "Synthetic rejected-pending",
+        "paymentStatus": "paid",
+        "phone": "000",
+        "publicApplicantNumber": 9003,
+        "status": "approved",
+        "stripeSessionId": "synthetic-session-rejected-pending"
+      },
+      {
+        "_creationTime": 1796161897591.894,
+        "_id": "p97bxrek7b60nxzqgtenpa2tsh8k9gcq",
+        "adminNotes": "Preserve notes",
+        "age": 30,
+        "createdAt": 1,
+        "education": "College",
+        "email": "rejected-sending@example.invalid",
+        "gender": "male",
+        "job": "Engineer",
+        "maritalStatus": "single",
+        "name": "Synthetic rejected-sending",
+        "paymentStatus": "paid",
+        "phone": "000",
+        "publicApplicantNumber": 9004,
+        "status": "pending",
+        "stripeSessionId": "synthetic-session-rejected-sending"
+      },
+      {
+        "_creationTime": 1796161897591.8945,
+        "_id": "p97fwyqr67t7wad9mswphhdc7d8k9799",
+        "adminNotes": "Preserve notes",
+        "age": 30,
+        "createdAt": 1,
+        "education": "College",
+        "email": "rejected-accepted@example.invalid",
+        "gender": "male",
+        "job": "Engineer",
+        "maritalStatus": "single",
+        "name": "Synthetic rejected-accepted",
+        "paymentStatus": "paid",
+        "phone": "000",
+        "publicApplicantNumber": 9005,
+        "status": "pending",
+        "stripeSessionId": "synthetic-session-rejected-accepted"
+      },
+      {
+        "_creationTime": 1796161897591.895,
+        "_id": "p97ds1sdajtq0xzcbr4pxg72kd8k80r5",
+        "age": 30,
+        "archivedAt": 0,
+        "createdAt": 1,
+        "education": "College",
+        "email": "archivedAtpending@example.invalid",
+        "gender": "male",
+        "job": "Engineer",
+        "maritalStatus": "single",
+        "name": "Synthetic locked",
+        "phone": "000",
+        "status": "pending"
+      },
+      {
+        "_creationTime": 1796161897591.8953,
+        "_id": "p975hy1tgeg6pj64cg5e89gphn8k9h5b",
+        "age": 30,
+        "archivedAt": 0,
+        "createdAt": 1,
+        "education": "College",
+        "email": "archivedAtrejected@example.invalid",
+        "gender": "male",
+        "job": "Engineer",
+        "maritalStatus": "single",
+        "name": "Synthetic locked",
+        "phone": "000",
+        "status": "rejected"
+      },
+      {
+        "_creationTime": 1796161897591.8955,
+        "_id": "p979w6hh4wkcegwzm3ht1bnjgd8k8tpd",
+        "age": 30,
+        "createdAt": 1,
+        "education": "College",
+        "email": "securityRetiredAtpending@example.invalid",
+        "gender": "male",
+        "job": "Engineer",
+        "maritalStatus": "single",
+        "name": "Synthetic locked",
+        "phone": "000",
+        "securityRetiredAt": 0,
+        "status": "pending"
+      },
+      {
+        "_creationTime": 1796161897591.8958,
+        "_id": "p97ezea2w9qszt343ryxxede1h8k8nta",
+        "age": 30,
+        "createdAt": 1,
+        "education": "College",
+        "email": "securityRetiredAtrejected@example.invalid",
+        "gender": "male",
+        "job": "Engineer",
+        "maritalStatus": "single",
+        "name": "Synthetic locked",
+        "phone": "000",
+        "securityRetiredAt": 0,
+        "status": "rejected"
+      },
+      {
+        "_creationTime": 1796161897591.896,
+        "_id": "p97dgmnxnv1pg92qzfd12k0kt58k9nm4",
+        "age": 30,
+        "createdAt": 1,
+        "describeYourself": "Synthetic biography",
+        "education": "phd",
+        "email": "legacy@example.invalid",
+        "ethnicity": "Arab",
+        "gender": "female",
+        "hijabResponse": "yes",
+        "imageStorageIds": [
+          "kg2fpt2s2s0v0kpakzeyktxxe18k8zfc"
+        ],
+        "interestSubmissionNumbers": [],
+        "job": "Engineer",
+        "lookingFor": "Kind, Patient, Practicing",
+        "maritalStatus": "single",
+        "name": "Synthetic legacy",
+        "phone": "000",
+        "photoSharingPermission": "no",
+        "prayerCommitment": "always_five",
+        "profileAccessToken": "synthetic-legacy-token",
+        "profileCompletedAt": 1796161897712,
+        "profileCompletionStatus": "completed",
+        "profileLastUpdatedAt": 1796161897715,
+        "shareableBio": "Synthetic biography",
+        "spouseRequirement1": "Kind",
+        "spouseRequirement2": "Patient",
+        "spouseRequirement3": "Practicing",
+        "status": "pending"
+      },
+      {
+        "_creationTime": 1796161897648.5315,
+        "_id": "p9766a81tsg1s84bryd815b2dn8k9n08",
+        "age": 18,
+        "applicantNumber": 1,
+        "backgroundMatchmakingOptIn": false,
+        "createdAt": 1796161897648,
+        "education": "College",
+        "email": "2008-12-01@example.invalid",
+        "emailCanonical": "2008-12-01@example.invalid",
+        "gender": "female",
+        "interestSubmissionNumbers": [],
+        "job": "Engineer",
+        "maritalStatus": "single",
+        "name": "Synthetic signup",
+        "nameCanonical": "synthetic signup",
+        "paymentStatus": "pending",
+        "phone": "000",
+        "profileCompletionStatus": "not_started",
+        "publicApplicantNumber": 9006,
+        "searchStatus": "active",
+        "status": "pending"
+      },
+      {
+        "_creationTime": 1796161897659.609,
+        "_id": "p9733kav6waccr0w9wr1q50f0n8k9b97",
+        "age": 99,
+        "applicantNumber": 2,
+        "backgroundMatchmakingOptIn": false,
+        "createdAt": 1796161897659,
+        "education": "College",
+        "email": "1926-12-02@example.invalid",
+        "emailCanonical": "1926-12-02@example.invalid",
+        "gender": "female",
+        "interestSubmissionNumbers": [],
+        "job": "Engineer",
+        "maritalStatus": "single",
+        "name": "Synthetic signup",
+        "nameCanonical": "synthetic signup",
+        "paymentStatus": "pending",
+        "phone": "000",
+        "profileCompletionStatus": "not_started",
+        "publicApplicantNumber": 9007,
+        "searchStatus": "active",
+        "status": "pending"
+      },
+      {
+        "_creationTime": 1796161897670.188,
+        "_id": "p9714gs9qdwpa8hvx2tf1t5ems8k9gdt",
+        "age": 26,
+        "applicantNumber": 3,
+        "backgroundMatchmakingOptIn": false,
+        "createdAt": 1796161897670,
+        "education": "College",
+        "email": "2000-02-29@example.invalid",
+        "emailCanonical": "2000-02-29@example.invalid",
+        "gender": "female",
+        "interestSubmissionNumbers": [],
+        "job": "Engineer",
+        "maritalStatus": "single",
+        "name": "Synthetic signup",
+        "nameCanonical": "synthetic signup",
+        "paymentStatus": "pending",
+        "phone": "000",
+        "profileCompletionStatus": "not_started",
+        "publicApplicantNumber": 9008,
+        "searchStatus": "active",
+        "status": "pending"
+      }
+    ],
+    "rejections": [
+      {
+        "_creationTime": 1796161897591.8938,
+        "_id": "nn71yzxayvbyr7mzr0xkzt9b7x8k9jv1",
+        "attempts": 0,
+        "createdAt": 1,
+        "detail": "Profile rejection reversed; any in-flight acceptance requires reconciliation",
+        "email": "rejected-pending@example.invalid",
+        "nextAttemptAt": 9999999999999,
+        "notBefore": 1,
+        "registrationId": "p975bg0ehbndnegnt4bhs2fv1d8k8p60",
+        "state": "cancelled",
+        "updatedAt": 1796161897761
+      },
+      {
+        "_creationTime": 1796161897591.8943,
+        "_id": "nn758175w4n6wm3xsat64vpbch8k906t",
+        "attempts": 1,
+        "createdAt": 1,
+        "detail": "Profile rejection reversed; any in-flight acceptance requires reconciliation",
+        "email": "rejected-sending@example.invalid",
+        "firstAttemptAt": 2,
+        "nextAttemptAt": 9999999999999,
+        "notBefore": 1,
+        "payload": {
+          "from": "synthetic@example.invalid",
+          "subject": "Synthetic",
+          "text": "Synthetic",
+          "to": [
+            "rejected-sending@example.invalid"
+          ]
+        },
+        "registrationId": "p97bxrek7b60nxzqgtenpa2tsh8k9gcq",
+        "state": "needs_reconciliation",
+        "updatedAt": 1796161897771
+      },
+      {
+        "_creationTime": 1796161897591.8948,
+        "_id": "nn74drhe96dp9g5a4vx3e703hd8k92cr",
+        "attempts": 1,
+        "createdAt": 1,
+        "email": "rejected-accepted@example.invalid",
+        "firstAttemptAt": 2,
+        "nextAttemptAt": 9999999999999,
+        "notBefore": 1,
+        "payload": {
+          "from": "synthetic@example.invalid",
+          "subject": "Synthetic",
+          "text": "Synthetic",
+          "to": [
+            "rejected-accepted@example.invalid"
+          ]
+        },
+        "providerId": "synthetic-receipt",
+        "registrationId": "p97fwyqr67t7wad9mswphhdc7d8k9799",
+        "state": "accepted",
+        "updatedAt": 1
+      }
+    ],
+    "settings": [
+      {
+        "_creationTime": 1796161897648.531,
+        "_id": "ph7dwnw48b01t9jnb95m220mzx8k9py7",
+        "key": "applicantNumberHighWaterMark",
+        "value": "3"
+      },
+      {
+        "_creationTime": 1796161897648.5312,
+        "_id": "ph70p8phkj429s538txcsspcz18k9jq7",
+        "key": "publicApplicantNumberHighWaterMark",
+        "value": "9008"
+      }
+    ],
+    "shares": [
+      {
+        "_creationTime": 1796161897591.8965,
+        "_id": "ns7fefhcfqnvygnsmy5a3vw0bh8k98f4",
+        "createdAt": 1,
+        "includeImages": false,
+        "matchId": "n173yw4vjm6j8sw7eg5yf37hrd8k87vc",
+        "ownerRegistrationId": "p97b4ff5cvert6k5rqd30xmp1s8k94fs",
+        "recipientRegistrationId": "p97dgmnxnv1pg92qzfd12k0kt58k9nm4",
+        "shareToken": "synthetic-shared-history",
+        "status": "shared",
+        "updatedAt": 1
+      }
+    ],
+    "welcomes": [
+      {
+        "_creationTime": 1796161897591.8923,
+        "_id": "k174spqzmnadwh401wq8byy0yd8k96y7",
+        "attempts": 0,
+        "createdAt": 1,
+        "detail": "Profile approval reversed; any in-flight acceptance requires reconciliation",
+        "email": "approved-pending@example.invalid",
+        "nextAttemptAt": 9999999999999,
+        "notBefore": 1,
+        "registrationId": "p97b4ff5cvert6k5rqd30xmp1s8k94fs",
+        "state": "cancelled",
+        "updatedAt": 1796161897732
+      },
+      {
+        "_creationTime": 1796161897591.8928,
+        "_id": "k1743wd42rdw00esk6am3r9kds8k9z84",
+        "attempts": 1,
+        "createdAt": 1,
+        "detail": "Profile approval reversed; any in-flight acceptance requires reconciliation",
+        "email": "approved-sending@example.invalid",
+        "firstAttemptAt": 2,
+        "nextAttemptAt": 9999999999999,
+        "notBefore": 1,
+        "payload": {
+          "from": "synthetic@example.invalid",
+          "reply_to": "synthetic@example.invalid",
+          "subject": "Synthetic",
+          "text": "Synthetic",
+          "to": [
+            "approved-sending@example.invalid"
+          ]
+        },
+        "registrationId": "p9781s9aktv85mpexmj2nr0gan8k82pm",
+        "state": "needs_reconciliation",
+        "updatedAt": 1796161897742
+      },
+      {
+        "_creationTime": 1796161897591.8933,
+        "_id": "k176y08ry1bmzgncwfvwft9xkn8k8ps7",
+        "attempts": 1,
+        "createdAt": 1,
+        "email": "approved-accepted@example.invalid",
+        "firstAttemptAt": 2,
+        "nextAttemptAt": 9999999999999,
+        "notBefore": 1,
+        "payload": {
+          "from": "synthetic@example.invalid",
+          "reply_to": "synthetic@example.invalid",
+          "subject": "Synthetic",
+          "text": "Synthetic",
+          "to": [
+            "approved-accepted@example.invalid"
+          ]
+        },
+        "providerId": "synthetic-receipt",
+        "registrationId": "p97bqypsg2r7tsp8ch6p8gxa6x8k89re",
+        "state": "accepted",
+        "updatedAt": 1
+      }
+    ]
+  }
+}

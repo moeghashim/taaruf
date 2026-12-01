@@ -1,0 +1,113 @@
+{
+  "surface": "Real Convex local backend on 127.0.0.1:33210 with synthetic records; no external delivery configuration",
+  "checks": [
+    {
+      "name": "signup rejects DOB without persisted writes",
+      "result": "pass"
+    },
+    {
+      "name": "signup rejects DOB without persisted writes",
+      "result": "pass"
+    },
+    {
+      "name": "signup rejects DOB without persisted writes",
+      "result": "pass"
+    },
+    {
+      "name": "signup rejects DOB without persisted writes",
+      "result": "pass"
+    },
+    {
+      "name": "signup rejects DOB without persisted writes",
+      "result": "pass"
+    },
+    {
+      "name": "signup rejects DOB without persisted writes",
+      "result": "pass"
+    },
+    {
+      "name": "signup rejects DOB without persisted writes",
+      "result": "pass"
+    },
+    {
+      "name": "signup rejects DOB without persisted writes",
+      "result": "pass"
+    },
+    {
+      "name": "signup rejects DOB without persisted writes",
+      "result": "pass"
+    },
+    {
+      "name": "signup rejects DOB without persisted writes",
+      "result": "pass"
+    },
+    {
+      "name": "signup rejects DOB without persisted writes",
+      "result": "pass"
+    },
+    {
+      "name": "signup persists independently expected age and private birthday",
+      "result": "pass"
+    },
+    {
+      "name": "signup persists independently expected age and private birthday",
+      "result": "pass"
+    },
+    {
+      "name": "signup persists independently expected age and private birthday",
+      "result": "pass"
+    },
+    {
+      "name": "legacy owners edit via both interfaces without supplying DOB; numeric age preserved",
+      "result": "pass"
+    },
+    {
+      "name": "return approved-accepted via updateStatus preserves unrelated data, one audit and repeat no-op",
+      "result": "pass"
+    },
+    {
+      "name": "return approved-pending via updateStatus preserves unrelated data, one audit and repeat no-op",
+      "result": "pass"
+    },
+    {
+      "name": "return approved-sending via updateStatus preserves unrelated data, one audit and repeat no-op",
+      "result": "pass"
+    },
+    {
+      "name": "return rejected-accepted via revokeApproval preserves unrelated data, one audit and repeat no-op",
+      "result": "pass"
+    },
+    {
+      "name": "return rejected-pending via revokeApproval preserves unrelated data, one audit and repeat no-op",
+      "result": "pass"
+    },
+    {
+      "name": "return rejected-sending via revokeApproval preserves unrelated data, one audit and repeat no-op",
+      "result": "pass"
+    },
+    {
+      "name": "both return entry points reject archivedAt-pending without writes",
+      "result": "pass"
+    },
+    {
+      "name": "both return entry points reject archivedAt-rejected without writes",
+      "result": "pass"
+    },
+    {
+      "name": "both return entry points reject securityRetiredAt-pending without writes",
+      "result": "pass"
+    },
+    {
+      "name": "both return entry points reject securityRetiredAt-rejected without writes",
+      "result": "pass"
+    },
+    {
+      "name": "missing and incorrect admin credentials rejected by both entry points without writes",
+      "result": "pass"
+    },
+    {
+      "name": "separate explicit approval still approves a returned profile",
+      "result": "pass"
+    }
+  ]
+}

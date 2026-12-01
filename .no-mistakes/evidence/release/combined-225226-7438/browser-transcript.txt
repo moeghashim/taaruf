@@ -1,0 +1,28 @@
+(node:74658) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+
+Running 6 tests using 2 workers
+
+(node:74659) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:74660) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:74660) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:74659) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:74660) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:74659) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 [desktop] › .local-test/required-birthday.spec.ts:3:5 › registration requires a valid eligible birthday without submitting (3.7s)
+(node:74748) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:74748) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:74748) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  3 [mobile] › .local-test/required-birthday.spec.ts:3:5 › registration requires a valid eligible birthday without submitting (700ms)
+  ✓  2 [desktop] › .local-test/return-pending.spec.ts:3:37 › synthetic return to pending and preserved approval 390 (4.9s)
+  ✓  4 [mobile] › .local-test/return-pending.spec.ts:3:37 › synthetic return to pending and preserved approval 390 (1.7s)
+  ✓  5 [desktop] › .local-test/return-pending.spec.ts:3:37 › synthetic return to pending and preserved approval 1280 (2.0s)
+  ✓  6 [mobile] › .local-test/return-pending.spec.ts:3:37 › synthetic return to pending and preserved approval 1280 (1.8s)
+
+  6 passed (8.9s)

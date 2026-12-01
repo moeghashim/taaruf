@@ -1,0 +1,50 @@
+(node:75429) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:75430) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:75430) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:75430) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 [desktop] › .local-test/required-birthday.spec.ts:3:5 › registration requires a valid eligible birthday without submitting (5.5s)
+
+
+  1) [desktop] › .local-test/required-birthday.spec.ts:3:5 › registration requires a valid eligible birthday without submitting 
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoHaveText[2m([22m[32mexpected[39m[2m)[22m failed
+
+    Locator:  locator('#birthday-error')
+    Expected: [32m"Enter your date of birth."[39m
+    Received: [31m"Enter your date of birth.[7m, Enter your date of birth.[27m"[39m
+    Timeout:  5000ms
+
+    Call log:
+    [2m  - Expect "toHaveText" with timeout 5000ms[22m
+    [2m  - waiting for locator('#birthday-error')[22m
+    [2m    14 × locator resolved to <p aria-live="polite" id="birthday-error" class="field-error">Enter your date of birth., Enter your date of bir…</p>[22m
+    [2m       - unexpected value "Enter your date of birth., Enter your date of birth."[22m
+
+
+      35 |   });
+      36 |   await expect(birthday).toHaveAttribute("aria-invalid", "true");
+    > 37 |   await expect(page.locator("#birthday-error")).toHaveText("Enter your date of birth.");
+         |                                                 ^
+      38 |   await birthday.scrollIntoViewIfNeeded();
+      39 |   await page.screenshot({path:info.outputPath("birthday-required.png")});
+      40 |   expect(writes).toEqual([]);
+        at {run-worktree}/.local-test/required-birthday.spec.ts:37:49
+
+    Error Context: ../../../evidence/01M8SS4VTQZFNEMJS2VEQ05498/birthday-before/required-birthday-registra-c42e1-birthday-without-submitting-desktop/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../evidence/01M8SS4VTQZFNEMJS2VEQ05498/birthday-before/required-birthday-registra-c42e1-birthday-without-submitting-desktop/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../evidence/01M8SS4VTQZFNEMJS2VEQ05498/birthday-before/required-birthday-registra-c42e1-birthday-without-submitting-desktop/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [desktop] › .local-test/required-birthday.spec.ts:3:5 › registration requires a valid eligible birthday without submitting 

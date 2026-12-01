@@ -1,0 +1,233 @@
+{
+  "config": {
+    "configFile": "{run-worktree}/.local-test/playwright.config.ts",
+    "rootDir": "{run-worktree}/.local-test",
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 2
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "~/.no-mistakes/evidence/01M8SS4VTQZFNEMJS2VEQ05498/birthday-after",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 2
+        },
+        "id": "desktop",
+        "name": "desktop",
+        "testDir": "{run-worktree}/.local-test",
+        "testIgnore": [],
+        "testMatch": [
+          "*.spec.ts"
+        ],
+        "timeout": 30000
+      },
+      {
+        "outputDir": "~/.no-mistakes/evidence/01M8SS4VTQZFNEMJS2VEQ05498/birthday-after",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 2
+        },
+        "id": "mobile",
+        "name": "mobile",
+        "testDir": "{run-worktree}/.local-test",
+        "testIgnore": [],
+        "testMatch": [
+          "*.spec.ts"
+        ],
+        "timeout": 30000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "~/.no-mistakes/evidence/01M8SS4VTQZFNEMJS2VEQ05498/birthday-regression-before-results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.60.0",
+    "workers": 2,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "required-birthday.spec.ts",
+      "file": "required-birthday.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "registration requires a valid eligible birthday without submitting",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 5651,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('#birthday-error')\nExpected: \u001b[32m\"Enter your date of birth.\"\u001b[39m\nReceived: \u001b[31m\"Enter your date of birth.\u001b[7m, Enter your date of birth.\u001b[27m\"\u001b[39m\nTimeout:  5000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('#birthday-error')\u001b[22m\n\u001b[2m    14 × locator resolved to <p aria-live=\"polite\" id=\"birthday-error\" class=\"field-error\">Enter your date of birth., Enter your date of bir…</p>\u001b[22m\n\u001b[2m       - unexpected value \"Enter your date of birth., Enter your date of birth.\"\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('#birthday-error')\nExpected: \u001b[32m\"Enter your date of birth.\"\u001b[39m\nReceived: \u001b[31m\"Enter your date of birth.\u001b[7m, Enter your date of birth.\u001b[27m\"\u001b[39m\nTimeout:  5000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('#birthday-error')\u001b[22m\n\u001b[2m    14 × locator resolved to <p aria-live=\"polite\" id=\"birthday-error\" class=\"field-error\">Enter your date of birth., Enter your date of bir…</p>\u001b[22m\n\u001b[2m       - unexpected value \"Enter your date of birth., Enter your date of birth.\"\u001b[22m\n\n    at {run-worktree}/.local-test/required-birthday.spec.ts:37:49",
+                    "location": {
+                      "file": "{run-worktree}/.local-test/required-birthday.spec.ts",
+                      "column": 49,
+                      "line": 37
+                    },
+                    "snippet": "  35 |   });\n  36 |   await expect(birthday).toHaveAttribute(\"aria-invalid\", \"true\");\n> 37 |   await expect(page.locator(\"#birthday-error\")).toHaveText(\"Enter your date of birth.\");\n     |                                                 ^\n  38 |   await birthday.scrollIntoViewIfNeeded();\n  39 |   await page.screenshot({path:info.outputPath(\"birthday-required.png\")});\n  40 |   expect(writes).toEqual([]);"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "{run-worktree}/.local-test/required-birthday.spec.ts",
+                        "column": 49,
+                        "line": 37
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('#birthday-error')\nExpected: \u001b[32m\"Enter your date of birth.\"\u001b[39m\nReceived: \u001b[31m\"Enter your date of birth.\u001b[7m, Enter your date of birth.\u001b[27m\"\u001b[39m\nTimeout:  5000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('#birthday-error')\u001b[22m\n\u001b[2m    14 × locator resolved to <p aria-live=\"polite\" id=\"birthday-error\" class=\"field-error\">Enter your date of birth., Enter your date of bir…</p>\u001b[22m\n\u001b[2m       - unexpected value \"Enter your date of birth., Enter your date of birth.\"\u001b[22m\n\n\n  35 |   });\n  36 |   await expect(birthday).toHaveAttribute(\"aria-invalid\", \"true\");\n> 37 |   await expect(page.locator(\"#birthday-error\")).toHaveText(\"Enter your date of birth.\");\n     |                                                 ^\n  38 |   await birthday.scrollIntoViewIfNeeded();\n  39 |   await page.screenshot({path:info.outputPath(\"birthday-required.png\")});\n  40 |   expect(writes).toEqual([]);\n    at {run-worktree}/.local-test/required-birthday.spec.ts:37:49"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-01T21:53:34.796Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "~/.no-mistakes/evidence/01M8SS4VTQZFNEMJS2VEQ05498/birthday-after/required-birthday-registra-c42e1-birthday-without-submitting-desktop/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "~/.no-mistakes/evidence/01M8SS4VTQZFNEMJS2VEQ05498/birthday-after/required-birthday-registra-c42e1-birthday-without-submitting-desktop/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "{run-worktree}/.local-test/required-birthday.spec.ts",
+                    "column": 49,
+                    "line": 37
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "146f7dff1e1c4fcdc4f5-da99a4c9d1f51f29f086",
+          "file": "required-birthday.spec.ts",
+          "line": 3,
+          "column": 5
+        },
+        {
+          "title": "registration requires a valid eligible birthday without submitting",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "failed",
+                  "duration": 5638,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('#birthday-error')\nExpected: \u001b[32m\"Enter your date of birth.\"\u001b[39m\nReceived: \u001b[31m\"Enter your date of birth.\u001b[7m, Enter your date of birth.\u001b[27m\"\u001b[39m\nTimeout:  5000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('#birthday-error')\u001b[22m\n\u001b[2m    14 × locator resolved to <p aria-live=\"polite\" id=\"birthday-error\" class=\"field-error\">Enter your date of birth., Enter your date of bir…</p>\u001b[22m\n\u001b[2m       - unexpected value \"Enter your date of birth., Enter your date of birth.\"\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('#birthday-error')\nExpected: \u001b[32m\"Enter your date of birth.\"\u001b[39m\nReceived: \u001b[31m\"Enter your date of birth.\u001b[7m, Enter your date of birth.\u001b[27m\"\u001b[39m\nTimeout:  5000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('#birthday-error')\u001b[22m\n\u001b[2m    14 × locator resolved to <p aria-live=\"polite\" id=\"birthday-error\" class=\"field-error\">Enter your date of birth., Enter your date of bir…</p>\u001b[22m\n\u001b[2m       - unexpected value \"Enter your date of birth., Enter your date of birth.\"\u001b[22m\n\n    at {run-worktree}/.local-test/required-birthday.spec.ts:37:49",
+                    "location": {
+                      "file": "{run-worktree}/.local-test/required-birthday.spec.ts",
+                      "column": 49,
+                      "line": 37
+                    },
+                    "snippet": "  35 |   });\n  36 |   await expect(birthday).toHaveAttribute(\"aria-invalid\", \"true\");\n> 37 |   await expect(page.locator(\"#birthday-error\")).toHaveText(\"Enter your date of birth.\");\n     |                                                 ^\n  38 |   await birthday.scrollIntoViewIfNeeded();\n  39 |   await page.screenshot({path:info.outputPath(\"birthday-required.png\")});\n  40 |   expect(writes).toEqual([]);"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "{run-worktree}/.local-test/required-birthday.spec.ts",
+                        "column": 49,
+                        "line": 37
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('#birthday-error')\nExpected: \u001b[32m\"Enter your date of birth.\"\u001b[39m\nReceived: \u001b[31m\"Enter your date of birth.\u001b[7m, Enter your date of birth.\u001b[27m\"\u001b[39m\nTimeout:  5000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('#birthday-error')\u001b[22m\n\u001b[2m    14 × locator resolved to <p aria-live=\"polite\" id=\"birthday-error\" class=\"field-error\">Enter your date of birth., Enter your date of bir…</p>\u001b[22m\n\u001b[2m       - unexpected value \"Enter your date of birth., Enter your date of birth.\"\u001b[22m\n\n\n  35 |   });\n  36 |   await expect(birthday).toHaveAttribute(\"aria-invalid\", \"true\");\n> 37 |   await expect(page.locator(\"#birthday-error\")).toHaveText(\"Enter your date of birth.\");\n     |                                                 ^\n  38 |   await birthday.scrollIntoViewIfNeeded();\n  39 |   await page.screenshot({path:info.outputPath(\"birthday-required.png\")});\n  40 |   expect(writes).toEqual([]);\n    at {run-worktree}/.local-test/required-birthday.spec.ts:37:49"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-01T21:53:34.796Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "~/.no-mistakes/evidence/01M8SS4VTQZFNEMJS2VEQ05498/birthday-after/required-birthday-registra-c42e1-birthday-without-submitting-mobile/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "~/.no-mistakes/evidence/01M8SS4VTQZFNEMJS2VEQ05498/birthday-after/required-birthday-registra-c42e1-birthday-without-submitting-mobile/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "{run-worktree}/.local-test/required-birthday.spec.ts",
+                    "column": 49,
+                    "line": 37
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "146f7dff1e1c4fcdc4f5-ee2a1d1316295b3aec9a",
+          "file": "required-birthday.spec.ts",
+          "line": 3,
+          "column": 5
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-01T21:53:34.582Z",
+    "duration": 6168.987,
+    "expected": 0,
+    "skipped": 0,
+    "unexpected": 2,
+    "flaky": 0
+  }
+}
