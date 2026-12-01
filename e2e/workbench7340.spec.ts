@@ -8,6 +8,11 @@ test.beforeEach(async ({ page }) => {
   blocked.push(socket.url());
   socket.close();
  });
+ // Establish a document origin so Chromium installs WebSocket interception.
+ // Fulfill locally: this probe must not contact the app or any external host.
+ const probePage = "http://127.0.0.1:3148/isolation-probe";
+ await page.route(probePage, route => route.fulfill({ contentType: "text/html", body: "<!doctype html><title>Synthetic isolation probe</title>" }));
+ await page.goto(probePage);
  const urls = ["ws://127.0.0.1:3148/isolation-probe", "wss://external.invalid/isolation-probe"];
  const outcomes = await page.evaluate(urls => Promise.all(urls.map(url => new Promise<string>(resolve => {
   const socket = new WebSocket(url);
@@ -16,6 +21,7 @@ test.beforeEach(async ({ page }) => {
  }))), urls);
  expect(outcomes).toEqual(["closed", "closed"]);
  expect(blocked.sort()).toEqual([...urls].sort());
+ await page.unroute(probePage);
 });
 
 for (const width of [1440, 768, 641, 640, 390, 320]) test("independent ribbons, full counts and guarded actions " + width, async ({page, context}, info) => {
