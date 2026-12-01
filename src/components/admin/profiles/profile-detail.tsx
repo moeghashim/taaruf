@@ -1,4 +1,6 @@
 "use client";
+
+import { ARCHIVED_PROFILE_DELETE_MESSAGE } from "@/lib/admin-delete-policy";
 import { PendingInformationControl } from "./pending-information-control";
 import { ChangeEmailForm } from "./change-email-form";
 import { interestLifecycle, isArchivedInterest } from "@/lib/interest-lifecycle";
@@ -166,6 +168,8 @@ function ProfileDetailBody({
   };
 
   const handleDelete = async () => {
+    if (archived) { setActionError(ARCHIVED_PROFILE_DELETE_MESSAGE); return; }
+    setActionError(null);
     if (!window.confirm("Delete this registration? This cannot be undone.")) return;
     setBusyAction("delete");
     try {
@@ -493,12 +497,14 @@ function ProfileDetailBody({
         <button
           className="btn btn-ghost"
           onClick={handleDelete}
-          disabled={busyAction !== null}
+          aria-describedby={archived ? "archived-delete-explanation" : undefined}
+          disabled={busyAction !== null || archived}
           style={{ color: "var(--rose)", marginLeft: "auto" }}
         >
           {busyAction === "delete" ? "Deleting…" : "Delete profile"}
         </button>
       </div>
+      {archived && <p id="archived-delete-explanation">{ARCHIVED_PROFILE_DELETE_MESSAGE}</p>}
       <ArchiveParticipant key={profile._id} archivedAt={archivedAt} lastRestoredArchivedAt={profile.lastRestoredArchivedAt} registrationId={profile._id} name={profile.name} onArchived={at => { setLocalArchive({ id: profile._id, at }); refreshAdminData(); }} onRestored={() => { setLocalArchive({ id: profile._id, at: null }); refreshAdminData(); }} />
     </div>
   );

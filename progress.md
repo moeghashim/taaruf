@@ -936,3 +936,5 @@ Append-only learning log for commits and deploys. Add new entries only at the en
 
 ## 2026-12-01
 - Fresh7340 minimal ribbon alignment/copy cleanup in matching-page-client.tsx and globals.css; added portable synthetic browser coverage/config and phase-separated docs. Preserved incumbent typography, review panels and all lifecycle/backend logic. <!-- project: github.com/moeghashim/clawscrewskill -->
+
+- Admin delete7402: explain archived history retention, disable unavailable deletion, and map its authenticated bridge rejection to fixed safe copy; add synthetic regression/browser coverage. Backend deletion/auth unchanged; no live writes. <!-- project: github.com/moeghashim/clawscrewskill -->
