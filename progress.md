@@ -942,3 +942,7 @@ Append-only learning log for commits and deploys. Add new entries only at the en
 
 ## 2026-12-01
 - Append-only DCO remediation: LG <layla@plus1htx.org> explicitly certified a0bfc8bc20105d5fe49ee32e398b3ee6d0620ecd (Layla7438); original commits and authors preserved.
+- Required birthday: closed numeric-age-only registration mutation bypass, added blur/submit validation and accessible errors, preserved legacy DOB-less editors; added direct mutation and isolated desktop/mobile coverage. <!-- project: github.com/moeghashim/clawscrewskill -->
+
+## 2026-12-01
+- Append-only DCO remediation: LG <layla@plus1htx.org> explicitly certified d4514efb5982597872a5b754c12e2f694f4129c3, fc37e8a0e7c314e8808b198899694184aca7f799 (Layla7438); original commits and authors preserved.

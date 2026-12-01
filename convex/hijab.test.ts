@@ -48,7 +48,7 @@ describe("hijab persistence", () => {
   test.each(["burqa", "niqab", "yes", "working_on_it", "no", "open"] as const)(
     "supports female %s in signup and both profile editors", async (hijabResponse) => {
       const t = convexTest(schema, modules);
-      const id = await t.mutation(api.registrations.create, { adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!,
+      const id = await t.mutation(api.registrations.create, { dateOfBirth: "1996-01-01", adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!,
         ...registrationFields, ...profileFields, gender: "female", hijabResponse,
       });
       expect((await t.run((ctx) => ctx.db.get(id)))?.hijabResponse).toBe(hijabResponse);
@@ -71,7 +71,7 @@ describe("hijab persistence", () => {
   );
   test.each(["yes", "no", "open"] as const)("still accepts male %s", async (hijabResponse) => {
     const t = convexTest(schema, modules);
-    const id = await t.mutation(api.registrations.create, { adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!,
+    const id = await t.mutation(api.registrations.create, { dateOfBirth: "1996-01-01", adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!,
       ...registrationFields, ...profileFields, gender: "male", hijabResponse,
     });
     expect((await t.run((ctx) => ctx.db.get(id)))?.hijabResponse).toBe(hijabResponse);

@@ -38,7 +38,7 @@ test("unknown and unattached foreign uploads cannot be claimed by profile or sig
   await expect(t.mutation(api.registrations.updateProfile, { ...profile, token: "owner-b", imageStorageIds: [image] })).rejects.toThrow();
   await t.mutation(api.photoUploads.record, { adminSecret, storageId: image, sessionHash: "session-a" });
   await expect(t.mutation(api.registrations.updateProfile, { ...profile, token: "owner-b", imageStorageIds: [image] })).rejects.toThrow("Image does not belong");
-  await expect(t.mutation(api.registrations.create, { ...base, adminSecret, signupCapabilityHash, imageStorageIds: [image] })).rejects.toThrow("Image does not belong");
+  await expect(t.mutation(api.registrations.create, { dateOfBirth: "1996-01-01", ...base, adminSecret, signupCapabilityHash, imageStorageIds: [image] })).rejects.toThrow("Image does not belong");
 });
 test("valid session upload attaches; removal and deletion never release ownership", async () => {
   const { t, image, second, a } = await fixture();
@@ -60,8 +60,8 @@ test("legacy retain and removal persist ownership; legacy-token upload attaches"
 test("signup capability attaches atomically and cannot be reused by another signup", async () => {
   const { t, image } = await fixture();
   await t.mutation(api.photoUploads.record, { adminSecret, storageId: image, signupCapabilityHash });
-  await expect(t.mutation(api.registrations.create, { ...base, email: "new@example.invalid", adminSecret, signupCapabilityHash: "b".repeat(64), imageStorageIds: [image] })).rejects.toThrow("Image does not belong");
-  const id = await t.mutation(api.registrations.create, { ...base, email: "new@example.invalid", adminSecret, signupCapabilityHash, imageStorageIds: [image] });
+  await expect(t.mutation(api.registrations.create, { dateOfBirth: "1996-01-01", ...base, email: "new@example.invalid", adminSecret, signupCapabilityHash: "b".repeat(64), imageStorageIds: [image] })).rejects.toThrow("Image does not belong");
+  const id = await t.mutation(api.registrations.create, { dateOfBirth: "1996-01-01", ...base, email: "new@example.invalid", adminSecret, signupCapabilityHash, imageStorageIds: [image] });
   expect(await t.run(ctx => ctx.db.get(id))).toMatchObject({ imageStorageIds: [image] });
-  await expect(t.mutation(api.registrations.create, { ...base, email: "other@example.invalid", adminSecret, signupCapabilityHash, imageStorageIds: [image] })).rejects.toThrow("Image does not belong");
+  await expect(t.mutation(api.registrations.create, { dateOfBirth: "1996-01-01", ...base, email: "other@example.invalid", adminSecret, signupCapabilityHash, imageStorageIds: [image] })).rejects.toThrow("Image does not belong");
 });

@@ -47,7 +47,7 @@ test("retired source contacts cannot be edited, deleted or reused with a new ema
  const {t,source,survivor} = await fixture();
  await t.run(ctx => ctx.db.patch(source,{securityRetiredAt:0}));
  for (const contact of [{email:" SOURCE@example.invalid ",phone:"9995550100"},{email:"new@example.invalid",phone:"+1 (312) 555-0100"}]) {
-  await expect(t.mutation(api.registrations.create,{adminSecret,...base,...contact})).rejects.toThrow("security retired");
+  await expect(t.mutation(api.registrations.create,{ dateOfBirth: "1996-01-01",adminSecret,...base,...contact})).rejects.toThrow("security retired");
  }
  await expect(t.mutation(api.registrations.deleteRegistration,{adminSecret,id:source})).rejects.toThrow("security retired");
  await expect(t.mutation(api.adminEmailChange.change,{adminSecret,registrationId:source,expectedOldEmail:base.email,newEmail:"new@example.invalid",reason:"test retirement"})).rejects.toThrow("security retired");

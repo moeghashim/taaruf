@@ -422,8 +422,10 @@ export const create = mutation({
     if (!isEducation(args.education) && args.education !== "College") {
       throw new Error("Invalid education level");
     }
-    const age = args.dateOfBirth !== undefined ? validateDateOfBirth(args.dateOfBirth) : args.age;
-    if (age === undefined || !Number.isInteger(age) || age < 18 || age > 99) throw new Error("Age must be between 18 and 99");
+    // New applications must supply a birthday; a numeric age is not a substitute.
+    // Keep stored legacy profiles and the separate profile editors unchanged.
+    if (args.dateOfBirth === undefined) throw new Error("Enter your date of birth");
+    const age = validateDateOfBirth(args.dateOfBirth);
     const profileCompleted = hasCompletedProfile(args);
     const event = args.eventCode ? await validatePublicEventRegistration(ctx, args.eventCode) : null;
 
