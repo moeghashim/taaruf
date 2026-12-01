@@ -1,3 +1,4 @@
+import { workbenchAvailability } from "./workbenchAvailability";
 import { hasBlockingMatchPointer } from "./matchAvailability";
 import { isManualMatchDraft } from "../src/lib/manual-match-draft";
 import type { Doc } from "./_generated/dataModel";
@@ -60,7 +61,12 @@ const check = (issue: string) => ({ label: "Admin check — " + issue });
 const personLabel = (person: Doc<"registrations">) => (person.gender === "male" ? "brother" : "sister") + " #" + person.publicApplicantNumber;
 
 /** Admin-only read projection. Never repairs rows, issues capabilities, or grants consent. */
-export async function workbenchReview(ctx: QueryCtx, source: Doc<"interests">): Promise<{ label: string }> {
+export async function workbenchReview(ctx: QueryCtx, source: Doc<"interests">) {
+  const review = await reviewStage(ctx, source);
+  return { ...review, blockedByActiveMatch: await workbenchAvailability(ctx, source) };
+}
+
+async function reviewStage(ctx: QueryCtx, source: Doc<"interests">): Promise<{ label: string; stageLabel?: string }> {
   if (source.adminRemovedAt !== undefined && source.slotReturnedAt !== undefined) return { label: "Closed — Admin removed; submission slot returned" };
   if (terminal(source)) return { label: "Closed — " + (source.testReset ? "Test reset" : source.status === "withdrawn" ? "Interest withdrawn" : source.status === "declined" || source.adminStatus === "declined" || source.femaleWorkflow?.state === "declined" ? "Interest declined" : "Interest closed") };
   let interest = source;
@@ -129,7 +135,7 @@ export async function workbenchReview(ctx: QueryCtx, source: Doc<"interests">): 
     const unexplained = rows.some(({flow}) => (flow.requesterFinalApproval === "approved" && !approved.has(flow.fromRegistrationId)) || (flow.recipientFinalApproval === "approved" && !approved.has(flow.toRegistrationId)));
     if (unexplained) pending = "Admin check — Legacy final approval lacks explicit provenance; " + pending;
     const queued = ["queued", "deferred"].includes(interest.status);
-    if (queued || blockers.length) return { label: (queued ? interest.status[0].toUpperCase() + interest.status.slice(1) : "Blocked") + " — " + (blockers.length ? blockers.join("; ") : "Admin check — Queue/defer blocker not recorded") + "; " + pending };
+    if (queued || blockers.length) return { label: (queued ? interest.status[0].toUpperCase() + interest.status.slice(1) : "Blocked") + " — " + (blockers.length ? blockers.join("; ") : "Admin check — Queue/defer blocker not recorded") + "; " + pending, stageLabel: pending };
     if (b && s) {
       if (!match) return check("Both final approvals saved; linked match missing");
       if (match.contactGate !== "pending_admin_approval" || !["new", "reviewing"].includes(match.status)) return check("Both final approvals saved; contact-release gate is not ready");

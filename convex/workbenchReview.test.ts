@@ -106,3 +106,50 @@ for (const female of [false,true]) test(`other active interests do not block; ac
  await w.t.run(ctx=>ctx.db.insert("matches",{maleRegistrationId:w.brother,femaleRegistrationId:w.sister,interestType:"mutual_interest",initiatedBy:"interest_signal",status:"reviewing",createdAt:20,updatedAt:20}));
  expect(await w.label()).toContain("has another active match"); expect(await w.label()).toMatch(/^Blocked/);
 });
+
+
+for (const female of [false,true]) for (const status of ["new","queued","active","deferred"] as const) for (const participant of ["brother","sister"] as const) for (const missingFlow of [false,true]) test(
+  "blocked category " + [female,status,participant,missingFlow].join("/"), async()=>{
+  const w=await world(female); await w.patchInterest({status});
+  if(missingFlow) await w.t.run(ctx=>ctx.db.delete(w.flow));
+  const other=await w.t.run(async ctx=>{
+    const third=await ctx.db.insert("registrations",{name:"Third",publicApplicantNumber:999,gender:participant==="brother"?"female":"male",age:30,maritalStatus:"single",education:"College",job:"Test",email:"third@example.invalid",phone:"5550100",status:"approved",createdAt:1});
+    return ctx.db.insert("matches",{maleRegistrationId:participant==="brother"?w.brother:third,femaleRegistrationId:participant==="sister"?w.sister:third,interestType:"mutual_interest",initiatedBy:"interest_signal",status:"reviewing",createdAt:1,updatedAt:1});
+  });
+  const projection=async()=> (await w.t.query(api.interests.getAll,{adminSecret:"synthetic"})).find(r=>r._id===w.interest)!.workbenchReview;
+  expect((await projection()).blockedByActiveMatch).toBe(true);
+  expect(await w.label()).toContain(missingFlow?"Linked flow missing":"Waiting on both");
+  await w.t.run(ctx=>ctx.db.patch(other,{status:"closed"}));
+  expect((await projection()).blockedByActiveMatch).toBe(false);
+  expect((await w.t.run(ctx=>ctx.db.get(w.interest)))!.status).toBe(status);
+});
+for(const status of ["closed","declined","withdrawn"] as const) test("terminal never blocked "+status,async()=>{
+ const w=await world();await w.patchInterest({status});await w.t.run(ctx=>ctx.db.insert("matches",{maleRegistrationId:w.brother,femaleRegistrationId:w.sister,interestType:"mutual_interest",initiatedBy:"interest_signal",status:"reviewing",createdAt:1,updatedAt:1}));
+ expect((await w.t.query(api.interests.getAll,{adminSecret:"synthetic"}))[0].workbenchReview.blockedByActiveMatch).toBe(false);
+});
+for(const stage of ["private","initial","both","brother","sister","finals"] as const) test("blocked preserves stage "+stage,async()=>{
+ const w=await world();
+ if(stage==="private"||stage==="initial")await w.patchFlow({flowStatus:stage==="private"?"private_documented":"awaiting_inbound_response",recipientDecision:"pending"});
+ if(stage==="brother"||stage==="sister"||stage==="finals")await w.approve(stage!=="sister",stage!=="brother");
+ await w.t.run(ctx=>ctx.db.insert("matches",{maleRegistrationId:w.brother,femaleRegistrationId:w.sister,interestType:"mutual_interest",initiatedBy:"interest_signal",status:"reviewing",createdAt:1,updatedAt:1}));
+ const review=(await w.t.query(api.interests.getAll,{adminSecret:"synthetic"}))[0].workbenchReview;
+ expect(review.blockedByActiveMatch).toBe(true);
+ const expected={private:"Admin action — Share brother #215’s profile for review",initial:"Waiting on sister #227 — Initial bio decision",both:"Waiting on both — Final approval: brother #215 and sister #227",brother:"Waiting on sister #227 — Final approval (brother approved)",sister:"Waiting on brother #215 — Final approval (sister approved)",finals:"Both final approvals saved"};
+ expect(review.stageLabel).toBe(expected[stage]);
+});
+test("admin projection remains authorized",async()=>{const w=await world();await expect(w.t.query(api.interests.getAll,{})).rejects.toThrow();});
+
+for(const state of ["closed","declined","contact_shared"] as const)test("completed linked match excluded "+state,async()=>{
+ const w=await world();await w.match(state);await w.t.run(ctx=>ctx.db.insert("matches",{maleRegistrationId:w.brother,femaleRegistrationId:w.sister,interestType:"mutual_interest",initiatedBy:"interest_signal",status:"reviewing",createdAt:1,updatedAt:1}));
+ expect((await w.t.query(api.interests.getAll,{adminSecret:"synthetic"}))[0].workbenchReview.blockedByActiveMatch).toBe(false);
+});
+for(const state of ["closed","declined","paused","reviewing"] as const)test("other match semantics "+state,async()=>{
+ const w=await world();await w.t.run(ctx=>ctx.db.insert("matches",{maleRegistrationId:w.brother,femaleRegistrationId:w.sister,interestType:"mutual_interest",initiatedBy:"interest_signal",status:state,createdAt:1,updatedAt:1}));
+ expect((await w.t.query(api.interests.getAll,{adminSecret:"synthetic"}))[0].workbenchReview.blockedByActiveMatch).toBe(state==="reviewing");
+});
+test("private matchmaker drafts excluded; presented matches block",async()=>{
+ const w=await world();const id=await w.t.run(ctx=>ctx.db.insert("matches",{maleRegistrationId:w.brother,femaleRegistrationId:w.sister,interestType:"admin_suggested",initiatedBy:"admin_recommendation",status:"new",createdAt:1,updatedAt:1}));
+ expect((await w.t.query(api.interests.getAll,{adminSecret:"synthetic"}))[0].workbenchReview.blockedByActiveMatch).toBe(false);
+ await w.t.run(ctx=>ctx.db.patch(id,{matchmakerPresentedAt:10}));
+ expect((await w.t.query(api.interests.getAll,{adminSecret:"synthetic"}))[0].workbenchReview.blockedByActiveMatch).toBe(true);
+});

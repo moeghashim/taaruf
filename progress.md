@@ -936,3 +936,6 @@ Append-only learning log for commits and deploys. Add new entries only at the en
 
 ## 2026-12-01
 - Fresh7340 minimal ribbon alignment/copy cleanup in matching-page-client.tsx and globals.css; added portable synthetic browser coverage/config and phase-separated docs. Preserved incumbent typography, review panels and all lifecycle/backend logic. <!-- project: github.com/moeghashim/clawscrewskill -->
+
+## 2026-12-01
+- Added read-only admin availability projection and unified blocked-interest filter, preserving review stage and action eligibility; covered backend matrix and synthetic desktop/mobile interactions.
