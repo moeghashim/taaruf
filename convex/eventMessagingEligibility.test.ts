@@ -65,6 +65,6 @@ for (const state of ["none","withdrawn","rejected"] as const) for (const profile
  const {t,eventRegistrationId,registrationId}=await fixture(profile.status,state==="none"?"pending":state,profile.backgroundCheck);
  if(state==="none")await t.run(ctx=>ctx.db.delete(eventRegistrationId));
  const before=await t.run(async ctx=>({profile:await ctx.db.get(registrationId),rows:await ctx.db.query("eventRegistrations").collect()}));
- await expect(t.mutation(api.registrations.create,{adminSecret,name:"Synthetic",age:30,gender:"male",maritalStatus:"single",education:"College",job:"Engineer",email:"synthetic@example.invalid",phone:"555",eventCode:"synthetic"})).rejects.toThrow("unavailable");
+ await expect(t.mutation(api.registrations.create,{ dateOfBirth: "1996-01-01",adminSecret,name:"Synthetic",age:30,gender:"male",maritalStatus:"single",education:"College",job:"Engineer",email:"synthetic@example.invalid",phone:"555",eventCode:"synthetic"})).rejects.toThrow("unavailable");
  expect(await t.run(async ctx=>({profile:await ctx.db.get(registrationId),rows:await ctx.db.query("eventRegistrations").collect()}))).toEqual(before);
 });
