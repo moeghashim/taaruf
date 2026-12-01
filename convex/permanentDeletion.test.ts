@@ -83,3 +83,44 @@ test("shared blob blocks; owned blob is removed atomically", async () => {
  await t.mutation(api.permanentDeletion.erase, { adminSecret, id, fingerprint: p.fingerprint, confirmation: p.confirmation });
  expect(await t.run(ctx => ctx.storage.get(photo))).toBeNull();
 });
+
+test('structured relationship closes without matching or sending and counterpart sees Deleted applicant', async () => {
+ const {t,id}=await setup();
+ const {other,interest}=await t.run(async ctx=>{
+  const other=await ctx.db.insert('registrations',{name:'Counterpart',email:'other@example.invalid',phone:'556',age:30,gender:'female',maritalStatus:'single',education:'bachelor',job:'synthetic',status:'approved',createdAt:1});
+  const event=await ctx.db.insert('events',{title:'Synthetic',eventCode:'synthetic',eventMonth:'2026-12',series:'synthetic',location:'synthetic',startsAt:1,endsAt:2,status:'completed',maleCapacity:1,femaleCapacity:1,createdAt:1,updatedAt:1});
+  const interest=await ctx.db.insert('interests',{fromRegistrationId:id,toRegistrationId:other,eventId:event,source:'platform_submission',status:'active',visibility:'admin_actionable',createdAt:1,updatedAt:1});
+  await ctx.db.insert('applicantSessions',{registrationId:other,sessionHash:'counterpart-session',expiresAt:Date.now()+60000,createdAt:Date.now(),lastUsedAt:Date.now()});
+  return {other,interest};
+ });
+ const p=await t.query(api.permanentDeletion.preview,{adminSecret,id});
+ expect(p.blockers).toEqual([]);
+ await t.mutation(api.permanentDeletion.erase,{adminSecret,id,fingerprint:p.fingerprint,confirmation:p.confirmation});
+ expect(await t.run(ctx=>ctx.db.get(interest))).toMatchObject({status:'closed'});
+ expect(await t.run(ctx=>ctx.db.get(other))).toMatchObject({name:'Counterpart'});
+ const dashboard=await t.query(api.applicantInterests.getDashboard,{sessionHash:'counterpart-session'});
+ expect(dashboard.history).toContainEqual(expect.objectContaining({interestId:interest,counterpart:{kind:'deleted',name:'Deleted applicant',canViewProfile:false,canViewPhotos:false,canContact:false,canMatch:false}}));
+ expect(await t.run(ctx=>ctx.db.query('matches').collect())).toEqual([]);
+ expect(await t.run(ctx=>ctx.db.query('femaleWorkflowDeliveries').collect())).toEqual([]);
+});
+
+for (const field of ['adminNotes','matchmakerWithdrawnBy','maleFollowup'] as const) test('secondary identity reference blocks erasure: '+field, async()=>{
+ const {t,id}=await setup();
+ await t.run(async ctx=>{
+  const base={name:'Other',email:'other@example.invalid',phone:'556',age:30,gender:'female' as const,maritalStatus:'single',education:'bachelor',job:'synthetic',status:'pending' as const,createdAt:1};
+  const a=await ctx.db.insert('registrations',base),b=await ctx.db.insert('registrations',{...base,email:'another@example.invalid'});
+  await ctx.db.insert('matches',{maleRegistrationId:a,femaleRegistrationId:b,interestType:'admin_suggested',status:'new',createdAt:1,updatedAt:1,...(field==='adminNotes'?{adminNotes:'copied '+id}:field==='matchmakerWithdrawnBy'?{matchmakerWithdrawnBy:id}:{maleFollowup:{authorRegistrationId:id,status:'contact_made' as const,updatedAt:1}})});
+ });
+ const p=await t.query(api.permanentDeletion.preview,{adminSecret,id});
+ expect(p.blockers.join()).toContain('secondary identity');
+ await expect(t.mutation(api.permanentDeletion.erase,{adminSecret,id,fingerprint:p.fingerprint,confirmation:p.confirmation})).rejects.toThrow('blocked');
+});
+test('reservation inserted after preview blocks erasure and reservation after erasure fails',async()=>{
+ const {t,id}=await setup();
+ const p=await t.query(api.permanentDeletion.preview,{adminSecret,id});
+ await t.run(ctx=>ctx.db.insert('outboundSendReservations',{registrationId:id,kind:'login',state:'unresolved',createdAt:1}));
+ await expect(t.mutation(api.permanentDeletion.erase,{adminSecret,id,fingerprint:p.fingerprint,confirmation:p.confirmation})).rejects.toThrow('blocked');
+ const other=await setup(); const preview=await other.t.query(api.permanentDeletion.preview,{adminSecret,id:other.id});
+ await other.t.mutation(api.permanentDeletion.erase,{adminSecret,id:other.id,fingerprint:preview.fingerprint,confirmation:preview.confirmation});
+ await expect(other.t.mutation(api.outboundSendReservations.reserve,{adminSecret,registrationId:other.id,expectedEmail:'erase@example.invalid',capability:{kind:'login',tokenHash:'synthetic'}})).rejects.toThrow('Send unavailable');
+});

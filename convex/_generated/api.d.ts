@@ -1,3 +1,4 @@
+import type * as outboundSendReservations from "../outboundSendReservations.js";
 import type * as permanentDeletion from "../permanentDeletion.js";
 import type * as suggestionOptin from "../suggestionOptin.js";
 /* eslint-disable */
@@ -60,6 +61,7 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  outboundSendReservations: typeof outboundSendReservations;
  permanentDeletion: typeof permanentDeletion;
   suggestionOptin: typeof suggestionOptin;
   profileContentCopy: typeof profileContentCopy;

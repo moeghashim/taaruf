@@ -50,3 +50,11 @@ for (const gender of ['male', 'female']) {
     expect(html).not.toContain(reassurance);
   });
 }
+
+test('verified deleted counterpart renders a closed label without identity or action links', () => {
+ fixture.data = {...dashboard('female',0),history:[{interestId:'synthetic-deleted',status:'closed',ownDecision:null,counterpart:{kind:'deleted',name:'Deleted applicant'}}]};
+ const html=renderToStaticMarkup(createElement(ApplicantDashboardPage));
+ expect(html).toContain('<h4>Deleted applicant</h4>');
+ expect(html).toContain('This connection is closed. No further response is needed.');
+ expect(html).not.toContain('Your decision: Closed');
+});

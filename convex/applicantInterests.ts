@@ -10,6 +10,7 @@ import { interestBioVisible } from "./bioVisibility";
 import { currentAge } from "./birthdays";
 import { canReceiveEventMessages } from "./eventMessagingEligibility";
 import { recordPairApproval, applicantApprovalNote, contactsVisible, linkedFlows, assertMatchInterest } from "./contactGate";
+import { deletedApplicantProjection } from "./deletionRelationships";
 import { sessionAllowed } from "./capabilitySecurity";
 import { requireAdmin } from "./adminAuthorization";
 import { assertNotArchived, assertMatchingParticipants } from "./interestRules";
@@ -389,8 +390,13 @@ export const getDashboard = query({
       ),
       // Canonical closed rows carry own receipts; aliases retain audit only.
       // Independent pre-share withdrawals retain their unlinked directional receipt.
-      history: (await Promise.all([...inboundRows, ...outboundRows].filter(row => !row.canonicalInterestId && !row.testReset && !isVisibleInApplicantDashboard(row) && (row.fromRegistrationId === registration._id || row.visibility !== "internal_only" || !!row.femaleWorkflow?.reviewTokenHash)).map(async row => {
+      history: (await Promise.all([...inboundRows, ...outboundRows].filter(row => !row.canonicalInterestId && !row.testReset && !isVisibleInApplicantDashboard(row)).map(async row => {
         const flow = await ensureFlowForQuery(ctx, row);
+        const otherId = row.fromRegistrationId === registration._id ? row.toRegistrationId : row.fromRegistrationId;
+        const tombstone = await ctx.db.query("deletedApplicants").withIndex("by_registrationId", q => q.eq("registrationId", otherId)).unique();
+        const deleted = deletedApplicantProjection(otherId, tombstone);
+        if (row.fromRegistrationId !== registration._id && row.visibility === "internal_only" && !row.femaleWorkflow?.reviewTokenHash) return null;
+        if (deleted) return { interestId: row._id, status: "closed", counterpart: deleted, ownInitialDecision: null, ownFinalApproval: "pending", ownDecision: null };
         const ownDecision = await ownClosedDecision(ctx, row, flow, registration._id);
         if (!ownDecision) return null;
         return { interestId: row._id, status: "closed",
