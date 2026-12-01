@@ -11,8 +11,10 @@ const base = { adminSecret: "birthday-test", name: "Synthetic", age: 30, gender:
 const fields = { ethnicity: "Arab", prayerCommitment: "always_five" as const, hijabResponse: "yes" as const, spouseRequirement1: "Kind", spouseRequirement2: "Patient", spouseRequirement3: "Practicing", shareableBio: "Synthetic", photoSharingPermission: "no" as const };
 async function fixture() {
   const t = convexTest(schema, modules);
-  const id = await t.mutation(api.registrations.create, base);
-  const other = await t.mutation(api.registrations.create, { ...base, email: "other@example.invalid", profileAccessToken: "other-token" });
+  const { adminSecret: _adminSecret, ...legacy } = base;
+  void _adminSecret; // Legacy records have no mutation credential or birthday.
+  const id = await t.run(ctx => ctx.db.insert("registrations", { ...legacy, paymentStatus: "pending", status: "pending", createdAt: Date.now() }));
+  const other = await t.run(ctx => ctx.db.insert("registrations", { ...legacy, email: "other@example.invalid", profileAccessToken: "other-token", paymentStatus: "pending", status: "pending", createdAt: Date.now() }));
   const image = await t.run(ctx => ctx.storage.store(new Blob(["synthetic"])));
   await t.run(async ctx => { await ctx.db.patch(id, { imageStorageIds: [image] }); await ctx.db.insert("applicantSessions", { registrationId: id, sessionHash: "owner", createdAt: Date.now(), expiresAt: Date.now() + 86400000 }); });
   return { t, id, other, update: { ...fields, imageStorageIds: [image] } };
@@ -127,4 +129,25 @@ test("both owner mutations permit unchanged DOB after turning 100, but reject a 
   await expect(t.mutation(api.applicantProfile.updateProfile, { ...update, sessionHash: "owner", dateOfBirth: "1926-11-10" })).rejects.toThrow();
   await expect(t.mutation(api.registrations.updateProfile, { ...update, token: "owner-token", dateOfBirth: "1926-11-10" })).rejects.toThrow();
   expect((await t.query(api.applicantProfile.getProfile, { sessionHash: "owner" })).registration).toMatchObject({ age: 100, dateOfBirth: "1926-11-11" });
+});
+
+// Invoke the mutation directly, bypassing all browser and checkout validation.
+test.each([undefined, "", " ", null, 1990, "2000-02-30", "2001-02-29", "2000-1-01", "2027-01-01", "2008-11-11", "1926-11-10"])("direct signup rejects missing/invalid DOB %s without writes", async dateOfBirth => {
+  const t = convexTest(schema, modules);
+  await expect(t.mutation(api.registrations.create, { ...base, dateOfBirth: dateOfBirth as string | undefined })).rejects.toThrow();
+  expect(await t.run(ctx => ctx.db.query("registrations").collect())).toEqual([]);
+  expect(await t.run(ctx => ctx.db.query("registrationBirthdays").collect())).toEqual([]);
+  expect(await t.run(ctx => ctx.db.query("settings").collect())).toEqual([]);
+});
+test.each(["2008-11-10", "1926-11-11", "2000-02-29"])("direct signup accepts existing eligibility boundary %s", async dateOfBirth => {
+  const t = convexTest(schema, modules);
+  const id = await t.mutation(api.registrations.create, { ...base, dateOfBirth });
+  expect((await t.run(ctx => ctx.db.get(id)))?.age).toBe(validateDateOfBirth(dateOfBirth));
+});
+test("legacy owners can edit other fields while leaving missing DOB untouched", async () => {
+  const { t, id, update } = await fixture();
+  await t.mutation(api.applicantProfile.updateProfile, { ...update, sessionHash: "owner" });
+  await t.mutation(api.registrations.updateProfile, { ...update, token: "owner-token" });
+  expect((await t.run(ctx => ctx.db.get(id)))?.age).toBe(30);
+  expect(await t.run(ctx => ctx.db.query("registrationBirthdays").collect())).toEqual([]);
 });

@@ -53,11 +53,11 @@ describe("applicant number", () => {
   test("starts at 1 and increments by 1 across consecutive registrations", async () => {
     const t = convexTest(schema, modules);
 
-    const firstId = await t.mutation(api.registrations.create, { adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!,
+    const firstId = await t.mutation(api.registrations.create, { dateOfBirth: "1996-01-01", adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!,
       ...baseRegistrationArgs,
       email: "applicant1@example.com",
     });
-    const secondId = await t.mutation(api.registrations.create, { adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!,
+    const secondId = await t.mutation(api.registrations.create, { dateOfBirth: "1996-01-01", adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!,
       ...baseRegistrationArgs,
       email: "applicant2@example.com",
     });
@@ -74,11 +74,11 @@ describe("applicant number", () => {
   test("deleting a registration never reuses its applicant number", async () => {
     const t = convexTest(schema, modules);
 
-    const firstId = await t.mutation(api.registrations.create, { adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!,
+    const firstId = await t.mutation(api.registrations.create, { dateOfBirth: "1996-01-01", adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!,
       ...baseRegistrationArgs,
       email: "applicant1@example.com",
     });
-    const secondId = await t.mutation(api.registrations.create, { adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!,
+    const secondId = await t.mutation(api.registrations.create, { dateOfBirth: "1996-01-01", adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!,
       ...baseRegistrationArgs,
       email: "applicant2@example.com",
     });
@@ -89,7 +89,7 @@ describe("applicant number", () => {
 
     await t.mutation(api.registrations.deleteRegistration, { adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!,  id: secondId });
 
-    const thirdId = await t.mutation(api.registrations.create, { adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!,
+    const thirdId = await t.mutation(api.registrations.create, { dateOfBirth: "1996-01-01", adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!,
       ...baseRegistrationArgs,
       email: "applicant3@example.com",
     });
@@ -106,11 +106,11 @@ describe("applicant number", () => {
   test("even if every registration is deleted, the counter does not reset", async () => {
     const t = convexTest(schema, modules);
 
-    const firstId = await t.mutation(api.registrations.create, { adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!,
+    const firstId = await t.mutation(api.registrations.create, { dateOfBirth: "1996-01-01", adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!,
       ...baseRegistrationArgs,
       email: "applicant1@example.com",
     });
-    const secondId = await t.mutation(api.registrations.create, { adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!,
+    const secondId = await t.mutation(api.registrations.create, { dateOfBirth: "1996-01-01", adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!,
       ...baseRegistrationArgs,
       email: "applicant2@example.com",
     });
@@ -118,7 +118,7 @@ describe("applicant number", () => {
     await t.mutation(api.registrations.deleteRegistration, { adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!,  id: firstId });
     await t.mutation(api.registrations.deleteRegistration, { adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!,  id: secondId });
 
-    const newId = await t.mutation(api.registrations.create, { adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!,
+    const newId = await t.mutation(api.registrations.create, { dateOfBirth: "1996-01-01", adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!,
       ...baseRegistrationArgs,
       email: "applicant3@example.com",
     });
@@ -131,12 +131,12 @@ describe("applicant number", () => {
   test("rejects a second registration with the same email", async () => {
     const t = convexTest(schema, modules);
 
-    await t.mutation(api.registrations.create, { adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!,
+    await t.mutation(api.registrations.create, { dateOfBirth: "1996-01-01", adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!,
       ...baseRegistrationArgs,
       email: "dup@example.com",
     });
     await expect(
-      t.mutation(api.registrations.create, { adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!,
+      t.mutation(api.registrations.create, { dateOfBirth: "1996-01-01", adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!,
         ...baseRegistrationArgs,
         email: "dup@example.com",
       })
@@ -147,11 +147,11 @@ describe("applicant number", () => {
     const t = convexTest(schema, modules);
     await t.run(insertScheduledEvent);
 
-    const profileId = await t.mutation(api.registrations.create, { adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!,
+    const profileId = await t.mutation(api.registrations.create, { dateOfBirth: "1996-01-01", adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!,
       ...baseRegistrationArgs,
       email: "Existing.Profile@Example.com",
     });
-    const eventSignupId = await t.mutation(api.registrations.create, { adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!,
+    const eventSignupId = await t.mutation(api.registrations.create, { dateOfBirth: "1996-01-01", adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!,
       ...baseRegistrationArgs,
       email: "existing.profile@example.com",
       stripeSessionId: "cs_existing_email",
@@ -183,12 +183,12 @@ describe("applicant number", () => {
     const t = convexTest(schema, modules);
     await t.run(insertScheduledEvent);
 
-    const profileId = await t.mutation(api.registrations.create, { adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!,
+    const profileId = await t.mutation(api.registrations.create, { dateOfBirth: "1996-01-01", adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!,
       ...baseRegistrationArgs,
       email: "phone-original@example.com",
       phone: "(555) 010-2000",
     });
-    const eventSignupId = await t.mutation(api.registrations.create, { adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!,
+    const eventSignupId = await t.mutation(api.registrations.create, { dateOfBirth: "1996-01-01", adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!,
       ...baseRegistrationArgs,
       email: "phone-new@example.com",
       phone: "5550102000",
@@ -211,7 +211,7 @@ test("public checkout signup reserves Pending capacity and overflows only the ma
   const t = convexTest(schema, modules);
   const eventId = await t.run(insertScheduledEvent);
   await t.run(ctx => ctx.db.patch(eventId, {maleCapacity:1, femaleCapacity:1}));
-  for (let i = 0; i < 3; i++) await t.mutation(api.registrations.create, { adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!, ...baseRegistrationArgs, name:"Queue " + i, phone:"555-020" + i, email:"queue" + i + "@example.com", eventCode:"may-workshop"});
+  for (let i = 0; i < 3; i++) await t.mutation(api.registrations.create, { dateOfBirth: "1996-01-01", adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!, ...baseRegistrationArgs, name:"Queue " + i, phone:"555-020" + i, email:"queue" + i + "@example.com", eventCode:"may-workshop"});
   const rows = await t.run(ctx => ctx.db.query("eventRegistrations").withIndex("by_eventId", q => q.eq("eventId",eventId)).take(10));
   expect(rows.map(row => row.registrationStatus)).toEqual(["pending","waitlisted","waitlisted"]);
   const profiles = await t.run(ctx => ctx.db.query("registrations").take(10));
@@ -221,10 +221,10 @@ test("public checkout signup reserves Pending capacity and overflows only the ma
 test("saved photo choices reject legacy ask without rewriting history", async () => {
  const t = convexTest(schema, modules);
  const legacyId = await t.run(ctx => ctx.db.insert("registrations", { ...baseRegistrationArgs, photoSharingPermission: "ask_me_first", email: "legacy@example.invalid", status: "approved", createdAt: Date.now() }));
- await expect(t.mutation(api.registrations.create, { ...baseRegistrationArgs, adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!, email: "new@example.invalid", photoSharingPermission: "ask_me_first" as never })).rejects.toThrow();
+ await expect(t.mutation(api.registrations.create, { dateOfBirth: "1996-01-01", ...baseRegistrationArgs, adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!, email: "new@example.invalid", photoSharingPermission: "ask_me_first" as never })).rejects.toThrow();
  expect((await getRegistration(t, legacyId))?.photoSharingPermission).toBe("ask_me_first");
  for (const choice of ["yes", "no"] as const) {
- const id = await t.mutation(api.registrations.create, { ...baseRegistrationArgs, adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!, email: choice + "@example.invalid", photoSharingPermission: choice });
+ const id = await t.mutation(api.registrations.create, { dateOfBirth: "1996-01-01", ...baseRegistrationArgs, adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!, email: choice + "@example.invalid", photoSharingPermission: choice });
  expect((await getRegistration(t, id))?.photoSharingPermission).toBe(choice);
  }
 });
@@ -234,7 +234,7 @@ describe('signup matchmaking consent', () => {
   for (const consent of [true, false, undefined]) test('new-only consent ' + consent, async () => {
     const t = convexTest(schema, modules);
     const args = {...baseRegistrationArgs, adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!, email:'consent@example.invalid', backgroundMatchmakingOptIn:consent};
-    const id = await t.mutation(api.registrations.create,args);
+    const id = await t.mutation(api.registrations.create,{ ...args, dateOfBirth: "1996-01-01" });
     const row = await getRegistration(t,id);
     expect(row?.backgroundMatchmakingOptIn).toBe(consent === true);
     expect(row?.backgroundMatchmakingConsentUpdatedAt).toBe(consent === undefined ? undefined : row?.createdAt);
@@ -242,10 +242,10 @@ describe('signup matchmaking consent', () => {
     expect(await t.query(api.matchmakerMatching.getMine,{sessionHash:'consent-session'})).toMatchObject({optedIn:consent === true,matches:[]});
     await t.mutation(api.matchmakerMatching.setConsent,{sessionHash:'consent-session',optedIn:consent !== true});
     const saved = await getRegistration(t,id);
-    await expect(t.mutation(api.registrations.create,args)).rejects.toThrow('already registered');
+    await expect(t.mutation(api.registrations.create,{ ...args, dateOfBirth: "1996-01-01" })).rejects.toThrow('already registered');
     expect(await getRegistration(t,id)).toEqual(saved);
     await t.run(insertScheduledEvent);
-    await t.mutation(api.registrations.create,{...args,eventCode:'may-workshop'});
+    await t.mutation(api.registrations.create,{ dateOfBirth: "1996-01-01",...args,eventCode:'may-workshop'});
     const reused = await getRegistration(t,id);
     expect(reused?.backgroundMatchmakingOptIn).toBe(saved?.backgroundMatchmakingOptIn);
     expect(reused?.backgroundMatchmakingConsentUpdatedAt).toBe(saved?.backgroundMatchmakingConsentUpdatedAt);
@@ -254,16 +254,16 @@ describe('signup matchmaking consent', () => {
   test('failed create does not persist consent; retry creates once', async()=>{
     const t=convexTest(schema,modules);
     const args={...baseRegistrationArgs,adminSecret:process.env.ATTENDANCE_ADMIN_SECRET!,email:'retry@example.invalid',backgroundMatchmakingOptIn:true};
-    await expect(t.mutation(api.registrations.create,{...args,eventCode:'missing-event'})).rejects.toThrow();
+    await expect(t.mutation(api.registrations.create,{ dateOfBirth: "1996-01-01",...args,eventCode:'missing-event'})).rejects.toThrow();
     expect(await t.run(ctx=>ctx.db.query('registrations').collect())).toEqual([]);
-    await t.mutation(api.registrations.create,args);
-    await expect(t.mutation(api.registrations.create,{...args,backgroundMatchmakingOptIn:false})).rejects.toThrow();
+    await t.mutation(api.registrations.create,{ ...args, dateOfBirth: "1996-01-01" });
+    await expect(t.mutation(api.registrations.create,{ dateOfBirth: "1996-01-01",...args,backgroundMatchmakingOptIn:false})).rejects.toThrow();
     const rows=await t.run(ctx=>ctx.db.query('registrations').collect());
     expect(rows).toHaveLength(1); expect(rows[0].backgroundMatchmakingOptIn).toBe(true);
   });
   for(const malformed of ['true',1,null,[],{}]) test('malformed consent '+JSON.stringify(malformed),async()=>{
     const t=convexTest(schema,modules);
-    await expect(t.mutation(api.registrations.create,{...baseRegistrationArgs,adminSecret:process.env.ATTENDANCE_ADMIN_SECRET!,email:'bad@example.invalid',backgroundMatchmakingOptIn:malformed as boolean})).rejects.toThrow();
+    await expect(t.mutation(api.registrations.create,{ dateOfBirth: "1996-01-01",...baseRegistrationArgs,adminSecret:process.env.ATTENDANCE_ADMIN_SECRET!,email:'bad@example.invalid',backgroundMatchmakingOptIn:malformed as boolean})).rejects.toThrow();
     expect(await t.run(ctx=>ctx.db.query('registrations').collect())).toEqual([]);
   });
 });

@@ -10,8 +10,8 @@ const base = { adminSecret: "synthetic-education-admin", name: "Synthetic", age:
 const fields = { ethnicity: "Arab", prayerCommitment: "always_five" as const, hijabResponse: "yes" as const, spouseRequirement1: "Kind", spouseRequirement2: "Patient", spouseRequirement3: "Practicing", shareableBio: "Synthetic bio", photoSharingPermission: "no" as const };
 async function fixture() {
   const t = convexTest(schema, modules);
-  const id = await t.mutation(api.registrations.create, base);
-  const other = await t.mutation(api.registrations.create, { ...base, email: "other@example.invalid", profileAccessToken: "other-token" });
+  const id = await t.mutation(api.registrations.create, { ...base, dateOfBirth: "1996-01-01" });
+  const other = await t.mutation(api.registrations.create, { dateOfBirth: "1996-01-01", ...base, email: "other@example.invalid", profileAccessToken: "other-token" });
   const image = await t.run(ctx => ctx.storage.store(new Blob(["synthetic"])));
   await t.run(ctx => ctx.db.patch(id, { imageStorageIds: [image] }));
   await t.run(ctx => ctx.db.insert("applicantSessions", { registrationId: id, sessionHash: "owner", createdAt: Date.now(), expiresAt: Date.now() + 60000 }));
@@ -19,7 +19,7 @@ async function fixture() {
 }
 test.each(educationOptions)("$label persists through signup and both editors", async ({ value, label }) => {
   const { t, id, other, update } = await fixture();
-  const signup = await t.mutation(api.registrations.create, { ...base, email: "signup-" + value + "@example.invalid", education: value });
+  const signup = await t.mutation(api.registrations.create, { dateOfBirth: "1996-01-01", ...base, email: "signup-" + value + "@example.invalid", education: value });
   expect((await t.run(ctx => ctx.db.get(signup)))?.education).toBe(value);
   await t.mutation(api.applicantProfile.updateProfile, { ...update, sessionHash: "owner", education: value });
   expect((await t.query(api.applicantProfile.getProfile, { sessionHash: "owner" })).registration.education).toBe(value);
@@ -49,7 +49,7 @@ test.each(["", "invented", null, 42])("rejects invalid education %s without chan
   await expect(t.mutation(api.applicantProfile.updateProfile, { ...update, sessionHash: "owner", education: invalid })).rejects.toThrow();
   await expect(t.mutation(api.registrations.updateProfile, { ...update, token: "owner-token", education: invalid })).rejects.toThrow();
   expect((await t.run(ctx => ctx.db.get(id)))?.education).toBe("College");
-  await expect(t.mutation(api.registrations.create, { ...base, email: "invalid@example.invalid", education: invalid })).rejects.toThrow();
+  await expect(t.mutation(api.registrations.create, { dateOfBirth: "1996-01-01", ...base, email: "invalid@example.invalid", education: invalid })).rejects.toThrow();
   expect(isEducation(education)).toBe(false);
 });
 test("session ownership, missing/expired/revoked authentication and token checks", async () => {
