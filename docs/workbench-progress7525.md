@@ -1,0 +1,11 @@
+# Consistent admin interest progress
+
+Root cause: separate acceptance paths update different stored fields. applicantInterests initial acceptance writes status=active and flow bio_review/accepted; femaleInterestWorkflow acceptance writes awaiting_sister_confirmation and the same flow progress but leaves stored new/queued unchanged. There was no shared admin progress classification. No historical-intent inference is needed.
+
+Admin getAll/workbenchPage now expose read-only progressCategory. Initial awaiting/private review is New, accepted initial bio through final/admin review is Active, explicit kept-open is Deferred, terminal history is Closed/Declined/Withdrawn, released history is Contacts released, paused linked matches are Paused, and missing/mismatched/ambiguous flow records are Review needed. The existing independent Blocked by active match category overrides progress while retaining detailed stage. When availability clears, existing queued rows immediately appear under actual progress without mutation. Categories drive the same workbench filter, counts, selected membership and option label. Old backend payloads fall back to stored status.
+
+Stored status remains unchanged for quotas, queue enforcement, lifecycle actions, applicant views, consent, photo/contact visibility, emails and match creation. The projection is not an action authorization or consent source. Existing detailed review diagnostics and explicit-final provenance checks are preserved. No historical backfill or migration.
+
+Validation includes both directions and historical stored statuses, initial/bio/final/admin/released, kept-open, blocked/unblocked, terminal/missing flow, pagination parity and read-only snapshots. Actual disposable local Convex runtime uses synthetic records and denies outbound action HTTP; desktop/mobile browser fixtures block external HTTP, API writes and all WebSockets.
+
+Fresh authenticated backend module inventory matched PR230 exactly. Fresh Vercel inventory returned HTTP403; latest recorded frontend receipt is d01f9396, not a freshly authenticated frontend claim. This is a release-proof blocker, not authorization to change credentials. No production deployment is authorized by this implementation request.

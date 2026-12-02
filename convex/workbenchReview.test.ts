@@ -153,3 +153,22 @@ test("private matchmaker drafts excluded; presented matches block",async()=>{
  await w.t.run(ctx=>ctx.db.patch(id,{matchmakerPresentedAt:10}));
  expect((await w.t.query(api.interests.getAll,{adminSecret:"synthetic"}))[0].workbenchReview.blockedByActiveMatch).toBe(true);
 });
+
+for(const female of [false,true]) for(const status of ["new","active","queued","deferred"] as const) test("progress parity "+female+status,async()=>{
+ const w=await world(female);await w.patchInterest({status});
+ const review=async()=> (await w.t.query(api.interests.getAll,{adminSecret:"synthetic"})).find(r=>r._id===w.interest)!.workbenchReview;
+ await w.patchFlow({flowStatus:"awaiting_inbound_response",recipientDecision:"pending"});expect((await review()).progressCategory).toBe("new");
+ await w.patchFlow({flowStatus:"kept_open",recipientDecision:"kept_open"});expect((await review()).progressCategory).toBe("deferred");
+ await w.patchFlow({flowStatus:"bio_review",recipientDecision:"accepted"});expect((await review()).progressCategory).toBe("active");
+ await w.approve(true,false);expect((await review()).progressCategory).toBe("active");
+ await w.approve(true,true);await w.match();expect((await review()).progressCategory).toBe("active");
+ const before=await w.t.run(ctx=>ctx.db.get(w.interest));await review();expect(await w.t.run(ctx=>ctx.db.get(w.interest))).toEqual(before);expect(before!.status).toBe(status);
+ const page=await w.t.query(api.interests.workbenchPage,{adminSecret:"synthetic",paginationOpts:{numItems:100,cursor:null}});expect(page.page[0].workbenchReview.progressCategory).toBe("active");
+ await w.t.run(ctx=>ctx.db.patch(before!.matchId!,{status:"contact_shared"}));expect((await review()).progressCategory).toBe("contacts_released");
+});
+for(const female of [false,true])test("missing and terminal progress "+female,async()=>{
+ const w=await world(female);const review=async()=> (await w.t.query(api.interests.getAll,{adminSecret:"synthetic"}))[0].workbenchReview;
+ await w.patchFlow({flowStatus:"closed"});expect((await review()).progressCategory).toBe("closed");
+ await w.t.run(ctx=>ctx.db.delete(w.flow));expect((await review()).progressCategory).toBe("review_needed");
+ await w.patchInterest({status:"closed"});expect((await review()).progressCategory).toBe("closed");
+});

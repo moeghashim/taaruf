@@ -28,5 +28,5 @@ export function conciseWorkbenchStatus(label?: string): string {
 }
 
 export function workbenchInterestLabel(interest: Interest): string {
-  return `${person(interest.fromRegistration)} → ${person(interest.toRegistration)} | ${interest.workbenchReview?.blockedByActiveMatch ? "Blocked by active match | Review stage: " + (interest.workbenchReview.stageLabel ?? interest.workbenchReview.label) : conciseWorkbenchStatus(interest.workbenchReview?.label)}`;
+  return `${person(interest.fromRegistration)} → ${person(interest.toRegistration)} | ${interest.workbenchReview?.blockedByActiveMatch ? "Blocked by active match | Review stage: " + (interest.workbenchReview.stageLabel ?? interest.workbenchReview.label) : interest.workbenchReview?.progressCategory ? interest.workbenchReview.progressCategory.replaceAll("_", " ").replace(/^./, c => c.toUpperCase()) + " | " + conciseWorkbenchStatus(interest.workbenchReview.stageLabel ?? interest.workbenchReview.label) : conciseWorkbenchStatus(interest.workbenchReview?.label)}`;
 }
