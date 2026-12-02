@@ -4,7 +4,7 @@ New module api.matchmakerMatching:
 - setConsent({sessionHash,optedIn:boolean}) -> null. Independent of matches.
 - approve({sessionHash,matchId}) -> null; explicit per-applicant contact approval.
 - withdraw({sessionHash,matchId}) -> null; forbidden once contacts released.
-- followup({sessionHash,matchId,status:contact_made|getting_to_know|not_proceeding|engaged}) -> null; only contact-shared records. Admin stored followup object {status,authorRegistrationId,updatedAt}; applicant projections expose only {status,updatedAt}.
+- followup -> null; arguments are defined by the [mutation validator](../convex/matchmakerMatching.ts). Only contact-shared records accept new submissions. Conditional note requirements and exact-retry acknowledgments follow the [private decision reason policy](private-decision-notes.md). Admin stored followup object {status,authorRegistrationId,updatedAt}; applicant projections expose only {status,updatedAt}.
 Admin:
 - present({adminSecret,matchId}) -> {alreadyPresented:boolean}; atomic both optin/eligibility recheck, portal notifications inserted once per participant, no emails sent by mutation.
 - releaseContacts({adminSecret,matchId}) -> null; both explicit approvals plus admin release, also wired existing matches.updateStatus contact_shared.

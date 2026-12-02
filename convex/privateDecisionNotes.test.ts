@@ -203,7 +203,7 @@ for (const invalid of ["unknown_session", "expired_session", "revoked_session", 
   const session = await ctx.db.query("applicantSessions").withIndex("by_sessionHash", q => q.eq("sessionHash", "session-0")).unique();
   await ctx.db.patch(session!._id, invalid === "expired_session" ? { expiresAt: Date.now() - 1 } : { revokedAt: Date.now() });
  });
- if (invalid === "other_interest") retry.interestId = await w.t.run(ctx => ctx.db.insert("interests", { fromRegistrationId: w.people[0], toRegistrationId: w.people[3], eventId: w.event, source: "platform_submission", status: "active", createdAt: Date.now(), updatedAt: Date.now() }));
+ if (invalid === "other_interest") retry.interestId = await w.t.run(ctx => ctx.db.insert("interests", { fromRegistrationId: w.people[0], toRegistrationId: w.people[3], eventId: w.event, source: "platform_submission", visibility: "admin_actionable", status: "active", createdAt: Date.now(), updatedAt: Date.now() }));
  if (invalid === "other_match") await w.t.run(async ctx => {
   const matchId = await ctx.db.insert("matches", { maleRegistrationId: w.people[0], femaleRegistrationId: w.people[1], interestId: w.interestId, status: "closed", interestType: "mutual_interest", createdAt: Date.now(), updatedAt: Date.now() });
   await ctx.db.patch(w.interestId, { matchId });

@@ -1,6 +1,6 @@
 # Private participant decision notes
 
-Participants must give a nonempty reason for every decline, connection close, pause, or matchmaker “Not proceeding” update. Every covered decision entrypoint uses the same prompt, with Cancel and Continue with reason. Continue is disabled for empty/whitespace answers; HTTP and Convex boundaries also reject them. Text is trimmed and limited to 2,000 characters. Regular and matchmaker withdrawals are excluded: no reason prompt, requirement, note or decision receipt; their existing lifecycle, retry and quota semantics remain unchanged.
+Participants must give a nonempty reason for initial and final/bio interest declines, connection close, pause, or matchmaker “Not proceeding” updates. Photo-request refusals are outside this feature. Every covered decision entrypoint uses the same prompt, with Cancel and Continue with reason. Cancel submits nothing. Continue is disabled for empty/whitespace answers; HTTP and Convex boundaries also reject them. Input is limited to 2,000 characters before trimming; stored reasons are trimmed. Regular and matchmaker withdrawals are excluded: no reason prompt, requirement, note or decision receipt; their existing lifecycle, retry and quota semantics remain unchanged.
 
 The prompt states: “Your answer is visible only to our admins, never to the other participant. It helps us suggest more suitable profiles in the future.” No automated profiling is performed.
 
@@ -16,12 +16,14 @@ Private text lives only in the separate privateDecisionNotes table, not in gener
 
 Only privateDecisionNotes.forSelection reads these records publicly, and it requires the server admin secret. The admin bridge additionally requires its authenticated cookie and same-origin request. Neither a participant session nor a share/review token grants note access. Selected interest and selected match panels display linked history, including reciprocal aliases, with React-escaped text. Generic participant DTOs never query this table.
 
-The note and action commit in the same Convex mutation. Client request IDs are actor-scoped, bound to action/target/text, and make exact retries return an acknowledgment without a second action or note. Request identity is held only in memory for failed submissions, cleared after success. No private text is placed in URLs, browser storage, analytics or application logs. Errors do not echo it. Existing consent, quota, availability, role, token and notification checks remain authoritative for new actions.
+The note and action commit in the same Convex mutation. Portal clients send request IDs; direct mutation callers may omit them but then have no exact-replay guarantee. IDs are actor-scoped, bound to action/target/trimmed text, and make exact retries return an acknowledgment without a second action or note. An accepted pause records a receipt even when already paused; its exact retry remains an acknowledgment after resume or closure. Request identity is held only in memory for failed submissions, cleared after success. No private text is placed in URLs, browser storage, analytics or application logs. Errors do not echo it. Existing consent, quota, availability, role, token and notification checks remain authoritative for new actions.
 
 No historical backfill or invented reasons. The existing bounded legacy merge inventory includes this table and refuses merging a pair with private decision history until separately reviewed, preserving attribution. No migration is executed by this feature.
 
 ## Verification scope
-Behavioral Convex tests cover both workflow directions and genders, initial/final declines, repeated pause/resume/close, matchmaker withdrawal exclusion/follow-up, required-reason rejection, oversized rollback, unauthorized reads/writes, exact retries and absence from generic state/outboxes. Browser tests use synthetic intercepted APIs for both genders at 390px/1440px and cover prompt/blank rejection/cancel/retry, token-review paths, matchmaker paths and escaped admin history. A separate fresh loopback Convex + real Next API test verifies actual atomic insertion, replay, participant response privacy and admin bridge authorization. No real applicant mutations, outbound email or production deployment are part of validation.
+The matrix below describes the checked-in behavioral Convex, HTTP boundary and synthetic browser tests. Earlier loopback Convex + real Next API evidence covered insertion, replay, participant response privacy and admin bridge authorization before the required-reason correction; it does not establish that the corrected source passed those checks. No real applicant mutations, outbound email or production deployment are part of validation.
+
+Convex security cases also exercise oversized rollback, unauthorized reads/writes, cross-account replay denial and absence of reason text from generic participant state and outboxes.
 
 ## Required-reason coverage matrix
 

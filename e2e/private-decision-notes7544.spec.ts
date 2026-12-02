@@ -1,4 +1,14 @@
 import {expect,test,type Page} from "@playwright/test";
+// WCAG's 4.5:1 normal-text contrast threshold independently checks that the
+// required privacy assurance is readable on the rendered dialog surface.
+async function expectReadablePrivacyCopy(page:Page){
+ const contrast=await page.getByRole("dialog").locator("p").first().evaluate(element=>{
+  const luminance=(color:string)=>{const channels=color.match(/[\d.]+/g)!.slice(0,3).map(Number).map(value=>{const c=value/255;return c<=0.04045?c/12.92:((c+0.055)/1.055)**2.4;});return channels[0]*0.2126+channels[1]*0.7152+channels[2]*0.0722;};
+  const foreground=luminance(getComputedStyle(element).color),background=luminance(getComputedStyle(element.closest('[role="dialog"]')!).backgroundColor);
+  return (Math.max(foreground,background)+0.05)/(Math.min(foreground,background)+0.05);
+ });
+ expect(contrast).toBeGreaterThanOrEqual(4.5);
+}
 const origin="http://127.0.0.1:3754";
 test.use({baseURL:origin,serviceWorkers:"block",channel:"chrome"});
 async function mock(page:Page,gender:string,stage:string){
@@ -15,7 +25,7 @@ for(const gender of ["male","female"])for(const width of [390,1440])for(const st
  await page.setViewportSize({width,height:1000});const state=await mock(page,gender,stage);page.on("dialog",d=>d.accept());await page.goto("/me?connection=one#applicant-interests");
  const label={initial:"Decline",final:"Decline After Bio",pause:"Pause",close:"Close Connection"}[stage]!;
  await page.getByRole("button",{name:label,exact:true}).click();
- const dialog=page.getByRole("dialog");await expect(dialog).toBeVisible();await expect(dialog).toContainText("Your answer is visible only to our admins, never to the other participant.");await expect(dialog).toContainText("It helps us suggest more suitable profiles in the future.");
+ const dialog=page.getByRole("dialog");await expect(dialog).toBeVisible();await expectReadablePrivacyCopy(page);await expect(dialog).toContainText("Your answer is visible only to our admins, never to the other participant.");await expect(dialog).toContainText("It helps us suggest more suitable profiles in the future.");
  expect(state.writes).toHaveLength(0);await dialog.getByRole("button",{name:"Cancel",exact:true}).click();expect(state.writes).toHaveLength(0);
  await page.getByRole("button",{name:label,exact:true}).click();await expect(dialog.getByRole("button",{name:"Continue with reason",exact:true})).toBeDisabled();await dialog.getByLabel("Reason (required)").fill("   ");await expect(dialog.getByRole("button",{name:"Continue with reason",exact:true})).toBeDisabled();expect(state.writes).toHaveLength(0);await dialog.getByLabel("Reason (required)").fill("  Private synthetic reason  ");
  await page.screenshot({path:info.outputPath("prompt.png"),fullPage:true});

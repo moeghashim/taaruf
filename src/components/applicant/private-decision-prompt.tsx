@@ -33,7 +33,7 @@ export function usePrivateDecisionPrompt() {
  const dialog = <Dialog open={!!pending} onOpenChange={open => { if (!open) finish(false); }}>
   <DialogContent>
    <DialogTitle>Before you {verb}</DialogTitle>
-   <DialogDescription>{PRIVATE_DECISION_COPY}</DialogDescription>
+   <DialogDescription className="text-foreground">{PRIVATE_DECISION_COPY}</DialogDescription>
    <label htmlFor="private-decision-note">Reason (required)</label>
    <textarea id="private-decision-note" value={note} onChange={e => setNote(e.target.value)} maxLength={2000} required rows={4} autoComplete="off" className="w-full rounded-md border border-border bg-background p-3" aria-describedby="private-note-limit" />
    <p id="private-note-limit" className="text-sm">{note.length}/2000 characters. A reason is required to continue.</p>
