@@ -21,6 +21,8 @@ The indexed ledger read/write, withdrawal, flow closure, audit and slot return a
 
 Dashboard and eligibility refresh expose the selected-event count/remaining; each interest exposes the viewer’s allowance for that interest’s own event, avoiding mixing historic/current event balances. `canWithdraw` continues to express stage eligibility; the UI additionally disables a capped action and explains why. The server is authoritative even with stale clients. Missing fields on a rolling-deploy response must not invent a zero balance.
 
+For current applicant-facing feedback and its display lifetime, see the [withdrawal receipt guide](withdrawal-ribbon7579.md).
+
 Synthetic Convex tests exercise production mutation/query functions against an in-memory schema. Browser tests mock API responses for both roles at 320/390/1280; these are UI evidence, **not** a hosted isolated-backend acceptance test. A guarded Vercel preview must not accept real applicant actions or be marked isolated without a separately approved isolated backend. The later Omar7172 approval, replying to7171, authorizes a separately isolated synthetic-only test backend. Production deployment, real records, real credentials, emails and paid resources remain prohibited.
 
 ## Local verification

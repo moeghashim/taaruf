@@ -1,7 +1,8 @@
 # Transient interest-withdrawal receipt
 
-The shared male/female applicant portal no longer presents withdrawal-budget
-counts before an action. The disabled withdrawal control retains its accessible
+The shared male/female applicant portal no longer presents always-visible
+withdrawal-budget counts. The confirmation dialog still explains the allowance
+when available. The disabled withdrawal control retains its accessible
 limit explanation. Confirmation and backend enforcement are unchanged; ordinary
 interest withdrawal still asks for no private reason.
 
@@ -17,7 +18,8 @@ applicant/event binding prevent delayed refreshes from resurrecting a receipt.
 No backend/API/Convex changes. The existing interest-row DTO does not expose its
 event or charged-slot metadata. Membership in the pre-action current-event
 submission list proves both; only then does the ribbon show refreshed current-
-event counts and a specific returned-slot confirmation. For other-event,
+event counts. A specific returned-slot confirmation additionally requires the
+interest to be absent from the refreshed submission list. For other-event,
 unmetered, or uncharged interests it says that *any charged slot* was returned,
 without borrowing the current event's budget or asserting a slot was charged.
 Counts come from the refreshed query, never a local increment. Unknown applicant
