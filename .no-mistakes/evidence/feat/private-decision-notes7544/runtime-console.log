@@ -1,0 +1,200 @@
+{
+  "command": "node ops/withdrawal7165-runtime.mjs",
+  "startedAt": "2026-12-02T16:16:42.058Z",
+  "sourceCommit": "2059f18fb5cffa5c4b1f5e5b1b90b3f61f6937c1",
+  "version": "precompiled-2026-11-21-cf39368",
+  "name": "withdrawal7165-4a3403e2-4c75-4908-b300-55948ea1e06e",
+  "url": "http://127.0.0.1:47544",
+  "oracle": "Required trimmed decision reasons; withdrawals excluded; private admin history; actor-scoped exact replay",
+  "checks": [
+    {
+      "scenario": "male_initial",
+      "result": "pass",
+      "history": [
+        {
+          "action": "decline",
+          "authorName": "Sister Private",
+          "authorRegistrationId": "p979ycb94q2n8jnrgag8d9t8sh8karm6",
+          "createdAt": 1796228207217,
+          "id": "nd70638kh1hv5k95f3rny38cx98kbz29",
+          "note": "PRIVATE_SYNTHETIC_7544 <script>window.privateLeak=true</script>",
+          "stage": "initial"
+        }
+      ]
+    },
+    {
+      "scenario": "male_final_brother",
+      "result": "pass",
+      "history": [
+        {
+          "action": "decline",
+          "authorName": "Brother Alpha",
+          "authorRegistrationId": "p971tfyvnvwy4zs3d5evjdzryh8kb2k5",
+          "createdAt": 1796228207277,
+          "id": "nd7anxt25wy9x0d92ecqehqdfn8kat6j",
+          "note": "PRIVATE_SYNTHETIC_7544 <script>window.privateLeak=true</script>",
+          "stage": "final"
+        }
+      ]
+    },
+    {
+      "scenario": "male_final_sister",
+      "result": "pass",
+      "history": [
+        {
+          "action": "decline",
+          "authorName": "Sister Private",
+          "authorRegistrationId": "p97b5vz6wtkwqdj20y2ygj3xr58kanyh",
+          "createdAt": 1796228207336,
+          "id": "nd71v6gw3f1548z8sp09592eb18kbddm",
+          "note": "PRIVATE_SYNTHETIC_7544 <script>window.privateLeak=true</script>",
+          "stage": "final"
+        }
+      ]
+    },
+    {
+      "scenario": "female_initial",
+      "result": "pass",
+      "history": [
+        {
+          "action": "decline",
+          "authorName": "Brother Alpha",
+          "authorRegistrationId": "p97ekshqea44vymzyxwh96rrgs8kaaf1",
+          "createdAt": 1796228207396,
+          "id": "nd76rsejaes8fktc6mks4183qx8kazpq",
+          "note": "PRIVATE_SYNTHETIC_7544 <script>window.privateLeak=true</script>",
+          "stage": "initial"
+        }
+      ]
+    },
+    {
+      "scenario": "female_final_brother",
+      "result": "pass",
+      "history": [
+        {
+          "action": "decline",
+          "authorName": "Brother Alpha",
+          "authorRegistrationId": "p97957mnmy2m82acgkqds14t7n8kbe9q",
+          "createdAt": 1796228207466,
+          "id": "nd75cv3e806f29953qgrka7n658kb2x1",
+          "note": "PRIVATE_SYNTHETIC_7544 <script>window.privateLeak=true</script>",
+          "stage": "final"
+        }
+      ]
+    },
+    {
+      "scenario": "female_final_sister",
+      "result": "pass",
+      "history": [
+        {
+          "action": "decline",
+          "authorName": "Sister Private",
+          "authorRegistrationId": "p974k83an3j59915agjc4b475d8kb6kf",
+          "createdAt": 1796228207538,
+          "id": "nd7b45bhxj8rrvpn5t1pd2ng6h8kb250",
+          "note": "PRIVATE_SYNTHETIC_7544 <script>window.privateLeak=true</script>",
+          "stage": "final"
+        }
+      ]
+    },
+    {
+      "scenario": "pause/close femaleOrigin=false actor=0",
+      "result": "pass",
+      "matchStatus": "closed",
+      "historyCount": 4,
+      "retryAfterResumeAndClose": "unchanged"
+    },
+    {
+      "scenario": "pause/close femaleOrigin=false actor=1",
+      "result": "pass",
+      "matchStatus": "closed",
+      "historyCount": 4,
+      "retryAfterResumeAndClose": "unchanged"
+    },
+    {
+      "scenario": "pause/close femaleOrigin=true actor=0",
+      "result": "pass",
+      "matchStatus": "closed",
+      "historyCount": 4,
+      "retryAfterResumeAndClose": "unchanged"
+    },
+    {
+      "scenario": "pause/close femaleOrigin=true actor=1",
+      "result": "pass",
+      "matchStatus": "closed",
+      "historyCount": 4,
+      "retryAfterResumeAndClose": "unchanged"
+    },
+    {
+      "scenario": "reason-free regular withdrawal femaleOrigin=false",
+      "result": "pass"
+    },
+    {
+      "scenario": "reason-free regular withdrawal femaleOrigin=true",
+      "result": "pass"
+    },
+    {
+      "scenario": "matchmaker actor=0 released=false",
+      "result": "pass"
+    },
+    {
+      "scenario": "matchmaker actor=0 released=true",
+      "result": "pass"
+    },
+    {
+      "scenario": "matchmaker actor=1 released=false",
+      "result": "pass"
+    },
+    {
+      "scenario": "matchmaker actor=1 released=true",
+      "result": "pass"
+    },
+    {
+      "scenario": "real Next browser initial decline 390",
+      "result": "pass",
+      "cancel": "no note",
+      "whitespace": "disabled",
+      "trimmedReason": "persisted once",
+      "participantAPI": "no reason",
+      "adminBridge": "401 participant; 200 admin"
+    },
+    {
+      "scenario": "real Next browser initial decline 1440",
+      "result": "pass",
+      "cancel": "no note",
+      "whitespace": "disabled",
+      "trimmedReason": "persisted once",
+      "participantAPI": "no reason",
+      "adminBridge": "401 participant; 200 admin"
+    },
+    {
+      "scenario": "intercepted browser matrix (supporting evidence only)",
+      "result": "pass"
+    }
+  ],
+  "binarySha256": "c20e92b96ec806211410938c58d9321251d784984eb2a9c62e527a322b955d92",
+  "isolation": {
+    "freshDatabase": true,
+    "bind": "127.0.0.1",
+    "inheritedEnvironment": [
+      "PATH",
+      "TMPDIR",
+      "DISABLE_BEACON",
+      "SENTRY_DSN",
+      "CONVEX_OVERRIDE_ACCESS_TOKEN",
+      "CONVEX_PROVISION_HOST"
+    ],
+    "initialEnvironmentEmpty": true,
+    "onlyBackendVariable": "ATTENDANCE_ADMIN_SECRET (synthetic)",
+    "beaconDisabled": true,
+    "actionFetchProxy": "http://127.0.0.1:1 (deny outbound)",
+    "credentials": "fresh random instance secret; synthetic admin/session values only",
+    "productionConfigurationRead": false
+  },
+  "verdict": "pass",
+  "cleanup": {
+    "backendStopped": true,
+    "disposableDatabaseRemoved": true
+  },
+  "finishedAt": "2026-12-02T16:17:38.424Z"
+}
