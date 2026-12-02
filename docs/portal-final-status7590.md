@@ -24,4 +24,6 @@ Visibility-aware polling every10seconds, nonoverlapping within each surface, exp
 ## Boundaries
 No production deployment, participant mutation, real email, paid hosting, historical migration or human signoff. Source candidate requires fresh exact-source DCO/release approval; PR232/233 certifications do not extend to it. Local runtime evidence is not a hosted preview or CI readiness. Screenshot captures are retained, but model visual inspection was denied by media-path policy; no workaround or visual-review claim. Desktop/mobile DOM visibility, keyboard focus, actual requests and no-overflow assertions are tested. Review the synthetic screenshots through an approved media channel before visual signoff.
 
+Local default `npm run build` (Turbopack) hit a Google Inter Tight font resolver error (`next/font/google queries have exactly one entry`). The alternative `npx next build` webpack production compilation succeeded with a scrubbed environment and loopback-disabled backend. This is not claimed as a successful default Turbopack build; retain this toolchain limitation in the release decision.
+
 Final command receipts and exact candidate commit/tree are supplied in the completion package, not inferred from these test descriptions.

@@ -166,7 +166,7 @@ export function FemaleReviews({ inline = false, active = true, interestId, focus
   const contactFocusKey = useRef<string | null>(null);
   useEffect(() => {
     const key = selected + window.location.hash;
-    if (active && !reviewLoading && !interestId && contactsReady(access) && window.location.hash === "#contact-details" && contactFocusKey.current !== key) {
+    if (active && !interestId && contactsReady(access) && !reviewLoading && window.location.hash === "#contact-details" && contactFocusKey.current !== key) {
       contactFocusKey.current = key;
       document.getElementById("contact-details")?.focus();
     }
