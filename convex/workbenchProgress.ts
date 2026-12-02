@@ -18,8 +18,8 @@ export async function workbenchProgress(ctx: QueryCtx, source: Doc<"interests">)
     if (!match) return "review_needed";
     try { assertMatchInterest(match, row); } catch { return "review_needed"; }
     if (match.testResetAt !== undefined || ["closed", "declined"].includes(match.status)) return "closed";
-    if (match.contactGate === "contacts_released" || match.status === "contact_shared" || match.adminReleasedAt !== undefined) return "contacts_released";
     if (match.status === "paused") return "paused";
+    if (match.contactGate === "contacts_released" || match.status === "contact_shared" || match.adminReleasedAt !== undefined) return "contacts_released";
   }
   const flow = await ctx.db.query("interestFlows").withIndex("by_interestId", q => q.eq("interestId", row._id)).unique();
   if (!flow || flow.fromRegistrationId !== row.fromRegistrationId || flow.toRegistrationId !== row.toRegistrationId || row.fromRegistrationId === row.toRegistrationId) return "review_needed";

@@ -4,6 +4,8 @@ import { api } from "./_generated/api";
 import type { Doc } from "./_generated/dataModel";
 import schema from "./schema";
 import { modules } from "./test.setup";
+import { workbenchInterestCategory } from "../src/lib/workbench-interest-category";
+import { workbenchInterestLabel } from "../src/lib/workbench-interest-label";
 
 beforeEach(() => vi.stubEnv("ATTENDANCE_ADMIN_SECRET", "synthetic"));
 afterEach(() => vi.unstubAllEnvs());
@@ -171,4 +173,50 @@ for(const female of [false,true])test("missing and terminal progress "+female,as
  await w.patchFlow({flowStatus:"closed"});expect((await review()).progressCategory).toBe("closed");
  await w.t.run(ctx=>ctx.db.delete(w.flow));expect((await review()).progressCategory).toBe("review_needed");
  await w.patchInterest({status:"closed"});expect((await review()).progressCategory).toBe("closed");
+});
+
+for (const female of [false, true]) for (const history of ["gate", "timestamp", "both"] as const) test(`paused release history and canonical alias ${female}/${history}`, async () => {
+  const w = await world(female);
+  const match = await w.match("contact_shared");
+  await w.t.run(ctx => ctx.db.patch(match, {
+    contactGate: history === "timestamp" ? undefined : "contacts_released",
+    adminReleasedAt: history === "gate" ? undefined : 12,
+  }));
+  const alias = await w.t.run(async ctx => {
+    const original = (await ctx.db.get(w.interest))!;
+    return ctx.db.insert("interests", { fromRegistrationId: original.toRegistrationId, toRegistrationId: original.fromRegistrationId, eventId: w.event, canonicalInterestId: w.interest, status: "new", source: "platform_submission", visibility: "admin_actionable", createdAt: 3, updatedAt: 3 });
+  });
+  for (const state of ["contact_shared", "paused", "contact_shared"] as const) {
+    await w.t.run(ctx => ctx.db.patch(match, { status: state }));
+    const rows = await w.t.query(api.interests.getAll, { adminSecret: "synthetic" });
+    const page = await w.t.query(api.interests.workbenchPage, { adminSecret: "synthetic", paginationOpts: { numItems: 100, cursor: null } });
+    const expected = state === "paused" ? "paused" : "contacts_released";
+    for (const result of [rows, page.page]) {
+      expect(result.filter(row => workbenchInterestCategory(row) === expected)).toHaveLength(2);
+      for (const id of [w.interest, alias]) {
+        const row = result.find(row => row._id === id)!;
+        expect(row.workbenchReview.progressCategory).toBe(expected);
+        expect(workbenchInterestLabel(row)).toContain(state === "paused" ? "Paused | Paused" : "Contacts released | Contacts released");
+        if (state === "paused") expect(workbenchInterestLabel(row)).not.toContain("Contacts released");
+      }
+    }
+  }
+});
+
+for (const female of [false, true]) for (const participant of ["brother", "sister"] as const) for (const activeMatch of [false, true]) test(`labels retain blockers and stage ${female}/${participant}/${activeMatch}`, async () => {
+  const w = await world(female);
+  await w.t.run(async ctx => {
+    await ctx.db.patch(w[participant], { status: "pending" });
+    if (activeMatch) await ctx.db.insert("matches", { maleRegistrationId: w.brother, femaleRegistrationId: w.sister, interestType: "mutual_interest", initiatedBy: "interest_signal", status: "reviewing", createdAt: 10, updatedAt: 10 });
+  });
+  const rows = await w.t.query(api.interests.getAll, { adminSecret: "synthetic" });
+  const page = await w.t.query(api.interests.workbenchPage, { adminSecret: "synthetic", paginationOpts: { numItems: 100, cursor: null } });
+  for (const result of [rows, page.page]) {
+    const row = result.find(row => row._id === w.interest)!;
+    expect(workbenchInterestCategory(row)).toBe(activeMatch ? "blocked_by_active_match" : "active");
+    const label = workbenchInterestLabel(row);
+    expect(label).toContain(`${participant} #${participant === "brother" ? 215 : 227} is not approved`);
+    expect(label).toContain("Waiting on both — Final approval: brother #215 and sister #227");
+    if (activeMatch) expect(label).toContain("Blocked by active match");
+  }
 });
