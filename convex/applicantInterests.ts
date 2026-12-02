@@ -10,7 +10,7 @@ import { existingInboundReview } from "./existingInboundReview";
 import { interestBioVisible } from "./bioVisibility";
 import { currentAge } from "./birthdays";
 import { canReceiveEventMessages } from "./eventMessagingEligibility";
-import { recordPairApproval, applicantApprovalNote, contactsVisible, linkedFlows, assertMatchInterest } from "./contactGate";
+import { recordPairApproval, applicantConnectionNotice, applicantApprovalNote, contactsVisible, linkedFlows, assertMatchInterest } from "./contactGate";
 import { sessionAllowed } from "./capabilitySecurity";
 import { requireAdmin } from "./adminAuthorization";
 import { assertNotArchived, assertMatchingParticipants } from "./interestRules";
@@ -277,6 +277,7 @@ async function serializeInterest(
     withdrawalsRemaining: withdrawalCount === null ? null : Math.max(0, EVENT_WITHDRAWAL_LIMIT - withdrawalCount),
     receiptOnly,
     approvalNote: receiptOnly ? null : await applicantApprovalNote(ctx, interest, viewer._id),
+    connectionNotice: receiptOnly ? null : await applicantConnectionNotice(ctx, interest, viewer._id),
     ...(interest.femaleWorkflow ? { femaleWorkflow: true } : {}),
     canPause: !receiptOnly && !closed && released && Boolean(interest.matchId),
     paused: receiptOnly ? false : paused,

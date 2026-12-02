@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { convexTest } from "convex-test";
 import schema from "./schema";
 import { modules } from "./test.setup";
-import { applicantApprovalNote } from "./contactGate";
+import { applicantApprovalNote, applicantConnectionNotice } from "./contactGate";
 import { api } from "./_generated/api";
 async function world(reverse = false, workflow = false) {
   const t = convexTest(schema, modules);
@@ -83,4 +83,21 @@ test("independent reverse platform submission cannot supply final consent", asyn
     await ctx.db.insert("interestFlows", { interestId: other, fromRegistrationId: w.people[1], toRegistrationId: w.people[0], flowStatus: "awaiting_final_approvals", recipientDecision: "accepted", requesterFinalApproval: "approved", requesterExplicitFinalAt: w.now, recipientFinalApproval: "pending", photoDecision: "pending", createdAt: w.now, updatedAt: w.now });
   }); expect(await w.note(0)).toBe("awaiting_sister");
 });
-test("legacy non-workflow final decisions retain canonical semantics", async () => { const w = await world(); await w.approve(0, false); await w.approve(1, false); expect(await w.note(0)).toBe("both_approved"); });
+test("legacy flags do not establish explicit presentation consent", async () => { const w = await world(); await w.approve(0, false); await w.approve(1, false); expect(await w.note(0)).toBeNull(); });
+
+test('admin denial suppresses review promise', async () => { const w = await world(); await w.approve(0); await w.approve(1); await w.t.run(ctx => ctx.db.patch(w.interest, { adminStatus: 'declined' })); expect(await w.note(0)).toBeNull(); });
+
+for (const mode of ['denied','revoked','blocked','missing','legacy','paused','closed','released'] as const) test('safe exceptional status '+mode,async()=>{
+ const w=await world(true,true); await w.approve(0); await w.approve(1);
+ await w.t.run(async ctx=>{
+ if(mode==='denied')await ctx.db.patch(w.interest,{adminStatus:'declined'});
+ if(mode==='revoked'){const i=(await ctx.db.get(w.interest))!;await ctx.db.patch(w.interest,{femaleWorkflow:{...i.femaleWorkflow!,state:'revoked'}});}
+ if(mode==='missing')await ctx.db.delete(w.flow);
+ if(mode==='legacy')await ctx.db.patch(w.flow,{requesterExplicitFinalAt:undefined,recipientExplicitFinalAt:undefined});
+ if(mode==='blocked'){const m=await ctx.db.insert('matches',{maleRegistrationId:w.people[0],femaleRegistrationId:w.people[1],interestType:'mutual_interest',status:'reviewing',createdAt:w.now,updatedAt:w.now});await ctx.db.patch(w.people[0],{activeMatchId:m});}
+ if(['paused','closed','released'].includes(mode)){const m=await ctx.db.insert('matches',{maleRegistrationId:w.people[0],femaleRegistrationId:w.people[1],interestId:w.interest,interestType:'mutual_interest',status:mode==='released'?'contact_shared':mode==='paused'?'paused':'closed',contactGate:mode==='released'?'contacts_released':'pending_admin_approval',createdAt:w.now,updatedAt:w.now});await ctx.db.patch(w.interest,{matchId:m});if(mode==='released')await ctx.db.patch(w.flow,{contactSharedAt:w.now,flowStatus:'contact_shared'});}
+ });
+ const expected={denied:'closed',revoked:'closed',blocked:'unavailable',missing:'unconfirmed',legacy:'unconfirmed',paused:'paused',closed:'closed',released:'released'}[mode];
+ for(const viewer of w.people)expect(await w.t.run(async ctx=>applicantConnectionNotice(ctx,(await ctx.db.get(w.interest))!,viewer))).toBe(expected);
+ expect(await w.note(0)).toBeNull();
+});

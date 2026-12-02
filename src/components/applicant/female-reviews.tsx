@@ -1,6 +1,7 @@
 "use client";
+import { useStatusPoll } from "@/components/applicant/use-status-poll";
 import { usePrivateDecisionPrompt } from "@/components/applicant/private-decision-prompt";
-import type { ApplicantApprovalNote } from "../../../convex/contactGate";
+import type { ApplicantApprovalNote, ConnectionNotice } from "../../../convex/contactGate";
 import { ACTIVE_MATCH_CONFLICT_MESSAGE } from "@/lib/applicant-match-conflict";
 import { ContactGuidance } from "@/components/applicant/contact-guidance";
 import { ownClosedHistory } from "@/lib/own-closed-history";
@@ -13,16 +14,16 @@ import { ReviewNextSteps } from "./review-next-steps";
 import { formatEducation } from "@/lib/education";
 import { FactList } from "@/components/admin/primitives/fact-list";
 
-type Review = { approvalNote?: ApplicantApprovalNote; mutualInterest?: boolean; paused?: boolean; interestId: string; state: string; role: string; ownDecision?: string; ownAction?: "review" | null; ownActionStage?: "initial" | "final" | null; reviewExpired?: boolean; canView?: boolean; canPause?: boolean };
+type Review = { connectionNotice?: ConnectionNotice | null; approvalNote?: ApplicantApprovalNote; mutualInterest?: boolean; paused?: boolean; interestId: string; state: string; role: string; ownDecision?: string; ownAction?: "review" | null; ownActionStage?: "initial" | "final" | null; reviewExpired?: boolean; canView?: boolean; canPause?: boolean };
 type Profile = { requirementsVisible?: boolean; name?: string; label?: string; applicantNumber?: number; publicApplicantNumber?: number; age?: number; shareableBio?: string; education?: string; job?: string; ethnicity?: string; imageUrls?: string[]; email?: string; phone?: string; spouseRequirement1?: string; spouseRequirement2?: string; spouseRequirement3?: string };
-type Access = { approvalNote?: ApplicantApprovalNote; paused?: boolean; canPause?: boolean; ownAction?: "review" | null; ownActionStage?: "initial" | "final" | null; ownDecision?: string; state: string; role: string; profile?: Profile; counterparty?: Profile };
+type Access = { connectionNotice?: ConnectionNotice | null; approvalNote?: ApplicantApprovalNote; paused?: boolean; canPause?: boolean; ownAction?: "review" | null; ownActionStage?: "initial" | "final" | null; ownDecision?: string; state: string; role: string; profile?: Profile; counterparty?: Profile };
 // List status is not authorization: only the existing detail GET supplies contacts.
 const contactsReady = (value: Access | null) => {
   const profile = value?.profile || value?.counterparty;
   return value?.state === "contacts_released" && !value.paused && !!(profile?.email?.trim() || profile?.phone?.trim());
 };
 const stateCopy: Record<string, string> = {
-  in_review: "This connection is being reviewed. Contact details remain private until the team approves sharing them.",
+  in_review: "Check your decision and current connection status below. Contact details are not shared by your approval alone.",
   closed: "This connection is no longer available. No further response is needed.",
 };
 const stateLabels: Record<string, string> = {
@@ -54,19 +55,33 @@ export function FemaleReviews({ inline = false, active = true, interestId, focus
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [matchConflict, setMatchConflict] = useState(false);
-  const load = useCallback(async (next: string | null = null) => {
+  const loadedPages = useRef(1);
+  const load = useCallback(async (next: string | null = null, signal?: AbortSignal, background = false) => {
     const requestId = ++listRequest.current;
-    setLoading(true); setListError(""); setReadyIds([]);
+    if (!background) { setLoading(true); setListError(""); setReadyIds([]); }
     try {
-      const response = await fetch("/api/applicant/female-review" + (next ? "?cursor=" + encodeURIComponent(next) : ""), { cache: "no-store" });
-      const payload = await response.json();
-      if (!response.ok) throw new Error(payload.error || "Unable to load reviews.");
-      if (requestId !== listRequest.current) return;
+      let current = next;
+      let payload: {page: Review[]; continueCursor: string; isDone: boolean};
+      const refreshed: Review[] = [];
+      const pageCount = background ? loadedPages.current : 1;
+      for (let page = 0; page < pageCount; page++) {
+        const response = await fetch("/api/applicant/female-review" + (current ? "?cursor=" + encodeURIComponent(current) : ""), { cache: "no-store", signal });
+        payload = await response.json();
+        if (!response.ok) throw new Error((payload as {error?: string}).error || "Unable to load reviews.");
+        if (signal?.aborted || requestId !== listRequest.current) return false;
+        refreshed.push(...payload.page);
+        current = payload.continueCursor;
+        if (payload.isDone) break;
+      }
+      payload = { ...payload!, page: refreshed };
+      if (signal?.aborted || requestId !== listRequest.current) return;
       const visible: Review[] = payload.page.filter((item: Review) => item.state !== "closed" || ownClosedHistory([item]).length > 0);
       setRows(previous => next ? [...previous, ...visible.filter(item => !previous.some(row => row.interestId === item.interestId))] : visible);
-      setCursor(payload.continueCursor); setDone(payload.isDone);
-    } catch (error) { if (requestId === listRequest.current) { setRows([]); setListError(error instanceof Error ? error.message : "Unable to load reviews."); } }
-    finally { if (requestId === listRequest.current) setLoading(false); }
+      if (!background) loadedPages.current = next ? loadedPages.current + 1 : 1;
+      setListError(""); setCursor(payload.continueCursor); setDone(payload.isDone);
+      return true;
+    } catch (error) { if (!signal?.aborted && requestId === listRequest.current) { setRows([]); setListError(error instanceof Error ? error.message : "Unable to load reviews."); } }
+    finally { if (!signal?.aborted && requestId === listRequest.current && !background) setLoading(false); }
   }, []);
   useEffect(() => {
     const sync = () => {
@@ -114,28 +129,48 @@ export function FemaleReviews({ inline = false, active = true, interestId, focus
     }).catch(error => { if (!stopped && requestId === accessRequest.current) { setAccess(null); setError(error.message); } }).finally(() => { if (!stopped && requestId === accessRequest.current) setReviewLoading(false); });
     return () => { stopped = true; };
   }, [selected, token, row?.role, row?.state, row?.ownAction, row?.ownActionStage, row?.paused, accessVersion]);
+  useStatusPoll(async signal => {
+    if (!active || actionInFlight.current || loading || reviewLoading) return true;
+    if (!selected) return Boolean(await load(null, signal, true));
+    const requestId = ++accessRequest.current;
+    const params = new URLSearchParams({ interestId: selected });
+    if (token) params.set("reviewToken", token);
+    try {
+      const response = await fetch("/api/applicant/female-review?" + params, { cache: "no-store", signal });
+      const payload = await response.json();
+      if (signal.aborted || requestId !== accessRequest.current || selectedRef.current !== selected) return true;
+      if (!response.ok) { setAccess(null); setError(payload.error || "Review unavailable. Refresh your portal."); return false; }
+      setAccess(payload); setError("");
+      setRows(previous => previous.map(item => item.interestId === selected ? { ...item, state: payload.state, paused: payload.paused, ownAction: payload.ownAction, ownActionStage: payload.ownActionStage, ownDecision: payload.ownDecision, approvalNote: payload.approvalNote, connectionNotice: payload.connectionNotice } : item));
+      return true;
+    } catch { if (!signal.aborted && requestId === accessRequest.current) { setAccess(null); setError("Unable to refresh current status. Refresh your portal."); } return false; }
+  });
   useEffect(() => {
-    setReadyIds([]);
-    if (loading || listError || selected) return;
+    if (loading || listError || selected) { setReadyIds([]); return; }
     const controller = new AbortController();
     // Serial reads bound load; notification state never retains contact values.
     void (async () => {
+      const verified: string[] = [];
       for (const item of rows.filter(item => item.state === "contacts_released" && !item.paused && !item.reviewExpired)) {
         try {
           const response = await fetch("/api/applicant/female-review?" + new URLSearchParams({ interestId: item.interestId }), { cache: "no-store", signal: controller.signal });
           if (!response.ok) continue;
           const payload: Access = await response.json();
-          if (!controller.signal.aborted && contactsReady(payload)) setReadyIds(previous => [...previous, item.interestId]);
+          if (!controller.signal.aborted && contactsReady(payload)) verified.push(item.interestId);
         } catch { /* Fail closed. Refresh retries unavailable contact checks. */ }
       }
+      if (!controller.signal.aborted) setReadyIds(verified);
     })();
     return () => controller.abort();
   }, [rows, loading, listError, selected, accessVersion]);
+  const contactFocusKey = useRef<string | null>(null);
   useEffect(() => {
-    if (active && !interestId && contactsReady(access) && window.location.hash === "#contact-details") {
+    const key = selected + window.location.hash;
+    if (active && !reviewLoading && !interestId && contactsReady(access) && window.location.hash === "#contact-details" && contactFocusKey.current !== key) {
+      contactFocusKey.current = key;
       document.getElementById("contact-details")?.focus();
     }
-  }, [access, active, interestId]);
+  }, [access, active, interestId, selected, reviewLoading]);
   const focusedSelection = useRef<string | null>(null);
   useEffect(() => {
     if (!active || !selected || (interestId && !focusOnSelect)) { focusedSelection.current = null; return; }
@@ -163,7 +198,7 @@ export function FemaleReviews({ inline = false, active = true, interestId, focus
   async function act(body: Record<string, unknown>) {
     if (actionInFlight.current) return;
     const decision = await privateDecision.request(body);
-    if (!decision) return;
+    if (!decision || actionInFlight.current) return;
     body = decision;
     actionInFlight.current = true;
     const actionSelection = selected;
@@ -181,7 +216,7 @@ export function FemaleReviews({ inline = false, active = true, interestId, focus
       if (!response.ok) throw new Error(payload.error || "Unable to record your decision.");
       window.dispatchEvent(new Event("applicant-interest-updated"));
       if (selectedRef.current !== actionSelection) { await load(); return; }
-      setMessage(body.action === "pause" ? "Connection paused." : body.action === "resume" ? "Connection resumed. New contact disclosure still requires final admin approval." : body.action === "respond" && body.decision === "accept" ? "Initial acceptance recorded. Review the bio, then choose Approve or Decline. No final approval or contact sharing has occurred." : "Your decision is recorded. Contact details stay private until final admin approval.");
+      setMessage(body.action === "pause" ? "Connection paused." : body.action === "resume" ? "Connection resumed. New contact disclosure still requires final admin approval." : body.action === "respond" && body.decision === "accept" ? "Initial acceptance recorded. Review the bio, then choose Approve or Decline. No final approval or contact sharing has occurred." : "Your decision is recorded. The current connection status is shown below.");
       setAccess(null);
       setAccessVersion(value => value + 1);
       privateDecision.completed();
@@ -190,7 +225,7 @@ export function FemaleReviews({ inline = false, active = true, interestId, focus
     } catch (error) { if (selectedRef.current !== actionSelection) return; ++accessRequest.current; setReviewLoading(false); setAccess(null); setError(error instanceof Error ? error.message : "Unable to record your decision."); }
     finally { actionInFlight.current = false; setBusy(false); }
   }
-  const actionable = access?.ownAction === "review" && !access.paused && !["closed", "revoked", "expired"].includes(access.state);
+  const actionable = !access?.connectionNotice && access?.ownAction === "review" && !access.paused && !["closed", "revoked", "expired"].includes(access.state);
   // Explicit stages are required: never infer final approval from legacy responses.
   const brotherInitial = actionable && access?.role === "brother" && access.ownActionStage === "initial";
   const brotherFinal = actionable && access?.role === "brother" && access.ownActionStage === "final";
@@ -251,7 +286,7 @@ export function FemaleReviews({ inline = false, active = true, interestId, focus
       <div className="interest-invitation-copy">
         {item.state !== "contacts_released" && <><h2>{reviewExpired(item) ? "Review invitation expired" : item.paused ? "Connection paused" : stateLabels[item.state] || "Profile review update"}</h2>
         <p>{reviewExpired(item) ? "Please contact the matchmaking team to request a new review invitation." : stateCopy[item.state]}</p></>}
-        <ReviewDecision decision={item.ownDecision} approvalNote={item.approvalNote} />
+        <ReviewDecision decision={item.ownDecision} approvalNote={item.approvalNote} connectionNotice={item.connectionNotice} />
       </div>
       {!reviewExpired(item) && !["closed", "revoked", "expired"].includes(item.state) && item.canView && <a className="btn btn-primary" aria-label={history.length > 1 ? "View review for connection " + (index + 1) : undefined} href={reviewHref(item.interestId)}>View review</a>}
     </section>)}
@@ -288,13 +323,13 @@ export function FemaleReviews({ inline = false, active = true, interestId, focus
             <div className="photo-grid">{profile.imageUrls.map((url, index) => <div key={url} className="photo-card"><Image src={url} alt={"Profile photo " + (index + 1)} width={960} height={720} sizes="(max-width: 900px) 100vw, 1000px" unoptimized /></div>)}</div>
           </div>}
           {profile.shareableBio && <div className="bio-box"><h4>Bio</h4><p>{profile.shareableBio}</p></div>}
-          {access && <ReviewDecision decision={access.ownDecision} approvalNote={access.approvalNote} />}
+          {access && <ReviewDecision decision={access.ownDecision} approvalNote={access.approvalNote} connectionNotice={access.connectionNotice} />}
           {contactsReady(access) && <section id={interestId ? "contact-details-" + interestId : "contact-details"} tabIndex={-1} aria-label="Contact details" className="contact-box"><h4>Contact details</h4><ContactGuidance viewerGender={access?.role === "brother" ? "male" : access?.role === "sister" ? "female" : undefined} />{profile.email && <p>{profile.email}</p>}{profile.phone && <p>{profile.phone}</p>}</section>}
         </div>}
         {profile && !inline && <div style={{ visibility: reviewLoading ? "hidden" : undefined }} aria-hidden={reviewLoading || undefined}><h3>{profile.label || profile.name || "Applicant #" + (profile.publicApplicantNumber ?? profile.applicantNumber ?? "—")}</h3>
           <FactList facts={[{ label: "Age", value: profile.age ?? "—" }, { label: "Education", value: formatEducation(profile.education) || "—" }, { label: "Job", value: profile.job || "—" }, { label: "Ethnicity", value: profile.ethnicity || "—" }]} />
           {profile.shareableBio && <div className="bio-box"><h4>Bio</h4><p>{profile.shareableBio}</p></div>}
-          {access && <ReviewDecision decision={access.ownDecision} approvalNote={access.approvalNote} />}
+          {access && <ReviewDecision decision={access.ownDecision} approvalNote={access.approvalNote} connectionNotice={access.connectionNotice} />}
           {profile.requirementsVisible && <ProfileRequirements profile={profile} />}
           {!!profile.imageUrls?.length && <div className="profile-review-photos">{profile.imageUrls.map((url, index) => <Image key={url} src={url} alt={"Profile photo " + (index + 1)} width={960} height={720} sizes="(max-width: 700px) 100vw, 680px" unoptimized />)}</div>}
           {contactsReady(access) && <section id={interestId ? "contact-details-" + interestId : "contact-details"} tabIndex={-1} aria-label="Contact details" className="contact-box"><h4>Contact details</h4><ContactGuidance viewerGender={access?.role === "brother" ? "male" : access?.role === "sister" ? "female" : undefined} />{profile.email && <p>{profile.email}</p>}{profile.phone && <p>{profile.phone}</p>}</section>}

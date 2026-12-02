@@ -950,3 +950,7 @@ Append-only learning log for commits and deploys. Add new entries only at the en
 
 ## 2026-12-02
 - Replaced persistent interest-withdrawal counters with a refresh-scoped yellow success receipt in the shared applicant portal; added authoritative receipt formatting, scope/race guards, behavioral browser/unit coverage and docs/withdrawal-ribbon7579.md. No backend or withdrawal enforcement changes.
+
+## 2026-12-02
+- Audited final-approval status7590; added scoped presentation corrections, tests and docs/portal-final-status7590.md. No deployment. <!-- project: github.com/moeghashim/clawscrewskill -->
+- Follow-up7590: bounded abortable status refresh, explicit exception notices, independent-review focus/pagination/availability repairs, real isolated approval/admin/concurrency matrix and regression fixtures. No live actions. <!-- project: github.com/moeghashim/clawscrewskill -->
