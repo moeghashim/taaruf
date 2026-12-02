@@ -74,13 +74,19 @@ export function FemaleReviews({ inline = false, active = true, interestId, focus
         if (payload.isDone) break;
       }
       payload = { ...payload!, page: refreshed };
-      if (signal?.aborted || requestId !== listRequest.current) return;
+      if (signal?.aborted || requestId !== listRequest.current) return false;
       const visible: Review[] = payload.page.filter((item: Review) => item.state !== "closed" || ownClosedHistory([item]).length > 0);
       setRows(previous => next ? [...previous, ...visible.filter(item => !previous.some(row => row.interestId === item.interestId))] : visible);
       if (!background) loadedPages.current = next ? loadedPages.current + 1 : 1;
       setListError(""); setCursor(payload.continueCursor); setDone(payload.isDone);
       return true;
-    } catch (error) { if (!signal?.aborted && requestId === listRequest.current) { setRows([]); setListError(error instanceof Error ? error.message : "Unable to load reviews."); } }
+    } catch (error) {
+      if (!signal?.aborted && requestId === listRequest.current) {
+        if (!background) setRows([]);
+        setListError(error instanceof Error ? error.message : "Unable to load reviews.");
+      }
+      return false;
+    }
     finally { if (!signal?.aborted && requestId === listRequest.current && !background) setLoading(false); }
   }, []);
   useEffect(() => {
@@ -102,7 +108,7 @@ export function FemaleReviews({ inline = false, active = true, interestId, focus
     window.addEventListener("popstate", sync);
     window.addEventListener("hashchange", sync);
     void load();
-    const refresh = () => { void load(); setAccessVersion(value => value + 1); };
+    const refresh = () => { void load(null, undefined, true); setAccessVersion(value => value + 1); };
     window.addEventListener("focus", refresh);
     const visible = () => { if (document.visibilityState === "visible") refresh(); };
     document.addEventListener("visibilitychange", visible);

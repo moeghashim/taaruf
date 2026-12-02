@@ -41,3 +41,15 @@ test("mounted inactive panels cannot steal contact focus and contacts have scope
  expect(source).toContain('if (active && !interestId && contactsReady(access)');
  expect(source).toContain('id={interestId ? "contact-details-" + interestId : "contact-details"}');
 });
+
+test("background list refresh keeps pagination and avoids foreground reset", () => {
+  expect(source).toContain('const pageCount = background ? loadedPages.current : 1');
+  expect(source).toContain('const refresh = () => { void load(null, undefined, true); setAccessVersion(value => value + 1); };');
+  expect(source).toContain('if (!background) { setLoading(true); setListError(""); setReadyIds([]); }');
+  expect(source).toContain('if (!background) setRows([]);');
+});
+
+test("list polling surfaces failure for scheduler backoff", () => {
+  expect(source).toContain('return false;');
+  expect(source).toContain('if (signal?.aborted || requestId !== listRequest.current) return false;');
+});
