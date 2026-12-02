@@ -30,3 +30,12 @@ test("active match remains explicit alongside provenance and stale pointers",()=
  expect(status("Queued — sister #2 has a stale or unverified active-match pointer; brother #1 has another active match")).toBe("Queued · Blocked by active match | Admin action: review active match; verify match record");
 });
 test("reverse alias keeps canonical profile-sharing actor",()=>expect(label({fromRegistration:{name:"Omar",publicApplicantNumber:1},toRegistration:{name:"Amina",publicApplicantNumber:2},workbenchReview:{label:"Admin action — Share sister #2’s profile for review"}})).toBe("#1 Omar → #2 Amina | Initial bio review | Admin action: share sister #2’s profile"));
+
+for (const blockedByActiveMatch of [false, true]) for (const progressCategory of [undefined, "active"]) test(`all diagnostics survive stage formatting ${blockedByActiveMatch}/${progressCategory}`, () => {
+ const stageLabel = "Admin check — Legacy final approval lacks explicit provenance; Waiting on both — Final approval";
+ const diagnostics = "brother #1 is not approved; sister #2 has a stale or unverified active-match pointer blocking availability; brother #1 has another active match";
+ const result = label({workbenchReview:{label:`Queued — ${diagnostics}; ${stageLabel}`,stageLabel,progressCategory,blockedByActiveMatch}});
+ expect(result).toContain(diagnostics);
+ expect(result).toContain(stageLabel);
+ if (blockedByActiveMatch) expect(result).toContain("Blocked by active match | Review stage:");
+});

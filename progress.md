@@ -939,3 +939,6 @@ Append-only learning log for commits and deploys. Add new entries only at the en
 
 ## 2026-12-01
 - Added read-only admin availability projection and unified blocked-interest filter, preserving review stage and action eligibility; covered backend matrix and synthetic desktop/mobile interactions.
+
+## 2026-12-02
+- Added read-only workflow progress classification for consistent admin New/Active labels and buckets across both initiation paths; preserved stored lifecycle and blocked override.

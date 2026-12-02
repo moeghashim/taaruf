@@ -1,3 +1,4 @@
+import { workbenchProgress } from "./workbenchProgress";
 import { workbenchAvailability } from "./workbenchAvailability";
 import { hasBlockingMatchPointer } from "./matchAvailability";
 import { isManualMatchDraft } from "../src/lib/manual-match-draft";
@@ -63,7 +64,7 @@ const personLabel = (person: Doc<"registrations">) => (person.gender === "male" 
 /** Admin-only read projection. Never repairs rows, issues capabilities, or grants consent. */
 export async function workbenchReview(ctx: QueryCtx, source: Doc<"interests">) {
   const review = await reviewStage(ctx, source);
-  return { ...review, blockedByActiveMatch: await workbenchAvailability(ctx, source) };
+  return { ...review, progressCategory: await workbenchProgress(ctx, source), blockedByActiveMatch: await workbenchAvailability(ctx, source) };
 }
 
 async function reviewStage(ctx: QueryCtx, source: Doc<"interests">): Promise<{ label: string; stageLabel?: string }> {
