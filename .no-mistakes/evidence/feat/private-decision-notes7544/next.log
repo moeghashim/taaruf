@@ -1,0 +1,149 @@
+ ⚠ Warning: Next.js inferred your workspace root, but it may not be correct.
+ We detected multiple lockfiles and selected the directory of ~/package-lock.json as the root directory.
+ To silence this warning, set `outputFileTracingRoot` in your Next.js config, or consider removing one of the lockfiles if it's not needed.
+   See https://nextjs.org/docs/app/api-reference/config/next-config-js/output#caveats for more information.
+ Detected additional lockfiles: 
+   * {run-worktree}/package-lock.json
+
+   ▲ Next.js 15.5.14
+   - Local:        http://127.0.0.1:3754
+   - Network:      http://127.0.0.1:3754
+
+ ✓ Starting...
+ ✓ Ready in 2.1s
+ ○ Compiling /me ...
+(node:53203) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ ✓ Compiled /me in 3.6s (951 modules)
+ GET /me?connection=one 200 in 3840ms
+ ○ Compiling /icon.svg ...
+ ✓ Compiled /icon.svg in 506ms (525 modules)
+ GET /icon.svg?e9db3031a9b6505e 200 in 639ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 8ms
+ GET /me?connection=one 200 in 64ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 16ms
+ GET /me?connection=one 200 in 16ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 5ms
+ GET /me?connection=one 200 in 14ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 7ms
+ GET /me?connection=one 200 in 16ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 5ms
+ GET /me?connection=one 200 in 14ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 6ms
+ GET /me?connection=one 200 in 18ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 5ms
+ GET /me?connection=one 200 in 14ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 5ms
+ GET /me?connection=one 200 in 14ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 7ms
+ GET /me?connection=one 200 in 21ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 5ms
+ GET /me?connection=one 200 in 21ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 5ms
+ GET /me?connection=one 200 in 14ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 5ms
+ GET /me?connection=one 200 in 14ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 7ms
+ GET /me?connection=one 200 in 14ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 5ms
+ GET /me?connection=one 200 in 15ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 4ms
+ GET /me?connection=one 200 in 14ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 5ms
+ GET /me?connection=one 200 in 15ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 6ms
+ GET /me?connection=one 200 in 14ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 6ms
+ GET /me?connection=one 200 in 13ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 9ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 4ms
+ GET /me?connection=one 200 in 14ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 4ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 4ms
+ GET /me?connection=one 200 in 14ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 5ms
+ ✓ Compiled /dashboard in 189ms (938 modules)
+ GET /dashboard?femaleReview=synthetic&reviewToken=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 200 in 282ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 11ms
+ GET /dashboard?femaleReview=synthetic&reviewToken=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 200 in 14ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 4ms
+ GET /dashboard?femaleReview=synthetic&reviewToken=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 200 in 22ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 5ms
+ GET /dashboard?femaleReview=synthetic&reviewToken=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 200 in 15ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 4ms
+ GET /dashboard?femaleReview=synthetic&reviewToken=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 200 in 15ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 4ms
+ GET /dashboard?femaleReview=synthetic&reviewToken=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 200 in 25ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 5ms
+ GET /me 200 in 26ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 5ms
+ GET /me 200 in 15ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 8ms
+ GET /me 200 in 15ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 5ms
+ GET /me 200 in 14ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 5ms
+ GET /me 200 in 18ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 4ms
+ GET /me 200 in 13ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 4ms
+ GET /me 200 in 18ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 4ms
+ GET /me 200 in 14ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 4ms
+ ○ Compiling /admin/workbench ...
+ ✓ Compiled /admin/workbench in 920ms (1106 modules)
+ GET /admin/workbench 200 in 1060ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 14ms
+ GET /admin/workbench 200 in 18ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 5ms
+ ✓ Compiled in 88ms (458 modules)
+ ✓ Compiled /middleware in 91ms (114 modules)
+ ✓ Compiled /api/applicant/interests in 267ms (1399 modules)
+ POST /api/applicant/interests 200 in 323ms
+ POST /api/applicant/interests 200 in 11ms
+ ✓ Compiled /api/applicant/me in 81ms (1401 modules)
+ GET /api/applicant/me 200 in 104ms
+ GET /api/applicant/me 200 in 11ms
+ ✓ Compiled /api/admin/bridge in 86ms (1406 modules)
+ POST /api/admin/bridge 401 in 99ms
+ POST /api/admin/bridge 200 in 5ms
+ ✓ Compiled in 79ms (459 modules)
+ POST /api/applicant/interests 200 in 19ms
+ POST /api/applicant/interests 200 in 8ms
+ GET /api/applicant/me 200 in 12ms
+ GET /api/applicant/me 200 in 14ms
+ POST /api/admin/bridge 401 in 4ms
+ POST /api/admin/bridge 200 in 4ms
+ ✓ Compiled in 91ms (459 modules)
+ GET /me?connection=ms74aew86mv2z1z2n2zxsrxa9n8kb8qv 200 in 48ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 10ms
+ GET /api/applicant/me?connection=ms74aew86mv2z1z2n2zxsrxa9n8kb8qv 200 in 32ms
+ ✓ Compiled /api/applicant/female-review in 310ms (1420 modules)
+ GET /api/applicant/matchmaker 200 in 274ms
+ GET /api/applicant/interest-eligibility 200 in 278ms
+ GET /api/applicant/events 200 in 357ms
+ GET /api/applicant/profile 200 in 361ms
+ GET /api/applicant/female-review 200 in 298ms
+ POST /api/applicant/interests 200 in 14ms
+Applicant interest action failed
+ POST /api/applicant/interests 500 in 11ms
+ ✓ Compiled in 65ms (459 modules)
+ GET /me?connection=ms7cywgvpnjsts7h9r31c0p28x8kanyv 200 in 53ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 9ms
+ GET /api/applicant/profile 200 in 19ms
+ GET /api/applicant/events 200 in 20ms
+ GET /api/applicant/me?connection=ms7cywgvpnjsts7h9r31c0p28x8kanyv 200 in 23ms
+ GET /api/applicant/matchmaker 200 in 15ms
+ GET /api/applicant/female-review 200 in 19ms
+ GET /api/applicant/interest-eligibility 200 in 20ms
+ GET /api/applicant/female-review 200 in 22ms
+ GET /api/applicant/matchmaker 200 in 22ms
+ POST /api/applicant/interests 200 in 12ms
+ POST /api/applicant/interests 200 in 10ms
+ POST /api/applicant/interests 200 in 8ms
+ GET /api/applicant/me 200 in 13ms
+ GET /api/applicant/me 200 in 15ms
+ POST /api/admin/bridge 401 in 5ms
+ POST /api/admin/bridge 200 in 5ms
+[?25h

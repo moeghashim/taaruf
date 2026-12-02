@@ -1,69 +1,18 @@
 {
-  "command": "node .test7544/runtime.mjs",
-  "startedAt": "2026-12-02T16:02:43.766Z",
-  "sourceCommit": "b88d8b0c144c343c734b29dbc4927bccf5951a0a",
+  "command": "node ops/decision-runtime-test/runtime.mjs",
+  "startedAt": "2026-12-02T19:38:36.264Z",
+  "sourceCommit": "17faf1dc0341ee88fe4e166ebb09d7666ae9cfcb",
   "version": "precompiled-2026-11-21-cf39368",
-  "name": "withdrawal7165-6a5215ab-6b03-4f67-be34-f37013f12ad8",
-  "url": "http://127.0.0.1:47165",
-  "oracle": "Omar7547/7549: required private reasons, no withdrawals; R1 exact pause receipts; original privacy and atomicity contract",
+  "name": "private-decision-notes7544-b7868336-932a-4199-a666-333ceb157ab5",
+  "url": "http://127.0.0.1:47544",
+  "oracle": "Authoritative Omar7547/7549 scope: required private reasons; withdrawals excluded; actor-scoped replay; admin-only history",
   "checks": [
-    "fresh deployed schema contains zero applicants before seeding",
-    "LIVE declines femaleOrigin=false stage=initial: missing/empty/whitespace/oversize and outsider rollback; trimmed reason, exact retry, actor/stage and participant/outbox privacy",
-    "LIVE declines femaleOrigin=false stage=final0: missing/empty/whitespace/oversize and outsider rollback; trimmed reason, exact retry, actor/stage and participant/outbox privacy",
-    "LIVE declines femaleOrigin=false stage=final1: missing/empty/whitespace/oversize and outsider rollback; trimmed reason, exact retry, actor/stage and participant/outbox privacy",
-    "LIVE declines femaleOrigin=true stage=initial: missing/empty/whitespace/oversize and outsider rollback; trimmed reason, exact retry, actor/stage and participant/outbox privacy",
-    "LIVE declines femaleOrigin=true stage=final0: missing/empty/whitespace/oversize and outsider rollback; trimmed reason, exact retry, actor/stage and participant/outbox privacy",
-    "LIVE declines femaleOrigin=true stage=final1: missing/empty/whitespace/oversize and outsider rollback; trimmed reason, exact retry, actor/stage and participant/outbox privacy",
-    "LIVE pause/close femaleOrigin=false actor=0: all blank/oversize rollback, accepted no-op receipt survives resume/closure, distinct pauses append, changed-payload/outsider/new-after-close denied, interest/match/alias history equal",
-    "LIVE pause/close femaleOrigin=false actor=1: all blank/oversize rollback, accepted no-op receipt survives resume/closure, distinct pauses append, changed-payload/outsider/new-after-close denied, interest/match/alias history equal",
-    "LIVE pause/close femaleOrigin=true actor=0: all blank/oversize rollback, accepted no-op receipt survives resume/closure, distinct pauses append, changed-payload/outsider/new-after-close denied, interest/match/alias history equal",
-    "LIVE pause/close femaleOrigin=true actor=1: all blank/oversize rollback, accepted no-op receipt survives resume/closure, distinct pauses append, changed-payload/outsider/new-after-close denied, interest/match/alias history equal",
-    "LIVE regular withdrawal femaleOrigin=false: no reason, note fields rejected, zero notes, retry unchanged, event count exactly one",
-    "LIVE regular withdrawal femaleOrigin=true: no reason, note fields rejected, zero notes, retry unchanged, event count exactly one",
-    "LIVE matchmaker actor=0 released=false: reason-free withdrawal, no notes, identical retry and participant/outbox privacy",
-    "LIVE matchmaker actor=0 released=true: required reason, atomic rejection/replay, append, lifecycle preserved and participant/outbox privacy",
-    "LIVE matchmaker actor=1 released=false: reason-free withdrawal, no notes, identical retry and participant/outbox privacy",
-    "LIVE matchmaker actor=1 released=true: required reason, atomic rejection/replay, append, lifecycle preserved and participant/outbox privacy",
-    "LIVE real Next+Convex browser sister initial width=390: privacy assurance, required/whitespace guard, Cancel no persistence, submit stores trimmed note",
-    "LIVE HTTP private history: participant cookie denied, admin cookie succeeds, foreign origin denied; blank decline HTTP 400, no reason echo (false/390)",
-    "LIVE real Next+Convex browser sister final0 width=390: privacy assurance, required/whitespace guard, Cancel no persistence, submit stores trimmed note",
-    "LIVE HTTP private history: participant cookie denied, admin cookie succeeds, foreign origin denied; blank decline HTTP 400, no reason echo (false/390)",
-    "LIVE real Next+Convex browser sister final1 width=390: privacy assurance, required/whitespace guard, Cancel no persistence, submit stores trimmed note",
-    "LIVE HTTP private history: participant cookie denied, admin cookie succeeds, foreign origin denied; blank decline HTTP 400, no reason echo (false/390)",
-    "LIVE real Next+Convex browser sister pause width=390: privacy assurance, required/whitespace guard, Cancel no persistence, submit stores trimmed note",
-    "LIVE HTTP private history: participant cookie denied, admin cookie succeeds, foreign origin denied; blank decline HTTP 400, no reason echo (false/390)",
-    "LIVE real Next+Convex browser sister close width=390: privacy assurance, required/whitespace guard, Cancel no persistence, submit stores trimmed note",
-    "LIVE HTTP private history: participant cookie denied, admin cookie succeeds, foreign origin denied; blank decline HTTP 400, no reason echo (false/390)",
-    "LIVE real Next+Convex browser sister initial width=1440: privacy assurance, required/whitespace guard, Cancel no persistence, submit stores trimmed note",
-    "LIVE HTTP private history: participant cookie denied, admin cookie succeeds, foreign origin denied; blank decline HTTP 400, no reason echo (false/1440)",
-    "LIVE real Next+Convex browser sister final0 width=1440: privacy assurance, required/whitespace guard, Cancel no persistence, submit stores trimmed note",
-    "LIVE HTTP private history: participant cookie denied, admin cookie succeeds, foreign origin denied; blank decline HTTP 400, no reason echo (false/1440)",
-    "LIVE real Next+Convex browser sister final1 width=1440: privacy assurance, required/whitespace guard, Cancel no persistence, submit stores trimmed note",
-    "LIVE HTTP private history: participant cookie denied, admin cookie succeeds, foreign origin denied; blank decline HTTP 400, no reason echo (false/1440)",
-    "LIVE real Next+Convex browser sister pause width=1440: privacy assurance, required/whitespace guard, Cancel no persistence, submit stores trimmed note",
-    "LIVE HTTP private history: participant cookie denied, admin cookie succeeds, foreign origin denied; blank decline HTTP 400, no reason echo (false/1440)",
-    "LIVE real Next+Convex browser sister close width=1440: privacy assurance, required/whitespace guard, Cancel no persistence, submit stores trimmed note",
-    "LIVE HTTP private history: participant cookie denied, admin cookie succeeds, foreign origin denied; blank decline HTTP 400, no reason echo (false/1440)",
-    "LIVE real Next+Convex browser brother initial width=390: privacy assurance, required/whitespace guard, Cancel no persistence, submit stores trimmed note",
-    "LIVE HTTP private history: participant cookie denied, admin cookie succeeds, foreign origin denied; blank decline HTTP 400, no reason echo (true/390)",
-    "LIVE real Next+Convex browser brother final0 width=390: privacy assurance, required/whitespace guard, Cancel no persistence, submit stores trimmed note",
-    "LIVE HTTP private history: participant cookie denied, admin cookie succeeds, foreign origin denied; blank decline HTTP 400, no reason echo (true/390)",
-    "LIVE real Next+Convex browser brother final1 width=390: privacy assurance, required/whitespace guard, Cancel no persistence, submit stores trimmed note",
-    "LIVE HTTP private history: participant cookie denied, admin cookie succeeds, foreign origin denied; blank decline HTTP 400, no reason echo (true/390)",
-    "LIVE real Next+Convex browser brother pause width=390: privacy assurance, required/whitespace guard, Cancel no persistence, submit stores trimmed note",
-    "LIVE HTTP private history: participant cookie denied, admin cookie succeeds, foreign origin denied; blank decline HTTP 400, no reason echo (true/390)",
-    "LIVE real Next+Convex browser brother close width=390: privacy assurance, required/whitespace guard, Cancel no persistence, submit stores trimmed note",
-    "LIVE HTTP private history: participant cookie denied, admin cookie succeeds, foreign origin denied; blank decline HTTP 400, no reason echo (true/390)",
-    "LIVE real Next+Convex browser brother initial width=1440: privacy assurance, required/whitespace guard, Cancel no persistence, submit stores trimmed note",
-    "LIVE HTTP private history: participant cookie denied, admin cookie succeeds, foreign origin denied; blank decline HTTP 400, no reason echo (true/1440)",
-    "LIVE real Next+Convex browser brother final0 width=1440: privacy assurance, required/whitespace guard, Cancel no persistence, submit stores trimmed note",
-    "LIVE HTTP private history: participant cookie denied, admin cookie succeeds, foreign origin denied; blank decline HTTP 400, no reason echo (true/1440)",
-    "LIVE real Next+Convex browser brother final1 width=1440: privacy assurance, required/whitespace guard, Cancel no persistence, submit stores trimmed note",
-    "LIVE HTTP private history: participant cookie denied, admin cookie succeeds, foreign origin denied; blank decline HTTP 400, no reason echo (true/1440)",
-    "LIVE real Next+Convex browser brother pause width=1440: privacy assurance, required/whitespace guard, Cancel no persistence, submit stores trimmed note",
-    "LIVE HTTP private history: participant cookie denied, admin cookie succeeds, foreign origin denied; blank decline HTTP 400, no reason echo (true/1440)",
-    "LIVE real Next+Convex browser brother close width=1440: privacy assurance, required/whitespace guard, Cancel no persistence, submit stores trimmed note",
-    "LIVE HTTP private history: participant cookie denied, admin cookie succeeds, foreign origin denied; blank decline HTTP 400, no reason echo (true/1440)"
+    "Real isolated Convex mutation and Next applicant route atomic private-note insertion",
+    "Exact retry yields one record",
+    "Both participant HTTP responses omit note",
+    "Unauthenticated backend and applicant-cookie admin bridge denied",
+    "Authorized admin bridge returns correct note",
+    "Generic documents/events/outboxes omit note"
   ],
   "binarySha256": "c20e92b96ec806211410938c58d9321251d784984eb2a9c62e527a322b955d92",
   "isolation": {
@@ -84,10 +33,76 @@
     "credentials": "fresh random instance secret; synthetic admin/session values only",
     "productionConfigurationRead": false
   },
+  "scenarios": [
+    {
+      "name": "Real Convex brother-origin initial: required/trim/atomic/retry/privacy",
+      "result": "pass"
+    },
+    {
+      "name": "Real Convex brother-origin final-brother: required/trim/atomic/retry/privacy",
+      "result": "pass"
+    },
+    {
+      "name": "Real Convex brother-origin final-sister: required/trim/atomic/retry/privacy",
+      "result": "pass"
+    },
+    {
+      "name": "Real Convex sister-origin initial: required/trim/atomic/retry/privacy",
+      "result": "pass"
+    },
+    {
+      "name": "Real Convex sister-origin final-brother: required/trim/atomic/retry/privacy",
+      "result": "pass"
+    },
+    {
+      "name": "Real Convex sister-origin final-sister: required/trim/atomic/retry/privacy",
+      "result": "pass"
+    },
+    {
+      "name": "Real Convex released brother-origin actor 0: accepted no-op pause, resume/retry, close/retry, forged receipts",
+      "result": "pass"
+    },
+    {
+      "name": "Real Convex released brother-origin actor 1: accepted no-op pause, resume/retry, close/retry, forged receipts",
+      "result": "pass"
+    },
+    {
+      "name": "Real Convex released sister-origin actor 0: accepted no-op pause, resume/retry, close/retry, forged receipts",
+      "result": "pass"
+    },
+    {
+      "name": "Real Convex released sister-origin actor 1: accepted no-op pause, resume/retry, close/retry, forged receipts",
+      "result": "pass"
+    },
+    {
+      "name": "Real Convex regular brother withdrawal without reason produces no private history",
+      "result": "pass"
+    },
+    {
+      "name": "Real Convex regular sister withdrawal without reason produces no private history",
+      "result": "pass"
+    },
+    {
+      "name": "Real Convex matchmaker actor 0 withdrawal without reason/no history",
+      "result": "pass"
+    },
+    {
+      "name": "Real Convex matchmaker actor 0 required Not proceeding appends history without closing",
+      "result": "pass"
+    },
+    {
+      "name": "Real Convex matchmaker actor 1 withdrawal without reason/no history",
+      "result": "pass"
+    },
+    {
+      "name": "Real Convex matchmaker actor 1 required Not proceeding appends history without closing",
+      "result": "pass"
+    }
+  ],
   "verdict": "pass",
-  "finishedAt": "2026-12-02T16:03:59.399Z",
   "cleanup": {
     "backendStopped": true,
-    "temporaryDatabaseBinaryAndCopiedBackendRemoved": true
-  }
+    "temporaryDatabaseRemoved": true
+  },
+  "finishedAt": "2026-12-02T19:38:43.689Z"
 }

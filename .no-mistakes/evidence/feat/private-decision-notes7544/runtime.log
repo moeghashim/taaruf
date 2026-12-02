@@ -1,0 +1,108 @@
+{
+  "command": "node ops/decision-runtime-test/runtime.mjs",
+  "startedAt": "2026-12-02T19:38:36.264Z",
+  "sourceCommit": "17faf1dc0341ee88fe4e166ebb09d7666ae9cfcb",
+  "version": "precompiled-2026-11-21-cf39368",
+  "name": "private-decision-notes7544-b7868336-932a-4199-a666-333ceb157ab5",
+  "url": "http://127.0.0.1:47544",
+  "oracle": "Authoritative Omar7547/7549 scope: required private reasons; withdrawals excluded; actor-scoped replay; admin-only history",
+  "checks": [
+    "Real isolated Convex mutation and Next applicant route atomic private-note insertion",
+    "Exact retry yields one record",
+    "Both participant HTTP responses omit note",
+    "Unauthenticated backend and applicant-cookie admin bridge denied",
+    "Authorized admin bridge returns correct note",
+    "Generic documents/events/outboxes omit note"
+  ],
+  "binarySha256": "c20e92b96ec806211410938c58d9321251d784984eb2a9c62e527a322b955d92",
+  "isolation": {
+    "freshDatabase": true,
+    "bind": "127.0.0.1",
+    "inheritedEnvironment": [
+      "PATH",
+      "TMPDIR",
+      "DISABLE_BEACON",
+      "SENTRY_DSN",
+      "CONVEX_OVERRIDE_ACCESS_TOKEN",
+      "CONVEX_PROVISION_HOST"
+    ],
+    "initialEnvironmentEmpty": true,
+    "onlyBackendVariable": "ATTENDANCE_ADMIN_SECRET (synthetic)",
+    "beaconDisabled": true,
+    "actionFetchProxy": "http://127.0.0.1:1 (deny outbound)",
+    "credentials": "fresh random instance secret; synthetic admin/session values only",
+    "productionConfigurationRead": false
+  },
+  "scenarios": [
+    {
+      "name": "Real Convex brother-origin initial: required/trim/atomic/retry/privacy",
+      "result": "pass"
+    },
+    {
+      "name": "Real Convex brother-origin final-brother: required/trim/atomic/retry/privacy",
+      "result": "pass"
+    },
+    {
+      "name": "Real Convex brother-origin final-sister: required/trim/atomic/retry/privacy",
+      "result": "pass"
+    },
+    {
+      "name": "Real Convex sister-origin initial: required/trim/atomic/retry/privacy",
+      "result": "pass"
+    },
+    {
+      "name": "Real Convex sister-origin final-brother: required/trim/atomic/retry/privacy",
+      "result": "pass"
+    },
+    {
+      "name": "Real Convex sister-origin final-sister: required/trim/atomic/retry/privacy",
+      "result": "pass"
+    },
+    {
+      "name": "Real Convex released brother-origin actor 0: accepted no-op pause, resume/retry, close/retry, forged receipts",
+      "result": "pass"
+    },
+    {
+      "name": "Real Convex released brother-origin actor 1: accepted no-op pause, resume/retry, close/retry, forged receipts",
+      "result": "pass"
+    },
+    {
+      "name": "Real Convex released sister-origin actor 0: accepted no-op pause, resume/retry, close/retry, forged receipts",
+      "result": "pass"
+    },
+    {
+      "name": "Real Convex released sister-origin actor 1: accepted no-op pause, resume/retry, close/retry, forged receipts",
+      "result": "pass"
+    },
+    {
+      "name": "Real Convex regular brother withdrawal without reason produces no private history",
+      "result": "pass"
+    },
+    {
+      "name": "Real Convex regular sister withdrawal without reason produces no private history",
+      "result": "pass"
+    },
+    {
+      "name": "Real Convex matchmaker actor 0 withdrawal without reason/no history",
+      "result": "pass"
+    },
+    {
+      "name": "Real Convex matchmaker actor 0 required Not proceeding appends history without closing",
+      "result": "pass"
+    },
+    {
+      "name": "Real Convex matchmaker actor 1 withdrawal without reason/no history",
+      "result": "pass"
+    },
+    {
+      "name": "Real Convex matchmaker actor 1 required Not proceeding appends history without closing",
+      "result": "pass"
+    }
+  ],
+  "verdict": "pass",
+  "cleanup": {
+    "backendStopped": true,
+    "temporaryDatabaseRemoved": true
+  },
+  "finishedAt": "2026-12-02T19:38:43.689Z"
+}
