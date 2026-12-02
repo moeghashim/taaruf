@@ -165,9 +165,9 @@ test.each(["brother-initial", "brother-final", "sister-final"])("linked %s decli
  const f=await fixture();await f.toggle();const female=await reverse(f);const male=await f.submit();
  await f.t.mutation(api.femaleInterestWorkflow.createReview,{adminSecret:"selection-secret",interestId:female.interestId,reviewTokenHash:"a".repeat(64)});
  if(kind!=="brother-initial") await f.t.mutation(api.femaleInterestWorkflow.respond,{sessionHash:"selection-session",interestId:female.interestId,decision:"accept"});
- if(kind==="brother-initial") await f.t.mutation(api.femaleInterestWorkflow.respond,{sessionHash:"selection-session",interestId:female.interestId,decision:"decline"});
- else if(kind==="brother-final") await f.t.mutation(api.femaleInterestWorkflow.brotherFinal,{sessionHash:"selection-session",interestId:female.interestId,approved:false});
- else await f.t.mutation(api.femaleInterestWorkflow.confirm,{sessionHash:"recipient-session",interestId:female.interestId,confirmed:false});
+ if(kind==="brother-initial") await f.t.mutation(api.femaleInterestWorkflow.respond,{ decisionNote: "Synthetic decision reason",sessionHash:"selection-session",interestId:female.interestId,decision:"decline"});
+ else if(kind==="brother-final") await f.t.mutation(api.femaleInterestWorkflow.brotherFinal,{ decisionNote: "Synthetic decision reason",sessionHash:"selection-session",interestId:female.interestId,approved:false});
+ else await f.t.mutation(api.femaleInterestWorkflow.confirm,{ decisionNote: "Synthetic decision reason",sessionHash:"recipient-session",interestId:female.interestId,confirmed:false});
  const actor=kind==="sister-final"?"recipient-session":"selection-session";
  const own=await f.t.query(api.applicantInterests.getDashboard,{sessionHash:actor});
  expect(own.history).toHaveLength(1);expect(own.history[0]).toMatchObject({interestId:female.interestId,ownDecision:"declined"});
@@ -214,7 +214,7 @@ for (const shared of [false,true]) {
   if(shared)await f.t.mutation(api.femaleInterestWorkflow.createReview,{adminSecret:"selection-secret",interestId:female.interestId,reviewTokenHash:"a".repeat(64)});
   const before=await expressionState(f,female.interestId);
   const quota=(await f.t.query(api.applicantInterests.getDashboard,{sessionHash:"recipient-session"})).interestSubmissions;
-  await f.t.mutation(api.applicantInterests.giveFinalApproval,{sessionHash:actorSession(actor),interestId:male.interestId,approved:false});
+  await f.t.mutation(api.applicantInterests.giveFinalApproval,{ decisionNote: "Synthetic decision reason",sessionHash:actorSession(actor),interestId:male.interestId,approved:false});
   expect(await expressionState(f,female.interestId)).toEqual(before);
   expect((await f.t.query(api.applicantInterests.getDashboard,{sessionHash:"recipient-session"})).interestSubmissions).toEqual(quota);
   expect((await snapshot(f)).matches).toEqual([]);
@@ -251,9 +251,9 @@ test.each(["brother-decline","sister-decline","bilateral"])("shared workflow %s 
  expect(await expressionState(f,male.interestId)).toEqual(before);
  expect(await f.t.query(api.femaleInterestWorkflow.getReviewAccess,{sessionHash:"selection-session",interestId:female.interestId})).not.toHaveProperty("mutualInterest");
  await f.t.mutation(api.femaleInterestWorkflow.respond,{sessionHash:"selection-session",interestId:female.interestId,decision:"accept"});
- if(action==="brother-decline")await f.t.mutation(api.femaleInterestWorkflow.brotherFinal,{sessionHash:"selection-session",interestId:female.interestId,approved:false});
+ if(action==="brother-decline")await f.t.mutation(api.femaleInterestWorkflow.brotherFinal,{ decisionNote: "Synthetic decision reason",sessionHash:"selection-session",interestId:female.interestId,approved:false});
  else {
-  await f.t.mutation(api.femaleInterestWorkflow.confirm,{sessionHash:"recipient-session",interestId:female.interestId,confirmed:action==="bilateral"});
+  await f.t.mutation(api.femaleInterestWorkflow.confirm,{ decisionNote: "Synthetic decision reason",sessionHash:"recipient-session",interestId:female.interestId,confirmed:action==="bilateral"});
   // An ordinary final must not count for the separate shared review.
   expect((await snapshot(f)).matches).toEqual([]);
   if(action==="bilateral")await f.t.mutation(api.femaleInterestWorkflow.brotherFinal,{sessionHash:"selection-session",interestId:female.interestId,approved:true});

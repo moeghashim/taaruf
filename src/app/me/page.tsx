@@ -1,4 +1,5 @@
 "use client";
+import { usePrivateDecisionPrompt } from "@/components/applicant/private-decision-prompt";
 
 import { overviewEvents } from "@/lib/overview-events";
 import { terminalConnectionAction, withoutSelectedConnection, unavailableConnection } from "@/lib/connection-refresh";
@@ -671,6 +672,7 @@ function Section({
 }
 
 export default function ApplicantDashboardPage() {
+  const privateDecision = usePrivateDecisionPrompt();
   const router = useRouter();
   const [data, setData] = useState<DashboardData | null>(null);
   const [selectedConnectionId, setSelectedConnectionId] = useState<string | null>(null);
@@ -905,6 +907,9 @@ export default function ApplicantDashboardPage() {
 
   async function runAction(body: Record<string, unknown>) {
     if (archived) return false;
+    const decision = await privateDecision.request(body);
+    if (!decision) return false;
+    body = decision;
     ++dashboardRequest.current; ++eventsRequest.current;
     setBusy(true);
     setMessage(null);
@@ -920,6 +925,7 @@ export default function ApplicantDashboardPage() {
         if (response.status === 409) await load();
         throw new Error(payload.error || "Action failed");
       }
+      privateDecision.completed();
       if (body.action === "submit_number" && payload.existingInbound) {
         const incoming = payload.existingInbound;
         if (typeof incoming.interestId !== "string" || !["connection", "femaleReview"].includes(incoming.route)) throw new Error("Refresh your interests and try again.");
@@ -1210,6 +1216,7 @@ export default function ApplicantDashboardPage() {
 
   return (
     <main data-admin>
+      {privateDecision.dialog}
       <div className={`shell applicant-shell ${sideCollapsed ? "collapsed" : ""}`}>
         <div className={`side-backdrop ${sideOpen ? "open" : ""}`} onClick={() => setSideOpen(false)} />
         <aside className={`side ${sideOpen ? "open" : ""} ${sideCollapsed ? "collapsed" : ""}`}>

@@ -48,17 +48,17 @@ test("both applicant roles receive only neutral status and their own decision/ac
 });
 for(const decliner of ["brother","sister"])test("neutral closure preserves only own decision: "+decliner,async()=>{
  const {t,interestId}=await shared();
- if(decliner==="sister") {await t.mutation(api.femaleInterestWorkflow.respond,{sessionHash:"brother",interestId,decision:"accept"});await t.mutation(api.femaleInterestWorkflow.confirm,{sessionHash:"sister",interestId,confirmed:false});}
- else await t.mutation(api.femaleInterestWorkflow.respond,{sessionHash:"brother",interestId,decision:"decline"});
+ if(decliner==="sister") {await t.mutation(api.femaleInterestWorkflow.respond,{sessionHash:"brother",interestId,decision:"accept"});await t.mutation(api.femaleInterestWorkflow.confirm,{ decisionNote: "Synthetic decision reason",sessionHash:"sister",interestId,confirmed:false});}
+ else await t.mutation(api.femaleInterestWorkflow.respond,{ decisionNote: "Synthetic decision reason",sessionHash:"brother",interestId,decision:"decline"});
  for(const role of ["brother","sister"]){const rows=await t.query(api.femaleInterestWorkflow.getDashboard,{sessionHash:role});if (role === decliner) expect(rows[0]).toMatchObject({state:"closed",ownAction:null,canView:false,ownDecision:"declined"}); else expect(rows).toEqual([]);privatePayload(rows);await expect(t.query(api.femaleInterestWorkflow.getReviewAccess,{sessionHash:role,interestId})).rejects.toThrow("unavailable");}
 });
 for (const action of ["initial", "brother-final", "sister-final", "withdraw"] as const) test("own closed shared-workflow receipt: " + action, async () => {
  const {t,interestId}=action === "withdraw" ? await fixture() : await shared();
  if(action === "withdraw") await t.mutation(api.applicantInterests.withdrawOutbound,{sessionHash:"sister",interestId});
- else if(action === "initial") await t.mutation(api.femaleInterestWorkflow.respond,{sessionHash:"brother",interestId,decision:"decline"});
+ else if(action === "initial") await t.mutation(api.femaleInterestWorkflow.respond,{ decisionNote: "Synthetic decision reason",sessionHash:"brother",interestId,decision:"decline"});
  else {await t.mutation(api.femaleInterestWorkflow.respond,{sessionHash:"brother",interestId,decision:"accept"});
- if(action === "brother-final") await t.mutation(api.femaleInterestWorkflow.brotherFinal,{sessionHash:"brother",interestId,approved:false});
- else await t.mutation(api.femaleInterestWorkflow.confirm,{sessionHash:"sister",interestId,confirmed:false});}
+ if(action === "brother-final") await t.mutation(api.femaleInterestWorkflow.brotherFinal,{ decisionNote: "Synthetic decision reason",sessionHash:"brother",interestId,approved:false});
+ else await t.mutation(api.femaleInterestWorkflow.confirm,{ decisionNote: "Synthetic decision reason",sessionHash:"sister",interestId,confirmed:false});}
  const owner=action === "withdraw" || action === "sister-final" ? "sister" : "brother";
  for(const sessionHash of ["brother","sister"]) {
   const history=(await t.query(api.applicantInterests.getDashboard,{sessionHash})).history;

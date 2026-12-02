@@ -80,7 +80,7 @@ for (const source of ["platform_submission", "admin_entered", "email", "whatsapp
       expect(JSON.stringify(row)).not.toContain("reviewTokenHash");
     }
   }
-  await t.mutation(api.matches.setPausedForApplicant, { sessionHash: "brother", interestId: id, paused: true });
+  await t.mutation(api.matches.setPausedForApplicant, { decisionNote: "Synthetic decision reason", sessionHash: "brother", interestId: id, paused: true });
   const paused = await t.query(api.applicantInterests.getDashboard, { sessionHash: female ? "sister" : "brother", connectionId: id });
   expect([...paused.inbound, ...paused.outbound, ...paused.privateDocumented].find(row => row.interestId === id)?.paused).toBe(true);
 });
@@ -191,14 +191,14 @@ for (const confirmed of [false, true]) test(`selected older female review suppor
   expect(firstPage.page.some(row => row.interestId === id)).toBe(false);
   const get = () => reviewGET(new NextRequest(`https://synthetic.invalid/api/applicant/female-review?interestId=${id}`));
   expect((await (await get()).json()).state).toBe("in_review");
-  const decide = () => reviewPOST(new NextRequest("https://synthetic.invalid/api/applicant/female-review", { method: "POST", headers: { origin: "https://synthetic.invalid", host: "synthetic.invalid" }, body: JSON.stringify({ action: "confirm", interestId: id, confirmed }) }));
+  const decide = () => reviewPOST(new NextRequest("https://synthetic.invalid/api/applicant/female-review", { method: "POST", headers: { origin: "https://synthetic.invalid", host: "synthetic.invalid" }, body: JSON.stringify({ action: "confirm", interestId: id, confirmed, decisionNote: "Synthetic decision reason" }) }));
   mocks.session.mockResolvedValue("other"); expect((await decide()).status).toBe(401);
   mocks.session.mockResolvedValue(null); expect((await decide()).status).toBe(401);
   mocks.session.mockResolvedValue("sister"); expect((await decide()).status).toBe(200);
   if (!confirmed) { expect((await get()).status).toBe(409); return; }
   expect((await (await get()).json()).state).toBe("in_review");
   for (const paused of [true, false]) {
-    const response = await interestPOST(new NextRequest("https://synthetic.invalid/api/applicant/interests", { method: "POST", body: JSON.stringify({ action: paused ? "pause_connection" : "resume_connection", interestId: id }) }));
+    const response = await interestPOST(new NextRequest("https://synthetic.invalid/api/applicant/interests", { method: "POST", body: JSON.stringify({ action: paused ? "pause_connection" : "resume_connection", interestId: id, decisionNote: "Synthetic decision reason" }) }));
     expect(response.status).toBe(409);
     expect(await response.json()).toEqual({error: "Pause unavailable until contact release"});
   }
@@ -207,7 +207,7 @@ for (const confirmed of [false, true]) test(`selected older female review suppor
   await t.mutation(api.femaleInterestWorkflow.releaseContacts, {adminSecret: secret, interestId: id});
   for (const paused of [true, false]) {
     const action = paused ? "pause_connection" : "resume_connection";
-    expect((await interestPOST(new NextRequest("https://synthetic.invalid/api/applicant/interests", { method: "POST", body: JSON.stringify({ action, interestId: id }) }))).status).toBe(200);
+    expect((await interestPOST(new NextRequest("https://synthetic.invalid/api/applicant/interests", { method: "POST", body: JSON.stringify({ action, interestId: id, decisionNote: "Synthetic decision reason" }) }))).status).toBe(200);
     const response = await get(); expect(response.status).toBe(200);
     expect((await response.json()).paused).toBe(paused);
   }
@@ -349,7 +349,7 @@ test("real sister projection moves at actual share before target acceptance", as
  const matchId=(await t.run(ctx=>ctx.db.get(id)))!.matchId!;
  await t.mutation(api.matches.updateStatus,{adminSecret:secret,id:matchId,status:"contact_shared"});
  expect((await categories()).outbound[0].counterparty?.email).toBe("brother@example.invalid");
- await t.mutation(api.matches.setPausedForApplicant,{sessionHash:"sister",interestId:id,paused:true});
+ await t.mutation(api.matches.setPausedForApplicant,{ decisionNote: "Synthetic decision reason",sessionHash:"sister",interestId:id,paused:true});
  expect((await categories()).outbound[0].paused).toBe(true);
  await t.run(ctx=>ctx.db.patch(id,{status:"withdrawn"}));
  expect((await categories()).outbound).toHaveLength(0);

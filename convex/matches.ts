@@ -1,3 +1,4 @@
+import { decisionNoteArgs, saveDecisionNote, decisionAlreadyRecorded } from "./privateDecisionNotes";
 import { hasBlockingMatch, hasBlockingMatchPointer, clearMatchParticipantPointers } from "./matchAvailability";
 import { withCurrentAge } from "./birthdays";
 import { isManualMatchDraft } from "../src/lib/manual-match-draft";
@@ -567,21 +568,24 @@ export const resume = mutation({
 });
 
 export const setPausedForApplicant = mutation({
-  args: { sessionHash: v.string(), interestId: v.id("interests"), paused: v.boolean() },
+  args: { ...decisionNoteArgs, sessionHash: v.string(), interestId: v.id("interests"), paused: v.boolean() },
   handler: async (ctx, args) => {
     const session = await ctx.db.query("applicantSessions").withIndex("by_sessionHash", q => q.eq("sessionHash", args.sessionHash)).unique();
     if (!session || !(await sessionAllowed(ctx, session))) throw new Error("Unauthorized");
     const person = await ctx.db.get(session.registrationId);
     const interest = await ctx.db.get(args.interestId);
-    if (!person || person.status !== "approved" || !interest || interest.testReset || ![interest.fromRegistrationId, interest.toRegistrationId].includes(person._id) || ["closed", "declined", "withdrawn"].includes(interest.status)) throw new Error("Unauthorized");
+    if (!person || person.status !== "approved" || !interest || interest.testReset || ![interest.fromRegistrationId, interest.toRegistrationId].includes(person._id)) throw new Error("Unauthorized");
+    const match = interest.matchId ? await ctx.db.get(interest.matchId) : null;
+    if (match) assertMatchInterest(match, interest);
+    if (args.paused && match && await decisionAlreadyRecorded(ctx, args, person._id, "pause", {interestId: interest._id, matchId: match._id})) return null;
+    if (["closed", "declined", "withdrawn"].includes(interest.status)) throw new Error("Unauthorized");
     // Identical denial before/after bilateral join; never expose match existence.
     // Admin/manual-matchmaker lifecycle operations use separate endpoints.
     const flow = await ctx.db.query("interestFlows").withIndex("by_interestId", q => q.eq("interestId", interest._id)).unique();
     if (!(await contactsVisible(ctx, interest, flow))) throw new Error("Pause unavailable until contact release");
-    const match = interest.matchId ? await ctx.db.get(interest.matchId) : null;
     if (!match) throw new Error("Match unavailable");
-    assertMatchInterest(match, interest);
     await assertMatchingParticipants(ctx, match.maleRegistrationId, match.femaleRegistrationId);
+    if (args.paused) await saveDecisionNote(ctx, args, person._id, "pause", "contacts_released", { interest, match });
     return await setPairPaused(ctx, match, args.paused, person._id);
   },
 });

@@ -138,6 +138,12 @@ const eventWaitlistStatus = v.union(
 );
 
 export default defineSchema({
+  // Deliberately separate from participant-readable interest/match documents.
+  privateDecisionNotes: defineTable({
+    authorRegistrationId: v.id("registrations"), fromRegistrationId: v.id("registrations"), toRegistrationId: v.id("registrations"),
+    interestId: v.optional(v.id("interests")), matchId: v.optional(v.id("matches")),
+    action: v.string(), stage: v.string(), note: v.optional(v.string()), requestId: v.optional(v.string()), createdAt: v.number(),
+  }).index("by_actor_request", ["authorRegistrationId", "requestId"]).index("by_interest", ["interestId"]).index("by_match", ["matchId"]),
   adminApplicantLabels: defineTable({ registrationId: v.id("registrations"), nonResponsive: v.boolean(), pendingMoreInformation: v.optional(v.boolean()) }).index("by_registrationId", ["registrationId"]),
   adminNameChangeAudits: defineTable({ registrationId: v.id("registrations"), oldName: v.string(), newName: v.string(), actor: v.literal("authenticated_shared_admin"), reason: v.string(), createdAt: v.number() }).index("by_registrationId", ["registrationId"]),
   profileContentCopyAudits: defineTable({

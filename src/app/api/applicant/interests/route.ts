@@ -1,3 +1,4 @@
+import { decisionNoteInput, needsPrivateDecisionNote } from "@/lib/private-decision-note";
 import { ACTIVE_MATCH_CONFLICT_MESSAGE, isApplicantActiveMatchConflict } from "@/lib/applicant-match-conflict";
 import { isApplicantUnauthorized } from "@/lib/applicant-auth-error";
 import { getAdminSecret } from "@/lib/admin-server";
@@ -27,7 +28,7 @@ function applicantInterestErrorResponse(error: unknown) {
   }
   if (/archived|not active/i.test(message)) return NextResponse.json({ success: false, skipped: "ineligible", error: "Matching activity stopped because the connection is no longer eligible." }, { status: 409 });
   if (message.includes("Pause unavailable until contact release")) return NextResponse.json({ error: "Pause unavailable until contact release" }, { status: 409 });
-  for (const safeMessage of ["Applicant details could not be verified", "You can submit a maximum of 3 interests per event", "Interest already submitted for this event"]) {
+  for (const safeMessage of ["A private reason is required", "Applicant details could not be verified", "You can submit a maximum of 3 interests per event", "Interest already submitted for this event"]) {
     if (message.includes(safeMessage)) return NextResponse.json({ error: safeMessage }, { status: 400 });
   }
 
@@ -103,11 +104,12 @@ export async function POST(request: NextRequest) {
 
     const body = await request.json().catch(() => null);
     if (!body || typeof body !== "object" || Array.isArray(body)) return NextResponse.json({ error: "Invalid request" }, { status: 400 });
+    const note = needsPrivateDecisionNote(body) ? decisionNoteInput(body) : {};
     const convex = getConvexClient();
 
     if (["pause_connection", "resume_connection"].includes(body.action)) {
       if (typeof body.interestId !== "string" || !body.interestId) return NextResponse.json({ error: "interestId is required" }, { status: 400 });
-      await convex.mutation(api.matches.setPausedForApplicant, { sessionHash, interestId: body.interestId, paused: body.action === "pause_connection" });
+      await convex.mutation(api.matches.setPausedForApplicant, { ...note, sessionHash, interestId: body.interestId, paused: body.action === "pause_connection" });
       return NextResponse.json({ success: true });
     }
 
@@ -189,7 +191,7 @@ export async function POST(request: NextRequest) {
       if (!body.interestId || !["accept", "decline", "keep_open"].includes(body.decision)) {
         return NextResponse.json({ error: "interestId and valid decision are required" }, { status: 400 });
       }
-      await convex.mutation(api.applicantInterests.respondToInbound, {
+      await convex.mutation(api.applicantInterests.respondToInbound, { ...note,
         sessionHash,
         interestId: body.interestId,
         decision: body.decision,
@@ -201,7 +203,7 @@ export async function POST(request: NextRequest) {
       if (!body.interestId || typeof body.approved !== "boolean") {
         return NextResponse.json({ error: "interestId and approved are required" }, { status: 400 });
       }
-      const result = await convex.mutation(api.applicantInterests.giveFinalApproval, {
+      const result = await convex.mutation(api.applicantInterests.giveFinalApproval, { ...note,
         adminSecret: getAdminSecret(),
         sessionHash,
         interestId: body.interestId,
@@ -275,7 +277,7 @@ export async function POST(request: NextRequest) {
       if (!body.interestId) {
         return NextResponse.json({ error: "interestId is required" }, { status: 400 });
       }
-      await convex.mutation(api.applicantInterests.closeConnection, {
+      await convex.mutation(api.applicantInterests.closeConnection, { ...note,
         sessionHash,
         interestId: body.interestId,
       });

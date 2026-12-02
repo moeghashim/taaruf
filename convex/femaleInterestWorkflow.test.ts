@@ -82,7 +82,7 @@ test("legacy bypass and legacy no-backfill", async () => {
 });
 test("declines never create matches; reset cancels outbox", async () => {
   const { t, interestId } = await accepted();
-  await t.mutation(api.femaleInterestWorkflow.confirm, { sessionHash: "sister", interestId, confirmed: false });
+  await t.mutation(api.femaleInterestWorkflow.confirm, { decisionNote: "Synthetic decision reason", sessionHash: "sister", interestId, confirmed: false });
   expect(await t.run(ctx => ctx.db.query("matches").take(100))).toEqual([]);
   expect(await t.mutation(internal.femaleWorkflowDelivery.claim, {})).toEqual([]);
   expect((await t.run(ctx => ctx.db.query("femaleWorkflowDeliveries").withIndex("by_kind_and_status_and_nextAttemptAt", q => q.eq("kind", "sister_confirmation")).first()))?.status).toBe("cancelled");

@@ -44,13 +44,13 @@ for (const mode of ["ordinary", "female", "mutual"] as const) for (const stage o
   const sessionHash=actor === "brother" ? "selection-session" : "recipient-session";
   if(mode === "ordinary") {
    if(stage === "final") await f.t.mutation(api.applicantInterests.respondToInbound,{sessionHash:"recipient-session",interestId:id,decision:"accept"});
-   if(stage === "initial") await f.t.mutation(api.applicantInterests.respondToInbound,{sessionHash,interestId:id,decision:"decline"});
-   else await f.t.mutation(api.applicantInterests.giveFinalApproval,{sessionHash,interestId:id,approved:false});
+   if(stage === "initial") await f.t.mutation(api.applicantInterests.respondToInbound,{ decisionNote: "Synthetic decision reason",sessionHash,interestId:id,decision:"decline"});
+   else await f.t.mutation(api.applicantInterests.giveFinalApproval,{ decisionNote: "Synthetic decision reason",sessionHash,interestId:id,approved:false});
   } else {
    if(stage === "final") await f.t.mutation(api.femaleInterestWorkflow.respond,{sessionHash:"selection-session",interestId:id,decision:"accept"});
-   if(stage === "initial") await f.t.mutation(api.femaleInterestWorkflow.respond,{sessionHash,interestId:id,decision:"decline"});
-   else if(actor === "brother") await f.t.mutation(api.femaleInterestWorkflow.brotherFinal,{sessionHash,interestId:id,approved:false});
-   else await f.t.mutation(api.femaleInterestWorkflow.confirm,{sessionHash,interestId:id,confirmed:false});
+   if(stage === "initial") await f.t.mutation(api.femaleInterestWorkflow.respond,{ decisionNote: "Synthetic decision reason",sessionHash,interestId:id,decision:"decline"});
+   else if(actor === "brother") await f.t.mutation(api.femaleInterestWorkflow.brotherFinal,{ decisionNote: "Synthetic decision reason",sessionHash,interestId:id,approved:false});
+   else await f.t.mutation(api.femaleInterestWorkflow.confirm,{ decisionNote: "Synthetic decision reason",sessionHash,interestId:id,confirmed:false});
   }
   const before=await snapshot(f);
   for(const [who,key] of [["brother","selection-session"],["sister","recipient-session"]] as const){
@@ -71,7 +71,7 @@ for(const who of ["brother","sister"] as const)test("withdrawal stays concealed:
 });
 for(const reason of ["missing-audit","admin","expiry","reset","reopened","wrong-flow","wrong-actor","tied-admin","cancelled-event"] as const)test("negative provenance: "+reason,async()=>{
  const f=await fixture();await f.toggle();const id=(await f.submit()).interestId;
- await f.t.mutation(api.applicantInterests.respondToInbound,{sessionHash:"recipient-session",interestId:id,decision:"decline"});
+ await f.t.mutation(api.applicantInterests.respondToInbound,{ decisionNote: "Synthetic decision reason",sessionHash:"recipient-session",interestId:id,decision:"decline"});
  await f.t.run(async ctx=>{
   const flow=(await ctx.db.query("interestFlows").withIndex("by_interestId",q=>q.eq("interestId",id)).unique())!;
   const events=await ctx.db.query("interestFlowEvents").withIndex("by_interestId",q=>q.eq("interestId",id)).collect();const last=Math.max(...events.map(e=>e.createdAt));
@@ -89,7 +89,7 @@ for(const reason of ["duplicate-alias","alias-reset","canonical-reset","wrong-ev
  const f=await fixture();await f.toggle();const female=await reverse(f);const male=await f.submit();
  await f.t.mutation(api.femaleInterestWorkflow.createReview,{adminSecret:"selection-secret",interestId:female.interestId,reviewTokenHash:"a".repeat(64)});
  await f.t.mutation(api.femaleInterestWorkflow.respond,{sessionHash:"selection-session",interestId:female.interestId,decision:"accept"});
- await f.t.mutation(api.femaleInterestWorkflow.confirm,{sessionHash:"recipient-session",interestId:female.interestId,confirmed:false});
+ await f.t.mutation(api.femaleInterestWorkflow.confirm,{ decisionNote: "Synthetic decision reason",sessionHash:"recipient-session",interestId:female.interestId,confirmed:false});
  expect((await f.dashboard()).outboundDeclineCount).toBe(1);
  await f.t.run(async ctx=>{
   const alias=(await ctx.db.get(male.interestId))!,canonical=(await ctx.db.get(female.interestId))!;
@@ -118,8 +118,8 @@ for(const sender of ["brother","sister"] as const)test("aggregate two genuine de
  for(const number of [sender==="brother"?2:1,3]){
   const submitted=await f.t.mutation(api.applicantInterests.submitInterestNumber,{expectedEventId:f.event,sessionHash,applicantNumber:number});
   const recipientSession=number===3?"third-session":sender==="brother"?"recipient-session":"selection-session";
-  if(sender==="brother")await f.t.mutation(api.applicantInterests.respondToInbound,{sessionHash:recipientSession,interestId:submitted.interestId,decision:"decline"});
-  else {await f.t.mutation(api.femaleInterestWorkflow.createReview,{adminSecret:"selection-secret",interestId:submitted.interestId,reviewTokenHash:"a".repeat(64)});await f.t.mutation(api.femaleInterestWorkflow.respond,{sessionHash:recipientSession,interestId:submitted.interestId,decision:"decline"});}
+  if(sender==="brother")await f.t.mutation(api.applicantInterests.respondToInbound,{ decisionNote: "Synthetic decision reason",sessionHash:recipientSession,interestId:submitted.interestId,decision:"decline"});
+  else {await f.t.mutation(api.femaleInterestWorkflow.createReview,{adminSecret:"selection-secret",interestId:submitted.interestId,reviewTokenHash:"a".repeat(64)});await f.t.mutation(api.femaleInterestWorkflow.respond,{ decisionNote: "Synthetic decision reason",sessionHash:recipientSession,interestId:submitted.interestId,decision:"decline"});}
  }
  const d=await f.t.query(api.applicantInterests.getDashboard,{sessionHash});expect(d.outboundDeclineCount).toBe(2);expect(Number.isSafeInteger(d.outboundDeclineCount)).toBe(true);expect(d.history).toEqual([]);expect(d.outbound).toEqual([]);expect(d.privateDocumented).toEqual([]);expect(JSON.stringify(d)).not.toContain("Counterpart secret three");expect(JSON.stringify(d)).not.toContain("third@synthetic.invalid");
 });
@@ -128,13 +128,13 @@ test("canonical aliases and repeated outgoing projection count once",async()=>{
  const f=await fixture();await f.toggle();const female=await reverse(f);const male=await f.submit();
  await f.t.mutation(api.femaleInterestWorkflow.createReview,{adminSecret:"selection-secret",interestId:female.interestId,reviewTokenHash:"a".repeat(64)});
  await f.t.mutation(api.femaleInterestWorkflow.respond,{sessionHash:"selection-session",interestId:female.interestId,decision:"accept"});
- await f.t.mutation(api.femaleInterestWorkflow.confirm,{sessionHash:"recipient-session",interestId:female.interestId,confirmed:false});
+ await f.t.mutation(api.femaleInterestWorkflow.confirm,{ decisionNote: "Synthetic decision reason",sessionHash:"recipient-session",interestId:female.interestId,confirmed:false});
  await f.t.run(async ctx=>{const alias=(await ctx.db.get(male.interestId))!,canonical=(await ctx.db.get(female.interestId))!;expect(await outboundDeclineCount(ctx,[alias,canonical,alias],f.sender,f.event)).toBe(1);});
 });
 
 for(const role of ["brother","sister"] as const)test("active event only, >150 mixed historical rows cannot crowd count, no active/ambiguous event hidden: "+role,async()=>{
  const f=await fixture();await f.toggle();const sessionHash=role==="brother"?"selection-session":"recipient-session",targetSession=role==="brother"?"recipient-session":"selection-session";
- const decline=async(eventId:typeof f.event)=>{const x=await f.t.mutation(api.applicantInterests.submitInterestNumber,{sessionHash,expectedEventId:eventId,applicantNumber:role==="brother"?2:1});if(role==="brother")await f.t.mutation(api.applicantInterests.respondToInbound,{sessionHash:targetSession,interestId:x.interestId,decision:"decline"});else{await f.t.mutation(api.femaleInterestWorkflow.createReview,{adminSecret:"selection-secret",interestId:x.interestId,reviewTokenHash:"a".repeat(64)});await f.t.mutation(api.femaleInterestWorkflow.respond,{sessionHash:targetSession,interestId:x.interestId,decision:"decline"});}return x.interestId;};
+ const decline=async(eventId:typeof f.event)=>{const x=await f.t.mutation(api.applicantInterests.submitInterestNumber,{sessionHash,expectedEventId:eventId,applicantNumber:role==="brother"?2:1});if(role==="brother")await f.t.mutation(api.applicantInterests.respondToInbound,{ decisionNote: "Synthetic decision reason",sessionHash:targetSession,interestId:x.interestId,decision:"decline"});else{await f.t.mutation(api.femaleInterestWorkflow.createReview,{adminSecret:"selection-secret",interestId:x.interestId,reviewTokenHash:"a".repeat(64)});await f.t.mutation(api.femaleInterestWorkflow.respond,{ decisionNote: "Synthetic decision reason",sessionHash:targetSession,interestId:x.interestId,decision:"decline"});}return x.interestId;};
  const prior=await decline(f.event);
  await f.t.run(async ctx=>{const row=(await ctx.db.get(prior))!;const {_id,_creationTime,...fields}=row;void _id;void _creationTime;for(let i=0;i<151;i++)await ctx.db.insert("interests",{...fields,eventId:f.event});const roster=(await ctx.db.get(f.row))!;const {_id:a,_creationTime:b,...rr}=roster;void a;void b;await ctx.db.insert("eventRegistrations",{...rr,eventId:f.other,registrationId:f.recipient,gender:"female"});});
  await f.toggle(f.event,false);await f.toggle(f.other);await decline(f.other);
@@ -144,6 +144,6 @@ for(const role of ["brother","sister"] as const)test("active event only, >150 mi
 });
 
 test("event-scoped canonical dedup rejects cross-event and eventless canonical receipts",async()=>{
- const f=await fixture();await f.toggle();const female=await reverse(f);const male=await f.submit();await f.t.mutation(api.femaleInterestWorkflow.createReview,{adminSecret:"selection-secret",interestId:female.interestId,reviewTokenHash:"a".repeat(64)});await f.t.mutation(api.femaleInterestWorkflow.respond,{sessionHash:"selection-session",interestId:female.interestId,decision:"accept"});await f.t.mutation(api.femaleInterestWorkflow.confirm,{sessionHash:"recipient-session",interestId:female.interestId,confirmed:false});
+ const f=await fixture();await f.toggle();const female=await reverse(f);const male=await f.submit();await f.t.mutation(api.femaleInterestWorkflow.createReview,{adminSecret:"selection-secret",interestId:female.interestId,reviewTokenHash:"a".repeat(64)});await f.t.mutation(api.femaleInterestWorkflow.respond,{sessionHash:"selection-session",interestId:female.interestId,decision:"accept"});await f.t.mutation(api.femaleInterestWorkflow.confirm,{ decisionNote: "Synthetic decision reason",sessionHash:"recipient-session",interestId:female.interestId,confirmed:false});
  await f.t.run(async ctx=>{const alias=(await ctx.db.get(male.interestId))!;expect(await outboundDeclineCount(ctx,[alias,alias],f.sender,f.event)).toBe(1);expect(await outboundDeclineCount(ctx,[alias],f.sender,null)).toBe(0);expect(await outboundDeclineCount(ctx,[alias],f.sender,f.other)).toBe(0);await ctx.db.patch(female.interestId,{eventId:f.other});expect(await outboundDeclineCount(ctx,[alias],f.sender,f.event)).toBe(0);const eventless={...alias};Reflect.deleteProperty(eventless,"eventId");expect(await outboundDeclineCount(ctx,[eventless],f.sender,f.event)).toBe(0);});
 });

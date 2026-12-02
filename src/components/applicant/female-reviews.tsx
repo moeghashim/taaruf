@@ -1,4 +1,5 @@
 "use client";
+import { usePrivateDecisionPrompt } from "@/components/applicant/private-decision-prompt";
 import type { ApplicantApprovalNote } from "../../../convex/contactGate";
 import { ACTIVE_MATCH_CONFLICT_MESSAGE } from "@/lib/applicant-match-conflict";
 import { ContactGuidance } from "@/components/applicant/contact-guidance";
@@ -32,6 +33,7 @@ const needsBrotherReview = (item: Review) => item.role === "brother" && item.own
 const needsSisterConfirmation = (item: Review) => item.role === "sister" && item.ownAction === "review" && !item.paused && !item.reviewExpired && !["closed", "revoked", "expired"].includes(item.state);
 /** An embedded interestId selects a review, never authorizes it: detail GET remains authoritative. */
 export function FemaleReviews({ inline = false, active = true, interestId, focusOnSelect = false }: { inline?: boolean; active?: boolean; interestId?: string; focusOnSelect?: boolean }) {
+  const privateDecision = usePrivateDecisionPrompt();
   const [loginHref, setLoginHref] = useState("/login");
   const [rows, setRows] = useState<Review[]>([]);
   const [selected, setSelected] = useState<string | null>(interestId ?? null);
@@ -160,6 +162,9 @@ export function FemaleReviews({ inline = false, active = true, interestId, focus
     : "/dashboard?femaleReview=" + encodeURIComponent(id) + (contacts ? "#contact-details" : "");
   async function act(body: Record<string, unknown>) {
     if (actionInFlight.current) return;
+    const decision = await privateDecision.request(body);
+    if (!decision) return;
+    body = decision;
     actionInFlight.current = true;
     const actionSelection = selected;
     ++accessRequest.current;
@@ -179,6 +184,7 @@ export function FemaleReviews({ inline = false, active = true, interestId, focus
       setMessage(body.action === "pause" ? "Connection paused." : body.action === "resume" ? "Connection resumed. New contact disclosure still requires final admin approval." : body.action === "respond" && body.decision === "accept" ? "Initial acceptance recorded. Review the bio, then choose Approve or Decline. No final approval or contact sharing has occurred." : "Your decision is recorded. Contact details stay private until final admin approval.");
       setAccess(null);
       setAccessVersion(value => value + 1);
+      privateDecision.completed();
       if (body.decision === "decline" || body.confirmed === false || body.approved === false) { setSelected(null); setToken(undefined); }
       await load();
     } catch (error) { if (selectedRef.current !== actionSelection) return; ++accessRequest.current; setReviewLoading(false); setAccess(null); setError(error instanceof Error ? error.message : "Unable to record your decision."); }
@@ -201,6 +207,7 @@ export function FemaleReviews({ inline = false, active = true, interestId, focus
     window.history.pushState(null, "", link.href);
     window.dispatchEvent(new PopStateEvent("popstate"));
   }}>
+    {privateDecision.dialog}
     {/* Inline mode uses the portal’s unified top ribbon; keep these banners for standalone reviews only. */}
     {!inline && !!readyIds.length && !selected && !loading && !listError && <section className="interest-invitation contacts-ready" aria-labelledby="contacts-ready-heading">
       <div className="interest-invitation-copy">

@@ -1,3 +1,4 @@
+import { decisionNoteInput, needsPrivateDecisionNote } from "@/lib/private-decision-note";
 import { matchmakerDeliveryConfig } from "@/lib/matchmaker-delivery";
 import { getAdminSecret } from "@/lib/admin-server";
 import { NextRequest } from "next/server";
@@ -8,6 +9,7 @@ import { getConvexClient } from "@/lib/convex";
 import { privateJson } from "@/lib/admin-server";
 export const dynamic = "force-dynamic";
 function failure(error: unknown) {
+  if (error instanceof Error && error.message === "A private reason is required") return privateJson({ error: "A private reason is required" }, 400);
   return privateJson({ error: error instanceof Error && /Unauthorized/.test(error.message) ? "Please sign in again." : "This match has changed or is unavailable. Refresh and try again." }, error instanceof Error && /Unauthorized/.test(error.message) ? 401 : 409);
 }
 export async function GET() {
@@ -30,8 +32,10 @@ export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => null);
   if (!body || typeof body !== "object" || Array.isArray(body)) return privateJson({ error: "Invalid request." }, 400);
   const allowed = body.action === "emails" ? ["action", "suppressed"] : body.action === "consent" ? ["action", "optedIn"] : body.action === "followup" ? ["action", "matchId", "status"] : ["action", "matchId"];
+  if (needsPrivateDecisionNote(body)) allowed.push("decisionNote", "decisionRequestId");
   if (Object.keys(body).some(key => !allowed.includes(key))) return privateJson({ error: "Invalid request." }, 400);
   try {
+    const note = needsPrivateDecisionNote(body) ? decisionNoteInput(body) : {};
     const convex = getConvexClient();
     if (body.action === "emails") {
       if (typeof body.suppressed !== "boolean") return privateJson({error:"Choose an email preference."},400);
@@ -44,7 +48,7 @@ export async function POST(request: NextRequest) {
       const args = { sessionHash, matchId: body.matchId as Id<"matches"> };
       if (body.action === "approve") await convex.mutation(api.matchmakerMatching.approve, args);
       else if (body.action === "withdraw") await convex.mutation(api.matchmakerMatching.withdraw, args);
-      else if (body.action === "followup" && ["contact_made", "getting_to_know", "not_proceeding", "engaged"].includes(body.status)) await convex.mutation(api.matchmakerMatching.followup, { ...args, status: body.status });
+      else if (body.action === "followup" && ["contact_made", "getting_to_know", "not_proceeding", "engaged"].includes(body.status)) await convex.mutation(api.matchmakerMatching.followup, { ...args, ...note, status: body.status });
       else return privateJson({ error: "Invalid action." }, 400);
     }
     return privateJson({ success: true });

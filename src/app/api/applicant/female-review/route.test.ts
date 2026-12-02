@@ -22,7 +22,7 @@ test("GET is read-only and hashes the token", async () => {
 test("cross-origin mutation is rejected", async () => { expect((await POST(post({ action: "confirm", interestId: "id", confirmed: true }, "https://evil.invalid"))).status).toBe(403); expect(mutation).not.toHaveBeenCalled(); });
 for (const body of [null, [], {}, { action: "respond", interestId: "id", decision: "keep_open" }, { action: "confirm", interestId: "id", confirmed: "true" }, { action: "respond", interestId: "id", decision: "accept", sessionHash: "forged" }, { action: "respond", interestId: "id", decision: "accept", reviewToken: "bad" }]) test("reject invalid payload " + JSON.stringify(body), async () => { expect((await POST(post(body))).status).toBe(400); expect(mutation).not.toHaveBeenCalled(); });
 test("explicit sister confirmation uses session cookie", async () => { expect((await POST(post({ action: "confirm", interestId: "id", confirmed: true }))).status).toBe(200); expect(mutation.mock.calls[0][1]).toEqual({ sessionHash: "cookie-hash", interestId: "id", confirmed: true }); });
-test("backend errors do not leak private data", async () => { mutation.mockRejectedValue(new Error("secret profile data")); const response = await POST(post({ action: "respond", interestId: "id", decision: "decline" })); expect(response.status).toBe(409); expect(JSON.stringify(await response.json())).not.toContain("secret profile"); });
+test("backend errors do not leak private data", async () => { mutation.mockRejectedValue(new Error("secret profile data")); const response = await POST(post({ action: "respond", interestId: "id", decision: "decline", decisionNote: "Synthetic reason" })); expect(response.status).toBe(409); expect(JSON.stringify(await response.json())).not.toContain("secret profile"); });
 
 test("dashboard forwards bounded cursor under cookie identity and remains inert", async () => {
   query.mockResolvedValue({ page: [], isDone: false, continueCursor: "next" });
@@ -46,8 +46,9 @@ test("origin uses incoming host while preserving protocol and host checks", asyn
 
 for (const approved of [true, false]) test("brother final explicit boolean " + approved, async () => {
  const reviewToken = "b".repeat(64);
- expect((await POST(post({ action: "brother_final", interestId: "id", approved, reviewToken }))).status).toBe(200);
- expect(mutation.mock.calls[0][1]).toEqual({sessionHash:"cookie-hash",interestId:"id",approved,reviewTokenHash:createHash("sha256").update(reviewToken).digest("hex")});
+ const note = approved ? {} : {decisionNote:"Synthetic reason"};
+ expect((await POST(post({ action: "brother_final", interestId: "id", approved, reviewToken, ...note }))).status).toBe(200);
+ expect(mutation.mock.calls[0][1]).toEqual({...note,sessionHash:"cookie-hash",interestId:"id",approved,reviewTokenHash:createHash("sha256").update(reviewToken).digest("hex")});
 });
 for (const extra of [{}, {approved:"true"}, {approved:1}, {approved:null}, {approved:true,sessionHash:"forged"}, {approved:true,decision:"accept"}, {approved:true,reviewToken:"bad"}, {approved:true,reviewToken:null}]) test("reject malformed brother final " + JSON.stringify(extra), async () => {
  expect((await POST(post({action:"brother_final",interestId:"id",...extra}))).status).toBe(400); expect(mutation).not.toHaveBeenCalled();
@@ -59,7 +60,7 @@ test("brother final requires cookie and same origin", async () => {
 });
 test("stale final decisions return generic private conflict",async()=>{
  mutation.mockRejectedValue(new Error("counterparty declined secret"));
- const response=await POST(post({action:"brother_final",interestId:"id",approved:false}));
+ const response=await POST(post({action:"brother_final",interestId:"id",approved:false,decisionNote:"Synthetic reason"}));
  expect(response.status).toBe(409); expect(JSON.stringify(await response.json())).not.toContain("counterparty");
  expect(response.headers.get("cache-control")).toContain("no-store");
 });

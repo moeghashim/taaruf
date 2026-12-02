@@ -20,6 +20,7 @@ import { isManualMatchDraft } from "@/lib/manual-match-draft";
 import { TestResetDialog } from "./test-reset-dialog";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { PrivateDecisionHistory } from "./private-decision-history";
 import { useAdminMutation as useMutation, useAdminQuery as useQuery } from "@/components/admin/hooks/use-admin-transport";
 import type { Doc, Id } from "../../../../convex/_generated/dataModel";
 import { PageHead } from "@/components/admin/layout/page-head";
@@ -1086,6 +1087,7 @@ function WorkbenchReview({ selectedInterest, selectedMatch, interests, matches, 
                 void run(status, () => data.actions.updateMatchStatus(selectedMatch._id, status, selectedMatch.adminNotes, status === "declined" ? "admin_declined" : status === "closed" ? "admin_closed" : undefined), label + " completed.");
               }}>{status === "declined" ? "Decline match" : status === "paused" ? "Pause match" : "Close match"}</button>)}
               {selectedMatch && <MatchmakerActions match={selectedMatch} male={selectedMatch.maleRegistration} female={selectedMatch.femaleRegistration} onMessage={setMessage} />}
+              <PrivateDecisionHistory interestId={selectedInterest?._id} matchId={selectedMatch?._id} />
               <ContactRelease match={selectedMatch ?? selectedInterest?.match ?? null} femaleInterestId={selectedInterest?.femaleWorkflow ? selectedInterest._id : selectedMatch?.interest?.femaleWorkflow ? selectedMatch.interest._id : undefined} onMessage={setMessage} />
               {(selectedInterest || selectedMatch) && !isMatchmaker(selectedMatch) && !selectedInterest?.femaleWorkflow && !(selectedInterest?.fromRegistration?.gender === "female") && !selectedMatch?.interest?.femaleWorkflow && <ShareProfileAction key={`requester-${left?._id}-${right?._id}`} role="Requester" interest={selectedInterest ?? selectedMatch?.interest} matchId={selectedMatch?._id} owner={left} recipient={right} onMessage={setMessage} />}
               {!isMatchmaker(selectedMatch) && !selectedInterest?.femaleWorkflow && !(selectedInterest?.fromRegistration?.gender === "female") && !selectedMatch?.interest?.femaleWorkflow && <ShareProfileAction key={`target-${right?._id}-${left?._id}`} role="Target" interest={selectedInterest ?? selectedMatch?.interest} matchId={selectedMatch?._id} owner={right} recipient={left} onMessage={setMessage} />}
