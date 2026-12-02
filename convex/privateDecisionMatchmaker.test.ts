@@ -25,16 +25,28 @@ async function fixture() {
  return {t,...ids,matchId,present,optin};
 }
 
-for(const actor of ["male","female"]) for(const released of [false,true]) test("matchmaker private reason "+actor+" released="+released,async()=>{
+for(const actor of ["male","female"]) for(const released of [false,true]) test("matchmaker required followup or reason-free withdrawal "+actor+" released="+released,async()=>{
  const w=await fixture();await w.optin();await w.present();
  if(released){for(const sessionHash of ["male","female"])await w.t.mutation(mm.approve,{sessionHash,matchId:w.matchId});await w.t.mutation(mm.releaseContacts,{adminSecret:secret,matchId:w.matchId});}
  const text="SECRET_MATCHMAKER_REASON_7544";
  const args={sessionHash:actor,matchId:w.matchId,decisionNote:text,decisionRequestId:"synthetic-mm-request-1"};
- const act=()=>released?w.t.mutation(mm.followup,{...args,status:"not_proceeding"}):w.t.mutation(mm.withdraw,args);
+ const act=()=>released?w.t.mutation(mm.followup,{...args,status:"not_proceeding"}):w.t.mutation(mm.withdraw,{sessionHash:actor,matchId:w.matchId});
+ if(!released){
+  await expect(w.t.mutation(mm.withdraw,args)).rejects.toThrow();
+  expect((await w.t.run(ctx=>ctx.db.get(w.matchId)))?.matchmakerWithdrawnAt).toBeUndefined();
+  expect(await w.t.run(ctx=>ctx.db.query("privateDecisionNotes").collect())).toEqual([]);
+ }
+ if(released)for(const decisionNote of [undefined,""," \n "]){
+  const before=await w.t.run(ctx=>ctx.db.get(w.matchId));
+  await expect(w.t.mutation(mm.followup,{...args,decisionNote,status:"not_proceeding"})).rejects.toThrow("A private reason is required");
+  expect(await w.t.run(ctx=>ctx.db.get(w.matchId))).toEqual(before);
+  expect(await w.t.run(ctx=>ctx.db.query("privateDecisionNotes").collect())).toEqual([]);
+ }
  await act();await act();
- const notes=await w.t.query(api.privateDecisionNotes.forSelection,{adminSecret:secret,matchId:w.matchId});expect(notes).toHaveLength(1);expect(notes[0].note).toBe(text);
+ const notes=await w.t.query(api.privateDecisionNotes.forSelection,{adminSecret:secret,matchId:w.matchId});expect(notes).toHaveLength(released?1:0);if(released)expect(notes[0].note).toBe(text);
+ if(!released)expect(await w.t.run(ctx=>ctx.db.query("privateDecisionNotes").collect())).toEqual([]);
  for(const sessionHash of ["male","female","other"])expect(JSON.stringify(await w.t.query(mm.getMine,{sessionHash}))).not.toContain(text);
  expect(JSON.stringify(await w.t.run(async ctx=>({match:await ctx.db.get(w.matchId),outbox:await ctx.db.query("matchmakerNotifications").collect()})))).not.toContain(text);
- await expect(w.t.mutation(mm.withdraw,{...args,sessionHash:"other"})).rejects.toThrow();
+ await expect(w.t.mutation(mm.withdraw,{matchId:w.matchId,sessionHash:"other"})).rejects.toThrow();
  if(released){await w.t.mutation(mm.followup,{...args,decisionRequestId:"synthetic-mm-request-2",decisionNote:"Another reason",status:"not_proceeding"});expect(await w.t.query(api.privateDecisionNotes.forSelection,{adminSecret:secret,matchId:w.matchId})).toHaveLength(2);}
 });

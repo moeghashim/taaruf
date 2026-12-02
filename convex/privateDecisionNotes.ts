@@ -8,7 +8,9 @@ type Input = { decisionNote?: string; decisionRequestId?: string };
 export function validateDecisionNote(args: Input) {
   if (args.decisionNote !== undefined && args.decisionNote.length > 2000) throw new Error("Private note must be 2000 characters or fewer");
   if (args.decisionRequestId !== undefined && !/^[a-zA-Z0-9_-]{16,100}$/.test(args.decisionRequestId)) throw new Error("Invalid decision request");
-  return args.decisionNote?.trim() || undefined;
+  const note = args.decisionNote?.trim();
+  if (!note) throw new Error("A private reason is required");
+  return note;
 }
 /** Receipt replay checks only after session authentication; never returns note content. */
 export async function decisionAlreadyRecorded(ctx: MutationCtx, args: Input, actorId: Id<"registrations">, action: string, target: {interestId?: Id<"interests">; matchId?: Id<"matches">}) {
@@ -26,7 +28,6 @@ export async function saveDecisionNote(ctx: MutationCtx, args: Input, actorId: I
   const fromRegistrationId = interest?.fromRegistrationId ?? match?.maleRegistrationId;
   const toRegistrationId = interest?.toRegistrationId ?? match?.femaleRegistrationId;
   if (!fromRegistrationId || !toRegistrationId || ![fromRegistrationId, toRegistrationId].includes(actorId)) throw new Error("Unauthorized");
-  if (!note && !args.decisionRequestId) return;
   if (args.decisionRequestId) {
     const old = await ctx.db.query("privateDecisionNotes").withIndex("by_actor_request", q => q.eq("authorRegistrationId", actorId).eq("requestId", args.decisionRequestId)).unique();
     if (old) {

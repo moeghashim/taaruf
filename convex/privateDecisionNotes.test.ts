@@ -58,7 +58,12 @@ for (const direction of ["male_initial", "male_final_brother", "male_final_siste
  else if (!initial) await w.open(interestId);
  const actor = initial ? (female ? 0 : 1) : direction.endsWith("brother") ? 0 : 1;
  const notes = request(direction);
- const decline = () => female ? initial ? w.t.mutation(api.femaleInterestWorkflow.respond,{sessionHash:"session-0",interestId,reviewTokenHash:reviewHash,decision:"decline",...notes}) : actor === 0 ? w.t.mutation(api.femaleInterestWorkflow.brotherFinal,{sessionHash:"session-0",interestId,approved:false,...notes}) : w.t.mutation(api.femaleInterestWorkflow.confirm,{sessionHash:"session-1",interestId,confirmed:false,...notes}) : initial ? w.t.mutation(api.applicantInterests.respondToInbound,{sessionHash:"session-1",interestId,decision:"decline",...notes}) : w.t.mutation(api.applicantInterests.giveFinalApproval,{sessionHash:"session-"+actor,interestId,approved:false,...notes});
+ const decline = (input: {decisionNote?: string; decisionRequestId?: string} = notes) => female ? initial ? w.t.mutation(api.femaleInterestWorkflow.respond,{sessionHash:"session-0",interestId,reviewTokenHash:reviewHash,decision:"decline",...input}) : actor === 0 ? w.t.mutation(api.femaleInterestWorkflow.brotherFinal,{sessionHash:"session-0",interestId,approved:false,...input}) : w.t.mutation(api.femaleInterestWorkflow.confirm,{sessionHash:"session-1",interestId,confirmed:false,...input}) : initial ? w.t.mutation(api.applicantInterests.respondToInbound,{sessionHash:"session-1",interestId,decision:"decline",...input}) : w.t.mutation(api.applicantInterests.giveFinalApproval,{sessionHash:"session-"+actor,interestId,approved:false,...input});
+ for (const decisionNote of [undefined, "", " \n "]) {
+  await expect(decline({decisionNote})).rejects.toThrow("A private reason is required");
+  expect((await w.t.run(ctx => ctx.db.get(interestId)))?.status).not.toBe("declined");
+  expect(await w.t.run(ctx => ctx.db.query("privateDecisionNotes").collect())).toEqual([]);
+ }
  await decline(); await decline();
  const history = await w.t.query(api.privateDecisionNotes.forSelection,{adminSecret:workflowAdmin,interestId});
  expect(history).toHaveLength(1);expect(history[0]).toMatchObject({note:privateText,action:"decline",stage:initial?"initial":"final",authorRegistrationId:w.people[actor]});
@@ -70,15 +75,17 @@ for (const direction of ["male_initial", "male_final_brother", "male_final_siste
  const generic = await w.t.run(async ctx => ({interest:await ctx.db.get(interestId),flow:await ctx.db.query("interestFlows").collect(),events:await ctx.db.query("interestFlowEvents").collect(),outbox:await ctx.db.query("femaleWorkflowDeliveries").collect()}));
  expect(JSON.stringify(generic)).not.toContain(privateText);
 });
-test("optional blank, excessive text atomic rejection and cross-account write denial",async()=>{
+test("required reason, excessive text atomic rejection and cross-account write denial",async()=>{
  const w=await publicWorld(),interestId=await w.submit("platform_submission");
  await expect(w.t.mutation(api.applicantInterests.respondToInbound,{sessionHash:"session-2",interestId,decision:"decline",...request("cross-account")})).rejects.toThrow();
  await expect(w.t.mutation(api.applicantInterests.respondToInbound,{sessionHash:"session-1",interestId,decision:"decline",decisionNote:"x".repeat(2001)})).rejects.toThrow("2000");
  expect((await w.t.run(ctx=>ctx.db.get(interestId)))?.status).not.toBe("declined");
  expect(await w.t.run(ctx=>ctx.db.query("privateDecisionNotes").collect())).toEqual([]);
- await w.t.mutation(api.applicantInterests.respondToInbound,{sessionHash:"session-1",interestId,decision:"decline",decisionNote:"  ",decisionRequestId:"blank-synthetic-request"});
+ await expect(w.t.mutation(api.applicantInterests.respondToInbound,{sessionHash:"session-1",interestId,decision:"decline",decisionNote:"  ",decisionRequestId:"blank-synthetic-request"})).rejects.toThrow("A private reason is required");
  expect(await w.t.query(api.privateDecisionNotes.forSelection,{adminSecret:workflowAdmin,interestId})).toEqual([]);
- expect((await w.t.run(ctx=>ctx.db.get(interestId)))?.status).toBe("declined");
+ expect((await w.t.run(ctx=>ctx.db.get(interestId)))?.status).not.toBe("declined");
+ await w.t.mutation(api.applicantInterests.respondToInbound,{sessionHash:"session-1",interestId,decision:"decline",decisionNote:"A reason without a request ID"});
+ expect(await w.t.query(api.privateDecisionNotes.forSelection,{adminSecret:workflowAdmin,interestId})).toHaveLength(1);
 });
 for(const actor of [0,1]) test("repeated pause/resume and close preserve private history for both selections actor"+actor,async()=>{
  const w=await publicWorld(),interestId=await w.submit("platform_submission");await w.open(interestId);await w.approve(interestId,0);await w.approve(interestId,1);
@@ -118,21 +125,60 @@ async function pauseState(w: Awaited<ReturnType<typeof releasedWorld>>) {
  }));
 }
 
-for (const femaleOrigin of [false, true]) for (const actor of [0, 1]) for (const blank of [false, true]) for (const alreadyPaused of [false, true]) test(`accepted pause survives resume and closure without replaying: femaleOrigin=${femaleOrigin}, actor=${actor}, blank=${blank}, alreadyPaused=${alreadyPaused}`, async () => {
+for (const femaleOrigin of [false, true]) for (const actor of [0, 1]) test(`pause and close require a reason without mutating state: femaleOrigin=${femaleOrigin}, actor=${actor}`, async () => {
  const w = await releasedWorld(femaleOrigin);
- const pause = { sessionHash: `session-${actor}`, interestId: w.interestId, paused: true, ...request("lost-noop"), ...(blank ? { decisionNote: "  " } : {}) };
- if (alreadyPaused) await w.t.mutation(api.matches.setPausedForApplicant, { sessionHash: `session-${1 - actor}`, interestId: w.interestId, paused: true });
+ const before = await pauseState(w);
+ for (const decisionNote of [undefined, "", " \n ", "x".repeat(2001)]) {
+  const args = {sessionHash:`session-${actor}`,interestId:w.interestId,decisionNote};
+  await expect(w.t.mutation(api.matches.setPausedForApplicant,{...args,paused:true})).rejects.toThrow();
+  await expect(w.t.mutation(api.applicantInterests.closeConnection,args)).rejects.toThrow();
+  expect(await pauseState(w)).toEqual(before);
+ }
+ await w.t.mutation(api.matches.setPausedForApplicant,{sessionHash:`session-${actor}`,interestId:w.interestId,paused:true,decisionNote:" Pause reason "});
+ const paused = await pauseState(w);
+ for (const decisionNote of [undefined,""," \n "]) {
+  await expect(w.t.mutation(api.matches.setPausedForApplicant,{sessionHash:`session-${actor}`,interestId:w.interestId,paused:true,decisionNote})).rejects.toThrow("A private reason is required");
+  expect(await pauseState(w)).toEqual(paused);
+ }
+ await w.t.mutation(api.matches.setPausedForApplicant,{sessionHash:`session-${actor}`,interestId:w.interestId,paused:false});
+ expect((await pauseState(w)).match?.status).toBe("contact_shared");
+ await w.t.mutation(api.applicantInterests.closeConnection,{sessionHash:`session-${actor}`,interestId:w.interestId,decisionNote:" Close reason "});
+ const history = await w.t.query(api.privateDecisionNotes.forSelection,{adminSecret:workflowAdmin,interestId:w.interestId});
+ expect(history.map(row=>row.note).sort()).toEqual(["Close reason","Pause reason"]);
+});
+
+for (const femaleOrigin of [false,true]) test("withdrawal needs no reason or private history: femaleOrigin="+femaleOrigin,async()=>{
+ const w=await publicWorld();
+ const interestId=await w.submit("platform_submission",femaleOrigin?1:0,femaleOrigin?0:1);
+ const args={sessionHash:`session-${femaleOrigin?1:0}`,interestId};
+ const withReason={...args,decisionNote:"Withdrawal must not store this",decisionRequestId:"synthetic-withdrawal-request"};
+ await expect(w.t.mutation(api.applicantInterests.withdrawOutbound,withReason)).rejects.toThrow();
+ expect((await w.t.run(ctx=>ctx.db.get(interestId)))?.status).not.toBe("withdrawn");
+ expect(await w.t.run(ctx=>ctx.db.query("privateDecisionNotes").collect())).toEqual([]);
+ await w.t.mutation(api.applicantInterests.withdrawOutbound,args);
+ const withdrawn=await w.t.run(ctx=>ctx.db.get(interestId));
+ expect(withdrawn?.status).toBe("withdrawn");
+ await w.t.mutation(api.applicantInterests.withdrawOutbound,args);
+ expect(await w.t.run(ctx=>ctx.db.get(interestId))).toEqual(withdrawn);
+ expect(await w.t.run(ctx=>ctx.db.query("privateDecisionNotes").collect())).toEqual([]);
+});
+
+for (const femaleOrigin of [false, true]) for (const actor of [0, 1]) for (const alreadyPaused of [false, true]) test(`accepted pause survives resume and closure without replaying: femaleOrigin=${femaleOrigin}, actor=${actor}, alreadyPaused=${alreadyPaused}`, async () => {
+ const w = await releasedWorld(femaleOrigin);
+ const pause = { sessionHash: `session-${actor}`, interestId: w.interestId, paused: true, ...request("lost-noop") };
+ if (alreadyPaused) await w.t.mutation(api.matches.setPausedForApplicant, { sessionHash: `session-${1 - actor}`, interestId: w.interestId, paused: true, decisionNote: "Counterpart reason" });
  await w.t.mutation(api.matches.setPausedForApplicant, pause);
  const receipts = await w.t.run(ctx => ctx.db.query("privateDecisionNotes").collect());
- expect(receipts).toHaveLength(1);
- expect(receipts[0]).toMatchObject({ authorRegistrationId: w.people[actor], interestId: w.interestId, matchId: w.matchId, action: "pause", requestId: pause.decisionRequestId });
- expect(receipts[0].note).toBe(blank ? undefined : privateText);
+ expect(receipts).toHaveLength(alreadyPaused ? 2 : 1);
+ const receipt = receipts.find(row => row.requestId === pause.decisionRequestId)!;
+ expect(receipt).toMatchObject({ authorRegistrationId: w.people[actor], interestId: w.interestId, matchId: w.matchId, action: "pause", requestId: pause.decisionRequestId });
+ expect(receipt.note).toBe(privateText);
  await w.t.mutation(api.matches.setPausedForApplicant, { sessionHash: `session-${actor}`, interestId: w.interestId, paused: false });
  const resumed = await pauseState(w);
  expect(resumed.match?.status).toBe("contact_shared");
  await w.t.mutation(api.matches.setPausedForApplicant, pause);
  expect(await pauseState(w)).toEqual(resumed);
- await w.t.mutation(api.applicantInterests.closeConnection, { sessionHash: `session-${actor}`, interestId: w.interestId });
+ await w.t.mutation(api.applicantInterests.closeConnection, { sessionHash: `session-${actor}`, interestId: w.interestId, decisionNote: "Closing reason" });
  const closed = await pauseState(w);
  expect(closed.match?.status).toBe("closed");
  await w.t.mutation(api.matches.setPausedForApplicant, pause);

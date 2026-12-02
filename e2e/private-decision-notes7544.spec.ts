@@ -3,30 +3,38 @@ const origin="http://127.0.0.1:3754";
 test.use({baseURL:origin,serviceWorkers:"block",channel:"chrome"});
 async function mock(page:Page,gender:string,stage:string){
  const state={writes:[] as Record<string,unknown>[],saved:false,fail:false};
- const row=()=>({interestId:"one",direction:"inbound",status:"active",flowStatus:stage==="initial"?"awaiting_inbound_response":stage==="final"?"bio_review":"contact_shared",visibility:"admin_actionable",canRespond:stage==="initial",canFinalApprove:stage==="final",canPause:stage==="pause",canWithdraw:stage==="withdraw",paused:false,ownFinalApproval:"pending",contactSharedAt:stage==="close"||stage==="pause"?1:null,counterparty:{label:"Synthetic counterpart",gender:gender==="male"?"female":"male",age:30,imageUrls:[],fullProfileVisible:true,shareableBio:"Synthetic bio"}});
+ const row=()=>({interestId:"one",direction:"inbound",status:"active",flowStatus:stage==="initial"||stage==="withdraw"?"awaiting_inbound_response":stage==="final"?"bio_review":"contact_shared",visibility:"admin_actionable",canRespond:stage==="initial",canFinalApprove:stage==="final",canPause:stage==="pause",canWithdraw:stage==="withdraw",paused:false,ownFinalApproval:"pending",contactSharedAt:stage==="close"||stage==="pause"?1:null,counterparty:{label:"Synthetic counterpart",gender:gender==="male"?"female":"male",age:30,imageUrls:[],fullProfileVisible:true,shareableBio:"Synthetic bio"}});
  await page.routeWebSocket("**/*",s=>s.close());
  await page.route("**/*",async route=>{const req=route.request(),u=new URL(req.url());if(u.origin!==origin)return route.abort();if(!u.pathname.startsWith("/api/"))return route.continue();
  if(req.method()!=="GET"){if(u.pathname!=="/api/applicant/interests")return route.abort();state.writes.push(req.postDataJSON());if(state.fail)return route.fulfill({status:500,json:{error:"Synthetic failure. Retry."}});state.saved=true;return route.fulfill({json:{success:true,message:"Decision saved."}});}
- if(u.pathname.endsWith("/me"))return route.fulfill({json:{applicant:{name:"Synthetic Applicant",gender,status:"approved",profileCompletionStatus:"completed"},inbound:state.saved?[]:[row()],outbound:[],privateDocumented:[],canSubmitInterest:false,interestSubmissionLimit:3,interestSubmissions:[]}});
+ if(u.pathname.endsWith("/me"))return route.fulfill({json:{applicant:{name:"Synthetic Applicant",gender,status:"approved",profileCompletionStatus:"completed"},inbound:state.saved||stage==="withdraw"?[]:[row()],outbound:state.saved||stage!=="withdraw"?[]:[{...row(),direction:"outbound"}],privateDocumented:[],canSubmitInterest:false,interestSubmissionLimit:3,interestSubmissions:[]}});
  return route.fulfill({json:u.pathname.endsWith("/profile")?{registration:{name:"Synthetic Applicant",gender,imageUrls:[],imageStorageIds:[],interestSubmissionNumbers:[]}}:u.pathname.endsWith("/events")?{upcoming:[],history:[],eligibleInterestEvents:[]}:u.pathname.endsWith("/matchmaker")?{matches:[],optedIn:true}:u.pathname.endsWith("/female-review")?{page:[],isDone:true,continueCursor:""}:{canSubmitInterest:false}});
  });return state;
 }
-for(const gender of ["male","female"])for(const width of [390,1440])for(const stage of ["initial","final","pause","close"])test(gender+" "+width+" "+stage+" optional private prompt",async({page},info)=>{
+for(const gender of ["male","female"])for(const width of [390,1440])for(const stage of ["initial","final","pause","close"])test(gender+" "+width+" "+stage+" required private prompt",async({page},info)=>{
  await page.setViewportSize({width,height:1000});const state=await mock(page,gender,stage);page.on("dialog",d=>d.accept());await page.goto("/me?connection=one#applicant-interests");
  const label={initial:"Decline",final:"Decline After Bio",pause:"Pause",close:"Close Connection"}[stage]!;
  await page.getByRole("button",{name:label,exact:true}).click();
  const dialog=page.getByRole("dialog");await expect(dialog).toBeVisible();await expect(dialog).toContainText("Your answer is visible only to our admins, never to the other participant.");await expect(dialog).toContainText("It helps us suggest more suitable profiles in the future.");
  expect(state.writes).toHaveLength(0);await dialog.getByRole("button",{name:"Cancel",exact:true}).click();expect(state.writes).toHaveLength(0);
- await page.getByRole("button",{name:label,exact:true}).click();await dialog.getByLabel("Reason (optional)").fill("  Private synthetic reason  ");
+ await page.getByRole("button",{name:label,exact:true}).click();await expect(dialog.getByRole("button",{name:"Continue with reason",exact:true})).toBeDisabled();await dialog.getByLabel("Reason (required)").fill("   ");await expect(dialog.getByRole("button",{name:"Continue with reason",exact:true})).toBeDisabled();expect(state.writes).toHaveLength(0);await dialog.getByLabel("Reason (required)").fill("  Private synthetic reason  ");
  await page.screenshot({path:info.outputPath("prompt.png"),fullPage:true});
- await dialog.getByRole("button",{name:width===390?"Skip reason and continue":"Continue with reason",exact:true}).click();await expect.poll(()=>state.writes.length).toBe(1);
- expect(state.writes[0].decisionNote).toBe(width===390?"":"Private synthetic reason");expect(state.writes[0].decisionRequestId).toMatch(/^[a-z0-9-]+$/);
+ await dialog.getByRole("button",{name:"Continue with reason",exact:true}).click();await expect.poll(()=>state.writes.length).toBe(1);
+ expect(state.writes[0].decisionNote).toBe("Private synthetic reason");expect(state.writes[0].decisionRequestId).toMatch(/^[a-z0-9-]+$/);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
 test("failure retry retains request identity and no false success",async({page})=>{
  const state=await mock(page,"female","initial");state.fail=true;await page.goto("/me?connection=one#applicant-interests");
- for(const attempt of [1,2]){await page.getByRole("button",{name:"Decline",exact:true}).click();await page.getByLabel("Reason (optional)").fill("retry reason");await page.getByRole("button",{name:"Continue with reason",exact:true}).click();await expect.poll(()=>state.writes.length).toBe(attempt);await expect(page.getByText("Synthetic failure. Retry.",{exact:true})).toBeVisible();}
+ for(const attempt of [1,2]){await page.getByRole("button",{name:"Decline",exact:true}).click();await page.getByLabel("Reason (required)").fill("retry reason");await page.getByRole("button",{name:"Continue with reason",exact:true}).click();await expect.poll(()=>state.writes.length).toBe(attempt);await expect(page.getByText("Synthetic failure. Retry.",{exact:true})).toBeVisible();}
  expect(state.writes[0].decisionRequestId).toBe(state.writes[1].decisionRequestId);await expect(page.getByText("Decision saved.",{exact:true})).toHaveCount(0);
+});
+
+for(const gender of ["male","female"])for(const width of [390,1440])test(`regular withdrawal has no private prompt: ${gender} ${width}`,async({page})=>{
+ await page.setViewportSize({width,height:1000});const state=await mock(page,gender,"withdraw");
+ page.on("dialog",dialog=>dialog.accept());await page.goto("/me?connection=one#applicant-interests");
+ await page.getByRole("button",{name:"Withdraw",exact:true}).click();
+ await expect.poll(()=>state.writes.length).toBe(1);await expect(page.getByRole("dialog")).toHaveCount(0);
+ expect(state.writes[0].action).toBe("withdraw");expect(state.writes[0]).not.toHaveProperty("decisionNote");expect(state.writes[0]).not.toHaveProperty("decisionRequestId");
 });
 
 async function harness(page:Page,role="brother",stage:string|undefined="initial",stale=false){
@@ -49,10 +57,10 @@ async function harness(page:Page,role="brother",stage:string|undefined="initial"
  });return posts;
 }
 
-for(const width of [390,1440])for(const scenario of ["brother-initial","brother-final","sister-final"])test("token review optional note "+scenario+" "+width,async({page},info)=>{
+for(const width of [390,1440])for(const scenario of ["brother-initial","brother-final","sister-final"])test("token review required note "+scenario+" "+width,async({page},info)=>{
  await page.setViewportSize({width,height:950});const role=scenario.split("-")[0],stage=scenario.split("-")[1],posts=await harness(page,role,stage),token="a".repeat(64);
  await page.goto("/dashboard?femaleReview=synthetic&reviewToken="+token);await page.getByRole("button",{name:"Decline",exact:true}).click();
- await expect(page.getByRole("dialog")).toContainText("never to the other participant");await page.getByLabel("Reason (optional)").fill("Token review private reason");await page.screenshot({path:info.outputPath("review-prompt.png"),fullPage:true});
+ await expect(page.getByRole("dialog")).toContainText("never to the other participant");await expect(page.getByRole("button",{name:"Continue with reason",exact:true})).toBeDisabled();await page.getByLabel("Reason (required)").fill("   ");await expect(page.getByRole("button",{name:"Continue with reason",exact:true})).toBeDisabled();expect(posts).toHaveLength(0);await page.getByRole("button",{name:"Cancel",exact:true}).click();expect(posts).toHaveLength(0);await page.getByRole("button",{name:"Decline",exact:true}).click();await page.getByLabel("Reason (required)").fill("Token review private reason");await page.screenshot({path:info.outputPath("review-prompt.png"),fullPage:true});
  await page.getByRole("button",{name:"Continue with reason",exact:true}).click();await expect.poll(()=>posts.length).toBe(1);expect(posts[0].decisionNote).toBe("Token review private reason");expect(posts[0].action).toBe(scenario==="brother-initial"?"respond":role==="brother"?"brother_final":"confirm");
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
@@ -62,7 +70,11 @@ for(const gender of ["male","female"])for(const width of [390,1440])for(const re
  await page.route("**/api/applicant/matchmaker",async route=>{if(route.request().method()==="POST"){posts.push(route.request().postDataJSON());return route.fulfill({json:{success:true}});}return route.fulfill({json:{optedIn:true,matches:[{_id:"synthetic-match",status:released?"contact_shared":"reviewing",presentedAt:1,contactShared:released,canWithdraw:!released,canApprove:true,myApproval:false,partner:{name:"Synthetic Match",age:30,images:[],email:released?"synthetic@example.invalid":undefined}}]}});});
  page.on("dialog",d=>d.accept());await page.goto("/me#matchmaker-matching");
  if(released)await page.getByLabel("Your follow-up status",{exact:true}).selectOption("not_proceeding");else await page.getByRole("button",{name:"Withdraw",exact:true}).click();
- await expect(page.getByRole("dialog")).toContainText("never to the other participant");await page.getByLabel("Reason (optional)").fill("Private matchmaker reason");await page.screenshot({path:info.outputPath("matchmaker-note.png"),fullPage:true});await page.getByRole("button",{name:"Continue with reason",exact:true}).click();await expect.poll(()=>posts.length).toBe(1);expect(posts[0].decisionNote).toBe("Private matchmaker reason");expect(posts[0].action).toBe(released?"followup":"withdraw");
+ if(released){
+  await expect(page.getByRole("dialog")).toContainText("never to the other participant");await expect(page.getByRole("button",{name:"Continue with reason",exact:true})).toBeDisabled();await page.getByLabel("Reason (required)").fill("   ");await expect(page.getByRole("button",{name:"Continue with reason",exact:true})).toBeDisabled();expect(posts).toHaveLength(0);await page.getByRole("button",{name:"Cancel",exact:true}).click();expect(posts).toHaveLength(0);await page.getByLabel("Your follow-up status",{exact:true}).selectOption("not_proceeding");await page.getByLabel("Reason (required)").fill("Private matchmaker reason");await page.screenshot({path:info.outputPath("matchmaker-note.png"),fullPage:true});await page.getByRole("button",{name:"Continue with reason",exact:true}).click();
+ }
+ await expect.poll(()=>posts.length).toBe(1);expect(posts[0].action).toBe(released?"followup":"withdraw");
+ if(released)expect(posts[0].decisionNote).toBe("Private matchmaker reason");else{await expect(page.getByRole("dialog")).toHaveCount(0);expect(posts[0]).not.toHaveProperty("decisionNote");expect(posts[0]).not.toHaveProperty("decisionRequestId");}
 });
 
 for(const width of [390,1440])test("admin selection private history escaped "+width,async({page,context},info)=>{

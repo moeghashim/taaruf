@@ -102,15 +102,13 @@ export const approve = mutation({args: applicantMatchArgs, handler: async (ctx, 
   if (match[field] === undefined) await ctx.db.patch(match._id, {[field]: Date.now(), updatedAt: Date.now()});
   return null;
 }});
-export const withdraw = mutation({args: {...applicantMatchArgs, ...decisionNoteArgs}, handler: async (ctx, args) => {
+export const withdraw = mutation({args: applicantMatchArgs, handler: async (ctx, args) => {
   const {owner, match} = await ownMatch(ctx, args.sessionHash, args.matchId);
-  if (await decisionAlreadyRecorded(ctx, args, owner._id, "withdraw", {matchId: match._id})) return null;
   if (released(match)) throw new Error("Contacts have already been shared; this record is retained");
   if (match.matchmakerWithdrawnAt !== undefined) {
     await clearMatchParticipantPointers(ctx, match);
     return null;
   }
-  await saveDecisionNote(ctx, args, owner._id, "withdraw", "matchmaker_review", { match });
   await ctx.db.patch(match._id, {status: "closed", matchmakerWithdrawnAt: Date.now(), matchmakerWithdrawnBy: owner._id, updatedAt: Date.now()});
   await clearMatchParticipantPointers(ctx, match);
   return null;

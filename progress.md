@@ -943,4 +943,5 @@ Append-only learning log for commits and deploys. Add new entries only at the en
 ## 2026-12-02
 - Added read-only workflow progress classification for consistent admin New/Active labels and buckets across both initiation paths; preserved stored lifecycle and blocked override.
 
-- Added optional private participant decision prompts, atomic separate admin-only action history, selected interest/match notes, privacy and counterpart tests; no production deployment.
+- Added private participant decision prompts, atomic separate admin-only action history, selected interest/match notes, privacy and counterpart tests; no production deployment.
+- Applied Omar7547/7549 corrections: reasons are required for declines, pause, close and Not proceeding; regular and matchmaker withdrawals are excluded. Preserved pause replay repair; updated synthetic tests and coverage matrix. Validation remains with the review/pipeline gates; no deployment.

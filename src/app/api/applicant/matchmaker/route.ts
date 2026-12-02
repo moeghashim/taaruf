@@ -9,6 +9,7 @@ import { getConvexClient } from "@/lib/convex";
 import { privateJson } from "@/lib/admin-server";
 export const dynamic = "force-dynamic";
 function failure(error: unknown) {
+  if (error instanceof Error && error.message === "A private reason is required") return privateJson({ error: "A private reason is required" }, 400);
   return privateJson({ error: error instanceof Error && /Unauthorized/.test(error.message) ? "Please sign in again." : "This match has changed or is unavailable. Refresh and try again." }, error instanceof Error && /Unauthorized/.test(error.message) ? 401 : 409);
 }
 export async function GET() {
@@ -46,7 +47,7 @@ export async function POST(request: NextRequest) {
       if (typeof body.matchId !== "string" || !/^[a-zA-Z0-9_-]{1,128}$/.test(body.matchId)) return privateJson({ error: "Invalid match." }, 400);
       const args = { sessionHash, matchId: body.matchId as Id<"matches"> };
       if (body.action === "approve") await convex.mutation(api.matchmakerMatching.approve, args);
-      else if (body.action === "withdraw") await convex.mutation(api.matchmakerMatching.withdraw, { ...args, ...note });
+      else if (body.action === "withdraw") await convex.mutation(api.matchmakerMatching.withdraw, args);
       else if (body.action === "followup" && ["contact_made", "getting_to_know", "not_proceeding", "engaged"].includes(body.status)) await convex.mutation(api.matchmakerMatching.followup, { ...args, ...note, status: body.status });
       else return privateJson({ error: "Invalid action." }, 400);
     }

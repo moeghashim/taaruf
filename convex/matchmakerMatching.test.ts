@@ -81,7 +81,7 @@ test("both approvals and explicit admin release; shared history retained after o
  await t.mutation(mm.setConsent,{sessionHash:"male",optedIn:false});
  await expect(t.mutation(mm.withdraw,{sessionHash:"male",matchId})).rejects.toThrow("retained");
  const view=(await t.query(mm.getMine,{sessionHash:"male"})).matches[0];expect(view.partner?.email).toBe("woman@example.invalid");
- for(const [sessionHash,status] of [["male","contact_made"],["female","engaged"],["male","getting_to_know"],["male","not_proceeding"]] as const) await t.mutation(mm.followup,{sessionHash,matchId,status});
+ for(const [sessionHash,status] of [["male","contact_made"],["female","engaged"],["male","getting_to_know"],["male","not_proceeding"]] as const) await t.mutation(mm.followup,{...(status === "not_proceeding" ? {decisionNote:"Synthetic decision reason"} : {}),sessionHash,matchId,status});
  const m=await t.run(ctx=>ctx.db.get(matchId));expect(m?.maleFollowup).toMatchObject({status:"not_proceeding",authorRegistrationId:male,updatedAt:expect.any(Number)});expect(m?.femaleFollowup).toMatchObject({status:"engaged",authorRegistrationId:female});
 });
 test("unauthenticated, expired and unrelated users cannot mutate or inspect pair",async()=>{

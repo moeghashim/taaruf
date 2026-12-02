@@ -621,7 +621,6 @@ export const respondToInbound = mutation({
 
 export const withdrawOutbound = mutation({
   args: {
-    ...decisionNoteArgs,
     sessionHash: v.string(),
     interestId: v.id("interests"),
   },
@@ -629,7 +628,6 @@ export const withdrawOutbound = mutation({
     const registration = await getRegistrationForSession(ctx, args.sessionHash);
     requireApprovedForInterestAction(registration);
     const interest = await ctx.db.get(args.interestId);
-    if (interest && await decisionAlreadyRecorded(ctx, args, registration._id, "withdraw", {interestId: interest._id})) { return interest._id; }
     if (!interest || interest.testReset) throw new Error("Interest not found");
     if (interest.fromRegistrationId !== registration._id) {
       throw new Error("Interest does not belong to this applicant");
@@ -648,7 +646,6 @@ export const withdrawOutbound = mutation({
       throw new Error("This interest can no longer be withdrawn");
     }
 
-    await saveDecisionNote(ctx, args, registration._id, "withdraw", "initial", { interest });
     if (interest.eventId && await isCountedWithdrawalEvent(ctx, interest.eventId)) await consumeEventWithdrawal(ctx, registration._id, interest.eventId);
     const now = Date.now();
     await ctx.db.patch(interest._id, {

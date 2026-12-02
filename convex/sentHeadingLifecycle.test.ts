@@ -59,8 +59,8 @@ for(const female of [false,true]) {
  });
  test("target decline never leaves a stale sent notice: "+sender,async()=>{
   const f=await fixture(female);await f.share();
-  if(female) await f.t.mutation(api.femaleInterestWorkflow.respond,{sessionHash:target,interestId:f.interestId,decision:"decline"});
-  else await f.t.mutation(api.applicantInterests.respondToInbound,{sessionHash:target,interestId:f.interestId,decision:"decline"});
+  if(female) await f.t.mutation(api.femaleInterestWorkflow.respond,{ decisionNote: "Synthetic decision reason",sessionHash:target,interestId:f.interestId,decision:"decline"});
+  else await f.t.mutation(api.applicantInterests.respondToInbound,{ decisionNote: "Synthetic decision reason",sessionHash:target,interestId:f.interestId,decision:"decline"});
   const result=await f.notices(sender);
   expect(result.notices.some(n=>n.heading==="You Have Sent An Interest")).toBe(false);
   if(female) expect(result.notices).toEqual([]);

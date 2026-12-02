@@ -10,11 +10,12 @@ export function usePrivateDecisionPrompt() {
  const lastAttempt = useRef<{ key: string; note: string; requestId: string } | null>(null);
  const resolve = useRef<((body: Body | null) => void) | null>(null);
  useEffect(() => () => { resolve.current?.(null); resolve.current = null; }, []);
- function finish(include: boolean | null) {
+ function finish(submit: boolean) {
+  if (submit && !note.trim()) return;
   const done = resolve.current; resolve.current = null;
   let result: Body | null = null;
-  if (include !== null && pending) {
-   const text = include ? note.trim() : "", key = JSON.stringify(pending);
+  if (submit && pending) {
+   const text = note.trim(), key = JSON.stringify(pending);
    const requestId = lastAttempt.current?.key === key && lastAttempt.current.note === text ? lastAttempt.current.requestId : crypto.randomUUID();
    lastAttempt.current = {key, note: text, requestId};
    result = {...pending, decisionNote: text, decisionRequestId: requestId};
@@ -28,18 +29,17 @@ export function usePrivateDecisionPrompt() {
   setNote(""); setPending(body);
   return new Promise(done => { resolve.current = done; });
  }
- const verb = pending?.action === "pause" || pending?.action === "pause_connection" ? "pause" : pending?.action === "close_connection" ? "close" : pending?.action === "withdraw" ? "withdraw" : pending?.status === "not_proceeding" ? "stop proceeding" : "decline";
- const dialog = <Dialog open={!!pending} onOpenChange={open => { if (!open) finish(null); }}>
+ const verb = pending?.action === "pause" || pending?.action === "pause_connection" ? "pause" : pending?.action === "close_connection" ? "close" : pending?.status === "not_proceeding" ? "stop proceeding" : "decline";
+ const dialog = <Dialog open={!!pending} onOpenChange={open => { if (!open) finish(false); }}>
   <DialogContent>
    <DialogTitle>Before you {verb}</DialogTitle>
    <DialogDescription>{PRIVATE_DECISION_COPY}</DialogDescription>
-   <label htmlFor="private-decision-note">Reason (optional)</label>
-   <textarea id="private-decision-note" value={note} onChange={e => setNote(e.target.value)} maxLength={2000} rows={4} autoComplete="off" className="w-full rounded-md border border-border bg-background p-3" aria-describedby="private-note-limit" />
-   <p id="private-note-limit" className="text-sm">{note.length}/2000 characters. You can continue without sharing a reason.</p>
+   <label htmlFor="private-decision-note">Reason (required)</label>
+   <textarea id="private-decision-note" value={note} onChange={e => setNote(e.target.value)} maxLength={2000} required rows={4} autoComplete="off" className="w-full rounded-md border border-border bg-background p-3" aria-describedby="private-note-limit" />
+   <p id="private-note-limit" className="text-sm">{note.length}/2000 characters. A reason is required to continue.</p>
    <div className="flex flex-wrap gap-3">
-    <button type="button" className="btn btn-primary" onClick={() => finish(true)}>Continue with reason</button>
-    <button type="button" className="btn" onClick={() => finish(false)}>Skip reason and continue</button>
-    <button type="button" className="btn" onClick={() => finish(null)}>Cancel</button>
+    <button type="button" className="btn btn-primary" disabled={!note.trim()} onClick={() => finish(true)}>Continue with reason</button>
+    <button type="button" className="btn" onClick={() => finish(false)}>Cancel</button>
    </div>
   </DialogContent>
  </Dialog>;

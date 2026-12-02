@@ -80,7 +80,7 @@ for (const source of ["platform_submission", "admin_entered", "email", "whatsapp
       expect(JSON.stringify(row)).not.toContain("reviewTokenHash");
     }
   }
-  await t.mutation(api.matches.setPausedForApplicant, { sessionHash: "brother", interestId: id, paused: true });
+  await t.mutation(api.matches.setPausedForApplicant, { decisionNote: "Synthetic decision reason", sessionHash: "brother", interestId: id, paused: true });
   const paused = await t.query(api.applicantInterests.getDashboard, { sessionHash: female ? "sister" : "brother", connectionId: id });
   expect([...paused.inbound, ...paused.outbound, ...paused.privateDocumented].find(row => row.interestId === id)?.paused).toBe(true);
 });
@@ -349,7 +349,7 @@ test("real sister projection moves at actual share before target acceptance", as
  const matchId=(await t.run(ctx=>ctx.db.get(id)))!.matchId!;
  await t.mutation(api.matches.updateStatus,{adminSecret:secret,id:matchId,status:"contact_shared"});
  expect((await categories()).outbound[0].counterparty?.email).toBe("brother@example.invalid");
- await t.mutation(api.matches.setPausedForApplicant,{sessionHash:"sister",interestId:id,paused:true});
+ await t.mutation(api.matches.setPausedForApplicant,{ decisionNote: "Synthetic decision reason",sessionHash:"sister",interestId:id,paused:true});
  expect((await categories()).outbound[0].paused).toBe(true);
  await t.run(ctx=>ctx.db.patch(id,{status:"withdrawn"}));
  expect((await categories()).outbound).toHaveLength(0);

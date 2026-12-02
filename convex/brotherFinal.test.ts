@@ -26,7 +26,7 @@ async function fixture() {
 
 async function shared() { const f = await fixture(); await f.t.mutation(api.femaleInterestWorkflow.createReview, {adminSecret, interestId:f.interestId, reviewTokenHash:hash}); return f; }
 const accept = (f:Awaited<ReturnType<typeof fixture>>) => f.t.mutation(api.femaleInterestWorkflow.respond,{sessionHash:"brother",interestId:f.interestId,decision:"accept"});
-const final = (f:Awaited<ReturnType<typeof fixture>>, approved=true) => f.t.mutation(api.femaleInterestWorkflow.brotherFinal,{sessionHash:"brother",interestId:f.interestId,approved});
+const final = (f:Awaited<ReturnType<typeof fixture>>, approved=true) => f.t.mutation(api.femaleInterestWorkflow.brotherFinal,{ decisionNote: "Synthetic decision reason",sessionHash:"brother",interestId:f.interestId,approved});
 const confirm = (f:Awaited<ReturnType<typeof fixture>>) => f.t.mutation(api.femaleInterestWorkflow.confirm,{sessionHash:"sister",interestId:f.interestId,confirmed:true});
 for(const sisterFirst of [false,true]) test("initial acceptance is not final; either final order and duplicate requests: "+sisterFirst,async()=>{
  const f=await shared();

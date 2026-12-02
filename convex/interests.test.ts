@@ -692,7 +692,7 @@ describe("interest rules", () => {
       phone: "555-0100",
     });
 
-    await t.mutation(api.applicantInterests.closeConnection, {
+    await t.mutation(api.applicantInterests.closeConnection, { decisionNote: "Synthetic decision reason",
       sessionHash: maleSession,
       interestId: result.interestId,
     });
@@ -823,9 +823,9 @@ for (const action of ["initial", "male-final", "female-final", "withdraw"] as co
  const t=convexTest(schema,modules); const male=await createRegistration(t,"Own Male","male"), female=await createRegistration(t,"Own Female","female");
  const ms=await createSession(t,male), fs=await createSession(t,female);
  const {interestId}=await t.mutation(api.applicantInterests.submitInterestNumber,{sessionHash:ms,expectedEventId:await getTestEvent(t),applicantNumber:2,applicantName:"Own"});
- if(action === "initial") await t.mutation(api.applicantInterests.respondToInbound,{sessionHash:fs,interestId,decision:"decline"});
+ if(action === "initial") await t.mutation(api.applicantInterests.respondToInbound,{ decisionNote: "Synthetic decision reason",sessionHash:fs,interestId,decision:"decline"});
  else if(action === "withdraw") await t.mutation(api.applicantInterests.withdrawOutbound,{sessionHash:ms,interestId});
- else { await t.mutation(api.applicantInterests.respondToInbound,{sessionHash:fs,interestId,decision:"accept"}); await t.mutation(api.applicantInterests.giveFinalApproval,{sessionHash:action === "male-final" ? ms : fs,interestId,approved:false}); }
+ else { await t.mutation(api.applicantInterests.respondToInbound,{sessionHash:fs,interestId,decision:"accept"}); await t.mutation(api.applicantInterests.giveFinalApproval,{ decisionNote: "Synthetic decision reason",sessionHash:action === "male-final" ? ms : fs,interestId,approved:false}); }
  const owner = action === "male-final" || action === "withdraw" ? ms : fs;
  for(const sessionHash of [ms,fs]) {
   const dashboard=await t.query(api.applicantInterests.getDashboard,{sessionHash});

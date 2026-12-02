@@ -28,7 +28,7 @@ function applicantInterestErrorResponse(error: unknown) {
   }
   if (/archived|not active/i.test(message)) return NextResponse.json({ success: false, skipped: "ineligible", error: "Matching activity stopped because the connection is no longer eligible." }, { status: 409 });
   if (message.includes("Pause unavailable until contact release")) return NextResponse.json({ error: "Pause unavailable until contact release" }, { status: 409 });
-  for (const safeMessage of ["Applicant details could not be verified", "You can submit a maximum of 3 interests per event", "Interest already submitted for this event"]) {
+  for (const safeMessage of ["A private reason is required", "Applicant details could not be verified", "You can submit a maximum of 3 interests per event", "Interest already submitted for this event"]) {
     if (message.includes(safeMessage)) return NextResponse.json({ error: safeMessage }, { status: 400 });
   }
 
@@ -266,7 +266,7 @@ export async function POST(request: NextRequest) {
       if (!body.interestId) {
         return NextResponse.json({ error: "interestId is required" }, { status: 400 });
       }
-      await convex.mutation(api.applicantInterests.withdrawOutbound, { ...note,
+      await convex.mutation(api.applicantInterests.withdrawOutbound, {
         sessionHash,
         interestId: body.interestId,
       });
