@@ -1,6 +1,7 @@
 "use client";
 import { usePrivateDecisionPrompt } from "@/components/applicant/private-decision-prompt";
 
+import { withdrawalNotice, type WithdrawalNotice } from "@/lib/withdrawal-notice";
 import { overviewEvents } from "@/lib/overview-events";
 import { terminalConnectionAction, withoutSelectedConnection, unavailableConnection } from "@/lib/connection-refresh";
 import { PortalInformation } from "@/components/applicant/portal-information";
@@ -515,10 +516,9 @@ function ProfileSideCard({
 
       {canWithdraw && (
         <div>
-          {interest.withdrawalCount != null && interest.withdrawalsRemaining != null && (
+          {withdrawalLimitReached && (
             <p id={`withdrawal-${interest.interestId}`} className="portal-next" aria-live="polite">
-              Withdrawals for this interest’s event: {interest.withdrawalCount} of {interest.withdrawalLimit ?? 3} used · {interest.withdrawalsRemaining} remaining.
-              {withdrawalLimitReached && " You’ve reached the withdrawal limit for this event. This interest cannot be withdrawn."}
+              You’ve reached the withdrawal limit for this event. This interest cannot be withdrawn.
             </p>
           )}
         <div className="action-row">
@@ -526,7 +526,7 @@ function ProfileSideCard({
             type="button"
             className="btn btn-ghost"
             disabled={busy || withdrawalLimitReached}
-            aria-describedby={interest.withdrawalCount != null ? `withdrawal-${interest.interestId}` : undefined}
+            aria-describedby={withdrawalLimitReached ? `withdrawal-${interest.interestId}` : undefined}
             onClick={() => {
               const explanation = interest.withdrawalsRemaining != null
                 ? ` This uses 1 of your ${interest.withdrawalLimit ?? 3} withdrawals for this event (${interest.withdrawalsRemaining - 1} remaining afterward) and returns any interest slot charged for this interest.`
@@ -703,6 +703,8 @@ export default function ApplicantDashboardPage() {
   const [isUploading, setIsUploading] = useState(false);
   const [busy, setBusy] = useState(false);
   const [eligibilityError, setEligibilityError] = useState<string | null>(null);
+  const [withdrawal, setWithdrawal] = useState<WithdrawalNotice | null>(null);
+  const actionInFlight = useRef(false);
   const dashboardRequest = useRef(0);
   const eventsRequest = useRef(0);
   const [eventsFresh, setEventsFresh] = useState(false);
@@ -757,6 +759,7 @@ export default function ApplicantDashboardPage() {
   }, []);
 
   const load = useCallback(async (afterSavedAction = false) => {
+    setWithdrawal(null);
     const request = ++dashboardRequest.current;
     let requested = new URLSearchParams(window.location.search).get("connection");
     const stillCurrent = () => request === dashboardRequest.current
@@ -784,7 +787,9 @@ export default function ApplicantDashboardPage() {
         if (response.ok) setError("That connection is no longer available. Your other interests are shown below.");
       }
       if (!response.ok) throw new Error(payload.error || "Failed to load dashboard");
-      setData({ ...payload, requestedConnectionId: selected });
+      const next: DashboardData = { ...payload, requestedConnectionId: selected };
+      setData(next);
+      return { data: next, request };
     } catch (err) {
       if (stillCurrent()) {
         setData(null);
@@ -798,11 +803,12 @@ export default function ApplicantDashboardPage() {
   }, [applicantFetch, clearConnection]);
 
   useEffect(() => {
+    const requests = dashboardRequest;
     void load();
     const refresh = () => { if (!document.hidden) void load(); };
     window.addEventListener("focus", refresh);
     window.addEventListener("applicant-interest-updated", refresh);
-    return () => { window.removeEventListener("focus", refresh); window.removeEventListener("applicant-interest-updated", refresh); };
+    return () => { ++requests.current; window.removeEventListener("focus", refresh); window.removeEventListener("applicant-interest-updated", refresh); };
   }, [load]);
 
   useEffect(() => {
@@ -822,6 +828,7 @@ export default function ApplicantDashboardPage() {
         if (!response.ok) throw new Error("Availability refresh failed");
         const eligibility = await response.json();
         if (stopped) return;
+        setWithdrawal(current => current && current.eventId === eligibility.interestSubmissionEventId ? current : null);
         setData(current => current ? { ...current, ...eligibility, outboundDeclineCount: current.interestSubmissionEventId === eligibility.interestSubmissionEventId ? current.outboundDeclineCount : 0 } : current);
         setEligibilityError(null);
       } catch {
@@ -906,9 +913,13 @@ export default function ApplicantDashboardPage() {
 
 
   async function runAction(body: Record<string, unknown>) {
-    if (archived) return false;
+    if (archived || actionInFlight.current) return false;
     const decision = await privateDecision.request(body);
     if (!decision) return false;
+    if (actionInFlight.current) return false;
+    actionInFlight.current = true;
+    const before = data;
+    setWithdrawal(null);
     body = decision;
     ++dashboardRequest.current; ++eventsRequest.current;
     setBusy(true);
@@ -941,7 +952,7 @@ export default function ApplicantDashboardPage() {
         await Promise.all([load(), loadEvents()]);
         return false; // Not a submission: preserve the entered details and quota.
       }
-      setMessage(body.action === "submit_number" && data?.applicant.gender === "female"
+      if (body.action !== "withdraw") setMessage(body.action === "submit_number" && data?.applicant.gender === "female"
         ? "Your interest has been submitted for admin review. An admin will review it before sharing it with the brother."
         : typeof payload.message === "string" ? payload.message : "Updated.");
       const terminalId = terminalConnectionAction(body);
@@ -950,11 +961,17 @@ export default function ApplicantDashboardPage() {
         // Discard stale private detail immediately, even if the refresh fails.
         setData(null);
       }
-      await Promise.all([load(true), loadEvents(true)]);
+      const [refreshed] = await Promise.all([load(true), loadEvents(true)]);
+      // A newer refresh wins; never resurrect an older receipt.
+      if (body.action === "withdraw" && before && refreshed
+        && refreshed.request === dashboardRequest.current) {
+        setWithdrawal(withdrawalNotice(before, refreshed.data, String(body.interestId)));
+      }
       return true;
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally {
+      actionInFlight.current = false;
       setBusy(false);
     }
   }
@@ -1291,6 +1308,12 @@ export default function ApplicantDashboardPage() {
             {expiredLogin && <p role="alert" className="notice error">Your session expired. Your unsaved changes remain on this page. <a href={expiredLogin}>Sign in again</a> before continuing; leaving this page will discard unsaved changes.</p>}
             {profileDirty && view !== "profile" && <p className="notice">Your unsaved profile changes are kept here. <a href="#profile">Return to My Profile</a> to save.</p>}
             <div role="status" aria-live="polite" aria-atomic="true">{message && <p className="notice success">{message}</p>}</div>
+            <div role="status" aria-live="polite" aria-atomic="true">
+              {withdrawal && withdrawal.applicantNumber === data.applicant.applicantNumber
+                && withdrawal.eventId === data.interestSubmissionEventId && (
+                <p className="notice warning withdrawal-ribbon" data-testid="withdrawal-ribbon">{withdrawal.text}</p>
+              )}
+            </div>
             {error && <p role="alert" className="notice error">{error}</p>}
             {!archived && <section aria-label="Your notifications" className="applicant-section">
               {(eventsData?.upcoming || []).filter(event => eventsFresh && !busy && !data.eventLogisticsRestricted && !eventsData?.logisticsRestricted && !eligibilityError && event.registration && canConfirmEventRegistration(event.registration)).map(event => <section className="interest-invitation" key={event._id}><div className="interest-invitation-copy"><h2>Event response requested</h2><p>Please review your event registration. Responding does not grant event approval.</p></div><a className="btn btn-primary" href="#events">Review event registration</a></section>)}
@@ -1414,14 +1437,6 @@ export default function ApplicantDashboardPage() {
                     : "Interest submissions will open after being approved and checked in for the next event"}</p>
                 </div>
               </div>
-              {data.eventWithdrawalCount != null && data.eventWithdrawalsRemaining != null && (
-                <p className="portal-next" style={{ paddingInline: 20 }} aria-live="polite" data-testid="event-withdrawal-budget">
-                  Withdrawals for your current event: {data.eventWithdrawalCount} of {data.eventWithdrawalLimit ?? 3} used · {data.eventWithdrawalsRemaining} remaining.
-                  {data.eventWithdrawalsRemaining === 0
-                    ? " You’ve reached the withdrawal limit for this event. You can still use any available interest slots."
-                    : " Withdrawing uses one withdrawal and returns any interest slot charged for that interest."}
-                </p>
-              )}
               {eligibilityError && <p role="status" className="notice error">{eligibilityError}</p>}
               {!archived && data.canSubmitInterest && [0, 1, 2].map(index => {
                 const submitted = data.interestSubmissions?.[index];
