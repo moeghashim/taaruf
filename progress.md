@@ -947,3 +947,6 @@ Append-only learning log for commits and deploys. Add new entries only at the en
 - Applied Omar7547/7549 corrections: reasons are required for declines, pause, close and Not proceeding; regular and matchmaker withdrawals are excluded. Preserved pause replay repair; updated synthetic tests and coverage matrix. Validation remains with the review/pipeline gates; no deployment.
 
 - Preserved indistinguishable prerelease pause denials alongside exact replay receipts; updated required-reason fixtures without weakening authorization assertions.
+
+## 2026-12-02
+- Replaced persistent interest-withdrawal counters with a refresh-scoped yellow success receipt in the shared applicant portal; added authoritative receipt formatting, scope/race guards, behavioral browser/unit coverage and docs/withdrawal-ribbon7579.md. No backend or withdrawal enforcement changes.
