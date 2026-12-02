@@ -1,0 +1,14 @@
+(node:3068) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+(node:3069) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3069) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:3069) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 .phase-test/live.spec.ts:6:35 › real local admin workflow categories and diagnostics 1440 (3.0s)
+  ✓  2 .phase-test/live.spec.ts:6:35 › real local admin workflow categories and diagnostics 390 (1.3s)
+
+  2 passed (4.9s)

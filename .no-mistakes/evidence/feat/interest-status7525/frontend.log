@@ -1,0 +1,83 @@
+ ⚠ Warning: Next.js inferred your workspace root, but it may not be correct.
+ We detected multiple lockfiles and selected the directory of ~/package-lock.json as the root directory.
+ To silence this warning, set `outputFileTracingRoot` in your Next.js config, or consider removing one of the lockfiles if it's not needed.
+   See https://nextjs.org/docs/app/api-reference/config/next-config-js/output#caveats for more information.
+ Detected additional lockfiles: 
+   * {run-worktree}/package-lock.json
+
+   ▲ Next.js 15.5.14
+   - Local:        http://127.0.0.1:3852
+   - Network:      http://127.0.0.1:3852
+
+ ✓ Starting...
+ ✓ Ready in 1011ms
+ ○ Compiling /admin ...
+(node:2953) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ ✓ Compiled /admin in 2.4s (698 modules)
+ GET /admin 307 in 2527ms
+ ○ Compiling /admin/dashboard ...
+ ✓ Compiled /admin/dashboard in 1195ms (975 modules)
+ GET /admin/dashboard 200 in 1169ms
+ ○ Compiling /admin/workbench ...
+ ✓ Compiled /admin/workbench in 604ms (1032 modules)
+ GET /admin/workbench 200 in 738ms
+ ✓ Compiled /middleware in 157ms (738 modules)
+ GET /icon.svg?e9db3031a9b6505e 200 in 241ms
+ ✓ Compiled /api/admin/bridge in 136ms (1118 modules)
+ POST /api/admin/bridge 200 in 200ms
+ POST /api/admin/bridge 200 in 195ms
+ POST /api/admin/bridge 200 in 202ms
+ POST /api/admin/bridge 200 in 208ms
+ POST /api/admin/bridge 200 in 213ms
+ POST /api/admin/bridge 200 in 223ms
+ GET /admin/workbench 200 in 79ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 5ms
+ POST /api/admin/bridge 200 in 20ms
+ POST /api/admin/bridge 200 in 20ms
+ POST /api/admin/bridge 200 in 20ms
+ POST /api/admin/bridge 200 in 19ms
+ POST /api/admin/bridge 200 in 16ms
+ POST /api/admin/bridge 200 in 16ms
+[?25h
+ ⚠ Warning: Next.js inferred your workspace root, but it may not be correct.
+ We detected multiple lockfiles and selected the directory of ~/package-lock.json as the root directory.
+ To silence this warning, set `outputFileTracingRoot` in your Next.js config, or consider removing one of the lockfiles if it's not needed.
+   See https://nextjs.org/docs/app/api-reference/config/next-config-js/output#caveats for more information.
+ Detected additional lockfiles: 
+   * {run-worktree}/package-lock.json
+
+   ▲ Next.js 15.5.14
+   - Local:        http://127.0.0.1:3852
+   - Network:      http://127.0.0.1:3852
+
+ ✓ Starting...
+ ✓ Ready in 1367ms
+(node:3065) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ ○ Compiling /admin ...
+ ✓ Compiled /admin in 833ms (671 modules)
+ GET /admin 307 in 997ms
+ ✓ Compiled /admin/dashboard in 952ms (961 modules)
+ GET /admin/dashboard 200 in 907ms
+ ○ Compiling /admin/workbench ...
+ ✓ Compiled /admin/workbench in 645ms (1032 modules)
+ GET /admin/workbench 200 in 769ms
+ ✓ Compiled /middleware in 126ms (738 modules)
+ GET /icon.svg?e9db3031a9b6505e 200 in 209ms
+ ✓ Compiled /api/admin/bridge in 150ms (1118 modules)
+ POST /api/admin/bridge 200 in 196ms
+ POST /api/admin/bridge 200 in 190ms
+ POST /api/admin/bridge 200 in 198ms
+ POST /api/admin/bridge 200 in 204ms
+ POST /api/admin/bridge 200 in 205ms
+ POST /api/admin/bridge 200 in 215ms
+ GET /admin/workbench 200 in 68ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 5ms
+ POST /api/admin/bridge 200 in 18ms
+ POST /api/admin/bridge 200 in 17ms
+ POST /api/admin/bridge 200 in 18ms
+ POST /api/admin/bridge 200 in 20ms
+ POST /api/admin/bridge 200 in 21ms
+ POST /api/admin/bridge 200 in 21ms
+[?25h

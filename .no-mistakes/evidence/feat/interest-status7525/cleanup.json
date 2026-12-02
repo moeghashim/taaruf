@@ -1,0 +1,22 @@
+{
+  "checks": [
+    {
+      "port": 3852,
+      "listenerStopped": true
+    },
+    {
+      "port": 47525,
+      "listenerStopped": true
+    },
+    {
+      "port": 47526,
+      "listenerStopped": true
+    }
+  ],
+  "runtimeCleanup": {
+    "backendStopped": true,
+    "temporaryDatabaseBinaryAndCopiedBackendRemoved": true
+  },
+  "frontendAndBrowserAwaited": true,
+  "stateUnchanged": true
+}

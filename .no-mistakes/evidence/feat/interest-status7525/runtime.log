@@ -1,0 +1,2301 @@
+{
+  "command": "node ops/interest-status7525-runtime.mjs",
+  "startedAt": "2026-12-02T14:28:17.587Z",
+  "sourceCommit": "df163b424a8af0f9957ab108459ac7cded870582",
+  "version": "precompiled-2026-11-21-cf39368",
+  "name": "interest-status7525-83642691-d3d8-4432-8eb9-56e0184f83bb",
+  "url": "http://127.0.0.1:47525",
+  "oracle": "7525: presentation progress follows workflow for both directions; paused overrides release history; blockers and stages retained; no writes",
+  "checks": [
+    "32 actual-runtime combinations: both initiation directions, all four open stages, either participant blocked, linked-flow present/missing; getAll/workbenchPage agree; stored state unchanged; closing blocker clears projection",
+    "terminal interests/flows/completed linked matches excluded with another active match present; paused and private drafts follow existing availability semantics",
+    "real public HTTP client denied missing/wrong admin credentials on both projections; authorized repeated reads leave applicant/workflow/match/outbox state unchanged",
+    "Live paused/released/resumed precedence with canonical aliases and gate/timestamp/both histories; profile-approval blockers retained with final stage and active-match override; mismatched flows require review",
+    "Desktop and mobile real Next frontend + admin bridge + isolated backend; category/count/selection/stage consistency; UI causes no database/outbox changes"
+  ],
+  "binarySha256": "c20e92b96ec806211410938c58d9321251d784984eb2a9c62e527a322b955d92",
+  "isolation": {
+    "freshDatabase": true,
+    "bind": "127.0.0.1",
+    "inheritedEnvironment": [
+      "PATH",
+      "TMPDIR",
+      "DISABLE_BEACON",
+      "SENTRY_DSN",
+      "CONVEX_OVERRIDE_ACCESS_TOKEN",
+      "CONVEX_PROVISION_HOST"
+    ],
+    "initialEnvironmentEmpty": true,
+    "onlyBackendVariable": "ATTENDANCE_ADMIN_SECRET (synthetic)",
+    "beaconDisabled": true,
+    "actionFetchProxy": "http://127.0.0.1:1 (deny outbound)",
+    "credentials": "fresh random instance secret; synthetic admin/session values only",
+    "productionConfigurationRead": false
+  },
+  "observations": [
+    {
+      "scenario": "open-stage-direction-missing-flow",
+      "female": false,
+      "status": "new",
+      "participant": "brother",
+      "missing": false,
+      "blocked": {
+        "blockedByActiveMatch": true,
+        "label": "Blocked — brother #215 has another active match; Waiting on both — Final approval: brother #215 and sister #216",
+        "progressCategory": "active",
+        "stageLabel": "Waiting on both — Final approval: brother #215 and sister #216"
+      },
+      "afterBlockerClosed": {
+        "blockedByActiveMatch": false,
+        "label": "Waiting on both — Final approval: brother #215 and sister #216",
+        "progressCategory": "active"
+      }
+    },
+    {
+      "scenario": "open-stage-direction-missing-flow",
+      "female": false,
+      "status": "new",
+      "participant": "brother",
+      "missing": true,
+      "blocked": {
+        "blockedByActiveMatch": true,
+        "label": "Admin check — Linked flow missing; explicit consent required",
+        "progressCategory": "review_needed"
+      },
+      "afterBlockerClosed": {
+        "blockedByActiveMatch": false,
+        "label": "Admin check — Linked flow missing; explicit consent required",
+        "progressCategory": "review_needed"
+      }
+    },
+    {
+      "scenario": "open-stage-direction-missing-flow",
+      "female": false,
+      "status": "new",
+      "participant": "sister",
+      "missing": false,
+      "blocked": {
+        "blockedByActiveMatch": true,
+        "label": "Blocked — sister #216 has another active match; Waiting on both — Final approval: brother #215 and sister #216",
+        "progressCategory": "active",
+        "stageLabel": "Waiting on both — Final approval: brother #215 and sister #216"
+      },
+      "afterBlockerClosed": {
+        "blockedByActiveMatch": false,
+        "label": "Waiting on both — Final approval: brother #215 and sister #216",
+        "progressCategory": "active"
+      }
+    },
+    {
+      "scenario": "open-stage-direction-missing-flow",
+      "female": false,
+      "status": "new",
+      "participant": "sister",
+      "missing": true,
+      "blocked": {
+        "blockedByActiveMatch": true,
+        "label": "Admin check — Linked flow missing; explicit consent required",
+        "progressCategory": "review_needed"
+      },
+      "afterBlockerClosed": {
+        "blockedByActiveMatch": false,
+        "label": "Admin check — Linked flow missing; explicit consent required",
+        "progressCategory": "review_needed"
+      }
+    },
+    {
+      "scenario": "open-stage-direction-missing-flow",
+      "female": false,
+      "status": "queued",
+      "participant": "brother",
+      "missing": false,
+      "blocked": {
+        "blockedByActiveMatch": true,
+        "label": "Queued — brother #215 has another active match; Waiting on both — Final approval: brother #215 and sister #216",
+        "progressCategory": "active",
+        "stageLabel": "Waiting on both — Final approval: brother #215 and sister #216"
+      },
+      "afterBlockerClosed": {
+        "blockedByActiveMatch": false,
+        "label": "Queued — Admin check — Queue/defer blocker not recorded; Waiting on both — Final approval: brother #215 and sister #216",
+        "progressCategory": "active",
+        "stageLabel": "Waiting on both — Final approval: brother #215 and sister #216"
+      }
+    },
+    {
+      "scenario": "open-stage-direction-missing-flow",
+      "female": false,
+      "status": "queued",
+      "participant": "brother",
+      "missing": true,
+      "blocked": {
+        "blockedByActiveMatch": true,
+        "label": "Admin check — Linked flow missing; explicit consent required",
+        "progressCategory": "review_needed"
+      },
+      "afterBlockerClosed": {
+        "blockedByActiveMatch": false,
+        "label": "Admin check — Linked flow missing; explicit consent required",
+        "progressCategory": "review_needed"
+      }
+    },
+    {
+      "scenario": "open-stage-direction-missing-flow",
+      "female": false,
+      "status": "queued",
+      "participant": "sister",
+      "missing": false,
+      "blocked": {
+        "blockedByActiveMatch": true,
+        "label": "Queued — sister #216 has another active match; Waiting on both — Final approval: brother #215 and sister #216",
+        "progressCategory": "active",
+        "stageLabel": "Waiting on both — Final approval: brother #215 and sister #216"
+      },
+      "afterBlockerClosed": {
+        "blockedByActiveMatch": false,
+        "label": "Queued — Admin check — Queue/defer blocker not recorded; Waiting on both — Final approval: brother #215 and sister #216",
+        "progressCategory": "active",
+        "stageLabel": "Waiting on both — Final approval: brother #215 and sister #216"
+      }
+    },
+    {
+      "scenario": "open-stage-direction-missing-flow",
+      "female": false,
+      "status": "queued",
+      "participant": "sister",
+      "missing": true,
+      "blocked": {
+        "blockedByActiveMatch": true,
+        "label": "Admin check — Linked flow missing; explicit consent required",
+        "progressCategory": "review_needed"
+      },
+      "afterBlockerClosed": {
+        "blockedByActiveMatch": false,
+        "label": "Admin check — Linked flow missing; explicit consent required",
+        "progressCategory": "review_needed"
+      }
+    },
+    {
+      "scenario": "open-stage-direction-missing-flow",
+      "female": false,
+      "status": "active",
+      "participant": "brother",
+      "missing": false,
+      "blocked": {
+        "blockedByActiveMatch": true,
+        "label": "Blocked — brother #215 has another active match; Waiting on both — Final approval: brother #215 and sister #216",
+        "progressCategory": "active",
+        "stageLabel": "Waiting on both — Final approval: brother #215 and sister #216"
+      },
+      "afterBlockerClosed": {
+        "blockedByActiveMatch": false,
+        "label": "Waiting on both — Final approval: brother #215 and sister #216",
+        "progressCategory": "active"
+      }
+    },
+    {
+      "scenario": "open-stage-direction-missing-flow",
+      "female": false,
+      "status": "active",
+      "participant": "brother",
+      "missing": true,
+      "blocked": {
+        "blockedByActiveMatch": true,
+        "label": "Admin check — Linked flow missing; explicit consent required",
+        "progressCategory": "review_needed"
+      },
+      "afterBlockerClosed": {
+        "blockedByActiveMatch": false,
+        "label": "Admin check — Linked flow missing; explicit consent required",
+        "progressCategory": "review_needed"
+      }
+    },
+    {
+      "scenario": "open-stage-direction-missing-flow",
+      "female": false,
+      "status": "active",
+      "participant": "sister",
+      "missing": false,
+      "blocked": {
+        "blockedByActiveMatch": true,
+        "label": "Blocked — sister #216 has another active match; Waiting on both — Final approval: brother #215 and sister #216",
+        "progressCategory": "active",
+        "stageLabel": "Waiting on both — Final approval: brother #215 and sister #216"
+      },
+      "afterBlockerClosed": {
+        "blockedByActiveMatch": false,
+        "label": "Waiting on both — Final approval: brother #215 and sister #216",
+        "progressCategory": "active"
+      }
+    },
+    {
+      "scenario": "open-stage-direction-missing-flow",
+      "female": false,
+      "status": "active",
+      "participant": "sister",
+      "missing": true,
+      "blocked": {
+        "blockedByActiveMatch": true,
+        "label": "Admin check — Linked flow missing; explicit consent required",
+        "progressCategory": "review_needed"
+      },
+      "afterBlockerClosed": {
+        "blockedByActiveMatch": false,
+        "label": "Admin check — Linked flow missing; explicit consent required",
+        "progressCategory": "review_needed"
+      }
+    },
+    {
+      "scenario": "open-stage-direction-missing-flow",
+      "female": false,
+      "status": "deferred",
+      "participant": "brother",
+      "missing": false,
+      "blocked": {
+        "blockedByActiveMatch": true,
+        "label": "Deferred — brother #215 has another active match; Waiting on both — Final approval: brother #215 and sister #216",
+        "progressCategory": "active",
+        "stageLabel": "Waiting on both — Final approval: brother #215 and sister #216"
+      },
+      "afterBlockerClosed": {
+        "blockedByActiveMatch": false,
+        "label": "Deferred — Admin check — Queue/defer blocker not recorded; Waiting on both — Final approval: brother #215 and sister #216",
+        "progressCategory": "active",
+        "stageLabel": "Waiting on both — Final approval: brother #215 and sister #216"
+      }
+    },
+    {
+      "scenario": "open-stage-direction-missing-flow",
+      "female": false,
+      "status": "deferred",
+      "participant": "brother",
+      "missing": true,
+      "blocked": {
+        "blockedByActiveMatch": true,
+        "label": "Admin check — Linked flow missing; explicit consent required",
+        "progressCategory": "review_needed"
+      },
+      "afterBlockerClosed": {
+        "blockedByActiveMatch": false,
+        "label": "Admin check — Linked flow missing; explicit consent required",
+        "progressCategory": "review_needed"
+      }
+    },
+    {
+      "scenario": "open-stage-direction-missing-flow",
+      "female": false,
+      "status": "deferred",
+      "participant": "sister",
+      "missing": false,
+      "blocked": {
+        "blockedByActiveMatch": true,
+        "label": "Deferred — sister #216 has another active match; Waiting on both — Final approval: brother #215 and sister #216",
+        "progressCategory": "active",
+        "stageLabel": "Waiting on both — Final approval: brother #215 and sister #216"
+      },
+      "afterBlockerClosed": {
+        "blockedByActiveMatch": false,
+        "label": "Deferred — Admin check — Queue/defer blocker not recorded; Waiting on both — Final approval: brother #215 and sister #216",
+        "progressCategory": "active",
+        "stageLabel": "Waiting on both — Final approval: brother #215 and sister #216"
+      }
+    },
+    {
+      "scenario": "open-stage-direction-missing-flow",
+      "female": false,
+      "status": "deferred",
+      "participant": "sister",
+      "missing": true,
+      "blocked": {
+        "blockedByActiveMatch": true,
+        "label": "Admin check — Linked flow missing; explicit consent required",
+        "progressCategory": "review_needed"
+      },
+      "afterBlockerClosed": {
+        "blockedByActiveMatch": false,
+        "label": "Admin check — Linked flow missing; explicit consent required",
+        "progressCategory": "review_needed"
+      }
+    },
+    {
+      "scenario": "open-stage-direction-missing-flow",
+      "female": true,
+      "status": "new",
+      "participant": "brother",
+      "missing": false,
+      "blocked": {
+        "blockedByActiveMatch": true,
+        "label": "Blocked — brother #215 has another active match; Waiting on both — Final approval: brother #215 and sister #216",
+        "progressCategory": "active",
+        "stageLabel": "Waiting on both — Final approval: brother #215 and sister #216"
+      },
+      "afterBlockerClosed": {
+        "blockedByActiveMatch": false,
+        "label": "Waiting on both — Final approval: brother #215 and sister #216",
+        "progressCategory": "active"
+      }
+    },
+    {
+      "scenario": "open-stage-direction-missing-flow",
+      "female": true,
+      "status": "new",
+      "participant": "brother",
+      "missing": true,
+      "blocked": {
+        "blockedByActiveMatch": true,
+        "label": "Admin check — Linked flow missing; explicit consent required",
+        "progressCategory": "review_needed"
+      },
+      "afterBlockerClosed": {
+        "blockedByActiveMatch": false,
+        "label": "Admin check — Linked flow missing; explicit consent required",
+        "progressCategory": "review_needed"
+      }
+    },
+    {
+      "scenario": "open-stage-direction-missing-flow",
+      "female": true,
+      "status": "new",
+      "participant": "sister",
+      "missing": false,
+      "blocked": {
+        "blockedByActiveMatch": true,
+        "label": "Blocked — sister #216 has another active match; Waiting on both — Final approval: brother #215 and sister #216",
+        "progressCategory": "active",
+        "stageLabel": "Waiting on both — Final approval: brother #215 and sister #216"
+      },
+      "afterBlockerClosed": {
+        "blockedByActiveMatch": false,
+        "label": "Waiting on both — Final approval: brother #215 and sister #216",
+        "progressCategory": "active"
+      }
+    },
+    {
+      "scenario": "open-stage-direction-missing-flow",
+      "female": true,
+      "status": "new",
+      "participant": "sister",
+      "missing": true,
+      "blocked": {
+        "blockedByActiveMatch": true,
+        "label": "Admin check — Linked flow missing; explicit consent required",
+        "progressCategory": "review_needed"
+      },
+      "afterBlockerClosed": {
+        "blockedByActiveMatch": false,
+        "label": "Admin check — Linked flow missing; explicit consent required",
+        "progressCategory": "review_needed"
+      }
+    },
+    {
+      "scenario": "open-stage-direction-missing-flow",
+      "female": true,
+      "status": "queued",
+      "participant": "brother",
+      "missing": false,
+      "blocked": {
+        "blockedByActiveMatch": true,
+        "label": "Queued — brother #215 has another active match; Waiting on both — Final approval: brother #215 and sister #216",
+        "progressCategory": "active",
+        "stageLabel": "Waiting on both — Final approval: brother #215 and sister #216"
+      },
+      "afterBlockerClosed": {
+        "blockedByActiveMatch": false,
+        "label": "Queued — Admin check — Queue/defer blocker not recorded; Waiting on both — Final approval: brother #215 and sister #216",
+        "progressCategory": "active",
+        "stageLabel": "Waiting on both — Final approval: brother #215 and sister #216"
+      }
+    },
+    {
+      "scenario": "open-stage-direction-missing-flow",
+      "female": true,
+      "status": "queued",
+      "participant": "brother",
+      "missing": true,
+      "blocked": {
+        "blockedByActiveMatch": true,
+        "label": "Admin check — Linked flow missing; explicit consent required",
+        "progressCategory": "review_needed"
+      },
+      "afterBlockerClosed": {
+        "blockedByActiveMatch": false,
+        "label": "Admin check — Linked flow missing; explicit consent required",
+        "progressCategory": "review_needed"
+      }
+    },
+    {
+      "scenario": "open-stage-direction-missing-flow",
+      "female": true,
+      "status": "queued",
+      "participant": "sister",
+      "missing": false,
+      "blocked": {
+        "blockedByActiveMatch": true,
+        "label": "Queued — sister #216 has another active match; Waiting on both — Final approval: brother #215 and sister #216",
+        "progressCategory": "active",
+        "stageLabel": "Waiting on both — Final approval: brother #215 and sister #216"
+      },
+      "afterBlockerClosed": {
+        "blockedByActiveMatch": false,
+        "label": "Queued — Admin check — Queue/defer blocker not recorded; Waiting on both — Final approval: brother #215 and sister #216",
+        "progressCategory": "active",
+        "stageLabel": "Waiting on both — Final approval: brother #215 and sister #216"
+      }
+    },
+    {
+      "scenario": "open-stage-direction-missing-flow",
+      "female": true,
+      "status": "queued",
+      "participant": "sister",
+      "missing": true,
+      "blocked": {
+        "blockedByActiveMatch": true,
+        "label": "Admin check — Linked flow missing; explicit consent required",
+        "progressCategory": "review_needed"
+      },
+      "afterBlockerClosed": {
+        "blockedByActiveMatch": false,
+        "label": "Admin check — Linked flow missing; explicit consent required",
+        "progressCategory": "review_needed"
+      }
+    },
+    {
+      "scenario": "open-stage-direction-missing-flow",
+      "female": true,
+      "status": "active",
+      "participant": "brother",
+      "missing": false,
+      "blocked": {
+        "blockedByActiveMatch": true,
+        "label": "Blocked — brother #215 has another active match; Waiting on both — Final approval: brother #215 and sister #216",
+        "progressCategory": "active",
+        "stageLabel": "Waiting on both — Final approval: brother #215 and sister #216"
+      },
+      "afterBlockerClosed": {
+        "blockedByActiveMatch": false,
+        "label": "Waiting on both — Final approval: brother #215 and sister #216",
+        "progressCategory": "active"
+      }
+    },
+    {
+      "scenario": "open-stage-direction-missing-flow",
+      "female": true,
+      "status": "active",
+      "participant": "brother",
+      "missing": true,
+      "blocked": {
+        "blockedByActiveMatch": true,
+        "label": "Admin check — Linked flow missing; explicit consent required",
+        "progressCategory": "review_needed"
+      },
+      "afterBlockerClosed": {
+        "blockedByActiveMatch": false,
+        "label": "Admin check — Linked flow missing; explicit consent required",
+        "progressCategory": "review_needed"
+      }
+    },
+    {
+      "scenario": "open-stage-direction-missing-flow",
+      "female": true,
+      "status": "active",
+      "participant": "sister",
+      "missing": false,
+      "blocked": {
+        "blockedByActiveMatch": true,
+        "label": "Blocked — sister #216 has another active match; Waiting on both — Final approval: brother #215 and sister #216",
+        "progressCategory": "active",
+        "stageLabel": "Waiting on both — Final approval: brother #215 and sister #216"
+      },
+      "afterBlockerClosed": {
+        "blockedByActiveMatch": false,
+        "label": "Waiting on both — Final approval: brother #215 and sister #216",
+        "progressCategory": "active"
+      }
+    },
+    {
+      "scenario": "open-stage-direction-missing-flow",
+      "female": true,
+      "status": "active",
+      "participant": "sister",
+      "missing": true,
+      "blocked": {
+        "blockedByActiveMatch": true,
+        "label": "Admin check — Linked flow missing; explicit consent required",
+        "progressCategory": "review_needed"
+      },
+      "afterBlockerClosed": {
+        "blockedByActiveMatch": false,
+        "label": "Admin check — Linked flow missing; explicit consent required",
+        "progressCategory": "review_needed"
+      }
+    },
+    {
+      "scenario": "open-stage-direction-missing-flow",
+      "female": true,
+      "status": "deferred",
+      "participant": "brother",
+      "missing": false,
+      "blocked": {
+        "blockedByActiveMatch": true,
+        "label": "Deferred — brother #215 has another active match; Waiting on both — Final approval: brother #215 and sister #216",
+        "progressCategory": "active",
+        "stageLabel": "Waiting on both — Final approval: brother #215 and sister #216"
+      },
+      "afterBlockerClosed": {
+        "blockedByActiveMatch": false,
+        "label": "Deferred — Admin check — Queue/defer blocker not recorded; Waiting on both — Final approval: brother #215 and sister #216",
+        "progressCategory": "active",
+        "stageLabel": "Waiting on both — Final approval: brother #215 and sister #216"
+      }
+    },
+    {
+      "scenario": "open-stage-direction-missing-flow",
+      "female": true,
+      "status": "deferred",
+      "participant": "brother",
+      "missing": true,
+      "blocked": {
+        "blockedByActiveMatch": true,
+        "label": "Admin check — Linked flow missing; explicit consent required",
+        "progressCategory": "review_needed"
+      },
+      "afterBlockerClosed": {
+        "blockedByActiveMatch": false,
+        "label": "Admin check — Linked flow missing; explicit consent required",
+        "progressCategory": "review_needed"
+      }
+    },
+    {
+      "scenario": "open-stage-direction-missing-flow",
+      "female": true,
+      "status": "deferred",
+      "participant": "sister",
+      "missing": false,
+      "blocked": {
+        "blockedByActiveMatch": true,
+        "label": "Deferred — sister #216 has another active match; Waiting on both — Final approval: brother #215 and sister #216",
+        "progressCategory": "active",
+        "stageLabel": "Waiting on both — Final approval: brother #215 and sister #216"
+      },
+      "afterBlockerClosed": {
+        "blockedByActiveMatch": false,
+        "label": "Deferred — Admin check — Queue/defer blocker not recorded; Waiting on both — Final approval: brother #215 and sister #216",
+        "progressCategory": "active",
+        "stageLabel": "Waiting on both — Final approval: brother #215 and sister #216"
+      }
+    },
+    {
+      "scenario": "open-stage-direction-missing-flow",
+      "female": true,
+      "status": "deferred",
+      "participant": "sister",
+      "missing": true,
+      "blocked": {
+        "blockedByActiveMatch": true,
+        "label": "Admin check — Linked flow missing; explicit consent required",
+        "progressCategory": "review_needed"
+      },
+      "afterBlockerClosed": {
+        "blockedByActiveMatch": false,
+        "label": "Admin check — Linked flow missing; explicit consent required",
+        "progressCategory": "review_needed"
+      }
+    },
+    {
+      "scenario": "terminal-interest",
+      "status": "closed",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Closed — Interest closed",
+        "progressCategory": "closed"
+      }
+    },
+    {
+      "scenario": "terminal-interest",
+      "status": "declined",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Closed — Interest declined",
+        "progressCategory": "declined"
+      }
+    },
+    {
+      "scenario": "terminal-interest",
+      "status": "withdrawn",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Closed — Interest withdrawn",
+        "progressCategory": "withdrawn"
+      }
+    },
+    {
+      "scenario": "completed-linked-match",
+      "status": "closed",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Closed — Linked match is no longer active",
+        "progressCategory": "closed"
+      }
+    },
+    {
+      "scenario": "completed-linked-match",
+      "status": "declined",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Closed — Linked match is no longer active",
+        "progressCategory": "closed"
+      }
+    },
+    {
+      "scenario": "completed-linked-match",
+      "status": "contact_shared",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Contacts released — brother #215 and sister #216",
+        "progressCategory": "contacts_released"
+      }
+    },
+    {
+      "scenario": "terminal-flow",
+      "flowStatus": "closed",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Admin check — Interest is no longer active",
+        "progressCategory": "closed"
+      }
+    },
+    {
+      "scenario": "terminal-flow",
+      "flowStatus": "declined",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Admin check — Interest is no longer active",
+        "progressCategory": "closed"
+      }
+    },
+    {
+      "scenario": "terminal-flow",
+      "flowStatus": "contact_shared",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Blocked — brother #215 has another active match; Waiting on both — Final approval: brother #215 and sister #216",
+        "progressCategory": "contacts_released",
+        "stageLabel": "Waiting on both — Final approval: brother #215 and sister #216"
+      }
+    },
+    {
+      "scenario": "authoritative-other-match-status",
+      "status": "closed",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Waiting on both — Final approval: brother #215 and sister #216",
+        "progressCategory": "active"
+      }
+    },
+    {
+      "scenario": "authoritative-other-match-status",
+      "status": "declined",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Waiting on both — Final approval: brother #215 and sister #216",
+        "progressCategory": "active"
+      }
+    },
+    {
+      "scenario": "authoritative-other-match-status",
+      "status": "paused",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Waiting on both — Final approval: brother #215 and sister #216",
+        "progressCategory": "active"
+      }
+    },
+    {
+      "scenario": "authoritative-other-match-status",
+      "status": "reviewing",
+      "review": {
+        "blockedByActiveMatch": true,
+        "label": "Blocked — brother #215 has another active match; Waiting on both — Final approval: brother #215 and sister #216",
+        "progressCategory": "active",
+        "stageLabel": "Waiting on both — Final approval: brother #215 and sister #216"
+      }
+    },
+    {
+      "scenario": "private-draft-versus-presented",
+      "presented": {
+        "blockedByActiveMatch": true,
+        "label": "Blocked — brother #215 has another active match; Waiting on both — Final approval: brother #215 and sister #216",
+        "progressCategory": "active",
+        "stageLabel": "Waiting on both — Final approval: brother #215 and sister #216"
+      }
+    },
+    {
+      "scenario": "progress-parity",
+      "female": false,
+      "status": "new",
+      "result": "pass"
+    },
+    {
+      "scenario": "progress-parity",
+      "female": false,
+      "status": "active",
+      "result": "pass"
+    },
+    {
+      "scenario": "progress-parity",
+      "female": false,
+      "status": "queued",
+      "result": "pass"
+    },
+    {
+      "scenario": "progress-parity",
+      "female": false,
+      "status": "deferred",
+      "result": "pass"
+    },
+    {
+      "scenario": "progress-parity",
+      "female": true,
+      "status": "new",
+      "result": "pass"
+    },
+    {
+      "scenario": "progress-parity",
+      "female": true,
+      "status": "active",
+      "result": "pass"
+    },
+    {
+      "scenario": "progress-parity",
+      "female": true,
+      "status": "queued",
+      "result": "pass"
+    },
+    {
+      "scenario": "progress-parity",
+      "female": true,
+      "status": "deferred",
+      "result": "pass"
+    },
+    {
+      "scenario": "paused-release-alias",
+      "female": false,
+      "history": "gate",
+      "status": "contact_shared",
+      "id": "ms7dbmw205v8b4vydyy6argxzh8kbf1y",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Contacts released — brother #215 and sister #216",
+        "progressCategory": "contacts_released"
+      }
+    },
+    {
+      "scenario": "paused-release-alias",
+      "female": false,
+      "history": "gate",
+      "status": "contact_shared",
+      "id": "ms7dbmw205v8b4vydyy6argxzh8kbf1y",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Contacts released — brother #215 and sister #216",
+        "progressCategory": "contacts_released"
+      }
+    },
+    {
+      "scenario": "paused-release-alias",
+      "female": false,
+      "history": "gate",
+      "status": "contact_shared",
+      "id": "ms79zan5v3gmm15nmwn1hkmkyh8karqg",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Contacts released — brother #215 and sister #216",
+        "progressCategory": "contacts_released"
+      }
+    },
+    {
+      "scenario": "paused-release-alias",
+      "female": false,
+      "history": "gate",
+      "status": "contact_shared",
+      "id": "ms79zan5v3gmm15nmwn1hkmkyh8karqg",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Contacts released — brother #215 and sister #216",
+        "progressCategory": "contacts_released"
+      }
+    },
+    {
+      "scenario": "paused-release-alias",
+      "female": false,
+      "history": "gate",
+      "status": "paused",
+      "id": "ms7dbmw205v8b4vydyy6argxzh8kbf1y",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Paused — Linked match paused",
+        "progressCategory": "paused"
+      }
+    },
+    {
+      "scenario": "paused-release-alias",
+      "female": false,
+      "history": "gate",
+      "status": "paused",
+      "id": "ms7dbmw205v8b4vydyy6argxzh8kbf1y",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Paused — Linked match paused",
+        "progressCategory": "paused"
+      }
+    },
+    {
+      "scenario": "paused-release-alias",
+      "female": false,
+      "history": "gate",
+      "status": "paused",
+      "id": "ms79zan5v3gmm15nmwn1hkmkyh8karqg",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Paused — Linked match paused",
+        "progressCategory": "paused"
+      }
+    },
+    {
+      "scenario": "paused-release-alias",
+      "female": false,
+      "history": "gate",
+      "status": "paused",
+      "id": "ms79zan5v3gmm15nmwn1hkmkyh8karqg",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Paused — Linked match paused",
+        "progressCategory": "paused"
+      }
+    },
+    {
+      "scenario": "paused-release-alias",
+      "female": false,
+      "history": "gate",
+      "status": "contact_shared",
+      "id": "ms7dbmw205v8b4vydyy6argxzh8kbf1y",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Contacts released — brother #215 and sister #216",
+        "progressCategory": "contacts_released"
+      }
+    },
+    {
+      "scenario": "paused-release-alias",
+      "female": false,
+      "history": "gate",
+      "status": "contact_shared",
+      "id": "ms7dbmw205v8b4vydyy6argxzh8kbf1y",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Contacts released — brother #215 and sister #216",
+        "progressCategory": "contacts_released"
+      }
+    },
+    {
+      "scenario": "paused-release-alias",
+      "female": false,
+      "history": "gate",
+      "status": "contact_shared",
+      "id": "ms79zan5v3gmm15nmwn1hkmkyh8karqg",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Contacts released — brother #215 and sister #216",
+        "progressCategory": "contacts_released"
+      }
+    },
+    {
+      "scenario": "paused-release-alias",
+      "female": false,
+      "history": "gate",
+      "status": "contact_shared",
+      "id": "ms79zan5v3gmm15nmwn1hkmkyh8karqg",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Contacts released — brother #215 and sister #216",
+        "progressCategory": "contacts_released"
+      }
+    },
+    {
+      "scenario": "paused-release-alias",
+      "female": false,
+      "history": "timestamp",
+      "status": "contact_shared",
+      "id": "ms71jfv2gzp6ds1xys3w8a12qd8kad32",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Contacts released — brother #215 and sister #216",
+        "progressCategory": "contacts_released"
+      }
+    },
+    {
+      "scenario": "paused-release-alias",
+      "female": false,
+      "history": "timestamp",
+      "status": "contact_shared",
+      "id": "ms71jfv2gzp6ds1xys3w8a12qd8kad32",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Contacts released — brother #215 and sister #216",
+        "progressCategory": "contacts_released"
+      }
+    },
+    {
+      "scenario": "paused-release-alias",
+      "female": false,
+      "history": "timestamp",
+      "status": "contact_shared",
+      "id": "ms70vpm9fc9e16dv374ggvk1s18kab42",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Contacts released — brother #215 and sister #216",
+        "progressCategory": "contacts_released"
+      }
+    },
+    {
+      "scenario": "paused-release-alias",
+      "female": false,
+      "history": "timestamp",
+      "status": "contact_shared",
+      "id": "ms70vpm9fc9e16dv374ggvk1s18kab42",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Contacts released — brother #215 and sister #216",
+        "progressCategory": "contacts_released"
+      }
+    },
+    {
+      "scenario": "paused-release-alias",
+      "female": false,
+      "history": "timestamp",
+      "status": "paused",
+      "id": "ms71jfv2gzp6ds1xys3w8a12qd8kad32",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Paused — Linked match paused",
+        "progressCategory": "paused"
+      }
+    },
+    {
+      "scenario": "paused-release-alias",
+      "female": false,
+      "history": "timestamp",
+      "status": "paused",
+      "id": "ms71jfv2gzp6ds1xys3w8a12qd8kad32",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Paused — Linked match paused",
+        "progressCategory": "paused"
+      }
+    },
+    {
+      "scenario": "paused-release-alias",
+      "female": false,
+      "history": "timestamp",
+      "status": "paused",
+      "id": "ms70vpm9fc9e16dv374ggvk1s18kab42",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Paused — Linked match paused",
+        "progressCategory": "paused"
+      }
+    },
+    {
+      "scenario": "paused-release-alias",
+      "female": false,
+      "history": "timestamp",
+      "status": "paused",
+      "id": "ms70vpm9fc9e16dv374ggvk1s18kab42",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Paused — Linked match paused",
+        "progressCategory": "paused"
+      }
+    },
+    {
+      "scenario": "paused-release-alias",
+      "female": false,
+      "history": "timestamp",
+      "status": "contact_shared",
+      "id": "ms71jfv2gzp6ds1xys3w8a12qd8kad32",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Contacts released — brother #215 and sister #216",
+        "progressCategory": "contacts_released"
+      }
+    },
+    {
+      "scenario": "paused-release-alias",
+      "female": false,
+      "history": "timestamp",
+      "status": "contact_shared",
+      "id": "ms71jfv2gzp6ds1xys3w8a12qd8kad32",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Contacts released — brother #215 and sister #216",
+        "progressCategory": "contacts_released"
+      }
+    },
+    {
+      "scenario": "paused-release-alias",
+      "female": false,
+      "history": "timestamp",
+      "status": "contact_shared",
+      "id": "ms70vpm9fc9e16dv374ggvk1s18kab42",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Contacts released — brother #215 and sister #216",
+        "progressCategory": "contacts_released"
+      }
+    },
+    {
+      "scenario": "paused-release-alias",
+      "female": false,
+      "history": "timestamp",
+      "status": "contact_shared",
+      "id": "ms70vpm9fc9e16dv374ggvk1s18kab42",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Contacts released — brother #215 and sister #216",
+        "progressCategory": "contacts_released"
+      }
+    },
+    {
+      "scenario": "paused-release-alias",
+      "female": false,
+      "history": "both",
+      "status": "contact_shared",
+      "id": "ms70cpre18vq47k5b8hpdw373s8kaxxe",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Contacts released — brother #215 and sister #216",
+        "progressCategory": "contacts_released"
+      }
+    },
+    {
+      "scenario": "paused-release-alias",
+      "female": false,
+      "history": "both",
+      "status": "contact_shared",
+      "id": "ms70cpre18vq47k5b8hpdw373s8kaxxe",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Contacts released — brother #215 and sister #216",
+        "progressCategory": "contacts_released"
+      }
+    },
+    {
+      "scenario": "paused-release-alias",
+      "female": false,
+      "history": "both",
+      "status": "contact_shared",
+      "id": "ms72kj44japtcgzrd0fwntdef58kaw5m",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Contacts released — brother #215 and sister #216",
+        "progressCategory": "contacts_released"
+      }
+    },
+    {
+      "scenario": "paused-release-alias",
+      "female": false,
+      "history": "both",
+      "status": "contact_shared",
+      "id": "ms72kj44japtcgzrd0fwntdef58kaw5m",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Contacts released — brother #215 and sister #216",
+        "progressCategory": "contacts_released"
+      }
+    },
+    {
+      "scenario": "paused-release-alias",
+      "female": false,
+      "history": "both",
+      "status": "paused",
+      "id": "ms70cpre18vq47k5b8hpdw373s8kaxxe",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Paused — Linked match paused",
+        "progressCategory": "paused"
+      }
+    },
+    {
+      "scenario": "paused-release-alias",
+      "female": false,
+      "history": "both",
+      "status": "paused",
+      "id": "ms70cpre18vq47k5b8hpdw373s8kaxxe",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Paused — Linked match paused",
+        "progressCategory": "paused"
+      }
+    },
+    {
+      "scenario": "paused-release-alias",
+      "female": false,
+      "history": "both",
+      "status": "paused",
+      "id": "ms72kj44japtcgzrd0fwntdef58kaw5m",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Paused — Linked match paused",
+        "progressCategory": "paused"
+      }
+    },
+    {
+      "scenario": "paused-release-alias",
+      "female": false,
+      "history": "both",
+      "status": "paused",
+      "id": "ms72kj44japtcgzrd0fwntdef58kaw5m",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Paused — Linked match paused",
+        "progressCategory": "paused"
+      }
+    },
+    {
+      "scenario": "paused-release-alias",
+      "female": false,
+      "history": "both",
+      "status": "contact_shared",
+      "id": "ms70cpre18vq47k5b8hpdw373s8kaxxe",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Contacts released — brother #215 and sister #216",
+        "progressCategory": "contacts_released"
+      }
+    },
+    {
+      "scenario": "paused-release-alias",
+      "female": false,
+      "history": "both",
+      "status": "contact_shared",
+      "id": "ms70cpre18vq47k5b8hpdw373s8kaxxe",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Contacts released — brother #215 and sister #216",
+        "progressCategory": "contacts_released"
+      }
+    },
+    {
+      "scenario": "paused-release-alias",
+      "female": false,
+      "history": "both",
+      "status": "contact_shared",
+      "id": "ms72kj44japtcgzrd0fwntdef58kaw5m",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Contacts released — brother #215 and sister #216",
+        "progressCategory": "contacts_released"
+      }
+    },
+    {
+      "scenario": "paused-release-alias",
+      "female": false,
+      "history": "both",
+      "status": "contact_shared",
+      "id": "ms72kj44japtcgzrd0fwntdef58kaw5m",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Contacts released — brother #215 and sister #216",
+        "progressCategory": "contacts_released"
+      }
+    },
+    {
+      "scenario": "paused-release-alias",
+      "female": true,
+      "history": "gate",
+      "status": "contact_shared",
+      "id": "ms7b9asp6kqh3cw4nwafw1mj258kbs5g",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Contacts released — brother #215 and sister #216",
+        "progressCategory": "contacts_released"
+      }
+    },
+    {
+      "scenario": "paused-release-alias",
+      "female": true,
+      "history": "gate",
+      "status": "contact_shared",
+      "id": "ms7b9asp6kqh3cw4nwafw1mj258kbs5g",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Contacts released — brother #215 and sister #216",
+        "progressCategory": "contacts_released"
+      }
+    },
+    {
+      "scenario": "paused-release-alias",
+      "female": true,
+      "history": "gate",
+      "status": "contact_shared",
+      "id": "ms7e6yp7nq6p2e0qykdsmvrdy58kb7q3",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Contacts released — brother #215 and sister #216",
+        "progressCategory": "contacts_released"
+      }
+    },
+    {
+      "scenario": "paused-release-alias",
+      "female": true,
+      "history": "gate",
+      "status": "contact_shared",
+      "id": "ms7e6yp7nq6p2e0qykdsmvrdy58kb7q3",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Contacts released — brother #215 and sister #216",
+        "progressCategory": "contacts_released"
+      }
+    },
+    {
+      "scenario": "paused-release-alias",
+      "female": true,
+      "history": "gate",
+      "status": "paused",
+      "id": "ms7b9asp6kqh3cw4nwafw1mj258kbs5g",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Paused — Linked match paused",
+        "progressCategory": "paused"
+      }
+    },
+    {
+      "scenario": "paused-release-alias",
+      "female": true,
+      "history": "gate",
+      "status": "paused",
+      "id": "ms7b9asp6kqh3cw4nwafw1mj258kbs5g",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Paused — Linked match paused",
+        "progressCategory": "paused"
+      }
+    },
+    {
+      "scenario": "paused-release-alias",
+      "female": true,
+      "history": "gate",
+      "status": "paused",
+      "id": "ms7e6yp7nq6p2e0qykdsmvrdy58kb7q3",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Paused — Linked match paused",
+        "progressCategory": "paused"
+      }
+    },
+    {
+      "scenario": "paused-release-alias",
+      "female": true,
+      "history": "gate",
+      "status": "paused",
+      "id": "ms7e6yp7nq6p2e0qykdsmvrdy58kb7q3",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Paused — Linked match paused",
+        "progressCategory": "paused"
+      }
+    },
+    {
+      "scenario": "paused-release-alias",
+      "female": true,
+      "history": "gate",
+      "status": "contact_shared",
+      "id": "ms7b9asp6kqh3cw4nwafw1mj258kbs5g",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Contacts released — brother #215 and sister #216",
+        "progressCategory": "contacts_released"
+      }
+    },
+    {
+      "scenario": "paused-release-alias",
+      "female": true,
+      "history": "gate",
+      "status": "contact_shared",
+      "id": "ms7b9asp6kqh3cw4nwafw1mj258kbs5g",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Contacts released — brother #215 and sister #216",
+        "progressCategory": "contacts_released"
+      }
+    },
+    {
+      "scenario": "paused-release-alias",
+      "female": true,
+      "history": "gate",
+      "status": "contact_shared",
+      "id": "ms7e6yp7nq6p2e0qykdsmvrdy58kb7q3",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Contacts released — brother #215 and sister #216",
+        "progressCategory": "contacts_released"
+      }
+    },
+    {
+      "scenario": "paused-release-alias",
+      "female": true,
+      "history": "gate",
+      "status": "contact_shared",
+      "id": "ms7e6yp7nq6p2e0qykdsmvrdy58kb7q3",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Contacts released — brother #215 and sister #216",
+        "progressCategory": "contacts_released"
+      }
+    },
+    {
+      "scenario": "paused-release-alias",
+      "female": true,
+      "history": "timestamp",
+      "status": "contact_shared",
+      "id": "ms7b4s1jdzdgkw3de4zte7588h8kbm8b",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Contacts released — brother #215 and sister #216",
+        "progressCategory": "contacts_released"
+      }
+    },
+    {
+      "scenario": "paused-release-alias",
+      "female": true,
+      "history": "timestamp",
+      "status": "contact_shared",
+      "id": "ms7b4s1jdzdgkw3de4zte7588h8kbm8b",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Contacts released — brother #215 and sister #216",
+        "progressCategory": "contacts_released"
+      }
+    },
+    {
+      "scenario": "paused-release-alias",
+      "female": true,
+      "history": "timestamp",
+      "status": "contact_shared",
+      "id": "ms7510f808hg1zbpkg73233g4h8kahm6",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Contacts released — brother #215 and sister #216",
+        "progressCategory": "contacts_released"
+      }
+    },
+    {
+      "scenario": "paused-release-alias",
+      "female": true,
+      "history": "timestamp",
+      "status": "contact_shared",
+      "id": "ms7510f808hg1zbpkg73233g4h8kahm6",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Contacts released — brother #215 and sister #216",
+        "progressCategory": "contacts_released"
+      }
+    },
+    {
+      "scenario": "paused-release-alias",
+      "female": true,
+      "history": "timestamp",
+      "status": "paused",
+      "id": "ms7b4s1jdzdgkw3de4zte7588h8kbm8b",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Paused — Linked match paused",
+        "progressCategory": "paused"
+      }
+    },
+    {
+      "scenario": "paused-release-alias",
+      "female": true,
+      "history": "timestamp",
+      "status": "paused",
+      "id": "ms7b4s1jdzdgkw3de4zte7588h8kbm8b",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Paused — Linked match paused",
+        "progressCategory": "paused"
+      }
+    },
+    {
+      "scenario": "paused-release-alias",
+      "female": true,
+      "history": "timestamp",
+      "status": "paused",
+      "id": "ms7510f808hg1zbpkg73233g4h8kahm6",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Paused — Linked match paused",
+        "progressCategory": "paused"
+      }
+    },
+    {
+      "scenario": "paused-release-alias",
+      "female": true,
+      "history": "timestamp",
+      "status": "paused",
+      "id": "ms7510f808hg1zbpkg73233g4h8kahm6",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Paused — Linked match paused",
+        "progressCategory": "paused"
+      }
+    },
+    {
+      "scenario": "paused-release-alias",
+      "female": true,
+      "history": "timestamp",
+      "status": "contact_shared",
+      "id": "ms7b4s1jdzdgkw3de4zte7588h8kbm8b",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Contacts released — brother #215 and sister #216",
+        "progressCategory": "contacts_released"
+      }
+    },
+    {
+      "scenario": "paused-release-alias",
+      "female": true,
+      "history": "timestamp",
+      "status": "contact_shared",
+      "id": "ms7b4s1jdzdgkw3de4zte7588h8kbm8b",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Contacts released — brother #215 and sister #216",
+        "progressCategory": "contacts_released"
+      }
+    },
+    {
+      "scenario": "paused-release-alias",
+      "female": true,
+      "history": "timestamp",
+      "status": "contact_shared",
+      "id": "ms7510f808hg1zbpkg73233g4h8kahm6",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Contacts released — brother #215 and sister #216",
+        "progressCategory": "contacts_released"
+      }
+    },
+    {
+      "scenario": "paused-release-alias",
+      "female": true,
+      "history": "timestamp",
+      "status": "contact_shared",
+      "id": "ms7510f808hg1zbpkg73233g4h8kahm6",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Contacts released — brother #215 and sister #216",
+        "progressCategory": "contacts_released"
+      }
+    },
+    {
+      "scenario": "paused-release-alias",
+      "female": true,
+      "history": "both",
+      "status": "contact_shared",
+      "id": "ms76ttmqdyvpfwr85ywg2sfrf58kabsm",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Contacts released — brother #215 and sister #216",
+        "progressCategory": "contacts_released"
+      }
+    },
+    {
+      "scenario": "paused-release-alias",
+      "female": true,
+      "history": "both",
+      "status": "contact_shared",
+      "id": "ms76ttmqdyvpfwr85ywg2sfrf58kabsm",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Contacts released — brother #215 and sister #216",
+        "progressCategory": "contacts_released"
+      }
+    },
+    {
+      "scenario": "paused-release-alias",
+      "female": true,
+      "history": "both",
+      "status": "contact_shared",
+      "id": "ms73yg5agmns4a1pzc1bajrfp18kbzrn",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Contacts released — brother #215 and sister #216",
+        "progressCategory": "contacts_released"
+      }
+    },
+    {
+      "scenario": "paused-release-alias",
+      "female": true,
+      "history": "both",
+      "status": "contact_shared",
+      "id": "ms73yg5agmns4a1pzc1bajrfp18kbzrn",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Contacts released — brother #215 and sister #216",
+        "progressCategory": "contacts_released"
+      }
+    },
+    {
+      "scenario": "paused-release-alias",
+      "female": true,
+      "history": "both",
+      "status": "paused",
+      "id": "ms76ttmqdyvpfwr85ywg2sfrf58kabsm",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Paused — Linked match paused",
+        "progressCategory": "paused"
+      }
+    },
+    {
+      "scenario": "paused-release-alias",
+      "female": true,
+      "history": "both",
+      "status": "paused",
+      "id": "ms76ttmqdyvpfwr85ywg2sfrf58kabsm",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Paused — Linked match paused",
+        "progressCategory": "paused"
+      }
+    },
+    {
+      "scenario": "paused-release-alias",
+      "female": true,
+      "history": "both",
+      "status": "paused",
+      "id": "ms73yg5agmns4a1pzc1bajrfp18kbzrn",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Paused — Linked match paused",
+        "progressCategory": "paused"
+      }
+    },
+    {
+      "scenario": "paused-release-alias",
+      "female": true,
+      "history": "both",
+      "status": "paused",
+      "id": "ms73yg5agmns4a1pzc1bajrfp18kbzrn",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Paused — Linked match paused",
+        "progressCategory": "paused"
+      }
+    },
+    {
+      "scenario": "paused-release-alias",
+      "female": true,
+      "history": "both",
+      "status": "contact_shared",
+      "id": "ms76ttmqdyvpfwr85ywg2sfrf58kabsm",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Contacts released — brother #215 and sister #216",
+        "progressCategory": "contacts_released"
+      }
+    },
+    {
+      "scenario": "paused-release-alias",
+      "female": true,
+      "history": "both",
+      "status": "contact_shared",
+      "id": "ms76ttmqdyvpfwr85ywg2sfrf58kabsm",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Contacts released — brother #215 and sister #216",
+        "progressCategory": "contacts_released"
+      }
+    },
+    {
+      "scenario": "paused-release-alias",
+      "female": true,
+      "history": "both",
+      "status": "contact_shared",
+      "id": "ms73yg5agmns4a1pzc1bajrfp18kbzrn",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Contacts released — brother #215 and sister #216",
+        "progressCategory": "contacts_released"
+      }
+    },
+    {
+      "scenario": "paused-release-alias",
+      "female": true,
+      "history": "both",
+      "status": "contact_shared",
+      "id": "ms73yg5agmns4a1pzc1bajrfp18kbzrn",
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Contacts released — brother #215 and sister #216",
+        "progressCategory": "contacts_released"
+      }
+    },
+    {
+      "scenario": "profile-blocker-and-stage",
+      "female": false,
+      "participant": "brother",
+      "blocked": false,
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Blocked — brother #215 is not approved; Waiting on both — Final approval: brother #215 and sister #216",
+        "progressCategory": "active",
+        "stageLabel": "Waiting on both — Final approval: brother #215 and sister #216"
+      }
+    },
+    {
+      "scenario": "profile-blocker-and-stage",
+      "female": false,
+      "participant": "brother",
+      "blocked": true,
+      "review": {
+        "blockedByActiveMatch": true,
+        "label": "Blocked — brother #215 is not approved; brother #215 has another active match; Waiting on both — Final approval: brother #215 and sister #216",
+        "progressCategory": "active",
+        "stageLabel": "Waiting on both — Final approval: brother #215 and sister #216"
+      }
+    },
+    {
+      "scenario": "profile-blocker-and-stage",
+      "female": false,
+      "participant": "sister",
+      "blocked": false,
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Blocked — sister #216 is not approved; Waiting on both — Final approval: brother #215 and sister #216",
+        "progressCategory": "active",
+        "stageLabel": "Waiting on both — Final approval: brother #215 and sister #216"
+      }
+    },
+    {
+      "scenario": "profile-blocker-and-stage",
+      "female": false,
+      "participant": "sister",
+      "blocked": true,
+      "review": {
+        "blockedByActiveMatch": true,
+        "label": "Blocked — sister #216 is not approved; sister #216 has another active match; Waiting on both — Final approval: brother #215 and sister #216",
+        "progressCategory": "active",
+        "stageLabel": "Waiting on both — Final approval: brother #215 and sister #216"
+      }
+    },
+    {
+      "scenario": "profile-blocker-and-stage",
+      "female": true,
+      "participant": "brother",
+      "blocked": false,
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Blocked — brother #215 is not approved; Waiting on both — Final approval: brother #215 and sister #216",
+        "progressCategory": "active",
+        "stageLabel": "Waiting on both — Final approval: brother #215 and sister #216"
+      }
+    },
+    {
+      "scenario": "profile-blocker-and-stage",
+      "female": true,
+      "participant": "brother",
+      "blocked": true,
+      "review": {
+        "blockedByActiveMatch": true,
+        "label": "Blocked — brother #215 is not approved; brother #215 has another active match; Waiting on both — Final approval: brother #215 and sister #216",
+        "progressCategory": "active",
+        "stageLabel": "Waiting on both — Final approval: brother #215 and sister #216"
+      }
+    },
+    {
+      "scenario": "profile-blocker-and-stage",
+      "female": true,
+      "participant": "sister",
+      "blocked": false,
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Blocked — sister #216 is not approved; Waiting on both — Final approval: brother #215 and sister #216",
+        "progressCategory": "active",
+        "stageLabel": "Waiting on both — Final approval: brother #215 and sister #216"
+      }
+    },
+    {
+      "scenario": "profile-blocker-and-stage",
+      "female": true,
+      "participant": "sister",
+      "blocked": true,
+      "review": {
+        "blockedByActiveMatch": true,
+        "label": "Blocked — sister #216 is not approved; sister #216 has another active match; Waiting on both — Final approval: brother #215 and sister #216",
+        "progressCategory": "active",
+        "stageLabel": "Waiting on both — Final approval: brother #215 and sister #216"
+      }
+    },
+    {
+      "scenario": "mismatched-flow",
+      "female": false,
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Admin check — Linked flow identity mismatch",
+        "progressCategory": "review_needed"
+      }
+    },
+    {
+      "scenario": "mismatched-flow",
+      "female": true,
+      "review": {
+        "blockedByActiveMatch": false,
+        "label": "Admin check — Linked flow identity mismatch",
+        "progressCategory": "review_needed"
+      }
+    }
+  ],
+  "uiState": {
+    "beforeSha256": "66cc40af78e42c76f6df15bb4bb185a1ddce68f3bf6d351068a4c0f9d212dce0",
+    "afterSha256": "66cc40af78e42c76f6df15bb4bb185a1ddce68f3bf6d351068a4c0f9d212dce0"
+  },
+  "uiRows": [
+    {
+      "_creationTime": 1796221708577.081,
+      "_id": "ms785eyev13gy8db05bd0wp7fs8kaqat",
+      "createdAt": 2,
+      "event": {
+        "_creationTime": 1796221708577.08,
+        "_id": "m17atjnd3nypgt8aycggwv7mz18ka1y9",
+        "createdAt": 1,
+        "endsAt": 2,
+        "eventCode": "synthetic",
+        "eventMonth": "2026-11",
+        "femaleCapacity": 10,
+        "location": "Test",
+        "maleCapacity": 10,
+        "series": "1plus1_match",
+        "startsAt": 1,
+        "status": "completed",
+        "title": "Synthetic",
+        "updatedAt": 1
+      },
+      "eventId": "m17atjnd3nypgt8aycggwv7mz18ka1y9",
+      "fromRegistration": {
+        "_creationTime": 1796221708577.0803,
+        "_id": "p57d8fc3npb2e0cs7qa23qn6918ka6wx",
+        "age": 30,
+        "createdAt": 1,
+        "education": "College",
+        "email": "0@example.invalid",
+        "gender": "male",
+        "job": "Test",
+        "maritalStatus": "single",
+        "name": "Synthetic 0",
+        "phone": "5550100",
+        "publicApplicantNumber": 215,
+        "status": "approved"
+      },
+      "fromRegistrationId": "p57d8fc3npb2e0cs7qa23qn6918ka6wx",
+      "match": null,
+      "source": "platform_submission",
+      "status": "queued",
+      "toRegistration": {
+        "_creationTime": 1796221708577.0806,
+        "_id": "p575md2cfaej31wbs4184p1v3h8kb9e7",
+        "age": 30,
+        "createdAt": 1,
+        "education": "College",
+        "email": "1@example.invalid",
+        "gender": "female",
+        "job": "Test",
+        "maritalStatus": "single",
+        "name": "Synthetic 1",
+        "phone": "5550100",
+        "publicApplicantNumber": 216,
+        "status": "approved"
+      },
+      "toRegistrationId": "p575md2cfaej31wbs4184p1v3h8kb9e7",
+      "updatedAt": 2,
+      "visibility": "admin_actionable",
+      "workbenchReview": {
+        "blockedByActiveMatch": false,
+        "label": "Queued — Admin check — Queue/defer blocker not recorded; Waiting on both — Final approval: brother #215 and sister #216",
+        "progressCategory": "active",
+        "stageLabel": "Waiting on both — Final approval: brother #215 and sister #216"
+      }
+    },
+    {
+      "_creationTime": 1796221708584.194,
+      "_id": "ms75azhcat93xyf65w6s39e81d8kbgse",
+      "createdAt": 2,
+      "event": {
+        "_creationTime": 1796221708584.193,
+        "_id": "m17cenz0navgtzqbrsf154ext58kbfqc",
+        "createdAt": 1,
+        "endsAt": 2,
+        "eventCode": "synthetic",
+        "eventMonth": "2026-11",
+        "femaleCapacity": 10,
+        "location": "Test",
+        "maleCapacity": 10,
+        "series": "1plus1_match",
+        "startsAt": 1,
+        "status": "completed",
+        "title": "Synthetic",
+        "updatedAt": 1
+      },
+      "eventId": "m17cenz0navgtzqbrsf154ext58kbfqc",
+      "fromRegistration": {
+        "_creationTime": 1796221708584.1936,
+        "_id": "p57anpwbc1xyqvrwba9nz7s0j18ka0ff",
+        "age": 30,
+        "createdAt": 1,
+        "education": "College",
+        "email": "1@example.invalid",
+        "gender": "female",
+        "job": "Test",
+        "maritalStatus": "single",
+        "name": "Synthetic 1",
+        "phone": "5550100",
+        "publicApplicantNumber": 216,
+        "status": "approved"
+      },
+      "fromRegistrationId": "p57anpwbc1xyqvrwba9nz7s0j18ka0ff",
+      "match": null,
+      "source": "platform_submission",
+      "status": "queued",
+      "toRegistration": {
+        "_creationTime": 1796221708584.1934,
+        "_id": "p578cqmrvh1hs07n9drc7k84ns8kbbpz",
+        "age": 30,
+        "createdAt": 1,
+        "education": "College",
+        "email": "0@example.invalid",
+        "gender": "male",
+        "job": "Test",
+        "maritalStatus": "single",
+        "name": "Synthetic 0",
+        "phone": "5550100",
+        "publicApplicantNumber": 215,
+        "status": "approved"
+      },
+      "toRegistrationId": "p578cqmrvh1hs07n9drc7k84ns8kbbpz",
+      "updatedAt": 2,
+      "visibility": "admin_actionable",
+      "workbenchReview": {
+        "blockedByActiveMatch": false,
+        "label": "Queued — Admin check — Queue/defer blocker not recorded; Waiting on both — Final approval: brother #215 and sister #216",
+        "progressCategory": "active",
+        "stageLabel": "Waiting on both — Final approval: brother #215 and sister #216"
+      }
+    },
+    {
+      "_creationTime": 1796221708591.137,
+      "_id": "ms7dcy10sj7wkp2sh9rvf2fckh8ka07z",
+      "createdAt": 2,
+      "event": {
+        "_creationTime": 1796221708591.136,
+        "_id": "m176hpwz0t7092vbc1hpqjed098kbaqx",
+        "createdAt": 1,
+        "endsAt": 2,
+        "eventCode": "synthetic",
+        "eventMonth": "2026-11",
+        "femaleCapacity": 10,
+        "location": "Test",
+        "maleCapacity": 10,
+        "series": "1plus1_match",
+        "startsAt": 1,
+        "status": "completed",
+        "title": "Synthetic",
+        "updatedAt": 1
+      },
+      "eventId": "m176hpwz0t7092vbc1hpqjed098kbaqx",
+      "fromRegistration": {
+        "_creationTime": 1796221708591.1365,
+        "_id": "p57bgmvm9vtctrhcym3rnzm5m18kajp0",
+        "age": 30,
+        "createdAt": 1,
+        "education": "College",
+        "email": "1@example.invalid",
+        "gender": "female",
+        "job": "Test",
+        "maritalStatus": "single",
+        "name": "Synthetic 1",
+        "phone": "5550100",
+        "publicApplicantNumber": 216,
+        "status": "approved"
+      },
+      "fromRegistrationId": "p57bgmvm9vtctrhcym3rnzm5m18kajp0",
+      "match": null,
+      "source": "platform_submission",
+      "status": "queued",
+      "toRegistration": {
+        "_creationTime": 1796221708591.1362,
+        "_id": "p57e1tkn2dtnededkambpx3p498kbbjp",
+        "age": 30,
+        "createdAt": 1,
+        "education": "College",
+        "email": "0@example.invalid",
+        "gender": "male",
+        "job": "Test",
+        "maritalStatus": "single",
+        "name": "Synthetic 0",
+        "phone": "5550100",
+        "publicApplicantNumber": 215,
+        "status": "approved"
+      },
+      "toRegistrationId": "p57e1tkn2dtnededkambpx3p498kbbjp",
+      "updatedAt": 2,
+      "visibility": "admin_actionable",
+      "workbenchReview": {
+        "blockedByActiveMatch": true,
+        "label": "Queued — brother #215 has another active match; Waiting on both — Final approval: brother #215 and sister #216",
+        "progressCategory": "active",
+        "stageLabel": "Waiting on both — Final approval: brother #215 and sister #216"
+      }
+    },
+    {
+      "_creationTime": 1796221708596.3179,
+      "_id": "ms71s9p6qtga74dn91wgmxcyes8kb78v",
+      "createdAt": 2,
+      "event": {
+        "_creationTime": 1796221708596.317,
+        "_id": "m172g4fdj0jzngnp89r9xqpbj58kajw7",
+        "createdAt": 1,
+        "endsAt": 2,
+        "eventCode": "synthetic",
+        "eventMonth": "2026-11",
+        "femaleCapacity": 10,
+        "location": "Test",
+        "maleCapacity": 10,
+        "series": "1plus1_match",
+        "startsAt": 1,
+        "status": "completed",
+        "title": "Synthetic",
+        "updatedAt": 1
+      },
+      "eventId": "m172g4fdj0jzngnp89r9xqpbj58kajw7",
+      "fromRegistration": {
+        "_creationTime": 1796221708596.3171,
+        "_id": "p578e3kb7n7xhnmrs1wg14hzg58kbtj4",
+        "age": 30,
+        "createdAt": 1,
+        "education": "College",
+        "email": "0@example.invalid",
+        "gender": "male",
+        "job": "Test",
+        "maritalStatus": "single",
+        "name": "Synthetic 0",
+        "phone": "5550100",
+        "publicApplicantNumber": 215,
+        "status": "pending"
+      },
+      "fromRegistrationId": "p578e3kb7n7xhnmrs1wg14hzg58kbtj4",
+      "match": null,
+      "source": "platform_submission",
+      "status": "new",
+      "toRegistration": {
+        "_creationTime": 1796221708596.3174,
+        "_id": "p577xzn5pm6t0h3wxwmkwx8yfx8kac1s",
+        "age": 30,
+        "createdAt": 1,
+        "education": "College",
+        "email": "1@example.invalid",
+        "gender": "female",
+        "job": "Test",
+        "maritalStatus": "single",
+        "name": "Synthetic 1",
+        "phone": "5550100",
+        "publicApplicantNumber": 216,
+        "status": "approved"
+      },
+      "toRegistrationId": "p577xzn5pm6t0h3wxwmkwx8yfx8kac1s",
+      "updatedAt": 2,
+      "visibility": "admin_actionable",
+      "workbenchReview": {
+        "blockedByActiveMatch": false,
+        "label": "Blocked — brother #215 is not approved; Waiting on both — Final approval: brother #215 and sister #216",
+        "progressCategory": "active",
+        "stageLabel": "Waiting on both — Final approval: brother #215 and sister #216"
+      }
+    },
+    {
+      "_creationTime": 1796221708605.611,
+      "_id": "ms7804mhmf1wh7d4b51cts31nh8kbsbp",
+      "createdAt": 2,
+      "event": {
+        "_creationTime": 1796221708605.61,
+        "_id": "m171r2a494s3pq1ct1afs65nad8kbpvq",
+        "createdAt": 1,
+        "endsAt": 2,
+        "eventCode": "synthetic",
+        "eventMonth": "2026-11",
+        "femaleCapacity": 10,
+        "location": "Test",
+        "maleCapacity": 10,
+        "series": "1plus1_match",
+        "startsAt": 1,
+        "status": "completed",
+        "title": "Synthetic",
+        "updatedAt": 1
+      },
+      "eventId": "m171r2a494s3pq1ct1afs65nad8kbpvq",
+      "fromRegistration": {
+        "_creationTime": 1796221708605.6104,
+        "_id": "p57en4gwk50fmwq4zjjgvw0ed58kapzw",
+        "age": 30,
+        "createdAt": 1,
+        "education": "College",
+        "email": "0@example.invalid",
+        "gender": "male",
+        "job": "Test",
+        "maritalStatus": "single",
+        "name": "Synthetic 0",
+        "phone": "5550100",
+        "publicApplicantNumber": 215,
+        "status": "approved"
+      },
+      "fromRegistrationId": "p57en4gwk50fmwq4zjjgvw0ed58kapzw",
+      "match": null,
+      "source": "platform_submission",
+      "status": "new",
+      "toRegistration": {
+        "_creationTime": 1796221708605.6106,
+        "_id": "p57f3hn52x7y791cecct4mgred8ka191",
+        "age": 30,
+        "createdAt": 1,
+        "education": "College",
+        "email": "1@example.invalid",
+        "gender": "female",
+        "job": "Test",
+        "maritalStatus": "single",
+        "name": "Synthetic 1",
+        "phone": "5550100",
+        "publicApplicantNumber": 216,
+        "status": "approved"
+      },
+      "toRegistrationId": "p57f3hn52x7y791cecct4mgred8ka191",
+      "updatedAt": 2,
+      "visibility": "admin_actionable",
+      "workbenchReview": {
+        "blockedByActiveMatch": false,
+        "label": "Waiting on sister #216 — Initial bio decision",
+        "progressCategory": "new"
+      }
+    },
+    {
+      "_creationTime": 1796221708614.13,
+      "_id": "ms73ghg43ygv10fxcpshg0j6158katzv",
+      "createdAt": 2,
+      "event": {
+        "_creationTime": 1796221708614.129,
+        "_id": "m17db3hzpkwf263a74bbwgsnwn8kb7ya",
+        "createdAt": 1,
+        "endsAt": 2,
+        "eventCode": "synthetic",
+        "eventMonth": "2026-11",
+        "femaleCapacity": 10,
+        "location": "Test",
+        "maleCapacity": 10,
+        "series": "1plus1_match",
+        "startsAt": 1,
+        "status": "completed",
+        "title": "Synthetic",
+        "updatedAt": 1
+      },
+      "eventId": "m17db3hzpkwf263a74bbwgsnwn8kb7ya",
+      "fromRegistration": {
+        "_creationTime": 1796221708614.1292,
+        "_id": "p579tm9z2xrrjj0rp6nhranhd98kbr1b",
+        "age": 30,
+        "createdAt": 1,
+        "education": "College",
+        "email": "0@example.invalid",
+        "gender": "male",
+        "job": "Test",
+        "maritalStatus": "single",
+        "name": "Synthetic 0",
+        "phone": "5550100",
+        "publicApplicantNumber": 215,
+        "status": "approved"
+      },
+      "fromRegistrationId": "p579tm9z2xrrjj0rp6nhranhd98kbr1b",
+      "match": null,
+      "source": "platform_submission",
+      "status": "new",
+      "toRegistration": {
+        "_creationTime": 1796221708614.1294,
+        "_id": "p574xsqtxn5ajxwvt2yrkkwq9d8kav43",
+        "age": 30,
+        "createdAt": 1,
+        "education": "College",
+        "email": "1@example.invalid",
+        "gender": "female",
+        "job": "Test",
+        "maritalStatus": "single",
+        "name": "Synthetic 1",
+        "phone": "5550100",
+        "publicApplicantNumber": 216,
+        "status": "approved"
+      },
+      "toRegistrationId": "p574xsqtxn5ajxwvt2yrkkwq9d8kav43",
+      "updatedAt": 2,
+      "visibility": "admin_actionable",
+      "workbenchReview": {
+        "blockedByActiveMatch": false,
+        "label": "Waiting on sister #216 — Initial bio decision",
+        "progressCategory": "deferred"
+      }
+    },
+    {
+      "_creationTime": 1796221708623.001,
+      "_id": "ms7959jbnaja37cxcdd98bte8x8kaew7",
+      "createdAt": 2,
+      "event": {
+        "_creationTime": 1796221708623,
+        "_id": "m170v810qk1gktyg0a1f7r6hwx8kb4vf",
+        "createdAt": 1,
+        "endsAt": 2,
+        "eventCode": "synthetic",
+        "eventMonth": "2026-11",
+        "femaleCapacity": 10,
+        "location": "Test",
+        "maleCapacity": 10,
+        "series": "1plus1_match",
+        "startsAt": 1,
+        "status": "completed",
+        "title": "Synthetic",
+        "updatedAt": 1
+      },
+      "eventId": "m170v810qk1gktyg0a1f7r6hwx8kb4vf",
+      "fromRegistration": {
+        "_creationTime": 1796221708623.0002,
+        "_id": "p576vyyfaf706b9dx4gzf2qgv58kb3mv",
+        "age": 30,
+        "createdAt": 1,
+        "education": "College",
+        "email": "0@example.invalid",
+        "gender": "male",
+        "job": "Test",
+        "maritalStatus": "single",
+        "name": "Synthetic 0",
+        "phone": "5550100",
+        "publicApplicantNumber": 215,
+        "status": "approved"
+      },
+      "fromRegistrationId": "p576vyyfaf706b9dx4gzf2qgv58kb3mv",
+      "match": {
+        "_creationTime": 1796221708629.813,
+        "_id": "mx7a84tv6452c8zv7yvgmj6eas8kay5s",
+        "adminReleasedAt": 12,
+        "contactGate": "contacts_released",
+        "createdAt": 10,
+        "femaleRegistrationId": "p570v0ypp4t5am8vt3n7md2w4n8kayky",
+        "initiatedBy": "interest_signal",
+        "interestId": "ms7959jbnaja37cxcdd98bte8x8kaew7",
+        "interestType": "mutual_interest",
+        "maleRegistrationId": "p576vyyfaf706b9dx4gzf2qgv58kb3mv",
+        "status": "paused",
+        "updatedAt": 10
+      },
+      "matchId": "mx7a84tv6452c8zv7yvgmj6eas8kay5s",
+      "source": "platform_submission",
+      "status": "new",
+      "toRegistration": {
+        "_creationTime": 1796221708623.0005,
+        "_id": "p570v0ypp4t5am8vt3n7md2w4n8kayky",
+        "age": 30,
+        "createdAt": 1,
+        "education": "College",
+        "email": "1@example.invalid",
+        "gender": "female",
+        "job": "Test",
+        "maritalStatus": "single",
+        "name": "Synthetic 1",
+        "phone": "5550100",
+        "publicApplicantNumber": 216,
+        "status": "approved"
+      },
+      "toRegistrationId": "p570v0ypp4t5am8vt3n7md2w4n8kayky",
+      "updatedAt": 2,
+      "visibility": "admin_actionable",
+      "workbenchReview": {
+        "blockedByActiveMatch": false,
+        "label": "Paused — Linked match paused",
+        "progressCategory": "paused"
+      }
+    },
+    {
+      "_creationTime": 1796221708635.603,
+      "_id": "ms72f9w19bcd3cny5zaftdxcr18kbkxc",
+      "createdAt": 2,
+      "event": {
+        "_creationTime": 1796221708635.602,
+        "_id": "m17cgm1v7fryzv93npz2c7z2w18kas7x",
+        "createdAt": 1,
+        "endsAt": 2,
+        "eventCode": "synthetic",
+        "eventMonth": "2026-11",
+        "femaleCapacity": 10,
+        "location": "Test",
+        "maleCapacity": 10,
+        "series": "1plus1_match",
+        "startsAt": 1,
+        "status": "completed",
+        "title": "Synthetic",
+        "updatedAt": 1
+      },
+      "eventId": "m17cgm1v7fryzv93npz2c7z2w18kas7x",
+      "fromRegistration": {
+        "_creationTime": 1796221708635.6023,
+        "_id": "p5775fnvyqqwzarzv1hz9kwktx8kanab",
+        "age": 30,
+        "createdAt": 1,
+        "education": "College",
+        "email": "0@example.invalid",
+        "gender": "male",
+        "job": "Test",
+        "maritalStatus": "single",
+        "name": "Synthetic 0",
+        "phone": "5550100",
+        "publicApplicantNumber": 215,
+        "status": "approved"
+      },
+      "fromRegistrationId": "p5775fnvyqqwzarzv1hz9kwktx8kanab",
+      "match": null,
+      "source": "platform_submission",
+      "status": "closed",
+      "toRegistration": {
+        "_creationTime": 1796221708635.6025,
+        "_id": "p57f44cy3kz6zb66nhytb15ts58kbxm1",
+        "age": 30,
+        "createdAt": 1,
+        "education": "College",
+        "email": "1@example.invalid",
+        "gender": "female",
+        "job": "Test",
+        "maritalStatus": "single",
+        "name": "Synthetic 1",
+        "phone": "5550100",
+        "publicApplicantNumber": 216,
+        "status": "approved"
+      },
+      "toRegistrationId": "p57f44cy3kz6zb66nhytb15ts58kbxm1",
+      "updatedAt": 2,
+      "visibility": "admin_actionable",
+      "workbenchReview": {
+        "blockedByActiveMatch": false,
+        "label": "Closed — Interest closed",
+        "progressCategory": "closed"
+      }
+    }
+  ],
+  "verdict": "pass",
+  "finishedAt": "2026-12-02T14:28:37.471Z",
+  "cleanup": {
+    "backendStopped": true,
+    "temporaryDatabaseBinaryAndCopiedBackendRemoved": true
+  }
+}
