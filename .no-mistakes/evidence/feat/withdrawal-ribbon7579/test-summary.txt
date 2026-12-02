@@ -1,0 +1,16 @@
+Local product validation completed; driver exit status 0.
+Surface: Next.js 15.5.14 at 127.0.0.1:3759, real applicant API routes, anonymous Convex local backend at 127.0.0.1:4759; synthetic disposable applicants/events only.
+male 390: real API repeated withdrawal, updated count/refund, no reason, reload
+male 1440: real API repeated withdrawal, updated count/refund, no reason, reload
+female 390: real API repeated withdrawal, updated count/refund, no reason, reload
+female 1440: real API repeated withdrawal, updated count/refund, no reason, reload
+cancel / real ownership failure / retry
+real POST success / GET network failure suppresses receipt
+manual real backend scope/receipt check
+account real backend scope/receipt check
+event real backend scope/receipt check
+race real backend scope/receipt check
+real quota enforcement / disabled accessible explanation
+Supporting checks: targeted 61 Vitest tests and 11 API-fixture browser tests passed. The fixture browser checks include >=4.5:1 computed text contrast, polite status semantics, yellow background and no horizontal overflow. Four real-backend screenshots visually reviewed.
+Initial disposable-fixture setup errors (multiple enabled events, generated-number collisions, restored-session scope, held-route teardown) were corrected and the entire driver rerun successfully. live-failure.txt is a superseded setup-attempt record.
+No production deployment, real data, emails, signoff, merge, or pipeline-control action. Complete suite and other gate phases intentionally not run under assigned-phase instructions.

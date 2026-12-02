@@ -1,0 +1,15 @@
+Error: expect(locator).toContainText(expected) failed
+
+Locator: getByTestId('withdrawal-ribbon')
+Expected substring: "1 of 3"
+Timeout: 5000ms
+Error: element(s) not found
+
+Call log:
+  - Expect "to.have.text" with timeout 5000ms
+  - waiting for getByTestId('withdrawal-ribbon')
+
+    at captureRawStack ({run-worktree}/node_modules/playwright-core/lib/coreBundle.js:3130:17)
+    at callMatcherAsStep ({run-worktree}/node_modules/playwright/lib/matchers/expect.js:12873:57)
+    at Object.toContainText ({run-worktree}/node_modules/playwright/lib/matchers/expect.js:12863:23)
+    at {run-worktree}/privateops/local-runtime/drive.cjs:48:253
