@@ -1,3 +1,4 @@
+import { decisionNoteArgs, saveDecisionNote, decisionAlreadyRecorded } from "./privateDecisionNotes";
 import { assertCanonicalAction, sharedMutual, pendingReciprocal, linkPendingReciprocal, aliases } from "./reciprocalConnection";
 import { ownClosedDecision } from "./ownClosedConnection";
 import { enqueueFinalRequests, currentFinalRequest } from "./finalRequest";
@@ -169,8 +170,9 @@ export const getReviewAccess = query({ args: reviewArgs, handler: async (ctx, ar
     ...(await sharedMutual(ctx, data.interest) ? { mutualInterest: true } : {}),
     profile: { requirementsVisible: person._id === data.brother._id || Boolean(data.workflow.brotherAcceptedAt), ...(person._id === data.brother._id ? (firstName ? { name: firstName } : {}) : { name: profile.name }), label: person._id === data.brother._id ? firstName ?? `Applicant #${profile.publicApplicantNumber ?? "—"}` : profile.name, applicantNumber: profile.publicApplicantNumber ?? null, age: await currentAge(ctx, profile), maritalStatus: profile.maritalStatus, education: profile.education, job: profile.job, ethnicity: profile.ethnicity ?? null, shareableBio: await interestBioVisible(ctx, data.interest) ? profile.shareableBio ?? null : null, prayerCommitment: profile.prayerCommitment ?? null, hijabResponse: profile.hijabResponse ?? null, spouseRequirement1: person._id === data.brother._id || data.workflow.brotherAcceptedAt ? profile.spouseRequirement1 ?? null : null, spouseRequirement2: person._id === data.brother._id || data.workflow.brotherAcceptedAt ? profile.spouseRequirement2 ?? null : null, spouseRequirement3: person._id === data.brother._id || data.workflow.brotherAcceptedAt ? profile.spouseRequirement3 ?? null : null, imageUrls, email: released ? profile.email : null, phone: released ? profile.phone : null } };
 }});
-export const respond = mutation({ args: { ...reviewArgs, decision: v.union(v.literal("accept"), v.literal("decline")) }, handler: async (ctx, args) => {
+export const respond = mutation({ args: { ...decisionNoteArgs, ...reviewArgs, decision: v.union(v.literal("accept"), v.literal("decline")) }, handler: async (ctx, args) => {
   const person = await actor(ctx, args.sessionHash);
+  if (args.decision === "decline" && await decisionAlreadyRecorded(ctx, args, person._id, "decline", {interestId: args.interestId})) return {ownDecision: "declined" as const};
   const { interest, workflow, brother, sister, flow } = await active(ctx, args.interestId);
   if (person._id !== brother._id) throw new Error("Unauthorized");
   if (!workflow.reviewTokenHash) throw new Error("Review unavailable");
@@ -179,6 +181,7 @@ export const respond = mutation({ args: { ...reviewArgs, decision: v.union(v.lit
   if (workflow.state === "awaiting_sister_confirmation" && args.decision === "accept") return { ownDecision: flow?.recipientExplicitFinalAt !== undefined ? "approved" as const : "pending" as const };
   if (workflow.state !== "awaiting_brother_review") throw new Error("Review already decided");
   const state = args.decision === "accept" ? "awaiting_sister_confirmation" as const : "declined" as const;
+  if (args.decision === "decline") await saveDecisionNote(ctx, args, person._id, "decline", "initial", { interest });
   if (args.decision === "decline") await recordPairApproval(ctx, interest, person._id, false);
   await ctx.db.patch(interest._id, { femaleWorkflow: { ...workflow, state, brotherAcceptedAt: args.decision === "accept" ? Date.now() : undefined }, ...(args.decision === "decline" ? { status: "declined" as const, adminStatus: "declined" as const } : {}), updatedAt: Date.now() });
   if (args.decision === "accept") {
@@ -191,8 +194,9 @@ export const respond = mutation({ args: { ...reviewArgs, decision: v.union(v.lit
   }
   return { ownDecision: args.decision === "accept" ? "pending" as const : "declined" as const };
 }});
-export const brotherFinal = mutation({ args: { ...reviewArgs, approved: v.boolean() }, handler: async (ctx, args) => {
+export const brotherFinal = mutation({ args: { ...decisionNoteArgs, ...reviewArgs, approved: v.boolean() }, handler: async (ctx, args) => {
   const person = await actor(ctx, args.sessionHash);
+  if (!args.approved && await decisionAlreadyRecorded(ctx, args, person._id, "decline", {interestId: args.interestId})) return {ownDecision: "declined" as const};
   const { interest, workflow, brother } = await active(ctx, args.interestId);
   if (person._id !== brother._id) throw new Error("Unauthorized");
   // Historical matched rows are immutable here; do not retroactively certify consent.
@@ -202,17 +206,19 @@ export const brotherFinal = mutation({ args: { ...reviewArgs, approved: v.boolea
   }
   checkReview(workflow, args.reviewTokenHash);
   if (workflow.state !== "awaiting_sister_confirmation" || !await interestBioVisible(ctx, interest)) throw new Error("Initial acceptance required before final review");
+  if (!args.approved) await saveDecisionNote(ctx, args, person._id, "decline", "final", { interest });
   await recordPairApproval(ctx, interest, person._id, args.approved);
   return { ownDecision: args.approved ? "approved" as const : "declined" as const };
 }});
-export const confirm = mutation({ args: { ...applicantArgs, confirmed: v.boolean() }, handler: async (ctx, args) => {
+export const confirm = mutation({ args: { ...decisionNoteArgs, ...applicantArgs, confirmed: v.boolean() }, handler: async (ctx, args) => {
   const person = await actor(ctx, args.sessionHash);
+  if (!args.confirmed && await decisionAlreadyRecorded(ctx, args, person._id, "decline", {interestId: args.interestId})) return {ownDecision: "declined" as const};
   const { interest, workflow } = await active(ctx, args.interestId);
   if (person._id !== interest.fromRegistrationId) throw new Error("Unauthorized");
   if (!workflow.reviewTokenHash) throw new Error("Review unavailable");
   if (["pending_admin_approval", "contacts_released"].includes(workflow.state) && args.confirmed) return { ownDecision: "approved" as const };
   if (workflow.state !== "awaiting_sister_confirmation" || !await interestBioVisible(ctx, interest)) throw new Error("Review unavailable");
-  if (!args.confirmed) { await recordPairApproval(ctx, interest, person._id, false); await ctx.db.patch(interest._id, { femaleWorkflow: { ...workflow, state: "declined" }, status: "declined", adminStatus: "declined", updatedAt: Date.now() }); return { ownDecision: "declined" as const }; }
+  if (!args.confirmed) { await saveDecisionNote(ctx, args, person._id, "decline", "final", { interest }); await recordPairApproval(ctx, interest, person._id, false); await ctx.db.patch(interest._id, { femaleWorkflow: { ...workflow, state: "declined" }, status: "declined", adminStatus: "declined", updatedAt: Date.now() }); return { ownDecision: "declined" as const }; }
   await ctx.db.patch(interest._id, { femaleWorkflow: { ...workflow, sisterConfirmedAt: workflow.sisterConfirmedAt ?? Date.now() } });
   await recordPairApproval(ctx, (await ctx.db.get(interest._id))!, person._id, true);
   return { ownDecision: "approved" as const };

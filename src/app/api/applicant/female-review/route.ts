@@ -1,3 +1,4 @@
+import { decisionNoteInput, needsPrivateDecisionNote } from "@/lib/private-decision-note";
 import { ACTIVE_MATCH_CONFLICT_MESSAGE, isApplicantActiveMatchConflict } from "@/lib/applicant-match-conflict";
 import { createHash } from "node:crypto";
 import { NextRequest } from "next/server";
@@ -41,16 +42,17 @@ export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => null);
   if (!body || typeof body !== "object" || Array.isArray(body) || !validId(body.interestId)) return privateJson({ error: "Invalid request." }, 400);
   try {
+    const note = needsPrivateDecisionNote(body) ? decisionNoteInput(body) : {};
     const convex = getConvexClient();
     if (body.action === "respond") {
-      if (Object.keys(body).some(key => !["action", "interestId", "decision", "reviewToken"].includes(key)) || !["accept", "decline"].includes(body.decision) || (body.reviewToken !== undefined && !validToken(body.reviewToken))) return privateJson({ error: "Choose accept or decline." }, 400);
-      await convex.mutation(api.femaleInterestWorkflow.respond, { sessionHash, interestId: body.interestId as Id<"interests">, decision: body.decision, ...(body.reviewToken ? { reviewTokenHash: createHash("sha256").update(body.reviewToken).digest("hex") } : {}) });
+      if (Object.keys(body).some(key => !["action", "interestId", "decision", "reviewToken", "decisionNote", "decisionRequestId"].includes(key)) || !["accept", "decline"].includes(body.decision) || (body.reviewToken !== undefined && !validToken(body.reviewToken))) return privateJson({ error: "Choose accept or decline." }, 400);
+      await convex.mutation(api.femaleInterestWorkflow.respond, { ...note, sessionHash, interestId: body.interestId as Id<"interests">, decision: body.decision, ...(body.reviewToken ? { reviewTokenHash: createHash("sha256").update(body.reviewToken).digest("hex") } : {}) });
     } else if (body.action === "brother_final") {
-      if (Object.keys(body).some(key => !["action", "interestId", "approved", "reviewToken"].includes(key)) || typeof body.approved !== "boolean" || (body.reviewToken !== undefined && !validToken(body.reviewToken))) return privateJson({ error: "An explicit approval or decline is required." }, 400);
-      await convex.mutation(api.femaleInterestWorkflow.brotherFinal, { sessionHash, interestId: body.interestId as Id<"interests">, approved: body.approved, ...(body.reviewToken ? { reviewTokenHash: createHash("sha256").update(body.reviewToken).digest("hex") } : {}) });
+      if (Object.keys(body).some(key => !["action", "interestId", "approved", "reviewToken", "decisionNote", "decisionRequestId"].includes(key)) || typeof body.approved !== "boolean" || (body.reviewToken !== undefined && !validToken(body.reviewToken))) return privateJson({ error: "An explicit approval or decline is required." }, 400);
+      await convex.mutation(api.femaleInterestWorkflow.brotherFinal, { ...note, sessionHash, interestId: body.interestId as Id<"interests">, approved: body.approved, ...(body.reviewToken ? { reviewTokenHash: createHash("sha256").update(body.reviewToken).digest("hex") } : {}) });
     } else if (body.action === "confirm") {
-      if (Object.keys(body).some(key => !["action", "interestId", "confirmed"].includes(key)) || typeof body.confirmed !== "boolean") return privateJson({ error: "An explicit confirmation is required." }, 400);
-      await convex.mutation(api.femaleInterestWorkflow.confirm, { sessionHash, interestId: body.interestId as Id<"interests">, confirmed: body.confirmed });
+      if (Object.keys(body).some(key => !["action", "interestId", "confirmed", "decisionNote", "decisionRequestId"].includes(key)) || typeof body.confirmed !== "boolean") return privateJson({ error: "An explicit confirmation is required." }, 400);
+      await convex.mutation(api.femaleInterestWorkflow.confirm, { ...note, sessionHash, interestId: body.interestId as Id<"interests">, confirmed: body.confirmed });
     } else return privateJson({ error: "Invalid action." }, 400);
     return privateJson({ success: true });
   } catch (error) { return failure(error); }

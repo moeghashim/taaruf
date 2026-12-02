@@ -1,3 +1,4 @@
+import { decisionNoteArgs, saveDecisionNote, decisionAlreadyRecorded } from "./privateDecisionNotes";
 import { hasBlockingMatch, hasBlockingMatchPointer, clearMatchParticipantPointers } from "./matchAvailability";
 import { withCurrentAge } from "./birthdays";
 import { isManualMatchDraft } from "../src/lib/manual-match-draft";
@@ -567,7 +568,7 @@ export const resume = mutation({
 });
 
 export const setPausedForApplicant = mutation({
-  args: { sessionHash: v.string(), interestId: v.id("interests"), paused: v.boolean() },
+  args: { ...decisionNoteArgs, sessionHash: v.string(), interestId: v.id("interests"), paused: v.boolean() },
   handler: async (ctx, args) => {
     const session = await ctx.db.query("applicantSessions").withIndex("by_sessionHash", q => q.eq("sessionHash", args.sessionHash)).unique();
     if (!session || !(await sessionAllowed(ctx, session))) throw new Error("Unauthorized");
@@ -581,7 +582,9 @@ export const setPausedForApplicant = mutation({
     const match = interest.matchId ? await ctx.db.get(interest.matchId) : null;
     if (!match) throw new Error("Match unavailable");
     assertMatchInterest(match, interest);
+    if (args.paused && await decisionAlreadyRecorded(ctx, args, person._id, "pause", {interestId: interest._id})) return null;
     await assertMatchingParticipants(ctx, match.maleRegistrationId, match.femaleRegistrationId);
+    if (args.paused && match.status !== "paused") await saveDecisionNote(ctx, args, person._id, "pause", "contacts_released", { interest, match });
     return await setPairPaused(ctx, match, args.paused, person._id);
   },
 });

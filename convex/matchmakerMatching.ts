@@ -1,3 +1,4 @@
+import { decisionNoteArgs, saveDecisionNote, decisionAlreadyRecorded } from "./privateDecisionNotes";
 import { reconcileForPerson } from "./suggestionOptin";
 import { clearMatchParticipantPointers } from "./matchAvailability";
 import { isSecurityRetired } from "./registrationSecurity";
@@ -101,20 +102,24 @@ export const approve = mutation({args: applicantMatchArgs, handler: async (ctx, 
   if (match[field] === undefined) await ctx.db.patch(match._id, {[field]: Date.now(), updatedAt: Date.now()});
   return null;
 }});
-export const withdraw = mutation({args: applicantMatchArgs, handler: async (ctx, args) => {
+export const withdraw = mutation({args: {...applicantMatchArgs, ...decisionNoteArgs}, handler: async (ctx, args) => {
   const {owner, match} = await ownMatch(ctx, args.sessionHash, args.matchId);
+  if (await decisionAlreadyRecorded(ctx, args, owner._id, "withdraw", {matchId: match._id})) return null;
   if (released(match)) throw new Error("Contacts have already been shared; this record is retained");
   if (match.matchmakerWithdrawnAt !== undefined) {
     await clearMatchParticipantPointers(ctx, match);
     return null;
   }
+  await saveDecisionNote(ctx, args, owner._id, "withdraw", "matchmaker_review", { match });
   await ctx.db.patch(match._id, {status: "closed", matchmakerWithdrawnAt: Date.now(), matchmakerWithdrawnBy: owner._id, updatedAt: Date.now()});
   await clearMatchParticipantPointers(ctx, match);
   return null;
 }});
-export const followup = mutation({args: {...applicantMatchArgs, status: v.union(v.literal("contact_made"), v.literal("getting_to_know"), v.literal("not_proceeding"), v.literal("engaged"))}, handler: async (ctx, args) => {
+export const followup = mutation({args: {...applicantMatchArgs, ...decisionNoteArgs, status: v.union(v.literal("contact_made"), v.literal("getting_to_know"), v.literal("not_proceeding"), v.literal("engaged"))}, handler: async (ctx, args) => {
   const {owner, match} = await ownMatch(ctx, args.sessionHash, args.matchId);
+  if (args.status === "not_proceeding" && await decisionAlreadyRecorded(ctx, args, owner._id, "not_proceeding", {matchId: match._id})) return null;
   if (!released(match)) throw new Error("Contacts must be shared before a follow-up");
+  if (args.status === "not_proceeding") await saveDecisionNote(ctx, args, owner._id, "not_proceeding", "contacts_released", { match });
   await ctx.db.patch(match._id, {[owner._id === match.maleRegistrationId ? "maleFollowup" : "femaleFollowup"]: {status: args.status, authorRegistrationId: owner._id, updatedAt: Date.now()}, updatedAt: Date.now()});
   return null;
 }});

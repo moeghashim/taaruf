@@ -942,3 +942,5 @@ Append-only learning log for commits and deploys. Add new entries only at the en
 
 ## 2026-12-02
 - Added read-only workflow progress classification for consistent admin New/Active labels and buckets across both initiation paths; preserved stored lifecycle and blocked override.
+
+- Added optional private participant decision prompts, atomic separate admin-only action history, selected interest/match notes, privacy and counterpart tests; no production deployment.

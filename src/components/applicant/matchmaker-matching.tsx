@@ -1,4 +1,5 @@
 "use client";
+import { usePrivateDecisionPrompt } from "@/components/applicant/private-decision-prompt";
 import { ContactGuidance } from "@/components/applicant/contact-guidance";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
@@ -13,6 +14,7 @@ type Match = { _id: string; status: string; presentedAt?: number; contactShared:
 type Data = { matchingEmailSuppressed?: boolean; emailEnabled?: boolean; optedIn: boolean; consentUpdatedAt?: number; matches: Match[] };
 const date = (time: number) => new Date(time).toLocaleString();
 export function MatchmakerMatching({ archived = false, viewerGender, onSessionExpired }: { archived?: boolean; viewerGender?: string; onSessionExpired?: () => void } = {}) {
+  const privateDecision = usePrivateDecisionPrompt();
   const [data, setData] = useState<Data | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -64,6 +66,9 @@ export function MatchmakerMatching({ archived = false, viewerGender, onSessionEx
   }, [data, loading]);
   async function act(body: Record<string, unknown>, success: string) {
     if (guard.current) return;
+    const decision = await privateDecision.request(body);
+    if (!decision) return;
+    body = decision;
     invalidateLoad();
     guard.current = true; setBusy(true); setError(""); setMessage("");
     try {
@@ -71,11 +76,13 @@ export function MatchmakerMatching({ archived = false, viewerGender, onSessionEx
       if (response.status === 401) { if (onSessionExpired) onSessionExpired(); else window.location.assign(applicantLoginHref("/me#matchmaker-matching")); return; }
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.error || "Unable to save. Please refresh and try again.");
+      privateDecision.completed();
       setMessage(success); await load();
     } catch (failure) { setError(failure instanceof Error ? failure.message : "Unable to save."); await load(); }
     finally { window.dispatchEvent(new Event(MATCHMAKER_UPDATED_EVENT)); guard.current = false; setBusy(false); }
   }
   return <section id="matchmaker-matching" className="panel applicant-section" aria-labelledby="matchmaker-heading">
+    {privateDecision.dialog}
     <div className="panel-head"><div><h2 id="matchmaker-heading">Matchmaker Matching</h2><p>Introductions from the matchmaking team, separate from your submitted interests.</p></div></div>
     <div style={{ padding: 20, display: "grid", gap: 20, minWidth: 0 }}>
       {error && <p role="alert">{error}</p>}{message && <p role="status">{message}</p>}

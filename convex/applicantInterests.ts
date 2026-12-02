@@ -1,3 +1,4 @@
+import { decisionNoteArgs, saveDecisionNote, decisionAlreadyRecorded } from "./privateDecisionNotes";
 import { consumeEventWithdrawal, eventWithdrawalCount, isCountedWithdrawalEvent, EVENT_WITHDRAWAL_LIMIT } from "./eventInterestWithdrawals";
 import { pendingReciprocal, assertCanonicalAction, sharedMutual } from "./reciprocalConnection";
 import { acceptedInboundFirstName } from "./femaleInterestWorkflow";
@@ -542,6 +543,7 @@ export const recordInboundInterestNotificationFailure = mutation({
 
 export const respondToInbound = mutation({
   args: {
+    ...decisionNoteArgs,
     sessionHash: v.string(),
     interestId: v.id("interests"),
     decision: v.union(v.literal("accept"), v.literal("decline"), v.literal("keep_open")),
@@ -550,6 +552,7 @@ export const respondToInbound = mutation({
     const registration = await getRegistrationForSession(ctx, args.sessionHash);
     requireApprovedForInterestAction(registration);
     const interest = await ctx.db.get(args.interestId);
+    if (interest && args.decision === "decline" && await decisionAlreadyRecorded(ctx, args, registration._id, "decline", {interestId: interest._id})) { return (await getFlowByInterestId(ctx, interest._id))!._id; }
     if (interest) await assertCanonicalAction(ctx, interest);
     if (!interest || interest.testReset) throw new Error("Interest not found");
     if (interest.femaleWorkflow || (!interest.matchId && interest.source === "platform_submission" && interest.visibility === "internal_only")) throw new Error("Use female website workflow");
@@ -567,6 +570,7 @@ export const respondToInbound = mutation({
     const now = Date.now();
 
     if (args.decision === "decline") {
+      await saveDecisionNote(ctx, args, registration._id, "decline", "initial", { interest });
       await ctx.db.patch(interest._id, {
         status: "declined",
         adminStatus: "declined",
@@ -617,6 +621,7 @@ export const respondToInbound = mutation({
 
 export const withdrawOutbound = mutation({
   args: {
+    ...decisionNoteArgs,
     sessionHash: v.string(),
     interestId: v.id("interests"),
   },
@@ -624,6 +629,7 @@ export const withdrawOutbound = mutation({
     const registration = await getRegistrationForSession(ctx, args.sessionHash);
     requireApprovedForInterestAction(registration);
     const interest = await ctx.db.get(args.interestId);
+    if (interest && await decisionAlreadyRecorded(ctx, args, registration._id, "withdraw", {interestId: interest._id})) { return interest._id; }
     if (!interest || interest.testReset) throw new Error("Interest not found");
     if (interest.fromRegistrationId !== registration._id) {
       throw new Error("Interest does not belong to this applicant");
@@ -642,6 +648,7 @@ export const withdrawOutbound = mutation({
       throw new Error("This interest can no longer be withdrawn");
     }
 
+    await saveDecisionNote(ctx, args, registration._id, "withdraw", "initial", { interest });
     if (interest.eventId && await isCountedWithdrawalEvent(ctx, interest.eventId)) await consumeEventWithdrawal(ctx, registration._id, interest.eventId);
     const now = Date.now();
     await ctx.db.patch(interest._id, {
@@ -666,6 +673,7 @@ export const withdrawOutbound = mutation({
 
 export const closeConnection = mutation({
   args: {
+    ...decisionNoteArgs,
     sessionHash: v.string(),
     interestId: v.id("interests"),
   },
@@ -673,6 +681,7 @@ export const closeConnection = mutation({
     const registration = await getRegistrationForSession(ctx, args.sessionHash);
     requireApprovedForInterestAction(registration);
     const interest = await ctx.db.get(args.interestId);
+    if (interest && await decisionAlreadyRecorded(ctx, args, registration._id, "close", {interestId: interest._id})) { return { interestId: interest._id, matchId: interest.matchId ?? null }; }
     if (interest) await assertCanonicalAction(ctx, interest);
     if (!interest || interest.testReset) throw new Error("Interest not found");
     if (interest.fromRegistrationId !== registration._id && interest.toRegistrationId !== registration._id) {
@@ -687,6 +696,7 @@ export const closeConnection = mutation({
     }
 
     const now = Date.now();
+    await saveDecisionNote(ctx, args, registration._id, "close", "contacts_released", { interest, ...(match ? {match} : {}) });
     const linked = match ? await ctx.db.query("interests").withIndex("by_matchId", q => q.eq("matchId", match._id)).collect() : [interest];
     if (match) await linkedFlows(ctx, interest);
     for (const row of linked) {
@@ -715,6 +725,7 @@ export const closeConnection = mutation({
 
 export const giveFinalApproval = mutation({
   args: {
+    ...decisionNoteArgs,
     sessionHash: v.string(),
     interestId: v.id("interests"),
     approved: v.boolean(),
@@ -726,6 +737,7 @@ export const giveFinalApproval = mutation({
     const registration = await getRegistrationForSession(ctx, args.sessionHash);
     requireApprovedForInterestAction(registration);
     const interest = await ctx.db.get(args.interestId);
+    if (interest && !args.approved && await decisionAlreadyRecorded(ctx, args, registration._id, "decline", {interestId: interest._id})) { return { flowId: null, matchId: null, finalApprovalNotification: null, alreadyRecorded: true }; }
     if (interest) await assertCanonicalAction(ctx, interest);
     if (!interest || interest.testReset) throw new Error("Interest not found");
     if (interest.femaleWorkflow || (!interest.matchId && interest.source === "platform_submission" && interest.visibility === "internal_only")) throw new Error("Use female website workflow");
@@ -765,6 +777,7 @@ export const giveFinalApproval = mutation({
       throw new Error("Final approval has already been recorded for this interest");
     }
 
+    if (!args.approved) await saveDecisionNote(ctx, args, registration._id, "decline", "final", { interest });
     const matchId = await recordPairApproval(ctx, interest, registration._id, args.approved);
     const updatedFlow = (await ctx.db.get(flow._id))!;
     const shouldNotify = !finalRequestEnabled() && args.approved && !matchId && !updatedFlow.finalApprovalNotificationSentAt;

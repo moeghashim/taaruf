@@ -12,6 +12,7 @@ vi.mock('react', async (importOriginal) => {
     return actual.useState(initial);
   } };
 });
+vi.mock('@/components/applicant/private-decision-prompt', () => ({ usePrivateDecisionPrompt: () => ({ request: async (body: unknown) => body, dialog: null, completed: () => {} }) }));
 vi.mock('@/components/applicant/support-ribbon', () => ({ SupportRibbon: () => null }));
 import ApplicantDashboardPage from './page';
 const reassurance = 'May Allah provide what is best for you.';
