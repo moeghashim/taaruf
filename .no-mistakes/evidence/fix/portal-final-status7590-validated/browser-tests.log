@@ -1,0 +1,24 @@
+(node:72718) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+
+Running 12 tests using 1 worker
+
+(node:72719) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:72719) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:72719) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 e2e/portal-final7590.spec.ts:2:109 › brother 390 token=false (1.5s)
+  ✓   2 e2e/portal-final7590.spec.ts:2:109 › brother 390 token=true (1.2s)
+  ✓   3 e2e/portal-final7590.spec.ts:2:109 › sister 390 token=false (1.3s)
+  ✓   4 e2e/portal-final7590.spec.ts:2:109 › sister 390 token=true (1.2s)
+  ✓   5 e2e/portal-final7590.spec.ts:2:109 › brother 1280 token=false (1.3s)
+  ✓   6 e2e/portal-final7590.spec.ts:2:109 › brother 1280 token=true (1.2s)
+  ✓   7 e2e/portal-final7590.spec.ts:2:109 › sister 1280 token=false (1.6s)
+  ✓   8 e2e/portal-final7590.spec.ts:2:109 › sister 1280 token=true (1.2s)
+  ✓   9 e2e/portal-final7590.spec.ts:25:5 › background history refresh preserves loaded pages and focused link (942ms)
+  ✓  10 e2e/portal-final7590.spec.ts:35:5 › contact refresh does not steal focus on each poll (459ms)
+  ✓  11 e2e/portal-final7590.spec.ts:44:5 › focus refresh superseding initial history load completes loading (464ms)
+  ✓  12 e2e/portal-final7590.spec.ts:54:5 › history refresh failure backs off and recovers automatically (514ms)
+
+  12 passed (13.5s)

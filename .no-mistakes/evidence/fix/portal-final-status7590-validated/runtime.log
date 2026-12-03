@@ -30,21 +30,26 @@ PASS SECOND matchmaker 0 390
 PASS SECOND matchmaker 0 1280
 PASS SECOND matchmaker 1 390
 PASS SECOND matchmaker 1 1280
-PASS GUARD male initial
-PASS GUARD male legacy
+PASS GUARD male closed
+PASS GUARD male declined
 PASS GUARD male blocked
-file://{run-worktree}/node_modules/convex/dist/esm/browser/http_client.js:250
-        throw new Error(respJSON.errorMessage);
-              ^
+PASS GUARD male missing
+PASS GUARD male legacy
+PASS GUARD male denied
+PASS GUARD female closed
+PASS GUARD female declined
+PASS GUARD female blocked
+PASS GUARD female missing
+PASS GUARD female legacy
+PASS GUARD female denied
+PASS GUARD female revoked
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
 
-Error: [Request ID: 7826cb31c466942a] Server Error
-Uncaught Error: Connection unavailable
-    at handler (../convex/applicantInterests.ts:334:58)
-
-    at ConvexHttpClient.queryInner (file://{run-worktree}/node_modules/convex/dist/esm/browser/http_client.js:250:15)
-    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
-    at async ConvexHttpClient.query (file://{run-worktree}/node_modules/convex/dist/esm/browser/http_client.js:202:12)
-    at async dto (file://{run-worktree}/ops/.test-runtime7590.mjs:88:306)
-    at async file://{run-worktree}/ops/.test-runtime7590.mjs:146:37
+page.waitForLoadState: Timeout 30000ms exceeded.
+    at {run-worktree}/ops/.validation7590-runtime.mjs:152:20 {
+  name: 'TimeoutError'
+}
 
 Node.js v26.13.1

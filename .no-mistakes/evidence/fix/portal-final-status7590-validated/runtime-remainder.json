@@ -1,0 +1,176 @@
+{
+  "command": "node ops/final7590-runtime.mjs",
+  "startedAt": "2026-12-03T14:59:56.265Z",
+  "sourceCommit": "cd0822a5161d29b2e4d50421921f089a7ab344bb",
+  "version": "precompiled-2026-11-21-cf39368",
+  "name": "final7590-fa54eecf-3fea-43f7-80e7-4af443ed1032",
+  "url": "http://127.0.0.1:47590",
+  "oracle": "7590: explicit final approval first/second, focused refresh, retry/concurrency and no contacts before admin release",
+  "checks": [
+    {
+      "mode": "matchmaker",
+      "guard": "missing",
+      "who": 0,
+      "noFalseReviewPromise": true,
+      "noContactLeak": true,
+      "projection": {
+        "_id": "mx78awpmh61f7bfkqnjycgqgwh8kc0za",
+        "approvalNote": null,
+        "canApprove": false,
+        "canWithdraw": true,
+        "connectionNotice": "unavailable",
+        "contactShared": false,
+        "myApproval": true,
+        "partner": null,
+        "presentedAt": 1796309999762,
+        "status": "reviewing"
+      }
+    },
+    {
+      "mode": "matchmaker",
+      "guard": "missing",
+      "who": 1,
+      "noFalseReviewPromise": true,
+      "noContactLeak": true,
+      "projection": {
+        "accessDenied": true
+      }
+    },
+    {
+      "mode": "matchmaker",
+      "guard": "legacy",
+      "who": 0,
+      "noFalseReviewPromise": true,
+      "noContactLeak": true,
+      "projection": {
+        "_id": "mx72kvd5y63zve9360va9vta018kdjy7",
+        "approvalNote": null,
+        "canApprove": true,
+        "canWithdraw": true,
+        "connectionNotice": null,
+        "contactShared": false,
+        "myApproval": false,
+        "partner": {
+          "age": 30,
+          "education": "College",
+          "gender": "female",
+          "images": [],
+          "job": "Engineer",
+          "maritalStatus": "single",
+          "publicApplicantNumber": 1796310103558,
+          "shareableBio": "Synthetic approved bio"
+        },
+        "presentedAt": 1796310003557,
+        "status": "reviewing"
+      }
+    },
+    {
+      "mode": "matchmaker",
+      "guard": "legacy",
+      "who": 1,
+      "noFalseReviewPromise": true,
+      "noContactLeak": true,
+      "projection": {
+        "_id": "mx72kvd5y63zve9360va9vta018kdjy7",
+        "approvalNote": null,
+        "canApprove": true,
+        "canWithdraw": true,
+        "connectionNotice": null,
+        "contactShared": false,
+        "myApproval": false,
+        "partner": {
+          "age": 30,
+          "education": "College",
+          "gender": "male",
+          "images": [],
+          "job": "Engineer",
+          "maritalStatus": "single",
+          "publicApplicantNumber": 1796310103557,
+          "shareableBio": "Synthetic approved bio"
+        },
+        "presentedAt": 1796310003557,
+        "status": "reviewing"
+      }
+    },
+    {
+      "mode": "matchmaker",
+      "guard": "withdrawn",
+      "who": 0,
+      "noFalseReviewPromise": true,
+      "noContactLeak": true,
+      "projection": {
+        "_id": "mx7b0pqrwsmxy4tvtx22xzyyzn8kcfec",
+        "approvalNote": null,
+        "canApprove": false,
+        "canWithdraw": false,
+        "connectionNotice": "closed",
+        "contactShared": false,
+        "myApproval": true,
+        "partner": {
+          "age": 30,
+          "education": "College",
+          "gender": "female",
+          "images": [],
+          "job": "Engineer",
+          "maritalStatus": "single",
+          "publicApplicantNumber": 1796310105748,
+          "shareableBio": "Synthetic approved bio"
+        },
+        "presentedAt": 1796310005747,
+        "status": "reviewing"
+      }
+    },
+    {
+      "mode": "matchmaker",
+      "guard": "withdrawn",
+      "who": 1,
+      "noFalseReviewPromise": true,
+      "noContactLeak": true,
+      "projection": {
+        "_id": "mx7b0pqrwsmxy4tvtx22xzyyzn8kcfec",
+        "approvalNote": null,
+        "canApprove": false,
+        "canWithdraw": false,
+        "connectionNotice": "closed",
+        "contactShared": false,
+        "myApproval": true,
+        "partner": {
+          "age": 30,
+          "education": "College",
+          "gender": "male",
+          "images": [],
+          "job": "Engineer",
+          "maritalStatus": "single",
+          "publicApplicantNumber": 1796310105747,
+          "shareableBio": "Synthetic approved bio"
+        },
+        "presentedAt": 1796310005747,
+        "status": "reviewing"
+      }
+    },
+    {
+      "realApiOutageRecovery": true
+    }
+  ],
+  "binarySha256": "c20e92b96ec806211410938c58d9321251d784984eb2a9c62e527a322b955d92",
+  "isolation": {
+    "freshDatabase": true,
+    "bind": "127.0.0.1",
+    "inheritedEnvironment": [
+      "PATH",
+      "TMPDIR",
+      "DISABLE_BEACON",
+      "SENTRY_DSN",
+      "CONVEX_OVERRIDE_ACCESS_TOKEN",
+      "CONVEX_PROVISION_HOST"
+    ],
+    "initialEnvironmentEmpty": true,
+    "onlyBackendVariable": "ATTENDANCE_ADMIN_SECRET (synthetic)",
+    "beaconDisabled": true,
+    "actionFetchProxy": "http://127.0.0.1:1 (deny outbound)",
+    "credentials": "fresh random instance secret; synthetic admin/session values only",
+    "productionConfigurationRead": false
+  },
+  "work": "{run-worktree}/ops/final-runtime7590-eRhaeZ",
+  "finishedAt": "2026-12-03T15:00:46.818Z"
+}

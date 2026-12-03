@@ -1,0 +1,45 @@
+PASS GUARD male closed
+PASS GUARD male declined
+PASS GUARD male blocked
+PASS GUARD male missing
+PASS GUARD male legacy
+PASS GUARD male denied
+PASS GUARD female closed
+PASS GUARD female declined
+PASS GUARD female blocked
+PASS GUARD female missing
+PASS GUARD female legacy
+PASS GUARD female denied
+PASS GUARD female revoked
+PASS GUARD matchmaker closed
+PASS GUARD matchmaker declined
+PASS GUARD matchmaker blocked
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+ExpectError: expect(received).toBe(expected) // Object.is equality
+
+Expected: true
+Received: false
+
+Call Log:
+- Timeout 15000ms exceeded while waiting on the predicate
+    at captureRawStack ({run-worktree}/node_modules/playwright-core/lib/coreBundle.js:3130:17)
+    at callMatcherAsStep ({run-worktree}/node_modules/playwright/lib/matchers/expect.js:12873:57)
+    at Object.toBe ({run-worktree}/node_modules/playwright/lib/matchers/expect.js:12863:23)
+    at {run-worktree}/ops/.validation7590-guards.mjs:121:68 {
+  matcherResult: {
+    pass: false,
+    message: 'expect(received).toBe(expected) // Object.is equality\n' +
+      '\n' +
+      'Expected: true\n' +
+      'Received: false\n' +
+      '\n' +
+      'Call Log:\n' +
+      '- Timeout 15000ms exceeded while waiting on the predicate',
+    name: 'toBe'
+  }
+}
+
+Node.js v26.13.1

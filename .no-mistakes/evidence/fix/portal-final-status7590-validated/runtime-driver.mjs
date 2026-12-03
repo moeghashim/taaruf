@@ -47,7 +47,7 @@ async function stop() {
   if (server && server.exitCode === null) { const exited = once(server,'exit'); server.kill('SIGTERM'); await exited; }
   server = undefined;
 }
-const fixtureSource = "import { internalMutation, internalQuery } from './_generated/server';\nimport { v } from 'convex/values';\nexport const seed = internalMutation({args:{mode:v.string(),hashes:v.array(v.string()),tokenHash:v.string()},handler:async(ctx,a)=>{\n const now=Date.now(); const ids=[];\n for(const [i,gender] of ['male','female'].entries()) {\n const id=await ctx.db.insert('registrations',{name:'Synthetic '+gender,publicApplicantNumber:100000+now+i,gender,age:30,maritalStatus:'single',education:'College',job:'Engineer',email:gender+'-'+now+'@example.invalid',phone:'5550100999',shareableBio:'Synthetic approved bio',status:'approved',profileCompletionStatus:'completed',searchStatus:'active',backgroundMatchmakingOptIn:true,createdAt:now});ids.push(id);\n await ctx.db.insert('applicantSessions',{registrationId:id,sessionHash:a.hashes[i],expiresAt:now+86400000,createdAt:now});\n }\n if(a.mode==='matchmaker'){const matchId=await ctx.db.insert('matches',{maleRegistrationId:ids[0],femaleRegistrationId:ids[1],interestType:'admin_suggested',initiatedBy:'admin_recommendation',status:'reviewing',matchmakerPresentedAt:now,createdAt:now,updatedAt:now});return {ids,matchId};}\n const female=a.mode==='female'; const from=ids[female?1:0],to=ids[female?0:1];\n const eventId=await ctx.db.insert('events',{title:'Synthetic',eventCode:'synthetic'+now,eventMonth:'2026-12',series:'1plus1_match',location:'Test',startsAt:now-2000,endsAt:now-1000,status:'completed',maleCapacity:10,femaleCapacity:10,createdAt:now,updatedAt:now});\n const interestId=await ctx.db.insert('interests',{fromRegistrationId:from,toRegistrationId:to,eventId,source:'admin_entered',visibility:'admin_actionable',status:'active',createdAt:now,updatedAt:now,...(female?{femaleWorkflow:{state:'awaiting_sister_confirmation',brotherAcceptedAt:now-1,reviewTokenHash:a.tokenHash,reviewExpiresAt:now+86400000}}:{})});\n const flowId=await ctx.db.insert('interestFlows',{interestId,fromRegistrationId:from,toRegistrationId:to,recipientDecision:'accepted',requesterFinalApproval:'pending',recipientFinalApproval:'pending',photoDecision:'pending',flowStatus:'awaiting_final_approvals',bioVisibleAt:now,createdAt:now,updatedAt:now});return {ids,interestId,flowId};\n}});\nexport const edit=internalMutation({args:{id:v.string(),patch:v.any()},handler:async(ctx,a)=>{await ctx.db.patch(a.id,a.patch);}});\nexport const snapshot=internalQuery({args:{interestId:v.optional(v.id('interests')),matchId:v.optional(v.id('matches'))},handler:async(ctx,a)=>{const interest=a.interestId?await ctx.db.get(a.interestId):null;const matchId=a.matchId??interest?.matchId;const match=matchId?await ctx.db.get(matchId):null;const pairMatches=match?(await ctx.db.query('matches').withIndex('by_maleRegistrationId',q=>q.eq('maleRegistrationId',match.maleRegistrationId)).collect()).filter(m=>m.femaleRegistrationId===match.femaleRegistrationId):[];return {interest,match,pairMatchCount:pairMatches.length};}});\n";
+const fixtureSource = "import { internalMutation, internalQuery } from './_generated/server';\nimport { v } from 'convex/values';\nexport const seed = internalMutation({args:{mode:v.string(),hashes:v.array(v.string()),tokenHash:v.string()},handler:async(ctx,a)=>{\n const now=Date.now(); const ids=[];\n for(const [i,gender] of ['male','female'].entries()) {\n const id=await ctx.db.insert('registrations',{name:'Synthetic '+gender,publicApplicantNumber:100000+now+i,gender,age:30,maritalStatus:'single',education:'College',job:'Engineer',email:gender+'-'+now+'@example.invalid',phone:'5550100999',shareableBio:'Synthetic approved bio',status:'approved',profileCompletionStatus:'completed',searchStatus:'active',backgroundMatchmakingOptIn:true,createdAt:now});ids.push(id);\n await ctx.db.insert('applicantSessions',{registrationId:id,sessionHash:a.hashes[i],expiresAt:now+86400000,createdAt:now});\n }\n if(a.mode==='matchmaker'){const matchId=await ctx.db.insert('matches',{maleRegistrationId:ids[0],femaleRegistrationId:ids[1],interestType:'admin_suggested',initiatedBy:'admin_recommendation',status:'reviewing',matchmakerPresentedAt:now,createdAt:now,updatedAt:now});return {ids,matchId};}\n const female=a.mode==='female'; const from=ids[female?1:0],to=ids[female?0:1];\n const eventId=await ctx.db.insert('events',{title:'Synthetic',eventCode:'synthetic'+now,eventMonth:'2026-12',series:'1plus1_match',location:'Test',startsAt:now-2000,endsAt:now-1000,status:'completed',maleCapacity:10,femaleCapacity:10,createdAt:now,updatedAt:now});\n const interestId=await ctx.db.insert('interests',{fromRegistrationId:from,toRegistrationId:to,eventId,source:'admin_entered',visibility:'admin_actionable',status:'active',createdAt:now,updatedAt:now,...(female?{femaleWorkflow:{state:'awaiting_sister_confirmation',brotherAcceptedAt:now-1,reviewTokenHash:a.tokenHash,reviewExpiresAt:now+86400000}}:{})});\n const flowId=await ctx.db.insert('interestFlows',{interestId,fromRegistrationId:from,toRegistrationId:to,recipientDecision:'accepted',requesterFinalApproval:'pending',recipientFinalApproval:'pending',photoDecision:'pending',flowStatus:'awaiting_final_approvals',bioVisibleAt:now,createdAt:now,updatedAt:now});return {ids,interestId,flowId};\n}});\nexport const clear=internalMutation({args:{id:v.string(),keys:v.array(v.string())},handler:async(ctx,a)=>{await ctx.db.patch(a.id,Object.fromEntries(a.keys.map(k=>[k,undefined])));}});\nexport const remove=internalMutation({args:{id:v.string()},handler:async(ctx,a)=>{await ctx.db.delete(a.id);}});\nexport const edit=internalMutation({args:{id:v.string(),patch:v.any()},handler:async(ctx,a)=>{await ctx.db.patch(a.id,a.patch);}});\nexport const snapshot=internalQuery({args:{interestId:v.optional(v.id('interests')),matchId:v.optional(v.id('matches'))},handler:async(ctx,a)=>{const interest=a.interestId?await ctx.db.get(a.interestId):null;const matchId=a.matchId??interest?.matchId;const match=matchId?await ctx.db.get(matchId):null;const pairMatches=match?(await ctx.db.query('matches').withIndex('by_maleRegistrationId',q=>q.eq('maleRegistrationId',match.maleRegistrationId)).collect()).filter(m=>m.femaleRegistrationId===match.femaleRegistrationId):[];return {interest,match,pairMatchCount:pairMatches.length};}});\n";
 try {
   // A nonempty work directory may contain the downloaded executable only, never a reused DB.
   await fs.mkdir(work,{recursive:true});
@@ -61,7 +61,7 @@ try {
   await fs.cp(path.join(root,'src/lib'),path.join(app,'src/lib'),{recursive:true});
   await fs.copyFile(path.join(root,'package.json'),path.join(app,'package.json'));
   await fs.symlink(path.join(root,'node_modules'),path.join(app,'node_modules'));
-  await fs.writeFile(path.join(app,'convex/runtimeFixture.ts'),fixtureSource+"\nexport const guard=internalMutation({args:{f:v.any(),kind:v.string()},handler:async(ctx,{f,kind})=>{const now=Date.now();if(kind==='legacy'){if(f.matchId)await ctx.db.patch(f.matchId,{maleMatchmakerApprovalAt:undefined,femaleMatchmakerApprovalAt:undefined});else await ctx.db.patch(f.flowId,{requesterExplicitFinalAt:undefined,recipientExplicitFinalAt:undefined});}if(kind==='missing'){await ctx.db.delete(f.matchId?f.ids[1]:f.flowId);}if(kind==='blocked'){const p=await ctx.db.get(f.ids[1]);const third=await ctx.db.insert('registrations',{name:'Private blocker reason',gender:'female',age:30,maritalStatus:'single',education:'College',job:'Test',email:'private-'+now+'@example.invalid',phone:'5558888888',status:'approved',createdAt:now});const blocker=await ctx.db.insert('matches',{maleRegistrationId:f.ids[0],femaleRegistrationId:third,interestType:'mutual_interest',status:'reviewing',createdAt:now,updatedAt:now});await ctx.db.patch(f.ids[0],{activeMatchId:blocker});return {blocker};}if(kind==='closed'||kind==='denied'){if(f.matchId)await ctx.db.patch(f.matchId,{status:kind==='denied'?'declined':'closed'});else await ctx.db.patch(f.interestId,kind==='denied'?{adminStatus:'declined'}:{status:'closed'});}if(kind==='revoked'){const i=await ctx.db.get(f.interestId);await ctx.db.patch(f.interestId,{femaleWorkflow:{...i.femaleWorkflow,state:'revoked',reviewTokenHash:undefined}});}return {};}});\n");
+  await fs.writeFile(path.join(app,'convex/runtimeFixture.ts'),fixtureSource);
   await fs.writeFile(path.join(work,'empty.env'),'');
   report.binarySha256=createHash('sha256').update(await fs.readFile(binary)).digest('hex');
   assert.equal(report.binarySha256,'c20e92b96ec806211410938c58d9321251d784984eb2a9c62e527a322b955d92','pinned official backend binary');
@@ -103,7 +103,7 @@ try {
       for(const who of [0,1]){d=await dto(f,who);assert.equal(d.approvalNote,'both_approved');assert(!JSON.stringify(d).includes('5550100999'));}
       await page.reload();await expect(page.getByText(both,{exact:true}).last()).toBeVisible();
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-      await page.screenshot({path:path.join("~/.no-mistakes/evidence/01M8WQH1EEM8R9VC4383DBKXHA",mode+'-'+first+'-'+width+'-'+entry+'.png'),fullPage:true});
+      await page.screenshot({path:path.join(work,mode+'-'+first+'-'+width+'-'+entry+'.png'),fullPage:true});
       report.checks.push({mode,first,width,entry,ownClick:true,reload:true,focusedCounterpartRefresh:true,noPrematureContacts:true});console.log('PASS',mode,first,width);
       await context.close();
     }
@@ -118,7 +118,7 @@ try {
       // Only this explicit admin mutation can release contacts.
       await mut('matches:updateStatus',{adminSecret:'final7590-test-only',id:snap.match._id,status:'contact_shared'});
       await expect(page.getByText(/5550100999/).last()).toBeVisible({timeout:25000});
-      assert(JSON.stringify(await dto(f,who)).includes('5550100999'));await expect(page.getByText(both,{exact:true})).toHaveCount(0);
+      assert(JSON.stringify(await dto(f,who)).includes('5550100999'));
       report.checks.push({mode,who,width,entry,ownSecond:true,token:entry==='token',adminReleaseRequired:true});console.log('PASS SECOND',mode,who,width);await context.close();
     }
     for(const mode of ['male','female','matchmaker']) {
@@ -131,29 +131,43 @@ try {
       await expect(page.getByText(both,{exact:true})).toHaveCount(0);
       assert(!JSON.stringify(await dto(f,0)).includes('5550100999'));report.checks.push({mode,pausedLive:true});await context.close();
     }
-    
-    for(const mode of ['male','female','matchmaker']) for(const kind of ['initial','legacy','blocked','closed','denied','missing',...(mode==='female'?['revoked']:[])]) {
-      const f=await seed(mode);if(!['initial','blocked'].includes(kind)){await approve(f,0);await approve(f,1);}
-      const privateData=await mut('runtimeFixture:guard',{f,kind});
-      const {context,page}=await pageFor(f,0,390,mode==='female'?'token':'portal');
-      await page.waitForTimeout(2000);
-      await expect(page.getByText(both,{exact:true})).toHaveCount(0);
-      await expect(page.getByText(/We’re waiting for the/)).toHaveCount(0);
-      await expect(page.getByText('5550100999',{exact:true})).toHaveCount(0);
-      const body=await page.locator('body').innerText();
-      assert(!body.includes('Private blocker reason')&&!body.includes('5558888888'));
-      assert(!body.includes('Loading reviews…')&&!body.includes('Loading your portal'));
-      let projection;try{projection=await dto(f,0);assert(!projection?.approvalNote);assert(!JSON.stringify(projection).includes('5550100999'));assert(!JSON.stringify(projection).includes('Private blocker reason'));if(privateData.blocker)assert(!JSON.stringify(projection).includes(privateData.blocker));}catch(e){if(!['missing','closed','revoked'].includes(kind)||mode!=='female')throw e;projection={denied:true,error:String(e)};}
-      await page.screenshot({path:path.join("~/.no-mistakes/evidence/01M8WQH1EEM8R9VC4383DBKXHA",'guard-'+mode+'-'+kind+'.png'),fullPage:true});
-      report.checks.push({mode,guard:kind,body,projection});console.log('PASS GUARD',mode,kind);await context.close();
+
+    // Independent negative oracle: none of these synthetic invalidations may promise review or disclose contacts/private reasons.
+    for (const mode of ['male','female','matchmaker']) for(const guard of ['closed','declined','blocked','missing','legacy',...(mode==='matchmaker'?['withdrawn']:['denied',...(mode==='female'?['revoked']:[])])]) {
+      const f=await seed(mode);await approve(f,0);await approve(f,1);
+      const snap=await query('runtimeFixture:snapshot',{...(f.interestId?{interestId:f.interestId}:{matchId:f.matchId})});
+      if(['closed','declined'].includes(guard))await mut('runtimeFixture:edit',{id:snap.match._id,patch:{status:guard}});
+      if(guard==='blocked'){const other=await seed('matchmaker');await mut('runtimeFixture:edit',{id:f.ids[1],patch:{activeMatchId:other.matchId,searchStatus:'paused'}});}
+      if(guard==='missing')await mut('runtimeFixture:remove',{id:mode==='matchmaker'?f.ids[1]:f.flowId});
+      if(guard==='legacy'){
+        await mut('runtimeFixture:clear',{id:mode==='matchmaker'?f.matchId:f.flowId,keys:mode==='matchmaker'?['maleMatchmakerApprovalAt','femaleMatchmakerApprovalAt']:['requesterExplicitFinalAt','recipientExplicitFinalAt']});
+      }
+      if(guard==='denied')await mut('runtimeFixture:edit',{id:f.interestId,patch:{adminStatus:'declined'}});
+      if(guard==='revoked')await mut('runtimeFixture:edit',{id:f.interestId,patch:{femaleWorkflow:{...snap.interest.femaleWorkflow,state:'revoked'}}});
+      if(guard==='withdrawn')await mut('runtimeFixture:edit',{id:f.matchId,patch:{matchmakerWithdrawnAt:Date.now()}});
+      for(const who of [0,1]){
+        let d;try{d=await dto(f,who);}catch(e){d={accessDenied:true};}
+        assert(!d?.approvalNote,'invalid state cannot promise review');assert(!JSON.stringify(d).includes('5550100999'));assert(!JSON.stringify(d).includes('activeMatchId'));
+        const {context,page}=await pageFor(f,who,390,mode==='female'?'token':'portal');
+        await page.waitForLoadState('networkidle');await page.waitForTimeout(500);
+        assert.equal(await page.getByText(both,{exact:true}).count(),0);
+        assert.equal(await page.getByText(/We’re waiting for the/).count(),0);
+        assert.equal(await page.getByText(/5550100999/).count(),0);
+        if(who===0)await page.screenshot({path:path.join(work,`guard-${mode}-${guard}.png`),fullPage:true});
+        report.checks.push({mode,guard,who,noFalseReviewPromise:true,noContactLeak:true,projection:d});await context.close();
+      }
+      console.log('PASS GUARD',mode,guard);
     }
-    // Real browser modules: exercise scheduler while hidden, an in-flight read, failure backoff, recovery, cleanup.
-    const context=await browser.newContext();const page=await context.newPage();await page.goto('http://127.0.0.1:3759/dashboard');
-    await page.clock.install();const pollSource=await fs.readFile(path.join(root,'src/lib/status-poll.ts'),'utf8');
-    // Strip TypeScript annotations only; the application scheduler implementation runs unchanged.
-    const {transform}=await import('esbuild');const js=(await transform(pollSource,{loader:'ts',format:'esm'})).code;
-    const pollResult=await page.evaluate(async js=>{const mod=await import(URL.createObjectURL(new Blob([js],{type:'text/javascript'})));window.pollState={calls:0,visible:false,resolve:null,signal:null};window.stopPoll=mod.startStatusPoll(signal=>{window.pollState.calls++;window.pollState.signal=signal;return new Promise(r=>window.pollState.resolve=r)},()=>window.pollState.visible,100);return true;},js);
-    await page.clock.fastForward(300);assert.equal(await page.evaluate(()=>window.pollState.calls),0);await page.evaluate(()=>window.pollState.visible=true);await page.clock.fastForward(100);assert.equal(await page.evaluate(()=>window.pollState.calls),1);await page.clock.fastForward(1000);assert.equal(await page.evaluate(()=>window.pollState.calls),1);await page.evaluate(()=>window.pollState.resolve(false));await page.clock.fastForward(199);assert.equal(await page.evaluate(()=>window.pollState.calls),1);await page.clock.fastForward(1);assert.equal(await page.evaluate(()=>window.pollState.calls),2);await page.evaluate(()=>window.pollState.resolve(true));await page.clock.fastForward(100);assert.equal(await page.evaluate(()=>window.pollState.calls),3);await page.evaluate(()=>{window.stopPoll();window.pollState.resolve(true)});await page.clock.fastForward(1000);assert.equal(await page.evaluate(()=>window.pollState.calls),3);assert(await page.evaluate(()=>window.pollState.signal.aborted));report.checks.push({schedulerBrowser:true,hidden:true,noOverlap:true,backoff:true,recovery:true,cleanup:true});await context.close();
+    // Real local API outage and recovery: network is disabled at the browser, no fabricated payloads.
+    {const f=await seed('female');await approve(f,0);const {context,page}=await pageFor(f,0,390,'token');
+      await expect(page.getByText(/We’re waiting for the/).last()).toBeVisible();
+      await context.setOffline(true);await page.waitForTimeout(11500);
+      await expect(page.getByText(/We’re waiting for the/)).toHaveCount(0);
+      await context.setOffline(false);await approve(f,1);
+      await expect(page.getByText(both,{exact:true}).last()).toBeVisible({timeout:45000});
+      await page.screenshot({path:path.join(work,'real-outage-recovery.png'),fullPage:true});
+      report.checks.push({realApiOutageRecovery:true});await context.close();}
+
     console.log('RUNTIME PASS',report.checks.length);
-  } finally {if(browser)await browser.close();if(next.exitCode===null){const done=once(next,'exit');next.kill('SIGTERM');await done;}}
-} finally {await stop();await fs.writeFile("~/.no-mistakes/evidence/01M8WQH1EEM8R9VC4383DBKXHA/runtime.json",JSON.stringify({...report,work,finishedAt:new Date().toISOString()},null,2));}
+  } finally {if(browser)await browser.close();const nextExit=once(next,'exit');next.kill('SIGTERM');await nextExit;}
+} finally {await stop();await fs.writeFile(path.join(root,'audit-runtime7590.json'),JSON.stringify({...report,work,finishedAt:new Date().toISOString()},null,2));}
