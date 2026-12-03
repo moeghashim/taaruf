@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { afterEach, expect, test, vi } from "vitest";
 const query = vi.fn();
-vi.mock("convex/browser", () => ({ ConvexHttpClient: class { query = query; } }));
+vi.mock("convex/browser", () => ({ ConvexHttpClient: class { mutation = query; } }));
 import { GET } from "./route";
 afterEach(()=>{vi.unstubAllEnvs();vi.restoreAllMocks();query.mockReset();});
 test("HTML response forbids indexing, caching, framing, referrers and active content", async()=>{
@@ -32,4 +32,15 @@ test("a cached backend projection is denied at the exact seven-day server expiry
   expect(response.status).toBe(404);
   expect(await response.text()).not.toContain("<dt>Age</dt>");
  }
+});
+
+test("requested text renders escaped without active HTML", async()=>{
+ vi.stubEnv("ATTENDANCE_ADMIN_SECRET","synthetic"); vi.stubEnv("VERCEL_ENV","development");
+ query.mockResolvedValue({expiresAt:1800604800000,profile:{name:"Synthetic Person",bio:'<script>alert("test")</script>',career:"Engineer & teacher",lookingFor:["Kind","Patient"],age:30,gender:"male",prayerCommitment:null}});
+ const r=await GET(new Request("https://example.invalid"),{params:Promise.resolve({token:"b".repeat(64)})});
+ const html=await r.text();
+ expect(html).toContain("<dt>Name</dt><dd>Synthetic Person</dd>");
+ expect(html).toContain("Engineer &amp; teacher");
+ expect(html).toContain("&lt;script&gt;");expect(html).not.toContain("<script>");
+ expect(html).toContain("Kind\n\nPatient");
 });
