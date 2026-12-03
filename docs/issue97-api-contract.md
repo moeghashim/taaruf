@@ -1,6 +1,6 @@
 # Issue97 backend contract
 New module api.matchmakerMatching:
-- getMine({sessionHash}) -> {optedIn:boolean, consentUpdatedAt?:number, matches:[{_id,status,presentedAt?,contactShared:boolean,canWithdraw:boolean,myApproval:boolean,partnerApproval:boolean,myFollowup?,partnerFollowup?,withdrawnAt?, partner:{publicApplicantNumber?,age,gender,maritalStatus,education,job,ethnicity?,prayerCommitment?,hijabResponse?,spouseRequirement1?,spouseRequirement2?,spouseRequirement3?,shareableBio?,images:[{url,storageId}],name?,email?,phone?}}]}. Contacts/name only after release, photos only explicit global yes. Drafts excluded. Includes historical manual contact-shared records.
+- getMine({sessionHash}): the [query implementation](../convex/matchmakerMatching.ts) owns the return shape. Applicant-facing approval and connection status follow the [workflow guide](female-website-interest-flow.md#applicant-final-approval-status). Contacts/name only after release, photos only explicit global yes. Drafts excluded. Includes historical manual contact-shared records.
 - setConsent({sessionHash,optedIn:boolean}) -> null. Independent of matches.
 - approve({sessionHash,matchId}) -> null; explicit per-applicant contact approval.
 - withdraw({sessionHash,matchId}) -> null; forbidden once contacts released.
