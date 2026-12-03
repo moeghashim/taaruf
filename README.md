@@ -54,8 +54,11 @@ stripe listen --forward-to localhost:3000/api/webhook
 | `/cancelled` | Payment cancelled page |
 | `/admin` | Admin dashboard (password protected) |
 | `/me` | Applicant portal with Overview, Applicant Interests, My Profile, Matchmaker Matching, and Information |
+| `/external-share/[token]` | Limited read-only profile link; see the [external share guide](docs/external-profile-shares.md) |
 
 The applicant portal opens on Overview (`/me#overview`). Use Applicant Interests (`/me#applicant-interests`) for interest activity, My Profile (`/me#profile`) for profile edits, Matchmaker Matching (`/me#matchmaker-matching`) for introductions, and Information (`/me#information`) for the matching guide tailored to brothers or sisters. Event registrations remain on Overview. Applicant Interests includes a non-blocking reminder linking to Information; the matching guide introduces event check-in before submitting an interest. These are guidance-only UI changes and do not change eligibility.
+
+In admin Events, choose **Default audience** to keep existing access rules or **Selected applicants only** to restrict access. Search by name, applicant number, or profile ID, add or remove applicants, review the selected count, then **Save audience** (or **Create** for a new event). An empty selected list permits no applicants; admins retain management access. Selection sends no invitations and does not bypass approval, registration dates, capacity, payment, or consent requirements. Selected events are hidden from anonymous and unselected visitors, including direct registration links; selected applicants register through their signed-in portal. See the [backend access contract](docs/selected7733-backend-contract.md) for enforcement, retained-record behavior and restrictions on converting previously emailed public events.
 
 Event-interest withdrawals are limited to three successful applicant withdrawals per applicant/event, counted only after backend activation. See the [withdrawal policy, endpoint audit and rollout/rollback plan](docs/withdrawal-limit7165.md). Existing Keep Open withdrawal eligibility is preserved.
 

@@ -1,12 +1,13 @@
 import { convexTest } from "convex-test";
 import { afterEach, expect, test, vi } from "vitest";
 import { api } from "./_generated/api";
+import { createApplicantInterestWithRules } from "./interestRules";
 import type { Doc } from "./_generated/dataModel";
 import schema from "./schema";
 import { modules } from "./test.setup";
 
 afterEach(() => vi.unstubAllEnvs());
-async function fixture() {
+async function fixture(gender: "male" | "female" = "male") {
   vi.stubEnv("ATTENDANCE_ADMIN_SECRET", "selection-secret");
   const t = convexTest(schema, modules);
   const ids = await t.run(async ctx => {
@@ -14,11 +15,11 @@ async function fixture() {
     const fields = { title: "Selected", eventCode: "selected", eventMonth: "2026-11", series: "1plus1_match", location: "Test", startsAt: now - 2000, endsAt: now - 1000, status: "completed" as const, maleCapacity: 60, femaleCapacity: 60, createdAt: now, updatedAt: now };
     const event = await ctx.db.insert("events", fields);
     const other = await ctx.db.insert("events", { ...fields, eventCode: "other", title: "Other", startsAt: now + 10000, endsAt: now + 20000, status: "scheduled" });
-    const person = { name: "Sender", age: 30, gender: "male" as const, maritalStatus: "single" as const, education: "College", job: "Engineer", email: "sender@test.com", phone: "555", status: "approved" as const, paymentStatus: "paid" as const, profileCompletionStatus: "completed" as const, createdAt: now };
+    const person = { name: "Sender", age: 30, gender, maritalStatus: "single" as const, education: "College", job: "Engineer", email: "sender@test.com", phone: "555", status: "approved" as const, paymentStatus: "paid" as const, profileCompletionStatus: "completed" as const, createdAt: now };
     const sender = await ctx.db.insert("registrations", { ...person, publicApplicantNumber: 1 });
-    const recipient = await ctx.db.insert("registrations", { ...person, name: "Recipient", gender: "female", publicApplicantNumber: 2 });
+    const recipient = await ctx.db.insert("registrations", { ...person, name: "Recipient", gender: gender === "male" ? "female" : "male", publicApplicantNumber: 2 });
     await ctx.db.insert("applicantSessions", { registrationId: sender, sessionHash: "selection-session", expiresAt: now + 86400000, createdAt: now });
-    const roster = { registrationId: sender, gender: "male" as const, registrationStatus: "approved" as const, confirmationStatus: "confirmed" as const, attendanceStatus: "attended" as const, eligibilityStatus: "approved_member" as const, createdAt: now, updatedAt: now };
+    const roster = { registrationId: sender, gender, registrationStatus: "approved" as const, confirmationStatus: "confirmed" as const, attendanceStatus: "attended" as const, eligibilityStatus: "approved_member" as const, createdAt: now, updatedAt: now };
     const row = await ctx.db.insert("eventRegistrations", { ...roster, eventId: event });
     const otherRow = await ctx.db.insert("eventRegistrations", { ...roster, eventId: other });
     return { event, other, sender, recipient, row, otherRow };
@@ -180,3 +181,39 @@ test.each([{ status: "cancelled" }, { status: "draft" }, { series: "real_talk" }
   expect((await f.t.query(api.applicantInterests.getInterestEligibility, { sessionHash: "selection-session" })).canSubmitInterest).toBe(false);
   await expect(f.submit()).rejects.toThrow("unavailable");
 });
+
+for (const gender of ["male", "female"] as const) {
+ test(`excluded target lookup and creation preserve quota: ${gender}`, async () => {
+  const f=await fixture(gender); await f.toggle();
+  await f.t.run(ctx=>ctx.db.patch(f.event,{visibility:"selected",selectedApplicantIds:[f.sender]}));
+  const lookup=()=>f.t.mutation(api.applicantInterests.lookupInterestName,{sessionHash:"selection-session",expectedEventId:f.event,applicantNumber:2});
+  expect(await lookup()).toEqual({firstName:null});
+  await expect(f.submit()).rejects.toThrow("could not be verified");
+  await expect(f.t.run(ctx=>createApplicantInterestWithRules(ctx,{fromRegistrationId:f.sender,toRegistrationId:f.recipient,source:"platform_submission",applicantName:"Recipient"}))).rejects.toThrow("could not be verified");
+  expect(await f.t.run(ctx=>ctx.db.query("interests").collect())).toEqual([]);
+  await f.t.run(ctx=>ctx.db.patch(f.event,{selectedApplicantIds:[f.sender,f.recipient]}));
+  expect(await lookup()).toEqual({firstName:"Recipient"});
+  const created=await f.submit();
+  expect((await f.submit()).interestId).toBe(created.interestId);
+  expect(await f.t.run(ctx=>ctx.db.query("interests").collect())).toHaveLength(1);
+ });
+ for (const count of [1,3]) test(`removed target denies retry without altering history or quota: ${gender} ${count}`,async()=>{
+  const f=await fixture(gender); await f.toggle();
+  const targets=await f.t.run(async ctx=>{
+   const original=(await ctx.db.get(f.recipient))!;
+   const {_id,_creationTime,...data}=original; void _id; void _creationTime;
+   const ids=[f.recipient];
+   for(let i=1;i<count;i++) ids.push(await ctx.db.insert("registrations",{...data,name:`Recipient ${i}`,publicApplicantNumber:i+2,email:`recipient-${i}@example.invalid`}));
+   await ctx.db.patch(f.event,{visibility:"selected",selectedApplicantIds:[f.sender,...ids]});
+   return ids;
+  });
+  const first=await f.submit();
+  for(let i=1;i<count;i++) await f.t.mutation(api.applicantInterests.submitInterestNumber,{sessionHash:"selection-session",expectedEventId:f.event,applicantNumber:i+2});
+  expect((await f.submit()).interestId).toBe(first.interestId);
+  const before=await f.t.run(ctx=>ctx.db.query("interests").collect());
+  await f.t.run(ctx=>ctx.db.patch(f.event,{selectedApplicantIds:[f.sender,...targets.slice(1)]}));
+  expect(await f.t.mutation(api.applicantInterests.lookupInterestName,{sessionHash:"selection-session",expectedEventId:f.event,applicantNumber:2})).toEqual({firstName:null});
+  await expect(f.submit()).rejects.toThrow("could not be verified");
+  expect(await f.t.run(ctx=>ctx.db.query("interests").collect())).toEqual(before);
+ });
+}

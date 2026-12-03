@@ -956,3 +956,22 @@ Append-only learning log for commits and deploys. Add new entries only at the en
 - Follow-up7590: bounded abortable status refresh, explicit exception notices, independent-review focus/pagination/availability repairs, real isolated approval/admin/concurrency matrix and regression fixtures. No live actions. <!-- project: github.com/moeghashim/clawscrewskill -->
 - Follow-up7590: background revalidation and its current regression coverage are documented in [the status refresh reference](docs/portal-final-status7590.md#refresh-and-race-behavior).
 - Isolated7597 follow-up: reproduced and fixed superseded-loading race; replaced two new source-text checks with behavioral browser regressions. Original worktree untouched; new lineage documented. <!-- project: github.com/moeghashim/clawscrewskill -->
+
+## 2026-12-03
+- Selected7733: implemented selected audience admin UI, authenticated event/relationship access, number-only retained history and future receipts per Layla7751; synthetic verification only, no deployment. <!-- project: github.com/moeghashim/clawscrewskill -->
+- 2026-12-03: `convex/events.ts`, `schema.ts`, `eventAccess.ts`, receipt/admin senders and tests now serialize sensitive final validation against audience restriction with non-expiring guards, token fencing and audited explicit uncertain-provider reconciliation; reference-only sends remain nonblocking. Contract documents irreversible acceptance boundary. <!-- project: github.com/moeghashim/clawscrewskill -->
+- Selected7733 integration: preserved default-event missing-match safe history, added unissued-checkout expiry on admission denial with two behavioral tests, and excluded ignored disposable privateops runtime copies from app typechecking. Normal production build passed; final send-race integration and exact-source revalidation remain pending. <!-- project: github.com/moeghashim/clawscrewskill -->
+- Recovered prior append-only progress entries from unchanged HEAD after a worker truncated the tail; saved pre-repair copy privately. <!-- project: github.com/moeghashim/clawscrewskill -->
+- Added the external profile share implementation and tests; see [the authoritative share guide](docs/external-profile-shares.md) for the current contract and release boundary.
+
+## 2026-12-02
+- Narrowed external share to internal applicant338-only issuance with fixed seven-day expiry; removed generic issuance/revoke API and registered the table in merge inventory.
+
+## 2026-12-03
+- Integrated certified PR234 status source with live PR236 using a normal two-parent merge; preserved both progress histories and all external-share schema/modules/routes. Sole conflict was this append-only log; no functional conflict or live action. <!-- project: github.com/moeghashim/clawscrewskill -->
+
+## 2026-12-03
+- External share correction: requested actual text mapping and safe HTML rendering; same token/expiry. Photos remain blocked pending external-photo consent.
+
+## 2026-12-03
+- Added audited grant-specific external photo consent and same-bearer no-store image proxy with fresh per-access restrictions; preserved text mapping and original expiry.

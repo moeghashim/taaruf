@@ -305,7 +305,7 @@ describe("events", () => {
       return await insertEventRegistration(ctx, eventId, registrationId, "female", "approved");
     });
 
-    const claim = await t.mutation(api.events.claimEventRegistrationEmail, { adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!,
+    const claim = await t.mutation(api.events.claimEventRegistrationEmailV2, { token: "test-attempt",  adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!,
       eventRegistrationId,
       kind: "confirmation_request",
     });
@@ -322,8 +322,9 @@ describe("events", () => {
     });
     expect(beforeSuccess?.sentAt).toBeUndefined();
 
-    await t.mutation(api.events.recordEventRegistrationEmailSuccess, { adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!,
+    await t.mutation(api.events.recordEventRegistrationEmailSuccessV2, { adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!,
       emailId: claim.emailId as Id<"eventRegistrationEmails">,
+      token: claim.attemptToken!,
     });
 
     const afterSuccess = await t.run(async (ctx) => await ctx.db.get(claim.emailId as Id<"eventRegistrationEmails">));
@@ -477,7 +478,7 @@ test("public capacity counts reservations beyond 500 historical rows", async () 
     for (let i = 0; i < 501; i++) await insertEventRegistration(ctx, eventId, person, "male", "withdrawn");
     await insertEventRegistration(ctx, eventId, person, "male", "pending");
   });
-  const event = await t.query(api.events.getPublicByCode, { eventCode: "long-history" });
+  const event = await t.mutation(api.events.getPublicByCodeFresh, { eventCode: "long-history" });
   expect(event?.maleAvailable).toBe(0);
   expect(event?.maleWaitlisted).toBe(true);
   expect(event?.femaleAvailable).toBe(1);

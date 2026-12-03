@@ -88,3 +88,56 @@ test("genuine reciprocal explicit final survives; initial accept alone never joi
  await accept(f);expect(await f.t.run(ctx=>ctx.db.query("matches").take(10))).toHaveLength(0);
  await confirm(f);expect(await f.t.run(ctx=>ctx.db.query("matches").take(10))).toHaveLength(1);
 });
+
+for (const token of [false, true]) for (const approved of [false, true]) test("legacy fresh final remains authorized token=" + token + " approved=" + approved, async () => {
+  const f = await shared();
+  await accept(f);
+  await f.t.run(async ctx => {
+    const flow = (await ctx.db.query("interestFlows").first())!;
+    await ctx.db.patch(flow._id, { recipientFinalApproval: "approved" });
+  });
+  const args = { sessionHash: "brother", interestId: f.interestId, ...(token ? { reviewTokenHash: hash } : {}) };
+  const list = (await f.t.query(api.femaleInterestWorkflow.getDashboard, { sessionHash: "brother" }))[0];
+  const detail = await f.t.query(api.femaleInterestWorkflow.getReviewAccess, args);
+  for (const projection of [list, detail]) {
+    expect(projection).toMatchObject({ ownDecision: "pending", ownAction: "review", ownActionStage: "final", connectionNotice: "unconfirmed", approvalNote: null });
+  }
+  expect(detail.profile.email).toBeNull();
+  expect(detail.profile.phone).toBeNull();
+  expect(await f.t.run(ctx => ctx.db.query("matches").take(10))).toHaveLength(0);
+  await f.t.mutation(api.femaleInterestWorkflow.brotherFinal, { ...args, approved, decisionNote: "Synthetic review decision" });
+  const flow = await f.t.run(ctx => ctx.db.query("interestFlows").first());
+  expect(flow?.recipientFinalApproval).toBe(approved ? "approved" : "declined");
+  if (approved) expect(flow?.recipientExplicitFinalAt).toEqual(expect.any(Number));
+  else expect(flow?.recipientExplicitFinalAt).toBeUndefined();
+  expect(await f.t.run(ctx => ctx.db.query("matches").take(10))).toHaveLength(0);
+});
+
+for (const stage of ["brother-initial", "brother-final", "sister-final"] as const) for (const token of [false, true]) test("unavailable counterpart preserves decline " + stage + " token=" + token, async () => {
+  const f = await shared();
+  if (stage !== "brother-initial") {
+    await accept(f);
+    if (stage === "brother-final") await confirm(f);
+    else await final(f);
+  }
+  await f.t.run(async ctx => {
+    const counterpartId = stage === "sister-final" ? f.brother : f.sister;
+    const counterpart = (await ctx.db.get(counterpartId))!;
+    const other = await ctx.db.insert("registrations", { name: "Synthetic other", gender: counterpart.gender === "male" ? "female" : "male", age: 30, maritalStatus: "single", education: "College", job: "Test", email: "other@example.invalid", phone: "5550100", status: "approved", createdAt: Date.now() });
+    await ctx.db.insert("matches", { maleRegistrationId: counterpart.gender === "male" ? counterpartId : other, femaleRegistrationId: counterpart.gender === "female" ? counterpartId : other, interestType: "mutual_interest", status: "reviewing", createdAt: Date.now(), updatedAt: Date.now() });
+  });
+  const sessionHash = stage === "sister-final" ? "sister" : "brother";
+  const args = { sessionHash, interestId: f.interestId, ...(token ? { reviewTokenHash: hash } : {}) };
+  const detail = await f.t.query(api.femaleInterestWorkflow.getReviewAccess, args);
+  expect(detail).toMatchObject({ ownAction: "review", ownActionStage: stage === "brother-initial" ? "initial" : "final", connectionNotice: "unavailable", approvalNote: null });
+  expect(detail.profile.email).toBeNull();
+  expect(detail.profile.phone).toBeNull();
+  if (stage === "brother-final") await expect(f.t.mutation(api.femaleInterestWorkflow.brotherFinal, { ...args, approved: true })).rejects.toThrow("active match");
+  if (stage === "sister-final") await expect(f.t.mutation(api.femaleInterestWorkflow.confirm, { sessionHash, interestId: f.interestId, confirmed: true })).rejects.toThrow("active match");
+  const decisionNote = "Synthetic decline while unavailable";
+  if (stage === "brother-initial") await f.t.mutation(api.femaleInterestWorkflow.respond, { ...args, decision: "decline", decisionNote });
+  else if (stage === "brother-final") await f.t.mutation(api.femaleInterestWorkflow.brotherFinal, { ...args, approved: false, decisionNote });
+  else await f.t.mutation(api.femaleInterestWorkflow.confirm, { sessionHash, interestId: f.interestId, confirmed: false, decisionNote });
+  expect(await f.t.run(ctx => ctx.db.get(f.interestId))).toMatchObject({ status: "declined" });
+  expect(await f.t.run(ctx => ctx.db.query("matches").take(10))).toHaveLength(1);
+});
