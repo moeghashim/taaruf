@@ -5,7 +5,7 @@ Review-only implementation for issue #64, stacked on the PR #61 security/photo c
 1. A female-origin submission remains private.
 2. An admin selects **Share requester profile** to create a recipient-specific review link. The intended brother receives a notification inside his authenticated portal and one generic review-invitation email queued in the existing outbox; no manual messaging is required. Existing eligible private female submissions can enter this workflow through this explicit admin action, without inferred photo or relationship consent.
 3. The brother signs in and explicitly accepts or declines. Merely opening a link changes nothing. Acceptance queues a sister confirmation email.
-4. The sister explicitly confirms on the website. This atomically creates exactly one mutual match, pending final admin approval, and queues an independent pending-review email for each applicant.
+4. The participants complete the [explicit final bio-consent stages](brother-final-3825-release.md#match-versus-contact-disclosure). That contract governs match creation; sister confirmation alone does not establish both final approvals. Pending-review notifications follow the all-origin gate below.
 5. Final admin approval makes contacts available in both authenticated portals and queues each applicant a contacts-ready email containing only the portal link. Contact data is never included in these emails.
 
 ## All-origin final approval (expanded issue #64)
@@ -15,6 +15,14 @@ Participant decline and connection pause/close submissions follow the [private d
 This supersedes earlier preserve-male-policy claims for **final contact release**. Male inbound discovery and reciprocal discovery remain unchanged; neither is final consent. Male-origin and linked reciprocal flows now record explicit participant approvals, reuse/create one reviewing match, and queue two pending-review deliveries. Only authenticated final admin approval releases contacts and queues two contacts-ready deliveries. Reciprocal approvals are mirrored by participant identity, not requester position. Mirroring approvals and joining the pair never publishes an unshared private female review or its photos; explicit admin sharing remains a separate access boundary, even after both approvals or contact release. Legacy pending flows use this gate on their next action; historically disclosed contacts are retained without migration/backfill.
 
 Female-origin admin, email, WhatsApp and platform interests use the same authenticated review workflow. Pair approvals are scoped to the event and actual participant identity; reciprocal submissions do not grant approval. Both paths reserve participants against other active pending or released matches in the same transaction. Both paths share the existing durable outbox, cooldown, leases, immutable payload and provider idempotency machinery (legacy table/environment names retained). Pending-review deliveries remain independently deliverable after admin release. Admin status updates to contact_shared invoke the same privileged release transaction as the share-contacts route, never a bare status patch.
+
+## Applicant final-approval status
+
+Event connections in `/me`, female-initiated inline and standalone reviews, and Matchmaker Matching show the current server-authorized status. After your explicit final approval, the portal says it is waiting for the other person's final approval and that team review follows if they approve. After both explicit final approvals, it says the team will review the match before sharing contact details. Initial acceptance, match existence and propagated legacy flags do not establish explicit final consent for this display. A successful decision receipt alone does not establish the current approval order; the refreshed status does.
+
+Paused, closed/declined/admin-denied/revoked, unavailable, unconfirmed and already-shared notices take precedence over approval promises. Unconfirmed status asks you to contact the team before taking another step. Unavailability does not disclose the other person's private reasons or other connections. Existing authorization failures retain unavailable/refresh recovery without restoring private profile or contact access. These status messages do not change consent enforcement or historical data.
+
+Status refreshes after actions, on reload and on focus, with visibility-aware periodic refresh while the page remains open. For polling limits, race handling and verification interfaces, see the [status refresh reference](portal-final-status7590.md#refresh-and-race-behavior).
 
 ## Delivery and operational gates
 

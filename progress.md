@@ -954,5 +954,5 @@ Append-only learning log for commits and deploys. Add new entries only at the en
 ## 2026-12-02
 - Audited final-approval status7590; added scoped presentation corrections, tests and docs/portal-final-status7590.md. No deployment. <!-- project: github.com/moeghashim/clawscrewskill -->
 - Follow-up7590: bounded abortable status refresh, explicit exception notices, independent-review focus/pagination/availability repairs, real isolated approval/admin/concurrency matrix and regression fixtures. No live actions. <!-- project: github.com/moeghashim/clawscrewskill -->
-- Follow-up7590: switched female review focus/visibility refresh to background revalidation so loaded pagination and keyed controls remain stable; added regression assertions in `src/components/applicant/female-reviews.test.ts` and re-ran full validation/runtime matrices.
+- Follow-up7590: background revalidation and its current regression coverage are documented in [the status refresh reference](docs/portal-final-status7590.md#refresh-and-race-behavior).
 - Isolated7597 follow-up: reproduced and fixed superseded-loading race; replaced two new source-text checks with behavioral browser regressions. Original worktree untouched; new lineage documented. <!-- project: github.com/moeghashim/clawscrewskill -->

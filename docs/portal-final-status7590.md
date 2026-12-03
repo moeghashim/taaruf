@@ -3,16 +3,11 @@
 ## Verified serving baseline
 Fresh read-only provider inventory at 2026-12-02T22:26:37Z confirms both www.1plus1match.com and taaruf.vercel.app serve deployment dpl_3D8QgEiizoKfhMaWpB7duUTz1dxJ, source 2c569966805bc2a37e1e32c76d0794ffbfa2995a (PR233), tree d065a0aca6a67d0569f1718b091fe746e6f8dabd. All120 backend module hashes, backend/frontend environment digests and build settings match the PR233 receipt (preserving PR232); no active production deployment. origin/main is older and was not used as baseline. No participant data was read or changed by inventory.
 
-## Participant copy and provenance
-- Own final approval first: “Your final approval has been recorded. We’re waiting for the sister’s final approval. If she approves, our team will review the match before sharing contact details.” Corresponding brother/he wording for sisters.
-- Both explicit finals: “You’ve both given final approval. Our team will review the match before sharing contact details.”
-- All three surfaces now use authoritative read projections: event /me detail, female-initiated inline/standalone review, and matchmaker introductions. Review tokens enter /dashboard?femaleReview=…&reviewToken=…; /share/[token] is a profile display, not a final-review action surface.
-- Initial acceptance, match existence, and propagated legacy flags do not establish explicit final consent for presentation. Legacy uncertainty gets a neutral unconfirmed status, not an admin-review promise. Consent enforcement, matching/join/release mutations and historical data remain unchanged.
-- Paused, closed/denied/revoked, unavailable/blocked, unconfirmed and already-shared status notices supersede approval promises. Blocking reasons and other match identities are not exposed. Existing authorization failures retain unavailable/refresh recovery rather than restoring private detail.
-- Immediate successful mutation receipts are neutral; authoritative GET supplies current approval order. Generic in-review text no longer claims admin review has started. Matchmaker status has parity rather than only “Your agreement has been saved.”
+## Participant status and entrypoints
+See the [workflow guide](female-website-interest-flow.md#applicant-final-approval-status) for applicant-facing approval messages, exception precedence and consent provenance. Review tokens enter /dashboard?femaleReview=…&reviewToken=…; /share/[token] is a profile display, not a final-review action surface.
 
 ## Refresh and race behavior
-Visibility-aware polling every10seconds, nonoverlapping within each surface, exponential failure backoff up to60seconds, AbortSignal cleanup on unmount. Existing focus refresh remains. Background event refresh preserves PR233 withdrawal receipts. Selected workflow detail refresh does not reload the entire history. Unselected history refresh revalidates the loaded page range without dropping keyed focused controls or resetting pagination. Contact navigation focuses once per selection rather than on every status object. Status-request sequence checks reject stale selection/action results. Async decision prompts recheck in-flight guards before writes.
+Visibility-aware scheduled polling every 10 seconds, with no overlapping scheduled poll reads within each surface, exponential failure backoff up to 60 seconds, and AbortSignal cleanup on unmount. Existing focus refresh remains. Background event refresh preserves PR233 withdrawal receipts. Selected workflow detail refresh does not reload the entire history. Unselected history refresh revalidates the loaded page range without dropping keyed focused controls or resetting pagination. Contact navigation focuses once per selection rather than on every status object. Status-request sequence checks reject stale selection/action results. Async decision prompts recheck in-flight guards before writes.
 
 ## Verification interfaces
 - Full Vitest suite (2505 tests), app/Convex TypeScript, scoped lint, build and diff checks.
