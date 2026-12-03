@@ -969,3 +969,9 @@ Append-only learning log for commits and deploys. Add new entries only at the en
 
 ## 2026-12-03
 - Integrated certified PR234 status source with live PR236 using a normal two-parent merge; preserved both progress histories and all external-share schema/modules/routes. Sole conflict was this append-only log; no functional conflict or live action. <!-- project: github.com/moeghashim/clawscrewskill -->
+
+## 2026-12-03
+- External share correction: requested actual text mapping and safe HTML rendering; same token/expiry. Photos remain blocked pending external-photo consent.
+
+## 2026-12-03
+- Added audited grant-specific external photo consent and same-bearer no-store image proxy with fresh per-access restrictions; preserved text mapping and original expiry.
