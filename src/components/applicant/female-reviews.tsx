@@ -87,7 +87,8 @@ export function FemaleReviews({ inline = false, active = true, interestId, focus
       }
       return false;
     }
-    finally { if (!signal?.aborted && requestId === listRequest.current && !background) setLoading(false); }
+    // The newest read owns completion even when it superseded a foreground load.
+    finally { if (!signal?.aborted && requestId === listRequest.current) setLoading(false); }
   }, []);
   useEffect(() => {
     const sync = () => {
