@@ -1,0 +1,15 @@
+{
+  "commit": "a1991b56a1aafc1edc6204b2d88152a084e621e8",
+  "tree": "7d13bf4e42b03ddccc575a8bc85af8ade08ea5bd",
+  "binaryDownload": "https://github.com/get-convex/convex-backend/releases/download/precompiled-2026-11-21-cf39368/convex-local-backend-aarch64-apple-darwin.zip",
+  "binarySha256": "c20e92b96ec806211410938c58d9321251d784984eb2a9c62e527a322b955d92",
+  "driverSha256": "cef6d0f85135ac3eae3389294d92c9616f28488ad5eff90715e34b704bc6c448",
+  "productSourceChanges": false,
+  "scope": "Fresh loopback Convex and Next development server; synthetic records only; no production, email, payment provider, or deployment validation.",
+  "setupCorrections": [
+    "Filled a positive-capacity event instead of invalid zero capacity.",
+    "Used a failed legacy pre-provider attempt to test retry ownership; successful delivery correctly prevents retry.",
+    "Restored synthetic attendance to not-checked-in before testing permitted self-withdrawal."
+  ],
+  "otherPhases": "Full-suite, static analysis, production build, CI and delivery left to outer executor."
+}

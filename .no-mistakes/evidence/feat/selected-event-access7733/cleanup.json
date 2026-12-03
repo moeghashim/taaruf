@@ -1,18 +1,9 @@
 {
-  "allRuntimeProcessesExited": true,
-  "verifiedPortsReleased": [
+  "allRuntimePortsReleased": [
     47733,
     47734,
-    37733,
-    47590,
-    47591,
-    3759
+    37733
   ],
-  "driverExitCodes": {
-    "selected": 0,
-    "preserved": 0,
-    "targetedTests": 0
-  },
-  "temporaryWorkspaceRemoved": true,
-  "dependencyInstallRetained": true
+  "backendAndNextExitStatuses": "report.json children",
+  "browserClosed": true
 }

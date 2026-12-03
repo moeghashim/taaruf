@@ -1,0 +1,59 @@
+{
+  "sourceCommit": "a1991b56a1aafc1edc6204b2d88152a084e621e8",
+  "oracle": "Layla7733/7751 and preserved PR239 privacy contract",
+  "startedAt": "2026-12-03T23:37:36.183Z",
+  "checks": [
+    "backend anonymous/default/legacy/empty",
+    "backend selected male",
+    "backend selected female",
+    "backend unselected male",
+    "backend unselected female",
+    "identical direct reads expire without database writes",
+    "admin retains access and unauthenticated admin denied",
+    "direct URL and API null 390",
+    "direct URL and API 0 390",
+    "direct URL and API 1 390",
+    "direct URL and API 2 390",
+    "direct URL and API 3 390",
+    "direct URL and API null 1280",
+    "direct URL and API 0 1280",
+    "direct URL and API 1 1280",
+    "direct URL and API 2 1280",
+    "direct URL and API 3 1280",
+    "same browser cross-user cache and revoked access",
+    "admin create/search/save/edit/remove 390",
+    "admin create/search/save/edit/remove 1280",
+    "real registration success and removal preserves enrollment/payment/history and reference-only receipts",
+    "V2 named send blocks removal including concurrent update and tokenless callbacks",
+    "merged external share renders safe text and same-origin authorized photos on desktop and mobile",
+    "merged share rechecks contact redaction photo revocation owner approval and expiry on identical URLs"
+  ],
+  "failures": [
+    {
+      "label": "eligibility publication time capacity admin validation and legacy readers",
+      "error": "Error: [Request ID: 447bb731415d90a6] Server Error\nUncaught Error: Male capacity must be a positive integer\n    at assertCapacity (../convex/events.ts:82:0)\n    at handler (../convex/events.ts:489:10)\n\n    at ConvexHttpClient.mutationInner (file://{run-worktree}/node_modules/convex/dist/esm/browser/http_client.js:297:15)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async ConvexHttpClient.processMutationQueue (file://{run-worktree}/node_modules/convex/dist/esm/browser/http_client.js:310:24)"
+    },
+    {
+      "label": "legacy public sender fences conversion and V2 cannot adopt legacy attempts",
+      "error": "AssertionError [ERR_ASSERTION]: The \"string\" argument must be of type string. Received type undefined (undefined)\n    at file://{run-worktree}/privateops/gate-test/runtime.mjs:86:121\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async check (file://{run-worktree}/privateops/gate-test/runtime.mjs:30:36)\n    at async file://{run-worktree}/privateops/gate-test/runtime.mjs:83:2"
+    },
+    {
+      "label": "interest excluded target consumes no quota and removal revokes relationship reads retries and notifications",
+      "error": "Error: [Request ID: d3d122e080eb6016] Server Error\nUncaught Error: This event registration cannot be withdrawn\n    at handler (../convex/events.ts:1020:4)\n\n    at ConvexHttpClient.mutationInner (file://{run-worktree}/node_modules/convex/dist/esm/browser/http_client.js:297:15)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async ConvexHttpClient.processMutationQueue (file://{run-worktree}/node_modules/convex/dist/esm/browser/http_client.js:310:24)"
+    }
+  ],
+  "isolation": {
+    "freshDatabase": true,
+    "projectEnvRead": false,
+    "backendOutboundProxy": "http://127.0.0.1:1",
+    "syntheticOnly": true,
+    "ports": [
+      47733,
+      47734,
+      37733
+    ]
+  },
+  "conflicts": [],
+  "finishedAt": "2026-12-03T23:38:16.473Z",
+  "passed": false
+}

@@ -1,5 +1,7 @@
 {
-  "startedAt": "2026-12-03T17:25:40.586Z",
+  "sourceCommit": "a1991b56a1aafc1edc6204b2d88152a084e621e8",
+  "oracle": "Layla7733/7751 and preserved PR239 privacy contract",
+  "startedAt": "2026-12-03T23:40:15.576Z",
   "checks": [
     "backend anonymous/default/legacy/empty",
     "backend selected male",
@@ -21,7 +23,13 @@
     "same browser cross-user cache and revoked access",
     "admin create/search/save/edit/remove 390",
     "admin create/search/save/edit/remove 1280",
-    "real registration success and removal preserves enrollment/payment/history and reference-only receipts"
+    "real registration success and removal preserves enrollment/payment/history and reference-only receipts",
+    "eligibility publication time capacity admin validation and legacy readers",
+    "legacy public sender fences conversion and V2 cannot adopt legacy attempts",
+    "V2 named send blocks removal including concurrent update and tokenless callbacks",
+    "interest excluded target consumes no quota and removal revokes relationship reads retries and notifications",
+    "merged external share renders safe text and same-origin authorized photos on desktop and mobile",
+    "merged share rechecks contact redaction photo revocation owner approval and expiry on identical URLs"
   ],
   "failures": [],
   "isolation": {
@@ -36,6 +44,37 @@
     ]
   },
   "conflicts": [],
-  "finishedAt": "2026-12-03T17:26:30.449Z",
+  "receiptObservation": {
+    "initialTitle": "Synthetic frozen7733",
+    "afterRemoval": {
+      "email": "runtime7733-0@example.invalid",
+      "eventReference": "Event #11",
+      "name": "Synthetic Selected Brother",
+      "referenceOnly": true,
+      "registrationStatus": "pending"
+    },
+    "retry": {
+      "claimed": true,
+      "email": "runtime7733-0@example.invalid",
+      "eventReference": "Event #11",
+      "key": "event-registration-received/ks75zw1htgdjv9t17n5zwhp8q18kcgs5/1",
+      "name": "Synthetic Selected Brother",
+      "referenceOnly": true,
+      "registrationStatus": "pending"
+    }
+  },
+  "children": [
+    {
+      "pid": 38773,
+      "exitCode": 0,
+      "signalCode": null
+    },
+    {
+      "pid": 38767,
+      "exitCode": null,
+      "signalCode": "SIGTERM"
+    }
+  ],
+  "finishedAt": "2026-12-03T23:40:55.602Z",
   "passed": true
 }

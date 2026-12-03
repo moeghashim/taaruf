@@ -1,0 +1,28 @@
+PASS backend anonymous/default/legacy/empty
+PASS backend selected male
+PASS backend selected female
+PASS backend unselected male
+PASS backend unselected female
+PASS identical direct reads expire without database writes
+PASS admin retains access and unauthenticated admin denied
+PASS direct URL and API null 390
+PASS direct URL and API 0 390
+PASS direct URL and API 1 390
+PASS direct URL and API 2 390
+PASS direct URL and API 3 390
+PASS direct URL and API null 1280
+PASS direct URL and API 0 1280
+PASS direct URL and API 1 1280
+PASS direct URL and API 2 1280
+PASS direct URL and API 3 1280
+PASS same browser cross-user cache and revoked access
+PASS admin create/search/save/edit/remove 390
+PASS admin create/search/save/edit/remove 1280
+PASS real registration success and removal preserves enrollment/payment/history and reference-only receipts
+PASS eligibility publication time capacity admin validation and legacy readers
+PASS legacy public sender fences conversion and V2 cannot adopt legacy attempts
+PASS V2 named send blocks removal including concurrent update and tokenless callbacks
+PASS interest excluded target consumes no quota and removal revokes relationship reads retries and notifications
+PASS merged external share renders safe text and same-origin authorized photos on desktop and mobile
+PASS merged share rechecks contact redaction photo revocation owner approval and expiry on identical URLs
+EVIDENCE ~/.no-mistakes/evidence/01M8Z3Z54PN88E6GEEVXXF4CHD/report.json
