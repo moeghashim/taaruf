@@ -9,7 +9,7 @@ This checklist defines the review oracle, not activation approval. Final support
 | Ready → destructiveStarted | Exact final fingerprint and confirmation; ownership/schema/watermarks/gate checked atomically | Duplicate execute rejected; cancellation never allowed afterwards |
 | Each manifest page (deletion) | Page writes and progress commit together; failed page rolls back | Retry same cursor; no fabricated missing-row success; immutable original manifest |
 | Each manifest page (relationship patch) | Post-image digest and progress commit with patch | Retained counterpart state exactly matches committed post-image; no notifications/capacity changes |
-| Each storage page | Known owned IDs only; missing already-deleted blobs are safe retry | Repeat deletion and absence check; never infer shared ownership |
+| Each storage page | Known owned IDs only; missing already-deleted blobs are safe retry | Check absence before delete, skip absent blobs, then verify absence; never infer shared ownership |
 | Each verification page | Any residual retains fence; no ledger before full success | Authenticated reverify starts full verification, not cursor skipping; unresolved evidence blocks again |
 | Verification → ledger/cleanup | Ledger and phase transition atomic | Exactly one ledger entry under retry; no claimed success before staging cleanup |
 | Key cleanup / manifest cleanup | Only job-owned technical staging removed | Gate reclosure cannot strand otherwise safe cleanup; schema drift still fails closed |

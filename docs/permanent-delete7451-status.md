@@ -1,6 +1,8 @@
 # Permanent deletion implementation checkpoint
 
-Release status: BLOCKED — UI-only review candidate, NOT an executable erasure release.
+Historical 7451 checkpoint, superseded by the [7623 implementation status](permanent-delete7623-status.md). The obsolete 7451 browser harness was removed; its evidence remains historical.
+
+Release status at this checkpoint: BLOCKED — UI-only review candidate, NOT an executable erasure release.
 No production queries/writes, deployment, email, merge or production signoff.
 
 ## Implemented after checkpoint 2b73252

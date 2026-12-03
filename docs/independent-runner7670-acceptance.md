@@ -1,5 +1,7 @@
 # Independent final runner7670 acceptance — supported-domain PASS
 
+Historical 2026-12-02, 20:44 CST checkpoint; this verdict does not cover later review corrections. Current implementation policy is owned by the [runner API contract](runner7670-api.md); the [evidence README](../evidence/delete7670/README.md#review-fix-revision-2026-12-03) owns the outstanding final-byte local revalidation caveat.
+
 2026-12-02, 20:44 CST checkpoint. Code review only, NOT activation or deployment approval. Scope: final runner/controller/schema, unchanged six fault regressions, test-driver migrations and supplied local-backend evidence. Only this document authored by this reviewer. No live calls, implementation/test edits, deployment, commit, push or gate changes.
 
 ## Independent execution
@@ -17,11 +19,11 @@ The six cases cover later-row rollback of earlier deletion plus relationship/pos
 
 No arbitrary client phase/cursor/epoch/manifest/fingerprint reset API found. All public controllers require admin authorization; raw tick/step remain internal. Verification reconciliation intentionally repeats photos and verification from their beginning; other phases retain checkpoint. Begin/execute preserve fence, schema, gate, typed confirmation/fingerprint and watermark checks. Destructive cancel remains forbidden. Empty staging precedes own-fence release; no deadline unlock. Ledger insertion and cleanup transition share a transaction.
 
-Authenticated start/resume/retry, including start while running, deliberately reset operator-run budget/backoff and invalidate prior epoch. This existing documented policy is NOT an arbitrary erasure checkpoint reset, but a lifetime-budget requirement would need different behavior.
+For current authenticated resume/retry budget behavior, see the [runner API contract](runner7670-api.md). The former start alias has been removed.
 
 ## Evidence separation
 
-1. **Synthetic integration / independently rerun:** six fault regressions above. Nested rollback tested after earlier writes; cleanup rollback tested after actual first deletion in each staging table. Concurrent controllers use convex-test serialization. Storage absent-blob behavior is a fake boundary; actual provider idempotency remains a platform/integration assumption.
+1. **Synthetic integration / independently rerun:** six fault regressions above. Nested rollback tested after earlier writes; cleanup rollback tested after actual first deletion in each staging table. Concurrent controllers use convex-test serialization. Storage absent-blob behavior used a fake boundary at this checkpoint; the later actual-local replay finding and corrective pre-delete absence check are documented in the [evidence caveat](../evidence/delete7670/README.md#review-fix-revision-2026-12-03).
 2. **Synthetic full suite / inspected, not independently rerun:** completed `evidence/delete7670/final-tests.log`: **206 files, 2,626 tests passed**, 90.71s, start 20:41:03 CST. Includes 9 runner tests and 12,600-owned-row automatic scheduler fixture (88.423s). No FAIL, Unhandled or Error: match found; stderr sections are named expected failure-path tests, not the earlier scheduled transaction race. This 12,600 fixture alone is not >12,600 proof.
 3. **Actual local backend, synthetic data / worker evidence inspected:** `local-autonomous-result.json` records 12,700 owned sessions plus target, inventory ready at448 steps/46.331s, explicit consent execute, then done at842 execution/verification/cleanup steps and138.433s total. Applied12,701; target/session/key/manifest queries null; singleton no activeJobId; exactly one ledger for this target (three ledger rows total from distinct rehearsal targets). Inventory deadline constant; execution deadline constant; epochs/steps progress without budget renewals. `local-disconnect-proof.json` reports10 seconds without requests and progression194→291 steps. This is actual backend scheduling evidence, not production data or this reviewer's fresh backend execution. Earlier six-renewal run in local README is explicitly separate and is NOT unattended proof.
 4. **Critical provenance distinction:** local-source-hashes records executor `4b29046c...`, the pre-R3-fix candidate, NOT final executor `01036d31...`. Controller/schema match final; local gate alone was opened in disposable artifact. Thus large automatic happy-path capacity is demonstrated on the budget-corrected predecessor; final ownership-loss fix is demonstrated by source review and unchanged synthetic regression, not by that local large run. Do not claim a final-byte-identical real-backend rehearsal.
@@ -34,7 +36,7 @@ Birthday, registration, permanent-deletion and public relationship drivers repla
 
 Supported-domain PASS is for reviewed runner mechanics and measured owned-row workload, not arbitrary global table populations, alias cross-products, mixed relationship capacity, actual storage outages, production distributed contention, scheduler outages or process-crash durability. Real transaction rollback/OCC and atomic scheduler enqueue/checkpoint guarantees remain Convex platform assumptions. Ledger/cleanup interruption tests do not kill the backend between operations. Ownership-loss recovery cannot seize another owner's fence; authenticated reconcile requires ownership restored through separately authorized reconciliation.
 
-Release gate source is unchanged (`git diff --quiet` exit0), hard-coded CLOSED: legacy email send fencing incomplete. Cleanup exception is limited to non-destructive cancellation with applied=0, not destructive completion. Separate sender-drain/ownership evidence and explicit activation authorization remain mandatory. **This report grants none.**
+Release gate source is unchanged (`git diff --quiet` exit0), hard-coded CLOSED: legacy email send fencing incomplete. Current gate-reclosed cleanup policy is defined in the [runner API contract](runner7670-api.md); the cancellation-only policy reviewed at this checkpoint was superseded. Separate sender-drain/ownership evidence and explicit activation authorization remain mandatory. **This report grants none.**
 
 ## SHA-256 reviewed checkpoint
 
