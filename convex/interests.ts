@@ -4,7 +4,7 @@ import { withCurrentAge } from "./birthdays";
 import { paginationOptsValidator } from "convex/server";
 import { requireAdmin, withoutCapabilities } from "./adminAuthorization";
 import { assertNotArchived, assertMatchingParticipants } from "./interestRules";
-import { mutation, query } from "./_generated/server";
+import { mutation, query } from "./guardedServer";
 import { v } from "convex/values";
 import {
   activateInterestAndQueueCompetitors,

@@ -1,5 +1,5 @@
 import { v } from "convex/values";
-import { internalMutation, type MutationCtx } from "./_generated/server";
+import { internalMutation, type MutationCtx } from "./guardedServer";
 import type { Doc } from "./_generated/dataModel";
 
 // One-time operation, bound to the complete authorized snapshot (no identity data here).

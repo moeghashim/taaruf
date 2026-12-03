@@ -6,6 +6,7 @@ import { convexTest } from "convex-test";
 import { describe, expect, test, vi } from "vitest";
 import { api } from "./_generated/api";
 import schema from "./schema";
+import { providerPayloadHash } from "./providerPayloadHash";
 import { modules } from "./test.setup";
 import type { Doc, Id } from "./_generated/dataModel";
 
@@ -154,11 +155,19 @@ describe("applicant number", () => {
       ...baseRegistrationArgs,
       email: "Existing.Profile@Example.com",
     });
-    const eventSignupId = await t.mutation(api.registrations.create, { adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!,
+    const checkoutPayload = {
       ...baseRegistrationArgs,
       email: "existing.profile@example.com",
-      stripeSessionId: "cs_existing_email",
       eventCode: "may-workshop",
+    };
+    const checkoutIntentId = await t.mutation(api.providerSendFence.reserveExternal, {
+      adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!, family: "stripe-checkout", key: "existing-email",
+      recipientEmails: [checkoutPayload.email],
+      payloadHash: providerPayloadHash(Object.fromEntries(Object.entries(checkoutPayload).sort(([a],[b])=>a.localeCompare(b)))),
+    });
+    const eventSignupId = await t.mutation(api.registrations.create, {
+      adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!, ...checkoutPayload,
+      stripeSessionId: "cs_existing_email", checkoutIntentId,
     });
 
     expect(eventSignupId).toBe(profileId);
@@ -191,12 +200,20 @@ describe("applicant number", () => {
       email: "phone-original@example.com",
       phone: "(555) 010-2000",
     });
-    const eventSignupId = await t.mutation(api.registrations.create, { adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!,
+    const checkoutPayload = {
       ...baseRegistrationArgs,
       email: "phone-new@example.com",
       phone: "5550102000",
-      stripeSessionId: "cs_existing_phone",
       eventCode: "may-workshop",
+    };
+    const checkoutIntentId = await t.mutation(api.providerSendFence.reserveExternal, {
+      adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!, family: "stripe-checkout", key: "existing-phone",
+      recipientEmails: [checkoutPayload.email],
+      payloadHash: providerPayloadHash(Object.fromEntries(Object.entries(checkoutPayload).sort(([a],[b])=>a.localeCompare(b)))),
+    });
+    const eventSignupId = await t.mutation(api.registrations.create, {
+      adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!, ...checkoutPayload,
+      stripeSessionId: "cs_existing_phone", checkoutIntentId,
     });
 
     expect(eventSignupId).toBe(profileId);
@@ -275,5 +292,13 @@ async function eraseWithPreview(t: ReturnType<typeof convexTest>, id: Id<"regist
  const adminSecret = process.env.ATTENDANCE_ADMIN_SECRET!;
  const preview = await t.query(api.permanentDeletion.preview, { adminSecret, id });
  expect(preview.blockers).toEqual([]);
- await t.mutation(api.permanentDeletion.erase, { adminSecret, id, fingerprint: preview.fingerprint, confirmation: preview.confirmation });
+ const jobId = await t.mutation(api.permanentDeletion.begin, { adminSecret, id, confirmation: preview.confirmation });
+ for (let n=0;n<1000;n++) {
+  await t.mutation(api.permanentDeletion.resume,{adminSecret,jobId});
+  const job=await t.query(api.permanentDeletion.status,{adminSecret,jobId});
+  expect(job.phase).not.toBe("blocked");
+  if(job.phase==="ready") await t.mutation(api.permanentDeletion.execute,{adminSecret,jobId,fingerprint:job.fingerprint!,confirmation:job.confirmation});
+  if(job.phase==="done") return;
+ }
+ throw new Error("Deletion test driver exhausted");
 }

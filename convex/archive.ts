@@ -1,6 +1,6 @@
 import { enrollmentsForRegistration } from "./eventEnrollmentIdentity";
 import { v } from "convex/values";
-import { mutation, type MutationCtx } from "./_generated/server";
+import { mutation, type MutationCtx } from "./guardedServer";
 import type { Doc } from "./_generated/dataModel";
 import { promoteWaitlist, requireEventAdmin, reservesCapacity, confirmationExpired } from "./eventCapacity";
 

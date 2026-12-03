@@ -44,12 +44,12 @@ export async function POST(request: NextRequest) {
       : type === "image/png" ? bytes.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10]))
       : bytes.subarray(0, 4).toString() === "RIFF" && bytes.subarray(8, 12).toString() === "WEBP";
     if (!valid) return privateJson({ error: "Invalid image content" }, 415);
-    // The storage URL and service credential never leave this server.
-    const uploadUrl = await convex.mutation(api.registrations.generateImageUploadUrl, { adminSecret });
-    const uploaded = await fetch(uploadUrl, { method: "POST", headers: { "Content-Type": type! }, body: bytes });
-    if (!uploaded.ok) throw new Error("Upload failed");
-    const { storageId } = await uploaded.json();
-    await convex.mutation(api.photoUploads.record, { adminSecret, storageId, ...credentials });
+    // The action reserves durably before store and atomically records ownership.
+    // No externally reusable upload URL is minted.
+    const storageId = await convex.action(api.photoUploads.store, {
+      adminSecret, ...credentials, contentType: type!,
+      bytes: bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer,
+    });
     const response = privateJson({ storageId });
     if (capability) response.cookies.set(signupUploadCookie, capability, { httpOnly: true, secure: request.nextUrl.protocol === "https:", sameSite: "strict", path: "/", maxAge: 86400 });
     return response;

@@ -1,0 +1,9 @@
+exit=1
+
+(node:8968) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✖ Failed to run function "permanentDeletion:begin":
+Error: [Request ID: 72ac144c599eba1b] Server Error
+Uncaught Error: Deletion release blocked pending independent review
+    at beginJob (../../convex/deletionExecutor.ts:35:32)
+    at handler (../convex/permanentDeletion.ts:134:141)

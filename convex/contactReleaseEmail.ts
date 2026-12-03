@@ -1,5 +1,6 @@
+import { providerPayloadHash } from "./providerPayloadHash";
 import { v } from "convex/values";
-import { internalMutation, internalAction, type MutationCtx, type QueryCtx } from "./_generated/server";
+import { internalMutation, internalAction, type MutationCtx, type QueryCtx } from "./guardedServer";
 import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { deliveryConfig } from "./femaleWorkflowDelivery";
@@ -64,6 +65,6 @@ export const finish=internalMutation({args:{id:v.id("contactReleaseEmails"),atte
 export const drain=internalAction({args:{},handler:async ctx=>{
  const rows: Array<{id:Id<"contactReleaseEmails">;attempt:number}>=await ctx.runMutation(internal.contactReleaseEmail.claim,{});
  for(const row of rows){const delivery=await ctx.runMutation(internal.contactReleaseEmail.authorize,row);if(!delivery)continue;const config=deliveryConfig(delivery.payload.to[0]);if(!config)continue;
- try{const r=await fetch("https://api.resend.com/emails",{method:"POST",headers:{Authorization:"Bearer "+config.key,"Content-Type":"application/json","Idempotency-Key":delivery.key},body:JSON.stringify(delivery.payload),signal:AbortSignal.timeout(15000)});const data = r.ok ? await r.json().catch(()=>null) : null; const accepted = r.ok && typeof data?.id === "string"; const retryAfter=r.headers.get("retry-after");const raw=retryAfter?(/^\d+$/.test(retryAfter)?Number(retryAfter)*1000:Date.parse(retryAfter)-Date.now()):0;const cooldownMs=r.status===429?Math.max(60000,Number.isFinite(raw)?raw:0):0;await ctx.runMutation(internal.contactReleaseEmail.finish,{...row,ok:accepted,retry:r.ok&&!accepted||r.status===409||r.status===429||r.status>=500,cooldownMs,...(accepted?{providerId:data.id}:{})});if(r.status===429)break;
+ try{const r=(await ctx.runMutation(internal.providerSendFence.reserveInternal, { payloadHash: providerPayloadHash(delivery.payload), replaySafe: true, family: "contactReleaseEmail", key: delivery.key }), await fetch("https://api.resend.com/emails",{method:"POST",headers:{Authorization:"Bearer "+config.key,"Content-Type":"application/json","Idempotency-Key":delivery.key},body:JSON.stringify(delivery.payload),signal:AbortSignal.timeout(15000)}));const data = r.ok ? await r.json().catch(()=>null) : null; const accepted = r.ok && typeof data?.id === "string"; const retryAfter=r.headers.get("retry-after");const raw=retryAfter?(/^\d+$/.test(retryAfter)?Number(retryAfter)*1000:Date.parse(retryAfter)-Date.now()):0;const cooldownMs=r.status===429?Math.max(60000,Number.isFinite(raw)?raw:0):0;await ctx.runMutation(internal.contactReleaseEmail.finish,{...row,ok:accepted,retry:r.ok&&!accepted||r.status===409||r.status===429||r.status>=500,cooldownMs,...(accepted?{providerId:data.id}:{})});if(r.status===429)break;
  }catch{await ctx.runMutation(internal.contactReleaseEmail.finish,{...row,ok:false,retry:true,cooldownMs:0});}}
 }});

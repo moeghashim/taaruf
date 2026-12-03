@@ -1,4 +1,4 @@
-import { action, query, mutation, internalMutation, type QueryCtx } from "./_generated/server";
+import { action, query, mutation, internalMutation, type QueryCtx } from "./guardedServer";
 import { internal } from "./_generated/api";
 import { v } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
@@ -59,6 +59,11 @@ export const preview=query({args:{...pairArgs,adminSecret:v.string()},handler:as
   requireAdmin(args.adminSecret);const p=await plan(ctx,args);
   return {fingerprint:p.fingerprint,changedFields:p.changedFields,photoCount:p.images.length};
 }});
+async function copyReservation(ctx: QueryCtx, audit: Doc<"profileContentCopyAudits">) {
+  const row=await ctx.db.query("outboundExecutions").withIndex("by_key",q=>q.eq("key",`server-profile-copy:${audit._id}`)).unique();
+  if(!row || row.family!=="server-profile-copy" || row.state!=="unresolved" || row.registrationIds?.length!==2 || row.registrationIds[0]!==audit.sourceId || row.registrationIds[1]!==audit.targetId || row.replaySafe!==undefined || row.payloadHash!==undefined) throw Error("Copy reservation requires reconciliation");
+  return row;
+}
 export const prepare=internalMutation({args:applyArgs,handler:async(ctx,args)=>{
   if(args.operationKey.length<10 || args.operationKey.length>100) throw Error("Invalid operation key");
   const request=canonical(args);
@@ -72,12 +77,15 @@ export const prepare=internalMutation({args:applyArgs,handler:async(ctx,args)=>{
   const beforeTarget=canonical(p.target);
   if(beforeTarget.length>200000) throw Error("Backup bound exceeded");
   const auditId=await ctx.db.insert("profileContentCopyAudits",{...args,request,beforeTarget,sourceFingerprint:fingerprint(p.source),copiedStorageIds:[],changedFields:p.changedFields,state:"prepared",createdAt:Date.now()});
+  // Audit and both owners are fenced in the same transaction, before any store.
+  await ctx.db.insert("outboundExecutions",{key:`server-profile-copy:${auditId}`,family:"server-profile-copy",state:"unresolved",registrationIds:[args.sourceId,args.targetId],createdAt:Date.now()});
   return {auditId,state:"new" as const,sourceStorageIds:p.source.imageStorageIds!,changedFields:p.changedFields};
 }});
 // Each completed clone receives a durable receipt. Process death between store and
 // receipt may leave an unattached orphan: never delete originals or retry blindly.
 export const recordClone=internalMutation({args:{auditId:v.id("profileContentCopyAudits"),storageId:v.id("_storage"),index:v.number()},handler:async(ctx,args)=>{
   const a=await ctx.db.get(args.auditId);if(!a || a.state!=="prepared") throw Error("Copy not prepared");
+  await copyReservation(ctx,a);
   const p=await plan(ctx,a);if(p.fingerprint!==a.expectedFingerprint) throw Error("Profile scope drift");
   if(args.index!==a.copiedStorageIds.length || args.index>=p.images.length) throw Error("Clone order mismatch");
   const meta=await ctx.db.system.get(args.storageId);
@@ -91,9 +99,11 @@ export const status=query({args:{adminSecret:v.string(),operationKey:v.string()}
 }});
 export const finish=internalMutation({args:{auditId:v.id("profileContentCopyAudits"),copiedStorageIds:v.array(v.id("_storage"))},handler:async(ctx,args)=>{
   const a=await ctx.db.get(args.auditId);if(!a || a.state!=="prepared") throw Error("Copy not prepared");
+  const reservation=await copyReservation(ctx,a);
   const p=await plan(ctx,a);
   if(p.fingerprint!==a.expectedFingerprint) throw Error("Profile scope drift");
   if(args.copiedStorageIds.length!==p.images.length || new Set(args.copiedStorageIds).size!==p.images.length) throw Error("Invalid copied photos");
+  if(canonical(args.copiedStorageIds)!==canonical(a.copiedStorageIds)) throw Error("Copied photo provenance requires exact clone receipts");
   for(const [i,id] of args.copiedStorageIds.entries()) {
     const meta=await ctx.db.system.get(id);
     const ledger=await ctx.db.query("photoUploads").withIndex("by_storageId",q=>q.eq("storageId",id)).unique();
@@ -104,6 +114,8 @@ export const finish=internalMutation({args:{auditId:v.id("profileContentCopyAudi
   const patch={...p.patch,imageStorageIds:args.copiedStorageIds};
   await ctx.db.patch(a.targetId,patch);
   await ctx.db.patch(a._id,{state:"applied",copiedStorageIds:args.copiedStorageIds,afterFingerprint:fingerprint({...p.target,...patch})});
+  // All receipts and ownership attachments commit with removal of this fence only.
+  await ctx.db.delete(reservation._id);
   return {auditId:a._id,alreadyApplied:false,changedFields:a.changedFields};
 }});
 type Result={auditId:Id<"profileContentCopyAudits">;alreadyApplied:boolean;changedFields:string[]};
@@ -115,6 +127,7 @@ export const apply=action({args:{...applyArgs,adminSecret:v.string()},handler:as
   // Duplicate in-flight calls cannot both write. Interrupted preparations need explicit
   // operator reconciliation; no automatic retry allocates more files or changes data.
   if(prep.state!=="new") throw Error("Copy already prepared; reconcile interrupted operation");
+  // prepare already fenced both owners atomically. Interrupted work keeps its fence.
   const copiedStorageIds:Id<"_storage">[]=[];
   for(const id of prep.sourceStorageIds) {
     const blob=await ctx.storage.get(id);if(!blob || blob.size>10_000_000 || !blob.type.startsWith("image/")) throw Error("Source image unavailable");

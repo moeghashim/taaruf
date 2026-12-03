@@ -1,0 +1,15 @@
+[
+  {
+    "name": "Synthetic deletion fixture",
+    "age": 30,
+    "createdAt": 1,
+    "gender": "male",
+    "maritalStatus": "single",
+    "education": "bachelors",
+    "job": "Synthetic",
+    "email": "delete7623@example.invalid",
+    "phone": "0000000000",
+    "status": "pending",
+    "publicApplicantNumber": 7623
+  }
+]

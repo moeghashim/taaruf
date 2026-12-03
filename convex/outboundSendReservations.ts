@@ -1,5 +1,5 @@
 import { v } from "convex/values";
-import { mutation, type QueryCtx } from "./_generated/server";
+import { mutation, type QueryCtx } from "./guardedServer";
 import type { Id } from "./_generated/dataModel";
 import { requireAdmin } from "./adminAuthorization";
 import { assertContactsNotRetired, isSecurityRetired } from "./registrationSecurity";

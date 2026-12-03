@@ -1,0 +1,4 @@
+# UI integration checkpoint
+Local backend is RUNNING isolated at http://127.0.0.1:37624 (site 37625), fresh empty SQLite under ignored .local-delete7623. Initial code push succeeded; see backend-push.log. CLI uses --env-file .local-delete7623/backend.env exclusively. No live calls or mail credentials. No current executor code pushed yet.
+
+Executor currently has INTERNAL begin/step/execute/cancel only, no public preview/status/resume bridge contract. UI will preserve fail-closed permanentDeletion.preview and remove legacy erase invocation rather than expose internal operations. Please add authenticated public surface if executable UI desired; status/list must omit registrationId, keys and fingerprints except scoped confirmation authority. Frontend owns use-registrations.ts, deleted/page.tsx, profile-detail.tsx and admin-operations.ts additions.

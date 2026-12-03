@@ -1,3 +1,4 @@
+import type * as providerSendFence from "../providerSendFence.js";
 import type * as privateDecisionNotes from "../privateDecisionNotes.js";
 import type * as outboundSendReservations from "../outboundSendReservations.js";
 import type * as permanentDeletion from "../permanentDeletion.js";
@@ -62,6 +63,7 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  providerSendFence: typeof providerSendFence;
   privateDecisionNotes: typeof privateDecisionNotes;
   outboundSendReservations: typeof outboundSendReservations;
  permanentDeletion: typeof permanentDeletion;

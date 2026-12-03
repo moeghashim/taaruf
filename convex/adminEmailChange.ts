@@ -1,5 +1,5 @@
 import { assertNotSecurityRetired, assertContactsNotRetired } from "./registrationSecurity";
-import { mutation } from "./_generated/server";
+import { mutation } from "./guardedServer";
 import { v } from "convex/values";
 import { requireAdmin } from "./adminAuthorization";
 

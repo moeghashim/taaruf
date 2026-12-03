@@ -138,6 +138,12 @@ const eventWaitlistStatus = v.union(
 );
 
 export default defineSchema({
+  deletionJobs: defineTable({ registrationId: v.id("registrations"), applicantNumber: v.optional(v.number()), confirmation: v.string(), phase: v.union(...["keys", "dependencies", "scan", "ready", "execute", "photos", "verify", "cleanup", "done", "blocked", "cancelled"].map(x => v.literal(x))), tableIndex: v.number(), cursor: v.union(v.string(),v.null()), keyCursor: v.union(v.string(),v.null()), scanned: v.number(), applied: v.number(), fingerprint: v.string(), schemaFingerprint: v.string(), createdAt: v.number(), blocker: v.optional(v.string()), cleanupTarget: v.optional(v.union(v.literal("done"),v.literal("cancelled"))), destructiveStarted: v.optional(v.boolean()) }),
+  deletionManifest: defineTable({ jobId: v.id("deletionJobs"), table: v.string(), rowId: v.string(), fingerprint: v.string(), operation: v.optional(v.literal("relationship")), postFingerprint: v.optional(v.string()) }).index("by_jobId", ["jobId"]).index("by_jobId_and_rowId",["jobId","rowId"]),
+  deletionKeys: defineTable({ jobId: v.id("deletionJobs"), value: v.string(), kind: v.union(v.literal("identity"),v.literal("photo"),v.literal("dependency")) }).index("by_jobId_and_value",["jobId","value"]),
+  deletionMaintenance: defineTable({ key: v.string(), activeJobId: v.optional(v.string()) }).index("by_key", ["key"]),
+  outboundExecutions: defineTable({ key: v.string(), family: v.string(), createdAt: v.number(), state: v.literal("unresolved"), payloadHash: v.optional(v.string()), registrationIds: v.optional(v.array(v.id("registrations"))), replaySafe: v.optional(v.boolean()) }).index("by_key", ["key"]),
+  webhookReceipts: defineTable({ payloadHash: v.optional(v.string()), key: v.string(), registrationId: v.id("registrations"), createdAt: v.number() }).index("by_key", ["key"]),
   // Deliberately separate from participant-readable interest/match documents.
   privateDecisionNotes: defineTable({
     authorRegistrationId: v.id("registrations"), fromRegistrationId: v.id("registrations"), toRegistrationId: v.id("registrations"),
@@ -195,9 +201,9 @@ export default defineSchema({
     registrationId: v.optional(v.id("registrations")),
     signupCapabilityHash: v.optional(v.string()),
     createdAt: v.number(),
-  }).index("by_storageId", ["storageId"]),
+  }).index("by_storageId", ["storageId"]).index("by_registrationId", ["registrationId"]),
   checkoutLinks: defineTable({
-    stripeSessionId: v.string(), registrationId: v.id("registrations"),
+    stripeSessionId: v.string(), checkoutIntentId: v.optional(v.id("outboundExecutions")), checkoutPayloadHash: v.optional(v.string()), registrationId: v.id("registrations"),
     eventRegistrationId: v.optional(v.id("eventRegistrations")),
     receiptAttempt: v.optional(v.number()), createdAt: v.number(),
   }).index("by_session", ["stripeSessionId"]),

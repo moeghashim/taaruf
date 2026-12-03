@@ -1,5 +1,5 @@
 import { v } from "convex/values";
-import { mutation } from "./_generated/server";
+import { mutation } from "./guardedServer";
 import { requireEventAdmin } from "./eventCapacity";
 
 /** Authorized November 14 closure: metadata only, never process the roster. */

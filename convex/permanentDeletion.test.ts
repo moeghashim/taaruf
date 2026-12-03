@@ -5,6 +5,7 @@ import { convexTest } from "convex-test";
 import { expect, test, vi } from "vitest";
 import { api } from "./_generated/api";
 import schema from "./schema";
+import type { Id } from "./_generated/dataModel";
 import { modules } from "./test.setup";
 process.env.ATTENDANCE_ADMIN_SECRET = "synthetic-erasure-admin";
 const adminSecret = "synthetic-erasure-admin";
@@ -19,36 +20,54 @@ async function setup(archived = false) {
  });
  return { t, id };
 }
-for (const archived of [false, true]) test("atomic private erasure and exact idempotence: archived=" + archived, async () => {
+async function inventory(t: ReturnType<typeof convexTest>, id: Id<"registrations">) {
+ const p = await t.query(api.permanentDeletion.preview, {adminSecret,id});
+ const jobId = await t.mutation(api.permanentDeletion.begin,{adminSecret,id,confirmation:p.confirmation});
+ for(let i=0;i<1000;i++) {
+  await t.mutation(api.permanentDeletion.resume,{adminSecret,jobId});
+  const job=await t.query(api.permanentDeletion.status,{adminSecret,jobId});
+  if(job.phase==="ready"||job.phase==="blocked") return job;
+ }
+ throw new Error("Inventory test driver exhausted");
+}
+async function finish(t: ReturnType<typeof convexTest>, id: Id<"registrations">) {
+ const job=await inventory(t,id);
+ expect(job.phase).toBe("ready");
+ await t.mutation(api.permanentDeletion.execute,{adminSecret,jobId:job.jobId,confirmation:job.confirmation,fingerprint:job.fingerprint!});
+ for(let i=0;i<1000;i++) {
+  await t.mutation(api.permanentDeletion.resume,{adminSecret,jobId:job.jobId});
+  const status=await t.query(api.permanentDeletion.status,{adminSecret,jobId:job.jobId});
+  if(status.phase==="done") return;
+  expect(status.phase).not.toBe("blocked");
+ }
+ throw new Error("Execution test driver exhausted");
+}
+for (const archived of [false, true]) test("resumable private erasure and completed retry: archived=" + archived, async () => {
  const { t, id } = await setup(archived);
  const p = await t.query(api.permanentDeletion.preview, { adminSecret, id });
  expect(p.blockers).toEqual([]);
  expect(p.feeStatus).toBe("unknown"); // $10 event amount is NOT application fee evidence.
- const args = { adminSecret, id, fingerprint: p.fingerprint, confirmation: p.confirmation };
- await t.mutation(api.permanentDeletion.erase, args);
- await t.mutation(api.permanentDeletion.erase, args);
+ await finish(t,id);
  expect(await t.run(ctx => ctx.db.get(id))).toBeNull();
  expect(await t.run(ctx => ctx.db.query("registrationBirthdays").collect())).toEqual([]);
  expect(await t.run(ctx => ctx.db.query("applicantSessions").collect())).toEqual([]);
  expect(await t.query(api.permanentDeletion.register, { adminSecret })).toEqual([{ applicantNumber: 77, feeStatus: "unknown" }]);
  expect(await t.run(ctx => ctx.db.query("settings").first())).toMatchObject({ value: "77" });
 });
-test("auth, typed confirmation, old endpoint and stale preview fail closed", async () => {
- const { t, id } = await setup();
- await expect(t.query(api.permanentDeletion.preview, { adminSecret: "wrong", id })).rejects.toThrow("Unauthorized");
- await expect(t.mutation(api.registrations.deleteRegistration, { adminSecret, id })).rejects.toThrow("preview");
- const p = await t.query(api.permanentDeletion.preview, { adminSecret, id });
- await expect(t.mutation(api.permanentDeletion.erase, { adminSecret, id, fingerprint: p.fingerprint, confirmation: "DELETE" })).rejects.toThrow("confirmation");
- await t.run(ctx => ctx.db.patch(id, { adminNotes: "changed after preview" }));
- await expect(t.mutation(api.permanentDeletion.erase, { adminSecret, id, fingerprint: p.fingerprint, confirmation: p.confirmation })).rejects.toThrow("Preview changed");
- expect(await t.run(ctx => ctx.db.get(id))).not.toBeNull();
+test("auth, typed confirmation and old endpoints fail closed", async () => {
+ const {t,id}=await setup();
+ await expect(t.query(api.permanentDeletion.preview,{adminSecret:"wrong",id})).rejects.toThrow("Unauthorized");
+ await expect(t.mutation(api.registrations.deleteRegistration,{adminSecret,id})).rejects.toThrow("preview");
+ await expect(t.mutation(api.permanentDeletion.begin,{adminSecret,id,confirmation:"DELETE"})).rejects.toThrow("confirmation");
+ await expect(t.mutation(api.permanentDeletion.erase,{adminSecret,id,fingerprint:"anything",confirmation:"DELETE 77"})).rejects.toThrow("permanently disabled");
+ expect(await t.run(ctx=>ctx.db.get(id))).not.toBeNull();
 });
 test("in-flight notice blocks without changing profile or provider state", async () => {
  const { t, id } = await setup();
  await t.run(ctx => ctx.db.insert("approvalWelcomeNotices", { registrationId: id, email: "erase@example.invalid", state: "sending", attempts: 1, nextAttemptAt: 1, createdAt: 1, updatedAt: 1 }));
  const p = await t.query(api.permanentDeletion.preview, { adminSecret, id });
- expect(p.blockers.join()).toContain("approvalWelcomeNotices");
- await expect(t.mutation(api.permanentDeletion.erase, { adminSecret, id, fingerprint: p.fingerprint, confirmation: p.confirmation })).rejects.toThrow("blocked");
+ expect(p.blockers).toEqual([]);
+ expect((await inventory(t,id)).blocker).toContain("approvalWelcomeNotices");
  expect(await t.run(ctx => ctx.db.get(id))).not.toBeNull();
 });
 test("orphan alone is not historical deletion provenance", async () => {
@@ -63,24 +82,23 @@ test("historical email receipts block even after email changes", async () => {
   await ctx.db.insert("adminEmailChangeAudits", { registrationId: id, oldEmail: "old@example.invalid", newEmail: "erase@example.invalid", reason: "synthetic", actor: "authenticated_shared_admin", createdAt: 1 });
   await ctx.db.insert("receiptDeliveries", { key: "unlinked", token: "synthetic", leaseUntil: 0, firstAttemptAt: 1, name: "old identity", email: "old@example.invalid" });
  });
- expect((await t.query(api.permanentDeletion.preview, { adminSecret, id })).blockers.join()).toContain("receiptDeliveries");
+ expect((await inventory(t,id)).blocker).toContain("receiptDeliveries");
 });
 for (const value of ["garbage", "1e3", "76", "9007199254740992"]) test("malformed or low watermark blocks: " + value, async () => {
  const { t, id } = await setup();
  await t.run(async ctx => { const hwm = await ctx.db.query("settings").first(); await ctx.db.patch(hwm!._id, { value }); });
  const p = await t.query(api.permanentDeletion.preview, { adminSecret, id });
- await expect(t.mutation(api.permanentDeletion.erase, { adminSecret, id, fingerprint: p.fingerprint, confirmation: p.confirmation })).rejects.toThrow("watermark");
+ await expect(t.mutation(api.permanentDeletion.begin, { adminSecret, id, confirmation: p.confirmation })).rejects.toThrow("watermark");
  expect(await t.run(ctx => ctx.db.get(id))).not.toBeNull();
 });
-test("shared blob blocks; owned blob is removed atomically", async () => {
+test("owned blob is removed by resumable execution", async () => {
  const { t, id } = await setup();
  const photo = await t.run(async ctx => {
   const photo = await ctx.storage.store(new Blob(["synthetic-photo"]));
   await ctx.db.patch(id, { imageStorageIds: [photo] });
   return photo;
  });
- const p = await t.query(api.permanentDeletion.preview, { adminSecret, id });
- await t.mutation(api.permanentDeletion.erase, { adminSecret, id, fingerprint: p.fingerprint, confirmation: p.confirmation });
+ await finish(t,id);
  expect(await t.run(ctx => ctx.storage.get(photo))).toBeNull();
 });
 
@@ -95,7 +113,7 @@ test('structured relationship closes without matching or sending and counterpart
  });
  const p=await t.query(api.permanentDeletion.preview,{adminSecret,id});
  expect(p.blockers).toEqual([]);
- await t.mutation(api.permanentDeletion.erase,{adminSecret,id,fingerprint:p.fingerprint,confirmation:p.confirmation});
+ await finish(t,id);
  expect(await t.run(ctx=>ctx.db.get(interest))).toMatchObject({status:'closed'});
  expect(await t.run(ctx=>ctx.db.get(other))).toMatchObject({name:'Counterpart'});
  const dashboard=await t.query(api.applicantInterests.getDashboard,{sessionHash:'counterpart-session'});
@@ -112,15 +130,68 @@ for (const field of ['adminNotes','matchmakerWithdrawnBy','maleFollowup'] as con
   await ctx.db.insert('matches',{maleRegistrationId:a,femaleRegistrationId:b,interestType:'admin_suggested',status:'new',createdAt:1,updatedAt:1,...(field==='adminNotes'?{adminNotes:'copied '+id}:field==='matchmakerWithdrawnBy'?{matchmakerWithdrawnBy:id}:{maleFollowup:{authorRegistrationId:id,status:'contact_made' as const,updatedAt:1}})});
  });
  const p=await t.query(api.permanentDeletion.preview,{adminSecret,id});
- expect(p.blockers.join()).toContain('secondary identity');
- await expect(t.mutation(api.permanentDeletion.erase,{adminSecret,id,fingerprint:p.fingerprint,confirmation:p.confirmation})).rejects.toThrow('blocked');
+ expect(p.blockers).toEqual([]);
+ expect((await inventory(t,id)).phase).toBe('blocked');
 });
 test('reservation inserted after preview blocks erasure and reservation after erasure fails',async()=>{
  const {t,id}=await setup();
- const p=await t.query(api.permanentDeletion.preview,{adminSecret,id});
  await t.run(ctx=>ctx.db.insert('outboundSendReservations',{registrationId:id,kind:'login',state:'unresolved',createdAt:1}));
- await expect(t.mutation(api.permanentDeletion.erase,{adminSecret,id,fingerprint:p.fingerprint,confirmation:p.confirmation})).rejects.toThrow('blocked');
- const other=await setup(); const preview=await other.t.query(api.permanentDeletion.preview,{adminSecret,id:other.id});
- await other.t.mutation(api.permanentDeletion.erase,{adminSecret,id:other.id,fingerprint:preview.fingerprint,confirmation:preview.confirmation});
+ expect((await inventory(t,id)).phase).toBe('blocked');
+ const other=await setup();
+ await finish(other.t,other.id);
  await expect(other.t.mutation(api.outboundSendReservations.reserve,{adminSecret,registrationId:other.id,expectedEmail:'erase@example.invalid',capability:{kind:'login',tokenHash:'synthetic'}})).rejects.toThrow('Send unavailable');
+});
+
+test("preview is population-independent above 12461 unrelated rows",async()=>{
+ const {t,id}=await setup();
+ await t.run(async ctx=>{for(let n=0;n<12462;n++) await ctx.db.insert("settings",{key:"unrelated-"+n,value:"no identity"});});
+ expect(await t.query(api.permanentDeletion.preview,{adminSecret,id})).toEqual({confirmation:"DELETE 77",blockers:[],applicantNumber:77,feeStatus:"unknown",photos:0});
+},30000);
+test("singleton recovers lost begin response and survives cancellation cleanup",async()=>{
+ const {t,id}=await setup();
+ expect(await t.query(api.permanentDeletion.currentJob,{adminSecret})).toBeNull();
+ await t.mutation(api.permanentDeletion.begin,{adminSecret,id,confirmation:"DELETE 77"}); // intentionally discard response
+ const current=await t.query(api.permanentDeletion.currentJob,{adminSecret});
+ expect(Object.keys(current!)).toEqual(["jobId"]);
+ const jobId=current!.jobId;
+ expect(await t.query(api.permanentDeletion.status,{adminSecret,jobId})).toMatchObject({phase:"keys",confirmation:"DELETE 77"});
+ await t.mutation(api.permanentDeletion.cancel,{adminSecret,jobId});
+ expect(await t.query(api.permanentDeletion.currentJob,{adminSecret})).toEqual({jobId});
+ for(let n=0;n<20;n++) {
+  await t.mutation(api.permanentDeletion.resume,{adminSecret,jobId});
+  if((await t.query(api.permanentDeletion.status,{adminSecret,jobId})).phase==="cancelled") break;
+ }
+ expect(await t.query(api.permanentDeletion.currentJob,{adminSecret})).toBeNull();
+ expect(await t.run(ctx=>ctx.db.get(id))).not.toBeNull();
+});
+test("all public controller and register APIs require admin",async()=>{
+ const {t,id}=await setup();
+ const jobId=await t.mutation(api.permanentDeletion.begin,{adminSecret,id,confirmation:"DELETE 77"});
+ const wrong={adminSecret:"wrong"};
+ await expect(t.query(api.permanentDeletion.preview,{...wrong,id})).rejects.toThrow("Unauthorized");
+ await expect(t.query(api.permanentDeletion.currentJob,wrong)).rejects.toThrow("Unauthorized");
+ await expect(t.query(api.permanentDeletion.status,{...wrong,jobId})).rejects.toThrow("Unauthorized");
+ await expect(t.query(api.permanentDeletion.register,wrong)).rejects.toThrow("Unauthorized");
+ await expect(t.query(api.permanentDeletion.registerPage,{...wrong,paginationOpts:{cursor:null,numItems:10}})).rejects.toThrow("Unauthorized");
+ await expect(t.mutation(api.permanentDeletion.begin,{...wrong,id,confirmation:"DELETE 77"})).rejects.toThrow("Unauthorized");
+ await expect(t.mutation(api.permanentDeletion.resume,{...wrong,jobId})).rejects.toThrow("Unauthorized");
+ await expect(t.mutation(api.permanentDeletion.cancel,{...wrong,jobId})).rejects.toThrow("Unauthorized");
+ await expect(t.mutation(api.permanentDeletion.execute,{...wrong,jobId,confirmation:"DELETE 77",fingerprint:"wrong"})).rejects.toThrow("Unauthorized");
+ // erase uses the ordinary writer fence: cancel and drain first to exercise auth.
+ await t.mutation(api.permanentDeletion.cancel,{adminSecret,jobId});
+ for(let n=0;n<20;n++) {await t.mutation(api.permanentDeletion.resume,{adminSecret,jobId});if(!(await t.query(api.permanentDeletion.currentJob,{adminSecret})))break;}
+ await expect(t.mutation(api.permanentDeletion.erase,{...wrong,id,confirmation:"DELETE 77",fingerprint:"wrong"})).rejects.toThrow("Unauthorized");
+});
+test("register pagination exceeds 500 without exposing private bridge fields",async()=>{
+ const {t,id}=await setup();
+ await t.run(async ctx=>{for(let n=0;n<525;n++)await ctx.db.insert("deletedApplicants",{registrationId:id,applicantNumber:n+1,feeStatus:"unknown",fingerprint:"private",confirmation:"private"});});
+ await expect(t.query(api.permanentDeletion.register,{adminSecret})).rejects.toThrow("registerPage");
+ let cursor:string|null=null; const rows:unknown[]=[];
+ for(let n=0;n<10;n++) {
+  const page: {page:{applicantNumber:number|null;feeStatus:string}[];isDone:boolean;continueCursor:string}=await t.query(api.permanentDeletion.registerPage,{adminSecret,paginationOpts:{cursor,numItems:1000}});
+  expect(page.page.length).toBeLessThanOrEqual(100);
+  for(const row of page.page) expect(Object.keys(row).sort()).toEqual(["applicantNumber","feeStatus"]);
+  rows.push(...page.page);if(page.isDone)break;cursor=page.continueCursor;
+ }
+ expect(rows).toHaveLength(525);
 });

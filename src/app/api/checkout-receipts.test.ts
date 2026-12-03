@@ -69,7 +69,7 @@ for (const kind of ["checkout", "paid webhook", "expired webhook", "payment repa
     expect((await repair(new NextRequest("https://example.invalid/api/admin/fix-payments", { method: "POST", headers: { cookie: "admin_token=" + token, origin: "https://example.invalid" } }))).status).toBe(200);
   } else {
     if (kind === "expired webhook") mocks.constructEvent.mockReturnValue({ type: "checkout.session.expired", data: { object: session } });
-    expect((await webhook(request())).status).toBe(kind === "paid webhook" ? 500 : 200);
+    expect((await webhook(request())).status).toBe(500);
   }
   expect(logged).toHaveBeenCalled();
   expect(logged.mock.calls.flat().join(" ")).not.toMatch(/private-service-secret|synthetic@example|adminSecret/);

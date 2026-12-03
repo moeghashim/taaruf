@@ -4,7 +4,7 @@ import { isManualMatchDraft } from "../src/lib/manual-match-draft";
 import { currentAge, withCurrentAge } from "./birthdays";
 import { capabilityAllowed } from "./capabilitySecurity";
 import { requireAdmin, withoutCapabilities } from "./adminAuthorization";
-import { mutation, query } from "./_generated/server";
+import { mutation, query } from "./guardedServer";
 import { v } from "convex/values";
 import type { QueryCtx } from "./_generated/server";
 import type { Doc } from "./_generated/dataModel";

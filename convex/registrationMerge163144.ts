@@ -1,8 +1,8 @@
-import { internalQuery, internalMutation, type QueryCtx, type MutationCtx } from "./_generated/server";
+import { internalQuery, internalMutation, type QueryCtx, type MutationCtx } from "./guardedServer";
 import { v } from "convex/values";
 import { hash } from "../src/lib/vendor/merge163144-sha256/sha256";
 // Exact schema table inventory for this one-pair operation; parity tested against schema.
-export const MERGE_TABLES = ["adminApplicantLabels","adminEmailChangeAudits","adminNameChangeAudits","adminPairRemovalAudits","applicantLoginTokens","applicantSessions","approvalWelcomeNotices","checkoutLinks","contactReleaseEmails","deletedApplicants","deliveryCancellationAudits","eventAttendees","eventInterestWithdrawals","eventRegistrationEmails","eventRegistrations","eventWaitlistEntries","events","femaleWorkflowDeliveries","interestFlowEvents","interestFlows","interestLookups","interestReopenAudits","interests","matches","matchmakerNotifications","outboundSendReservations","pairTestResetAudits","photoUploads","privateDecisionNotes","profileContentCopyAudits","profileRejectionNotices","profileShares","receiptDeliveries","registrationBirthdays","registrationMergeAudits","registrations","retiredDeliveryResults","settings","suggestionDeliveries","suggestionInvitations","suggestionOptins"];
+export const MERGE_TABLES = ["adminApplicantLabels","adminEmailChangeAudits","adminNameChangeAudits","adminPairRemovalAudits","applicantLoginTokens","applicantSessions","approvalWelcomeNotices","checkoutLinks","contactReleaseEmails","deletedApplicants","deletionJobs","deletionKeys","deletionMaintenance","deletionManifest","deliveryCancellationAudits","eventAttendees","eventInterestWithdrawals","eventRegistrationEmails","eventRegistrations","eventWaitlistEntries","events","femaleWorkflowDeliveries","interestFlowEvents","interestFlows","interestLookups","interestReopenAudits","interests","matches","matchmakerNotifications","outboundExecutions","outboundSendReservations","pairTestResetAudits","photoUploads","privateDecisionNotes","profileContentCopyAudits","profileRejectionNotices","profileShares","receiptDeliveries","registrationBirthdays","registrationMergeAudits","registrations","retiredDeliveryResults","settings","suggestionDeliveries","suggestionInvitations","suggestionOptins","webhookReceipts"];
 import type { Doc, Id, TableNames } from "./_generated/dataModel";
 
 export const MERGE_PAIR = { target: "j57adc5d1mazsrjzcjk12g0ymn84nyeb", source: "j57dt2bqv12y0f04pznvy2c3mh873jty" };
@@ -85,6 +85,7 @@ export async function plan(ctx: QueryCtx,pair:Pair,policy:Policy="unresolved") {
   const conflicts=sourceRows.flatMap(e=>{const t=enrollments.find(t=>t.registrationId===target._id&&t.eventId===e.eventId);return t&&t.eligibilityStatus!==e.eligibilityStatus?[{source:e._id,target:t._id,sourceEligibility:e.eligibilityStatus,targetEligibility:t.eligibilityStatus}]:[];});
   const blockers:string[]=[];
   if (s.state.outboundSendReservations.length) blockers.push("Outbound send reservation requires reconciliation before merge");
+  if (["deletionJobs", "deletionKeys", "deletionMaintenance", "deletionManifest", "outboundExecutions", "webhookReceipts"].some(table => s.state[table].length)) blockers.push("Erasure/provider identity provenance requires reconciliation before merge");
   if(source.securityRetiredAt!==undefined || target.securityRetiredAt!==undefined || source.archivedAt!==undefined || target.archivedAt!==undefined) blockers.push("Inactive identity requires review");
   if(policy!=="retain_target") blockers.push("This merge must preserve the primary profile and eligibility");
   if(conflicts.length) blockers.push("Eligibility conflict requires separate decision");

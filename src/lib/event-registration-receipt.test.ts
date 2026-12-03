@@ -6,6 +6,8 @@ import { sendEventReceipt, sendCheckoutEventReceipt, sendCheckoutReceipt } from 
 import { sendEventRegistrationReceivedEmail } from "./email";
 const { send } = vi.hoisted(() => ({ send: vi.fn() }));
 vi.mock("resend", () => ({ Resend: class { emails = { send }; } }));
+// Transport fencing is exercised independently; these tests isolate immutable receipt claims/copy.
+vi.mock("./provider-send-fence", () => ({ reserveProviderSend: vi.fn().mockResolvedValue(undefined) }));
 const id = "event-row" as Id<"eventRegistrations">;
 const claim = { claimed: true, key: "event-registration-received/event-row/1", name: "Amina <test>", email: "test@example.invalid", eventTitle: "Evening & friends", registrationStatus: "waitlisted" as const };
 beforeEach(() => { vi.stubEnv("ATTENDANCE_ADMIN_SECRET", "test-secret"); send.mockReset().mockResolvedValue({ data: { id: "mock" } }); });

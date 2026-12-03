@@ -2,7 +2,7 @@ import { requireAdmin } from "../adminAuthorization";
 import { v } from "convex/values";
 import { paginationOptsValidator } from "convex/server";
 import { internal } from "../_generated/api";
-import { action, internalMutation } from "../_generated/server";
+import { action, internalMutation } from "../guardedServer";
 import type { Doc } from "../_generated/dataModel";
 
 type BackfillResult = {

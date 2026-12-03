@@ -5,7 +5,7 @@ import { paginationOptsValidator } from "convex/server";
 import { sessionAllowed } from "./capabilitySecurity";
 import { requireAdmin, withoutCapabilities } from "./adminAuthorization";
 import { requireEventAdmin, confirmationExpired, reservesCapacity, countCapacityUsed, registrationStatusForCapacity, promoteWaitlist } from "./eventCapacity";
-import { internalMutation, mutation, query } from "./_generated/server";
+import { internalMutation, mutation, query } from "./guardedServer";
 import { assertNotArchived } from "./archiveRules";
 import { v } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";

@@ -1,6 +1,6 @@
 import type { Doc, Id } from "./_generated/dataModel";
 import type { QueryCtx, MutationCtx } from "./_generated/server";
-import { internalMutation } from "./_generated/server";
+import { internalMutation } from "./guardedServer";
 import { ageFromDateOfBirth, calendarDay, validateDateOfBirth } from "./age";
 type ReadCtx = QueryCtx | MutationCtx;
 const CLOCK_KEY = "birthdayCalendarDay";

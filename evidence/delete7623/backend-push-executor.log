@@ -1,0 +1,9 @@
+(node:2861) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+- Preparing Convex functions...
+
+✔ Added table indexes:
+  [+] deletionKeys.by_jobId_and_value   jobId, value, _creationTime
+  [+] deletionManifest.by_jobId   jobId, _creationTime
+  [+] photoUploads.by_registrationId   registrationId, _creationTime
+✔ 19:34:14 Convex functions ready! (294.84ms)

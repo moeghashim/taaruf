@@ -1,0 +1,18 @@
+(node:8469) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+
+Running 9 tests using 1 worker
+
+(node:8470) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+  ✓  1 e2e/permanent-delete7623.spec.ts:7:6 › release-stop and minimal register at 1280 active (887ms)
+  ✓  2 e2e/permanent-delete7623.spec.ts:7:6 › release-stop and minimal register at 1280 archived (778ms)
+  ✓  3 e2e/permanent-delete7623.spec.ts:7:6 › release-stop and minimal register at 390 active (753ms)
+  ✓  4 e2e/permanent-delete7623.spec.ts:7:6 › release-stop and minimal register at 390 archived (758ms)
+  ✓  5 e2e/permanent-delete7623.spec.ts:7:6 › release-stop and minimal register at 320 active (735ms)
+  ✓  6 e2e/permanent-delete7623.spec.ts:7:6 › release-stop and minimal register at 320 archived (728ms)
+  ✓  7 e2e/permanent-delete7623.spec.ts:53:5 › local HTTP admin shell denies unauthenticated access (44ms)
+  ✓  8 e2e/permanent-delete7623.spec.ts:62:6 › bounded controller, recovery and fingerprint at 1280 (684ms)
+  ✓  9 e2e/permanent-delete7623.spec.ts:62:6 › bounded controller, recovery and fingerprint at 320 (682ms)
+
+  9 passed (6.6s)

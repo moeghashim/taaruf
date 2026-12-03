@@ -1,0 +1,11 @@
+{
+  "applicantNumber": 7623,
+  "blockers": [
+    "Release blocked: legacy email send fencing is incomplete",
+    "Unreviewed schema table"
+  ],
+  "confirmation": "DELETE 7623",
+  "feeStatus": "unknown",
+  "fingerprint": "d2f83df954f6a907f04f24680b5a023cc3ef2fa019b0c7582e7117dd3f780cd3",
+  "photos": 0
+}

@@ -94,7 +94,16 @@ test("admin age rolls over without profile writes; clock changes only on a new l
   expect((await t.run(ctx => ctx.db.get(id)))?.age).toBe(25);
   expect(await t.run(ctx => ctx.db.query("settings").withIndex("by_key", q => q.eq("key", "birthdayCalendarDay")).unique())).toMatchObject({ value: "2026-11-11" });
   const deletion = await t.query(api.permanentDeletion.preview, { ...admin, id });
-  await t.mutation(api.permanentDeletion.erase, { ...admin, id, fingerprint: deletion.fingerprint, confirmation: deletion.confirmation });
+  const jobId=await t.mutation(api.permanentDeletion.begin,{...admin,id,confirmation:deletion.confirmation});
+  let done=false;
+  for(let n=0;n<1000;n++) {
+    await t.mutation(api.permanentDeletion.resume,{...admin,jobId});
+    const job=await t.query(api.permanentDeletion.status,{...admin,jobId});
+    expect(job.phase).not.toBe("blocked");
+    if(job.phase==="ready") await t.mutation(api.permanentDeletion.execute,{...admin,jobId,fingerprint:job.fingerprint!,confirmation:job.confirmation});
+    if(job.phase==="done") {done=true;break;}
+  }
+  expect(done).toBe(true);
   expect(await t.run(ctx => ctx.db.query("registrationBirthdays").collect())).toEqual([]);
 });
 

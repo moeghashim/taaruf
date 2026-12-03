@@ -1,4 +1,6 @@
 // @vitest-environment node
+// Transport/copy unit tests; the real transactional fence is covered separately.
+vi.mock("./provider-send-fence", () => ({ reserveProviderSend: vi.fn().mockResolvedValue(undefined) }));
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import ts from "typescript";

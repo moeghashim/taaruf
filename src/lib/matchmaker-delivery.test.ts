@@ -1,4 +1,6 @@
 // @vitest-environment node
+// Transport/copy unit tests; the real transactional fence is covered separately.
+vi.mock("./provider-send-fence", () => ({ reserveProviderSend: vi.fn().mockResolvedValue(undefined) }));
 import {afterEach,beforeEach,expect,test,vi} from "vitest";
 import {getFunctionName} from "convex/server";
 import type {ConvexHttpClient} from "convex/browser";

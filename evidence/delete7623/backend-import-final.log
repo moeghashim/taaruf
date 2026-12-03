@@ -1,0 +1,21 @@
+(node:4540) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+- Importing evidence/delete7623/synthetic-registrations.json (324 B)
+
+- Importing evidence/delete7623/synthetic-registrations.json (324 B)
+
+Import change summary:
+table         | create | delete |
+---------------------------------
+registrations | 1      | 0 of 0 |
+Once the import has started, it will run in the background.
+Interrupting `npx convex import` will not cancel it.
+- Importing
+
+- Importing
+
+- Importing
+
+- Importing "registrations"
+
+✔ Added 1 documents to table "registrations".

@@ -44,6 +44,11 @@ const profileUrl = `${appUrl}/api/applicant/login/verify?token=${encodeURICompon
 const name = registration.name;
 
 const resend = new Resend(process.env.RESEND_API_KEY);
+// Durable global reservation: ambiguous execution is never automatically replayed.
+await convex.mutation("providerSendFence:reserveExternal", {
+  adminSecret: process.env.ATTENDANCE_ADMIN_SECRET, family: "manual-welcome",
+  key: "manual-welcome:" + crypto.createHash("sha256").update(targetEmail.trim().toLowerCase()).digest("hex"),
+});
 const result = await resend.emails.send({
   from: "1Plus1 Match <contact@1plus1match.com>",
   to: targetEmail,

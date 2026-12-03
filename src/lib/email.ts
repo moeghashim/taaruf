@@ -1,4 +1,5 @@
 import { Resend } from "resend";
+import { reserveProviderSend } from "./provider-send-fence";
 
 let _resend: Resend | null = null;
 
@@ -25,7 +26,7 @@ export async function sendConfirmationEmail({
   try {
     const resend = getResend();
 
-    const result = await resend.emails.send({
+    const result = await fencedEmailSend(resend, {
       from: defaultFrom,
       to: email,
       subject: "Welcome to 1Plus1 — please update your profile",
@@ -92,7 +93,7 @@ export async function sendProfileCompletionEmail({
   try {
     const resend = getResend();
 
-    const result = await resend.emails.send({
+    const result = await fencedEmailSend(resend, {
       from: defaultFrom,
       to: email,
       subject: "Please Complete Your 1 Plus 1 Profile",
@@ -154,7 +155,7 @@ export async function sendApplicantMagicLoginEmail({
   try {
     const resend = getResend();
 
-    const result = await resend.emails.send({
+    const result = await fencedEmailSend(resend, {
       from: defaultFrom,
       to: email,
       subject: "Your 1 Plus 1 applicant portal link",
@@ -215,7 +216,7 @@ export async function sendEventRegistrationReceivedEmail({
     : "Your event registration is pending admin approval. Your attendance is not yet approved. We will notify you when there is an update.";
   const text = `Assalamu Alaikum ${name},\n\nWe received your registration for ${eventTitle}.\n\n${statusLine}\n\nWarmly,\nBader & Danielle\n1 Plus 1 Leads`;
   try {
-    const result = await getResend().emails.send({
+    const result = await fencedEmailSend(getResend(), {
       from: defaultFrom,
       to: email,
       subject: waitlisted ? `Event waitlist registration received: ${eventTitle}` : `Event registration received — pending approval: ${eventTitle}`,
@@ -333,7 +334,7 @@ Bader & Danielle
 
   try {
     const resend = getResend();
-    const result = await resend.emails.send({
+    const result = await fencedEmailSend(resend, {
       from: defaultFrom,
       to: email,
       subject: copy.subject,
@@ -378,7 +379,7 @@ export async function sendInboundInterestReceivedEmail({
   try {
     const resend = getResend();
 
-    const result = await resend.emails.send({
+    const result = await fencedEmailSend(resend, {
       from: defaultFrom,
       to: email,
       subject: "New interest received in 1 Plus 1",
@@ -432,7 +433,7 @@ export async function sendMatchNotificationEmail({
   try {
     const resend = getResend();
 
-    const result = await resend.emails.send({
+    const result = await fencedEmailSend(resend, {
       from: defaultFrom,
       to: email,
       subject: "A 1 Plus 1 Match Update for You",
@@ -482,7 +483,7 @@ export async function sendFinalApprovalRequestedEmail({
   try {
     const resend = getResend();
 
-    const result = await resend.emails.send({
+    const result = await fencedEmailSend(resend, {
       from: defaultFrom,
       to: email,
       subject: "Final approval requested for your 1 Plus 1 match",
@@ -538,7 +539,7 @@ export async function sendContactSharedEmail({
   try {
     const resend = getResend();
 
-    const result = await resend.emails.send({
+    const result = await fencedEmailSend(resend, {
       from: defaultFrom,
       to: email,
       subject: "Contact information is available for your 1 Plus 1 match",
@@ -593,7 +594,7 @@ export async function sendInterestClosedEmail({
   try {
     const resend = getResend();
 
-    const result = await resend.emails.send({
+    const result = await fencedEmailSend(resend, {
       from: defaultFrom,
       to: requesterEmail,
       subject: "A 1 Plus 1 Interest Update",
@@ -623,4 +624,9 @@ export async function sendInterestClosedEmail({
     console.error("Failed to send interest closed email:", message);
     return { success: false, error: message };
   }
+}
+
+async function fencedEmailSend(resend: Resend, ...args: Parameters<Resend["emails"]["send"]>) {
+  await reserveProviderSend("resend-email", args[0], args[1]?.idempotencyKey);
+  return resend.emails.send(...args);
 }

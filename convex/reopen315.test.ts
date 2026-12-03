@@ -3,6 +3,7 @@ import { preview, reopen, TARGET } from "./reopen315";
 import type { MutationCtx } from "./_generated/server";
 const sister="j573g9z3ynhnvm0szxxen85ngx8j0vxx",brother="j571mzmn1fpw9c8pddz9rp63q98fye2j",event="kd71abx4ysgak9cc9k43fppyvd8gtfer";
 function fixture(){return {
+deletionMaintenance:[],
 registrations:[{_id:sister,name:"sister test",gender:"female",publicApplicantNumber:315},{_id:brother,name:"Admin Test",gender:"male",publicApplicantNumber:217}],
 events:[{_id:event,eventCode:"nov26",startsAt:1794681900000}],
 interests:[{_id:TARGET,fromRegistrationId:sister,toRegistrationId:brother,eventId:event,source:"platform_submission",status:"closed",adminStatus:"pending",visibility:"internal_only",femaleWorkflow:{state:"revoked",reviewExpiresAt:1794977449898},createdAt:1,updatedAt:2},{_id:"reverse",status:"new",notes:"preserve"}],
@@ -36,4 +37,4 @@ const drifts:Record<string,(t:ReturnType<typeof fixture>)=>void>={
 };
 for(const [name,change] of Object.entries(drifts))test("reject without writes: "+name,()=>scoped(async()=>{const h=harness();change(h.tables);await expect(run(h.ctx,{adminSecret:"synthetic",expectedFingerprint:"0".repeat(64),confirm:"315-to-217-nov14"})).rejects.toThrow();expect(h.writes).toEqual([]);}));
 test("stale full-row preview fails without writes",()=>scoped(async()=>{const h=harness();const p=await pre(h.ctx,{adminSecret:"synthetic"});h.tables.interests[0].notes="changed";await expect(run(h.ctx,{adminSecret:"synthetic",expectedFingerprint:p.fingerprint,confirm:"315-to-217-nov14"})).rejects.toThrow("Preview changed");expect(h.writes).toEqual([]);}));
-test("authentication fails before reading or writing",()=>scoped(async()=>{const h=harness();await expect(pre(h.ctx,{adminSecret:"wrong"})).rejects.toThrow("Unauthorized");await expect(run(h.ctx,{adminSecret:"wrong",expectedFingerprint:"",confirm:"315-to-217-nov14"})).rejects.toThrow("Unauthorized");expect(h.writes).toEqual([]);}));
+test("authentication denies before applicant reads or writes; mutation may read global fence",()=>scoped(async()=>{const h=harness();const query=vi.spyOn(h.ctx.db,"query"),get=vi.spyOn(h.ctx.db,"get");await expect(pre(h.ctx,{adminSecret:"wrong"})).rejects.toThrow("Unauthorized");expect(query).not.toHaveBeenCalled();expect(get).not.toHaveBeenCalled();await expect(run(h.ctx,{adminSecret:"wrong",expectedFingerprint:"",confirm:"315-to-217-nov14"})).rejects.toThrow("Unauthorized");expect(query.mock.calls).toEqual([["deletionMaintenance"]]);expect(get).not.toHaveBeenCalled();expect(h.writes).toEqual([]);}));

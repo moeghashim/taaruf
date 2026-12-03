@@ -66,3 +66,16 @@ test("wrong pair and inactive identities fail closed",async()=>{const {t,pair}=a
 
 import { MERGE_TABLES } from "./registrationMerge163144";
 test("bounded scan inventory covers every schema table",()=>expect(MERGE_TABLES).toEqual(Object.keys(schema.tables).sort()));
+
+for (const family of ["webhook", "send"] as const) test("merge retains scoped erasure/provider provenance: "+family,async()=>{
+ const {t,pair}=await fixture();
+ await t.run(async ctx=>{
+  if(family==="webhook") await ctx.db.insert("webhookReceipts",{key:"synthetic-event",registrationId:pair.source,createdAt:1});
+  else await ctx.db.insert("outboundSendReservations",{registrationId:pair.source,kind:"login",state:"unresolved",createdAt:1});
+ });
+ const p=await t.run(ctx=>plan(ctx,pair,"retain_target"));
+ expect(p.blockers.join(" ")).toMatch(/reconciliation before merge/);
+ const before=(await t.run(ctx=>snapshot(ctx,pair))).fingerprint;
+ await expect(t.run(ctx=>applyMerge(ctx,pair,{operationKey:"synthetic-provenance",expectedFingerprint:p.fingerprint,policy:"retain_target",authorization:"Synthetic test authorization"}))).rejects.toThrow();
+ expect((await t.run(ctx=>snapshot(ctx,pair))).fingerprint).toBe(before);
+});

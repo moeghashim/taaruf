@@ -59,6 +59,7 @@ export async function POST(request: NextRequest) {
       try {
         await convexClient.mutation(api.registrations.updatePaymentStatus, { adminSecret: getAdminSecret(),
           stripeSessionId: session.id,
+          webhookEventId: event.id,
           paymentStatus: "paid",
           amountPaid: typeof session.amount_total === "number" ? session.amount_total : undefined,
         });
@@ -73,10 +74,14 @@ export async function POST(request: NextRequest) {
       try {
         await convexClient.mutation(api.registrations.updatePaymentStatus, { adminSecret: getAdminSecret(),
           stripeSessionId: session.id,
+          webhookEventId: event.id,
           paymentStatus: "failed",
         });
       } catch {
         console.error("Failed to update expired session");
+        // Maintenance and ambiguous transaction failures must be retried by
+        // Stripe, not acknowledged as a successfully processed expiration.
+        return NextResponse.json({ error: "Failed to update registration" }, { status: 500 });
       }
     }
 
