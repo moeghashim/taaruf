@@ -19,7 +19,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ tok
       result = await client.mutation(api.externalProfileShares.read, { adminSecret: getAdminSecret(), tokenHash: crypto.createHash("sha256").update(token).digest("hex") });
     }
   } catch { /* Fail closed without exposing backend details or bearer values. */ }
-  // Convex may reuse a query result across requests; enforce expiry on this request's clock too.
+  // Enforce expiry on this request's clock too, after backend authorization returns.
   if (!result || !("profile" in result) || !result.profile || Date.now() >= result.expiresAt) return new Response(document('<h1>This profile is unavailable</h1><p>The link may have expired or been withdrawn. Ask the person who shared it for help.</p>'), { status: 404, headers });
   const photos = Array.from({length: result.photoCount ?? 0}, (_, index) => '<figure><img src="/external-share/' + token + '/media/' + index + '" alt="Profile photo ' + (index + 1) + '" referrerpolicy="no-referrer"></figure>').join("");
   const prayers = { sometimes: "Sometimes", strive_five: "Striving for five daily prayers", always_five: "Five daily prayers", five_and_sunnah: "Five daily prayers and Sunnah" };
