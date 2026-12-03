@@ -143,6 +143,8 @@ export default defineSchema({
     createdAt: v.number(), expiresAt: v.number(),
     // Explicit admin attestation of owner authorization for this text-only grant.
     ownerConsentConfirmed: v.boolean(), consentRevokedAt: v.optional(v.number()),
+    externalPhotoConsent: v.optional(v.object({ reporter: v.literal("Layla"), statement: v.literal("reports applicant consent"), messageId: v.literal("7897"), inReplyTo: v.literal("7895"), reportedAt: v.literal("2026-12-03T21:39:00Z"), recordedAt: v.number(), actor: v.literal("authenticated_shared_admin") })),
+    externalPhotoConsentRevokedAt: v.optional(v.number()),
   }).index("by_tokenHash", ["tokenHash"]).index("by_owner", ["ownerRegistrationId"]),
   // Deliberately separate from participant-readable interest/match documents.
   privateDecisionNotes: defineTable({

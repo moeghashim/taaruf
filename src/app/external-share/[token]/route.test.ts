@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { afterEach, expect, test, vi } from "vitest";
 const query = vi.fn();
-vi.mock("convex/browser", () => ({ ConvexHttpClient: class { query = query; } }));
+vi.mock("convex/browser", () => ({ ConvexHttpClient: class { mutation = query; } }));
 import { GET } from "./route";
 afterEach(()=>{vi.unstubAllEnvs();vi.restoreAllMocks();query.mockReset();});
 test("HTML response forbids indexing, caching, framing, referrers and active content", async()=>{
