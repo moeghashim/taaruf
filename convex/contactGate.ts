@@ -235,7 +235,7 @@ export type ApplicantApprovalNote = "both_approved" | "awaiting_sister" | "await
 
 /** Read-only, fail-closed projection of canonical final consent, never queue state. */
 export async function applicantApprovalNote(ctx: ReadCtx, interest: Doc<"interests">, viewerId: Id<"registrations">): Promise<ApplicantApprovalNote> {
-  if (interest.canonicalInterestId || ["queued", "deferred"].includes(interest.status) || ![interest.fromRegistrationId, interest.toRegistrationId].includes(viewerId)) return null;
+  if (interest.adminStatus === "declined" || interest.canonicalInterestId || ["queued", "deferred"].includes(interest.status) || ![interest.fromRegistrationId, interest.toRegistrationId].includes(viewerId)) return null;
   try {
     await assertCanonicalAction(ctx, interest);
     const rows = await pairFlows(ctx, interest);
@@ -247,11 +247,40 @@ export async function applicantApprovalNote(ctx: ReadCtx, interest: Doc<"interes
     const maleId = from.gender === "male" ? from._id : to._id;
     const femaleId = from.gender === "female" ? from._id : to._id;
     await assertParticipantsAvailable(ctx, maleId, femaleId, interest.matchId);
-    const decisions = await pairDecisions(ctx, rows);
+    // Presentation requires explicit source evidence, not legacy propagated flags.
+    const decisions = new Set(rows.flatMap(({ flow }) => [
+      ...(flow.requesterFinalApproval === "approved" && flow.requesterExplicitFinalAt !== undefined ? [flow.fromRegistrationId] : []),
+      ...(flow.recipientFinalApproval === "approved" && flow.recipientExplicitFinalAt !== undefined ? [flow.toRegistrationId] : []),
+    ]));
+    if (rows.some(({ flow }) => flow.requesterFinalApproval === "declined" || flow.recipientFinalApproval === "declined")) return null;
     if (!decisions.has(viewerId)) return null;
     const otherId = viewerId === from._id ? to._id : from._id;
     return decisions.has(otherId) ? "both_approved" : otherId === femaleId ? "awaiting_sister" : "awaiting_brother";
   } catch { return null; }
+}
+
+export type ConnectionNotice = "paused" | "closed" | "unavailable" | "unconfirmed" | "released";
+/** Status only; never disclose why another participant is unavailable. */
+export async function applicantConnectionNotice(ctx: ReadCtx, interest: Doc<"interests">, viewerId: Id<"registrations">): Promise<ConnectionNotice | null> {
+  if (![interest.fromRegistrationId, interest.toRegistrationId].includes(viewerId) || interest.canonicalInterestId) return null;
+  if (interest.adminStatus === "declined" || interest.testReset || ["closed", "declined", "withdrawn"].includes(interest.status) || ["declined", "revoked"].includes(interest.femaleWorkflow?.state ?? "")) return "closed";
+  const flow = await ctx.db.query("interestFlows").withIndex("by_interestId", q => q.eq("interestId", interest._id)).unique();
+  if (!flow || flow.fromRegistrationId !== interest.fromRegistrationId || flow.toRegistrationId !== interest.toRegistrationId) return "unconfirmed";
+  if (["closed", "declined"].includes(flow.flowStatus) || flow.requesterFinalApproval === "declined" || flow.recipientFinalApproval === "declined") return "closed";
+  if (interest.matchId) {
+    const match = await ctx.db.get(interest.matchId);
+    if (!match) return "unconfirmed";
+    try { assertMatchInterest(match, interest); } catch { return "unconfirmed"; }
+    if (match.testResetAt !== undefined || ["closed", "declined"].includes(match.status)) return "closed";
+    if (match.status === "paused") return "paused";
+  }
+  if (await contactsVisible(ctx, interest, flow)) return "released";
+  const from = await ctx.db.get(interest.fromRegistrationId), to = await ctx.db.get(interest.toRegistrationId);
+  if (!from || !to) return "unconfirmed";
+  try { await assertParticipantsAvailable(ctx, from.gender === "male" ? from._id : to._id, from.gender === "female" ? from._id : to._id, interest.matchId); }
+  catch { return "unavailable"; }
+  const own = viewerId === flow.fromRegistrationId ? flow.requesterFinalApproval : flow.recipientFinalApproval;
+  return own === "approved" && !await applicantApprovalNote(ctx, interest, viewerId) ? "unconfirmed" : null;
 }
 
 export async function joinApprovedPair(ctx: MutationCtx, interest: Doc<"interests">) {

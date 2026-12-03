@@ -200,3 +200,22 @@ test("both roles see only their own matchmaker decision; admin retains counterpa
  expect(admin?.maleMatchmakerApprovalAt).toEqual(expect.any(Number));
  expect(admin?.femaleMatchmakerApprovalAt).toEqual(expect.any(Number));
 });
+
+for (const first of ['male','female']) test('final status first=' + first, async () => {
+ const f=await fixture(); await f.optin(); await f.present();
+ const other=first==='male'?'female':'male';
+ await f.t.mutation(mm.approve,{sessionHash:first,matchId:f.matchId});
+ expect((await f.t.query(mm.getMine,{sessionHash:first})).matches[0].approvalNote).toBe(first==='male'?'awaiting_sister':'awaiting_brother');
+ expect((await f.t.query(mm.getMine,{sessionHash:other})).matches[0].approvalNote).toBeNull();
+ await f.t.mutation(mm.approve,{sessionHash:other,matchId:f.matchId});
+ await f.t.mutation(mm.approve,{sessionHash:other,matchId:f.matchId});
+ for(const sessionHash of [first,other]) { const m=(await f.t.query(mm.getMine,{sessionHash})).matches[0]; expect(m.approvalNote).toBe('both_approved'); expect(m.contactShared).toBe(false); expect(m.partner).not.toHaveProperty('email'); }
+ await f.t.run(ctx=>ctx.db.patch(f.matchId,{status:'paused'}));
+ expect((await f.t.query(mm.getMine,{sessionHash:first})).matches[0].approvalNote).toBeNull();
+});
+
+test('blocked before own approval is unavailable without exposing the reason',async()=>{
+ const f=await fixture();await f.optin();await f.present();
+ await f.t.run(async ctx=>{const m=await ctx.db.insert('matches',{maleRegistrationId:f.other,femaleRegistrationId:f.female,interestType:'mutual_interest',status:'reviewing',createdAt:Date.now(),updatedAt:Date.now()});await ctx.db.patch(f.female,{activeMatchId:m});});
+ const m=(await f.t.query(mm.getMine,{sessionHash:'male'})).matches[0];expect(m.connectionNotice).toBe('unavailable');expect(m.approvalNote).toBeNull();expect(m.myApproval).toBe(false);expect(m.canApprove).toBe(false);expect(JSON.stringify(m)).not.toContain(f.other);
+});

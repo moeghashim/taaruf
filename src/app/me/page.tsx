@@ -1,4 +1,5 @@
 "use client";
+import { useStatusPoll } from "@/components/applicant/use-status-poll";
 import { usePrivateDecisionPrompt } from "@/components/applicant/private-decision-prompt";
 
 import { withdrawalNotice, type WithdrawalNotice } from "@/lib/withdrawal-notice";
@@ -34,6 +35,7 @@ import { Pill, type Tone } from "@/components/admin/primitives/status-pill";
 import { prepareImageFileForUpload } from "@/lib/image-upload";
 
 type DashboardInterest = {
+  connectionNotice?: import("../../../convex/contactGate").ConnectionNotice | null;
   approvalNote?: import("../../../convex/contactGate").ApplicantApprovalNote;
   receiptOnly?: boolean;
   femaleWorkflow?: boolean;
@@ -364,8 +366,9 @@ function ProfileSideCard({
 
   const viewerFinalApproval =
     viewerFinalApprovalFor(interest);
-  const canRespond = canRespondToInterest(interest);
-  const canFinalApprove = !interest.paused && canFinalApproveInterest(interest);
+  const statusBlocksReview = !!interest.connectionNotice && interest.connectionNotice !== "released";
+  const canRespond = !statusBlocksReview && canRespondToInterest(interest);
+  const canFinalApprove = !statusBlocksReview && !interest.paused && canFinalApproveInterest(interest);
   const canWithdraw = canWithdrawInterest(interest);
   const withdrawalLimitReached = interest.withdrawalsRemaining === 0;
   const canClose = canCloseConnection(interest);
@@ -445,7 +448,7 @@ function ProfileSideCard({
       )}
 
       {interest.ownInitialDecision && interest.ownInitialDecision !== "pending" && <p className="notice">Your initial response: {titleize(interest.ownInitialDecision)}.</p>}
-      <ReviewDecision decision={viewerFinalApproval} approvalNote={interest.approvalNote} />
+      <ReviewDecision decision={viewerFinalApproval} approvalNote={interest.approvalNote} connectionNotice={interest.connectionNotice} />
 
       {interest.contactSharedAt && counterparty?.email && counterparty.phone && (
         <div className="contact-box">
@@ -758,16 +761,16 @@ export default function ApplicantDashboardPage() {
     return true;
   }, []);
 
-  const load = useCallback(async (afterSavedAction = false) => {
-    setWithdrawal(null);
+  const load = useCallback(async (afterSavedAction = false, background = false, signal?: AbortSignal) => {
+    if (!background) setWithdrawal(null);
     const request = ++dashboardRequest.current;
     let requested = new URLSearchParams(window.location.search).get("connection");
-    const stillCurrent = () => request === dashboardRequest.current
+    const stillCurrent = () => !signal?.aborted && request === dashboardRequest.current
       && new URLSearchParams(window.location.search).get("connection") === requested;
-    setIsLoading(true);
+    if (!background) setIsLoading(true);
     try {
       let selected = requested;
-      let response = await applicantFetch("/api/applicant/me" + (selected !== null ? "?connection=" + encodeURIComponent(selected) : ""), { cache: "no-store" });
+      let response = await applicantFetch("/api/applicant/me" + (selected !== null ? "?connection=" + encodeURIComponent(selected) : ""), { cache: "no-store", signal });
       if (!stillCurrent()) return;
       if (response.status === 401) { setData(null); return; }
       let payload = await response.json();
@@ -779,7 +782,7 @@ export default function ApplicantDashboardPage() {
         setData(null);
         selected = null;
         requested = null;
-        response = await applicantFetch("/api/applicant/me", { cache: "no-store" });
+        response = await applicantFetch("/api/applicant/me", { cache: "no-store", signal });
         if (!stillCurrent()) return;
         if (response.status === 401) return;
         payload = await response.json();
@@ -789,11 +792,12 @@ export default function ApplicantDashboardPage() {
       if (!response.ok) throw new Error(payload.error || "Failed to load dashboard");
       const next: DashboardData = { ...payload, requestedConnectionId: selected };
       setData(next);
+      if (background) setError(current => current === "Unable to refresh connection status. Retrying automatically." ? null : current);
       return { data: next, request };
     } catch (err) {
       if (stillCurrent()) {
         setData(null);
-        setError(afterSavedAction
+        setError(background ? "Unable to refresh connection status. Retrying automatically." : afterSavedAction
           ? "Your decision was saved, but the dashboard could not refresh. Reload the page to see the latest status; do not submit the decision again."
           : err instanceof Error ? err.message : String(err));
       }
@@ -810,6 +814,11 @@ export default function ApplicantDashboardPage() {
     window.addEventListener("applicant-interest-updated", refresh);
     return () => { ++requests.current; window.removeEventListener("focus", refresh); window.removeEventListener("applicant-interest-updated", refresh); };
   }, [load]);
+
+  useStatusPoll(async signal => {
+    if (actionInFlight.current || isLoading) return true;
+    return Boolean(await load(false, true, signal));
+  });
 
   useEffect(() => {
     if (!hasDashboard || busy) return;

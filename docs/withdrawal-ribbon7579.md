@@ -7,9 +7,9 @@ limit explanation. Confirmation and backend enforcement are unchanged; ordinary
 interest withdrawal still asks for no private reason.
 
 After a successful withdrawal, the latest accepted dashboard refresh supplies an
-in-memory, polite yellow status ribbon. A refresh/remount clears it; nothing is
-written to local/session storage. Another action replaces it. Failed or cancelled
-actions do not produce a receipt. Failed refreshes retain the existing saved-but-
+in-memory, polite yellow status ribbon; nothing is written to local/session
+storage. Its lifetime is described below. Failed or cancelled actions do not
+produce a receipt. Failed refreshes retain the existing saved-but-
 refresh-failed recovery message without inventing a count. Request sequencing and
 applicant/event binding prevent delayed refreshes from resurrecting a receipt.
 
@@ -25,10 +25,11 @@ without borrowing the current event's budget or asserting a slot was charged.
 Counts come from the refreshed query, never a local increment. Unknown applicant
 identity or an applicant/event change suppresses the receipt entirely.
 
-The ribbon lasts until a dashboard refresh, another action, or remount (not a
-short timer that could remove accessible feedback before it is read). Normal
-eligibility polling retains it only while the event identity matches. This is a
-receipt of the completed action, not a persistent live quota meter.
+The ribbon lasts until a foreground dashboard refresh, another action, or remount
+(not a short timer that could remove accessible feedback before it is read). Normal
+eligibility polling and periodic background status refresh preserve it only while
+the applicant and event identities match. This is a receipt of the completed
+action, not a persistent live quota meter.
 
 Event participation withdrawal, application deletion and matchmaker withdrawals
 are separate flows and are unchanged.
