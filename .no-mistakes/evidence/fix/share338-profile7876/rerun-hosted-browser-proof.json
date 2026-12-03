@@ -1,0 +1,32 @@
+{
+  "sha": "920ad0432a5651611cbd261a3b941be71f9adb39",
+  "url": "https://taaruf-pzn6z17hk-bannaa.vercel.app",
+  "proof": [
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "valid": 200,
+      "unknown": 404,
+      "noOverflow": true,
+      "noPrivateFields": true,
+      "noControls": true,
+      "securePhoto": true,
+      "sameOriginOnly": true
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "valid": 200,
+      "unknown": 404,
+      "noOverflow": true,
+      "noPrivateFields": true,
+      "noControls": true,
+      "securePhoto": true,
+      "sameOriginOnly": true
+    }
+  ]
+}

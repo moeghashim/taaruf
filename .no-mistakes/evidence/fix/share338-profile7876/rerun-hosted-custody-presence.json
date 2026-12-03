@@ -1,0 +1,20 @@
+{
+  "namePresent": true,
+  "bioPresent": true,
+  "careerPresent": true,
+  "lookingForPresent": true,
+  "photosPresent": true,
+  "ownerPermissionAllows": true,
+  "originalExpiryVerified": true,
+  "photoAttestationNotApplied": true,
+  "originalTokenPresent": true,
+  "originalHashPresent": true,
+  "tokenMatchesHash": true,
+  "exactLiveGrantHashMatches": true,
+  "storedExpiryMatchesLive": true,
+  "originalFileUnchanged": true,
+  "productionBaselineUnchanged": true,
+  "isolatedPreviewVerified": true,
+  "syntheticOnly": true,
+  "noScheduledJobs": true
+}

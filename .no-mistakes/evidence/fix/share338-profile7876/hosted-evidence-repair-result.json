@@ -1,0 +1,40 @@
+{
+  "tested_head_sha": "920ad0432a5651611cbd261a3b941be71f9adb39",
+  "verdict": "pass",
+  "resolved_findings": [
+    "missing-hosted-evidence",
+    "test-2"
+  ],
+  "root_cause": "Required hosted and custody evidence existed but was unavailable to the previous test phase; no product defect or source repair was needed.",
+  "focused_tests": {
+    "files": 3,
+    "tests": 20,
+    "exit_code": 0
+  },
+  "hosted_browser": {
+    "exit_code": 0,
+    "desktop": true,
+    "mobile": true,
+    "images_decoded": true,
+    "same_origin_only": true,
+    "no_store": true,
+    "no_referrer_media": true,
+    "invalid_bearer_404": true,
+    "screenshots_reviewed": true
+  },
+  "custody_and_isolation": {
+    "exit_code": 0,
+    "boolean_only_evidence": "hosted-custody-presence.json"
+  },
+  "prior_live_scenarios": "Four previously passing local runtime scenarios retained; not repeated in this evidence repair.",
+  "existing_hosted_expiry_receipt": {
+    "reviewed": true,
+    "rerun": false,
+    "reason": "Existing hosted expiry receipt proves text/media 200 to 404 without intervening writes and fixture restoration; rerunning would mutate the fixture."
+  },
+  "production_mutations": false,
+  "deployments": false,
+  "source_changes": false,
+  "disposable_children": "Browser closed in finally; no servers started.",
+  "publication_scope": "Test evidence only; preview/release approval and remaining outer pipeline phases remain required."
+}

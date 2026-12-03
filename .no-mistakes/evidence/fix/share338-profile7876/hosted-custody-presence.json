@@ -1,0 +1,21 @@
+{
+  "tokenPresent": true,
+  "hashPresent": true,
+  "tokenHashMatches": true,
+  "exactLiveGrantMatch": true,
+  "originalFileExpiryMatches": true,
+  "originalLiveExpiryMatches": true,
+  "originalFileUnchanged": true,
+  "namePresent": true,
+  "bioPresent": true,
+  "careerPresent": true,
+  "lookingForPresent": true,
+  "photosPresent": true,
+  "ownerPermissionAllows": true,
+  "photoAttestationNotApplied": true,
+  "productionBaselineUnchanged": true,
+  "previewSyntheticOnly": true,
+  "previewGrantOwnersSynthetic": true,
+  "previewNoScheduledJobs": true,
+  "previewNoOutboundCredentials": true
+}

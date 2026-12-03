@@ -1,0 +1,16 @@
+{
+  "head": "920ad0432a5651611cbd261a3b941be71f9adb39",
+  "localRuntimeExit": 0,
+  "hostedBrowserExit": 0,
+  "custodyExit": 0,
+  "focusedVitestExit": 0,
+  "focusedVitestFiles": 3,
+  "focusedVitestTests": 20,
+  "visualInspection": "Hosted synthetic desktop and mobile screenshots reviewed; one-pixel raster fixture decoded successfully.",
+  "productionWrites": false,
+  "deployments": false,
+  "sourceChanges": false,
+  "existingHostedExpiryReceiptReviewed": true,
+  "existingHostedExpiryRerun": false,
+  "children": "All launched driver sessions exited 0; browser and disposable servers stopped."
+}

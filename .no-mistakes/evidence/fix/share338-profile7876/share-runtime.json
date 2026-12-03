@@ -1,0 +1,21 @@
+{
+  "command": "node .test-phase/runtime.mjs",
+  "startedAt": "2026-12-03T22:21:17.793Z",
+  "sourceCommit": "920ad0432a5651611cbd261a3b941be71f9adb39",
+  "version": "precompiled-2026-11-21-cf39368",
+  "name": "withdrawal7165-00632e68-788f-4749-91ed-ce3d12f44bfc",
+  "url": "http://127.0.0.1:47880",
+  "oracle": "Author intent: exact-grant consent and per-access media restrictions",
+  "checks": [
+    "Real local Convex: exact-grant consent rejects wrong auth/hash/expiry; retries preserve audit, owner, grant count and expiry",
+    "Real Next + Convex, desktop/mobile: correct synthetic text and raster photo, escaped script, no overflow/storage URLs/contacts; no-store and no-referrer",
+    "Live requests deny malformed bearer/index and every owner/consent restriction; contact-like text withheld",
+    "Local synthetic expiry crossing: previously valid HTML and media become unavailable without cached authorization"
+  ],
+  "passed": true,
+  "frontendExit": [
+    0,
+    null
+  ],
+  "cleanup": "Browser closed; Next exit 0; local Convex termination awaited; temporary backend directory removed"
+}
