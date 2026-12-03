@@ -14,6 +14,9 @@ const tables = () => Object.keys(schema.tables).filter(t => !technical.has(t)).s
 const schemaDigest = () => digest(schema.tables);
 const digest = (value: unknown) => Array.from(hash(new TextEncoder().encode(JSON.stringify(value)))).map(x => x.toString(16).padStart(2,"0")).join("");
 const pageSize = 32;
+function permitsClosedGateCleanup(job: Doc<"deletionJobs">, phase = job.phase) {
+ return phase === "cleanup" && (job.cleanupTarget === "done" || (job.cleanupTarget === "cancelled" && !job.destructiveStarted && job.applied === 0));
+}
 async function key(ctx: MutationCtx, jobId: Id<"deletionJobs">, value: string, kind: "identity" | "photo" | "dependency") {
  if (!value) return;
  const normalized = value.toLowerCase();
@@ -58,7 +61,7 @@ export async function stepJob(ctx: MutationCtx,{jobId}:{jobId:Id<"deletionJobs">
  if(["done","cancelled","blocked","ready"].includes(job.phase)) return job.phase;
  await fence(ctx,jobId);
  if(schemaDigest()!==job.schemaFingerprint||tables().some(t=>!reviewed.has(t))) throw new Error("Schema changed; fence retained");
- if(permanentDeletionReleaseBlockers().length && !(job.phase==="cleanup" && job.cleanupTarget==="cancelled" && !job.destructiveStarted && job.applied===0)) throw new Error("Deletion release blocked; fence retained");
+ if(permanentDeletionReleaseBlockers().length && !permitsClosedGateCleanup(job)) throw new Error("Deletion release blocked; fence retained");
  if(job.phase==="keys") {
   const table=(["adminEmailChangeAudits","photoUploads"] as const)[job.tableIndex];
   const page=await ctx.db.query(table).withIndex("by_registrationId",q=>q.eq("registrationId",job.registrationId)).paginate({cursor:job.cursor,numItems:pageSize,maximumBytesRead:256000});
@@ -136,7 +139,7 @@ export async function stepJob(ctx: MutationCtx,{jobId}:{jobId:Id<"deletionJobs">
   const page=await ctx.db.query("deletionKeys").withIndex("by_jobId_and_value",q=>q.eq("jobId",jobId)).paginate({cursor:job.cursor,numItems:pageSize,maximumBytesRead:256000});
   for(const k of page.page) if(k.kind==="photo") {
    const storageId=k.value as Id<"_storage">; // Only schema-validated storage IDs enter photo keys.
-   await ctx.storage.delete(storageId);
+   if(await ctx.storage.getUrl(storageId)) await ctx.storage.delete(storageId);
    if(await ctx.storage.getUrl(storageId)) throw new Error("Storage postcheck failed; fence retained");
   }
   await ctx.db.patch(jobId,{cursor:page.isDone?null:page.continueCursor,...(page.isDone?{phase:"verify" as const,tableIndex:0,keyCursor:null}:{})});return "photos";
@@ -193,8 +196,8 @@ export async function reconcileJob(ctx:MutationCtx,{jobId}:{jobId:Id<"deletionJo
  const job=await ctx.db.get(jobId);if(!job)throw new Error("Unknown deletion job");await fence(ctx,jobId);
  if(job.phase!=="blocked"&&job.runnerState!=="blocked")throw new Error("Job is not evidence blocked");
  if(schemaDigest()!==job.schemaFingerprint||tables().some(t=>!reviewed.has(t)))throw new Error("Schema changed; compatible reviewed code required");
- if(permanentDeletionReleaseBlockers().length && !(job.phase==="cleanup"&&job.cleanupTarget==="cancelled"&&!job.destructiveStarted))throw new Error("Deletion release blocked");
  const phase=job.phase==="blocked"?job.blockedPhase:job.phase;
+ if(permanentDeletionReleaseBlockers().length && !permitsClosedGateCleanup(job,phase))throw new Error("Deletion release blocked");
  if(!phase||!["keys","dependencies","scan","execute","photos","verify","cleanup"].includes(phase))throw new Error("No authenticated recovery checkpoint");
  // Never invent a fresh execution cursor or accept a replacement fingerprint.
  // Verification repeats all photos and all tables, rather than skipping a failed page.

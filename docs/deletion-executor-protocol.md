@@ -7,7 +7,7 @@ All functions in permanentDeletion require the server-only adminSecret. No appli
 - begin({id, confirmation}) returns jobId and atomically acquires global maintenance. Confirmation is DELETE followed by original public number (or UNKNOWN).
 - status({jobId}) returns phase, scanned/applied counts, static blocker, ready-only fingerprint, confirmation, canCancel. No aliases, photos, notes, manifest, row IDs or profile payloads.
 - begin automatically schedules inventory to ready; execute({jobId, fingerprint, confirmation}) starts automatic execution through postchecks and cleanup. Each scheduled tick advances one bounded transactional page and durably schedules its successor. No browser tab or per-page Continue click is required.
-- pause invalidates scheduled epochs; start/resume/retry start a new bounded attempt at the saved checkpoint. Evidence-blocked jobs reject retry and require authenticated reconcile, which reruns checks rather than accepting caller-supplied phase, cursor or manifest authority.
+- pause invalidates scheduled epochs; resume/retry start a new bounded attempt at the saved checkpoint. Evidence-blocked jobs reject retry and require authenticated reconcile, which reruns checks rather than accepting caller-supplied phase, cursor or manifest authority.
 - cancel({jobId}) starts automatic bounded cleanup, NOT immediate unlock. Cancellation is forbidden from the destructive transition onward, even before the first applied row. Pre-destructive cancellation cleanup may proceed with the activation gate reclosed; schema compatibility and fence ownership are still mandatory.
 
 ## Protocol

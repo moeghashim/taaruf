@@ -76,8 +76,6 @@ export const resume = controllerMutation({args:{adminSecret:v.string(),jobId:v.i
 export const execute = controllerMutation({args:{adminSecret:v.string(),jobId:v.id("deletionJobs"),fingerprint:v.string(),confirmation:v.string()},handler:async(ctx,args)=>{requireAdmin(args.adminSecret);const job=await ctx.db.get(args.jobId);if(!job||job.confirmation!==args.confirmation)throw new Error("Incorrect confirmation");return executeJob(ctx,args);}});
 export const cancel = controllerMutation({args:{adminSecret:v.string(),jobId:v.id("deletionJobs")},handler:async(ctx,args)=>{requireAdmin(args.adminSecret);return cancelJob(ctx,args);}});
 
-export const start = controllerMutation({args:{adminSecret:v.string(),jobId:v.id("deletionJobs")},handler:async(ctx,args)=>{requireAdmin(args.adminSecret);return startRunner(ctx,args);}});
-
 export const retry = controllerMutation({args:{adminSecret:v.string(),jobId:v.id("deletionJobs")},handler:async(ctx,args)=>{requireAdmin(args.adminSecret);return startRunner(ctx,args);}});
 
 export const pause = controllerMutation({args:{adminSecret:v.string(),jobId:v.id("deletionJobs")},handler:async(ctx,args)=>{requireAdmin(args.adminSecret);return pauseRunner(ctx,args);}});

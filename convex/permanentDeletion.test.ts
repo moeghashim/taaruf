@@ -168,7 +168,7 @@ test("all public controller and register APIs require admin",async()=>{
  await expect(t.query(api.permanentDeletion.registerPage,{...wrong,paginationOpts:{cursor:null,numItems:10}})).rejects.toThrow("Unauthorized");
  await expect(t.mutation(api.permanentDeletion.begin,{...wrong,id,confirmation:"DELETE 77"})).rejects.toThrow("Unauthorized");
  await expect(t.mutation(api.permanentDeletion.resume,{...wrong,jobId})).rejects.toThrow("Unauthorized");
- for (const endpoint of [api.permanentDeletion.start,api.permanentDeletion.pause,api.permanentDeletion.retry,api.permanentDeletion.reconcile]) await expect(t.mutation(endpoint,{...wrong,jobId})).rejects.toThrow("Unauthorized");
+ for (const endpoint of [api.permanentDeletion.resume,api.permanentDeletion.pause,api.permanentDeletion.retry,api.permanentDeletion.reconcile]) await expect(t.mutation(endpoint,{...wrong,jobId})).rejects.toThrow("Unauthorized");
  await expect(t.mutation(api.permanentDeletion.cancel,{...wrong,jobId})).rejects.toThrow("Unauthorized");
  await expect(t.mutation(api.permanentDeletion.execute,{...wrong,jobId,confirmation:"DELETE 77",fingerprint:"wrong"})).rejects.toThrow("Unauthorized");
  // erase uses the ordinary writer fence: cancel and drain first to exercise auth.

@@ -22,10 +22,10 @@ test("scheduled inventory stops at consent, execute automatically completes and 
  j=await t.run(ctx=>ctx.db.get(jobId));expect(j?.phase).toBe("done");expect(j?.runnerState).toBe("idle");expect(await t.run(ctx=>ctx.db.get(id))).toBeNull();
  await t.mutation(ref("deletionExecutor:tick"),{jobId,epoch:1});expect(await t.run(ctx=>ctx.db.query("deletedApplicants").collect())).toHaveLength(1);
 });
-test("pause invalidates scheduled work, authenticated start resumes",async()=>{
- const {t,jobId}=await setup();await expect(t.mutation(ref("permanentDeletion:pause"),{jobId,adminSecret:"bad"})).rejects.toThrow("Unauthorized");await control(t,"pause",jobId);await drain(t);expect((await t.run(ctx=>ctx.db.get(jobId)))?.phase).toBe("keys");await control(t,"start",jobId);await drain(t);expect((await t.run(ctx=>ctx.db.get(jobId)))?.phase).toBe("ready");
+test("pause invalidates scheduled work, authenticated resume continues",async()=>{
+ const {t,jobId}=await setup();await expect(t.mutation(ref("permanentDeletion:pause"),{jobId,adminSecret:"bad"})).rejects.toThrow("Unauthorized");await control(t,"pause",jobId);await drain(t);expect((await t.run(ctx=>ctx.db.get(jobId)))?.phase).toBe("keys");await control(t,"resume",jobId);await drain(t);expect((await t.run(ctx=>ctx.db.get(jobId)))?.phase).toBe("ready");
 });
-test("gate reclosure allows only pre-destructive cancellation cleanup",async()=>{
+test("gate reclosure allows pre-destructive cancellation cleanup",async()=>{
  const {t,id,jobId}=await setup();gate.closed=true;await drain(t);expect((await t.run(ctx=>ctx.db.get(jobId)))?.runnerState).toBe("blocked");await expect(control(t,"retry",jobId)).rejects.toThrow("Evidence blocked");await control(t,"cancel",jobId);await drain(t);expect((await t.run(ctx=>ctx.db.get(jobId)))?.phase).toBe("cancelled");expect(await t.run(ctx=>ctx.db.get(id))).not.toBeNull();expect((await t.run(ctx=>ctx.db.query("deletionMaintenance").first()))?.activeJobId).toBeUndefined();
 });
 test("budget auto-cancels inventory but never unlocks destructive work",async()=>{
@@ -53,7 +53,7 @@ test("schema drift blocks cancellation cleanup and revalidation until compatible
 test("12600 owned rows complete automatically across bounded scheduled slices",async()=>{
  const {t,id,jobId}=await setup();await control(t,"pause",jobId);
  for(let b=0;b<126;b++)await t.run(async ctx=>{for(let n=0;n<100;n++)await ctx.db.insert("applicantSessions",{registrationId:id,sessionHash:b+"-"+n,expiresAt:99,createdAt:1});});
- await control(t,"start",jobId);await drain(t);const j=await t.run(ctx=>ctx.db.get(jobId));expect(j?.phase).toBe("ready");expect(j!.runnerSteps).toBeGreaterThan(394);
+ await control(t,"resume",jobId);await drain(t);const j=await t.run(ctx=>ctx.db.get(jobId));expect(j?.phase).toBe("ready");expect(j!.runnerSteps).toBeGreaterThan(394);
  await t.mutation(ref("deletionExecutor:execute"),{jobId,fingerprint:j!.fingerprint});await drain(t);expect((await t.run(ctx=>ctx.db.get(jobId)))?.phase).toBe("done");expect(await t.run(ctx=>ctx.db.query("applicantSessions").first())).toBeNull();
 },120000);
 
@@ -65,4 +65,48 @@ test("transient page failure retries boundedly with consumed epoch, unknown fail
  const schedule=vi.fn();const ctx={db:{get:vi.fn(async()=>job),query:()=>({withIndex:()=>({unique:async()=>({activeJobId:"job"})})}),patch:vi.fn(async(_id:unknown,patch:object)=>Object.assign(job,patch))},runMutation:vi.fn(async()=>{throw new Error("Service temporarily unavailable");}),scheduler:{runAfter:schedule}};
  for(let i=0;i<4;i++)await handler(ctx,{jobId:"job",epoch:job.runnerEpoch});expect(job.runnerState).toBe("paused");expect(schedule).toHaveBeenCalledTimes(3);expect(job.runnerSteps).toBe(4);
  await handler(ctx,{jobId:"job",epoch:1});expect(job.runnerSteps).toBe(4);
+});
+
+test.each([false,true])("verified completion cleanup survives gate reclosure with reconciliation=%s",async(reconcile)=>{
+ const {t,id,jobId}=await setup();await drain(t);
+ const ready=await t.run(ctx=>ctx.db.get(jobId));
+ await t.mutation(ref("deletionExecutor:execute"),{jobId,fingerprint:ready!.fingerprint});
+ await control(t,"pause",jobId);await drain(t);
+ for(let n=0;n<200;n++){
+  if((await t.run(ctx=>ctx.db.get(jobId)))?.phase==="cleanup")break;
+  await t.mutation(ref("deletionExecutor:step"),{jobId});
+ }
+ expect(await t.run(ctx=>ctx.db.get(jobId))).toMatchObject({phase:"cleanup",cleanupTarget:"done"});
+ expect(await t.run(ctx=>ctx.db.query("deletedApplicants").collect())).toHaveLength(1);
+ expect(await t.run(ctx=>ctx.db.get(id))).toBeNull();
+ gate.closed=true;
+ if(reconcile){
+  const {v}=await import("convex/values");
+  const fields=schema.tables.settings.validator.fields as unknown as Record<string,unknown>;fields.drift=v.optional(v.string());
+  try{
+   await control(t,"resume",jobId);await drain(t);
+   expect((await t.run(ctx=>ctx.db.get(jobId)))?.runnerState).toBe("blocked");
+   await expect(control(t,"reconcile",jobId)).rejects.toThrow("Schema changed");
+   expect((await t.run(ctx=>ctx.db.query("deletionMaintenance").first()))?.activeJobId).toBe(jobId);
+  }finally{delete fields.drift;}
+  await control(t,"reconcile",jobId);
+ }else await control(t,"resume",jobId);
+ await drain(t);
+ expect((await t.run(ctx=>ctx.db.get(jobId)))?.phase).toBe("done");
+ expect(await t.run(ctx=>ctx.db.query("deletedApplicants").collect())).toHaveLength(1);
+ expect(await t.run(ctx=>ctx.db.query("deletionKeys").collect())).toHaveLength(0);
+ expect(await t.run(ctx=>ctx.db.query("deletionManifest").collect())).toHaveLength(0);
+ expect((await t.run(ctx=>ctx.db.query("deletionMaintenance").first()))?.activeJobId).toBeUndefined();
+});
+
+test("gate reclosure blocks destructive execution and reconciliation before verified completion",async()=>{
+ const {t,id,jobId}=await setup();await drain(t);
+ const ready=await t.run(ctx=>ctx.db.get(jobId));
+ await t.mutation(ref("deletionExecutor:execute"),{jobId,fingerprint:ready!.fingerprint});
+ gate.closed=true;await drain(t);
+ expect(await t.run(ctx=>ctx.db.get(jobId))).toMatchObject({phase:"execute",runnerState:"blocked",applied:0});
+ await expect(control(t,"reconcile",jobId)).rejects.toThrow("release blocked");
+ expect(await t.run(ctx=>ctx.db.get(id))).not.toBeNull();
+ expect(await t.run(ctx=>ctx.db.query("deletedApplicants").first())).toBeNull();
+ expect((await t.run(ctx=>ctx.db.query("deletionMaintenance").first()))?.activeJobId).toBe(jobId);
 });

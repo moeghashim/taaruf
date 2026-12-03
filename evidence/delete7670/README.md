@@ -22,3 +22,9 @@ Review-only runner/recovery correction; production gate remains CLOSED. No live 
 Legacy send/upload/provider drain and ownership evidence; out-of-band writer freeze; supported real target scope; preview/closed-gate release approval; exact-current-commit genuine DCO attestation; separate activation approval and named recovery owner. Eight uncertain historical records excluded. External sent copies/backups/provider receipts are not erased. No hard maintenance-outage maximum under faults.
 
 Publication normalization: trailing whitespace/blank final lines removed from synthetic `.log` artifacts only; no results changed. The independent acceptance records the original final-tests.log hash5072f396…; normalized published log SHA256 is4b2e33b167a23555642359cba8c1339a62601ed2f3031c62547b433ce24331ae. Backend/test source hashes are unchanged.
+
+## Review fix revision (2026-12-03)
+
+Earlier local rehearsals remain historical evidence, not final-byte acceptance for this revision. Reported actual-local missing-blob replay failed because deleting an already absent blob can throw. The executor now checks absence before delete and still checks absence afterward; other storage errors propagate. The fault regression models a not-found error on repeated delete. Verified completion staging cleanup can run with activation closed, retaining schema and fence ownership checks. Destructive work before verified completion remains blocked.
+
+The referenced private storage guidance and `local-final-revision.md` are not present in this worktree. Actual isolated-local final-byte failure/retry/restart and completed cleanup under a reclosed gate must be revalidated by the outer executor before publication. This review phase does not certify that proof, activate, deploy, or publish anything.

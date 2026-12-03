@@ -91,17 +91,17 @@ test("storage failure after an earlier blob leaves cursor unchanged and replay t
  await t.mutation(mutation("deletionExecutor:step"),{jobId});
  await t.run(async ctx=>{for(const value of ["photo-a","photo-b"])await ctx.db.insert("deletionKeys",{jobId,value,kind:"photo"});});
  const removed=new Set<string>();const attempts:string[]=[];let fail=true;
- const storage={delete:async(id:string)=>{attempts.push(id);if(id==="photo-b"&&fail)throw new Error("Transient storage failure: private payload");removed.add(id);},getUrl:async(id:string)=>removed.has(id)?null:"synthetic"};
+ const storage={delete:async(id:string)=>{attempts.push(id);if(removed.has(id))throw new Error("Storage object not found");if(id==="photo-b"&&fail)throw new Error("Transient storage failure: private payload");removed.add(id);},getUrl:async(id:string)=>removed.has(id)?null:"synthetic"};
  // Direct exported helper boundary: external storage state intentionally is NOT rolled back.
  await expect(t.run(ctx=>stepJob({...ctx,storage} as unknown as MutationCtx,{jobId}))).rejects.toThrow("Transient storage failure");
  expect(removed.has("photo-a")).toBe(true);expect(removed.has("photo-b")).toBe(false);
  expect(await t.run(ctx=>ctx.db.get(jobId))).toMatchObject({phase:"photos",cursor:null});
  fail=false;await t.run(ctx=>stepJob({...ctx,storage} as unknown as MutationCtx,{jobId}));
- expect(attempts).toEqual(["photo-a","photo-b","photo-a","photo-b"]);
+ expect(attempts).toEqual(["photo-a","photo-b","photo-b"]);
  expect(await t.run(ctx=>ctx.db.get(jobId))).toMatchObject({phase:"verify",cursor:null});
  // Remove synthetic keys before real scheduled verification; no fake IDs sent to storage.
  await t.run(async ctx=>{for(const k of await ctx.db.query("deletionKeys").collect())if(k.kind==="photo")await ctx.db.delete(k._id);});
- await control(t,"start",jobId);await drain(t);expect((await t.run(ctx=>ctx.db.get(jobId)))?.phase).toBe("done");
+ await control(t,"resume",jobId);await drain(t);expect((await t.run(ctx=>ctx.db.get(jobId)))?.phase).toBe("done");
 });
 
 test("ledger commit and both cleanup table interruptions resume without duplicate ledger or early unlock",async()=>{
@@ -118,19 +118,19 @@ test("ledger commit and both cleanup table interruptions resume without duplicat
   expect(await t.run(ctx=>ctx.db.query(table).collect())).toEqual(before);await assertFence();
   await t.mutation(mutation("deletionExecutor:step"),{jobId});await assertFence();
  }
- await control(t,"start",jobId);await drain(t);
+ await control(t,"resume",jobId);await drain(t);
  expect((await t.run(ctx=>ctx.db.get(jobId)))?.phase).toBe("done");
  expect(await t.run(ctx=>ctx.db.query("deletedApplicants").collect())).toHaveLength(1);
  expect(await t.run(ctx=>ctx.db.query("deletionKeys").collect())).toHaveLength(0);expect(await t.run(ctx=>ctx.db.query("deletionManifest").collect())).toHaveLength(0);
  expect((await t.run(ctx=>ctx.db.query("deletionMaintenance").first()))?.activeJobId).toBeUndefined();
 });
 
-test("concurrent controller starts and stale deliveries converge to one deletion ledger",async()=>{
+test("concurrent controller resumes and stale deliveries converge to one deletion ledger",async()=>{
  const {t,jobId}=await fixture();await execute(t,jobId);
  const stale=(await t.run(ctx=>ctx.db.get(jobId)))!.runnerEpoch!;
- await Promise.all([control(t,"start",jobId),control(t,"pause",jobId)]);
+ await Promise.all([control(t,"resume",jobId),control(t,"pause",jobId)]);
  const checkpoint=await t.run(ctx=>ctx.db.get(jobId));
  await t.mutation(mutation("deletionExecutor:tick"),{jobId,epoch:stale});expect(await t.run(ctx=>ctx.db.get(jobId))).toEqual(checkpoint);
- await control(t,"start",jobId);await drain(t);
+ await control(t,"resume",jobId);await drain(t);
  expect((await t.run(ctx=>ctx.db.get(jobId)))?.phase).toBe("done");expect(await t.run(ctx=>ctx.db.query("deletedApplicants").collect())).toHaveLength(1);
 });
