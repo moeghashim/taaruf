@@ -293,11 +293,13 @@ export const getPublicActive = query({
   },
 });
 
-export const getPublicByCode = query({
+export const getPublicByCode = mutation({
   args: { eventCode: v.string(), sessionHash: v.optional(v.string()) },
   handler: async (ctx, args) => {
     const event = await getEventByCode(ctx, args.eventCode.trim());
-    if (!event || event.status !== "scheduled" || !canAccessEvent(event, await eventSessionApplicant(ctx, args.sessionHash))) return null;
+    const applicant = await eventSessionApplicant(ctx, args.sessionHash);
+    if (!event || event.status !== "scheduled" || !canAccessEvent(event, applicant) ||
+        (event.visibility === "selected" && !canReceiveEventMessages(applicant))) return null;
 
     const now = Date.now();
     if (event.registrationOpensAt && event.registrationOpensAt > now) return null;
@@ -391,7 +393,7 @@ export const getDetail = query({
   },
 });
 
-export const getApplicantEvents = query({
+export const getApplicantEvents = mutation({
   args: { sessionHash: v.string() },
   handler: async (ctx, args) => {
     const registration = await getRegistrationForSession(ctx, args.sessionHash);

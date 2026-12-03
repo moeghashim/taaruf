@@ -29,9 +29,9 @@ async function fixture(registrationStatus: "approved" | "pending" | "waitlisted"
 for (const state of ["approved","pending","waitlisted","rejected","withdrawn"] as const) test("current profile overrides event state " + state, async()=>{
  const {t,registrationId,eventId,eventRegistrationId}=await fixture(state);
  const before=await t.run(ctx=>ctx.db.get(eventRegistrationId));
- expect(JSON.stringify(await t.query(api.events.getApplicantEvents,{sessionHash:"synthetic"}))).toContain("Secret venue");
+ expect(JSON.stringify(await t.mutation(api.events.getApplicantEvents,{sessionHash:"synthetic"}))).toContain("Secret venue");
  await t.run(ctx=>ctx.db.patch(registrationId,{status:"rejected"}));
- const result=await t.query(api.events.getApplicantEvents,{sessionHash:"synthetic"});
+ const result=await t.mutation(api.events.getApplicantEvents,{sessionHash:"synthetic"});
  expect(result).toEqual({logisticsRestricted:true,upcoming:[],canSubmitInterest:false,history:[{_id:eventRegistrationId,registrationStatus:state,confirmationStatus:"confirmed",attendanceStatus:"attended",event:null,canWithdraw:false}]});
  const response=await eventsGET(); expect(response.status).toBe(200); expect(response.headers.get("cache-control")).toBe("private, no-store"); expect(await response.json()).toEqual(result);
  const dashboard=await meGET(new NextRequest("https://synthetic.invalid/api/applicant/me"));
@@ -44,14 +44,14 @@ for (const state of ["approved","pending","waitlisted","rejected","withdrawn"] a
  expect((await t.query(api.events.getDetail,{eventId,adminSecret})).location).toBe("Secret venue");
  expect(await t.run(ctx=>ctx.db.get(eventRegistrationId))).toEqual(before);
  // Public publication is deliberately not revoked by portal restrictions.
- expect((await t.query(api.events.getPublicByCode,{eventCode:"nov14"}))?.location).toBe("Secret venue");
+ expect((await t.mutation(api.events.getPublicByCode,{eventCode:"nov14"}))?.location).toBe("Secret venue");
  await t.run(ctx=>ctx.db.patch(registrationId,{status:"approved"}));
- expect((await t.query(api.events.getApplicantEvents,{sessionHash:"synthetic"})).logisticsRestricted).toBe(false);
+ expect((await t.mutation(api.events.getApplicantEvents,{sessionHash:"synthetic"})).logisticsRestricted).toBe(false);
 });
 test("explicit failed background check shares safeguard; anonymous denied",async()=>{
  const {t,registrationId}=await fixture("approved");
  await t.run(ctx=>ctx.db.patch(registrationId,{backgroundCheck:"failed"}));
- expect((await t.query(api.events.getApplicantEvents,{sessionHash:"synthetic"})).upcoming).toEqual([]);
- await expect(t.query(api.events.getApplicantEvents,{sessionHash:"missing"})).rejects.toThrow("Unauthorized");
+ expect((await t.mutation(api.events.getApplicantEvents,{sessionHash:"synthetic"})).upcoming).toEqual([]);
+ await expect(t.mutation(api.events.getApplicantEvents,{sessionHash:"missing"})).rejects.toThrow("Unauthorized");
  mocks.session.mockResolvedValue(null); expect((await eventsGET()).status).toBe(401);
 });

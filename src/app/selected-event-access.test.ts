@@ -20,23 +20,23 @@ const page = () => Page({ params: Promise.resolve({ eventCode: "private" }) });
 const post = (body: unknown) => new NextRequest("https://example.invalid", { method: "POST", body: JSON.stringify(body) });
 beforeEach(() => { vi.resetAllMocks(); m.session.mockResolvedValue("cookie-hash"); });
 test("selected page bridges cookie identity, uses portal, never serializes allowlist", async () => {
- m.query.mockResolvedValue({...event, selectedApplicantIds: ["secret-identity"]});
+ m.mutation.mockResolvedValue({...event, selectedApplicantIds: ["secret-identity"]});
  const html = renderToStaticMarkup(await page());
- expect(m.query.mock.calls[0][1]).toEqual({eventCode:"private",sessionHash:"cookie-hash"});
+ expect(m.mutation.mock.calls[0][1]).toEqual({eventCode:"private",sessionHash:"cookie-hash"});
  expect(html).toContain("Invitation workshop"); expect(html).toContain('/me#events'); expect(html).not.toContain("secret-identity");
  expect(dynamic).toBe("force-dynamic"); expect(revalidate).toBe(0); expect(metadata.robots).toEqual({index:false,follow:false});
 });
 test("anonymous denied and missing pages are indistinguishable", async () => {
- m.session.mockResolvedValue(null); m.query.mockResolvedValue(null);
- await expect(page()).rejects.toThrow("NOT_FOUND"); expect(m.query.mock.calls[0][1]).toEqual({eventCode:"private"});
+ m.session.mockResolvedValue(null); m.mutation.mockResolvedValue(null);
+ await expect(page()).rejects.toThrow("NOT_FOUND"); expect(m.mutation.mock.calls[0][1]).toEqual({eventCode:"private"});
 });
 test("sequential viewers never reuse a selected response", async () => {
- m.query.mockResolvedValueOnce(event).mockResolvedValueOnce(null);
+ m.mutation.mockResolvedValueOnce(event).mockResolvedValueOnce(null);
  await page(); m.session.mockResolvedValue("other-cookie"); await expect(page()).rejects.toThrow("NOT_FOUND");
- expect(m.query.mock.calls[1][1].sessionHash).toBe("other-cookie");
+ expect(m.mutation.mock.calls[1][1].sessionHash).toBe("other-cookie");
 });
 test("default form remains available with explicit safe props", async () => {
- m.query.mockResolvedValue({...event,visibility:"default",selectedApplicantIds:["secret-identity"]});
+ m.mutation.mockResolvedValue({...event,visibility:"default",selectedApplicantIds:["secret-identity"]});
  const html=renderToStaticMarkup(await page()); expect(html).toContain("Private venue"); expect(html).not.toContain("secret-identity"); expect(html).not.toContain("Register in your applicant portal");
 });
 test("homepage excludes selected even if a stale backend list includes them", async () => {
@@ -44,11 +44,11 @@ test("homepage excludes selected even if a stale backend list includes them", as
  expect(await openHomepageEvents([{eventCode:"private",visibility:"selected"},publicEvent],lookup)).toEqual([publicEvent]); expect(lookup.mock.calls).toEqual([["public"]]);
 });
 test("events endpoint is inert cookie-only and no-store", async () => {
- m.query.mockResolvedValue({upcoming:[],history:[]});const response=await GET();
- expect(m.query.mock.calls[0][1]).toEqual({sessionHash:"cookie-hash"});expect(response.headers.get("cache-control")).toBe("private, no-store");expect(response.headers.get("vary")).toContain("Cookie");expect(m.mutation).not.toHaveBeenCalled();
+ m.mutation.mockResolvedValue({upcoming:[],history:[]});const response=await GET();
+ expect(m.mutation.mock.calls[0][1]).toEqual({sessionHash:"cookie-hash"});expect(response.headers.get("cache-control")).toBe("private, no-store");expect(response.headers.get("vary")).toContain("Cookie");expect(m.mutation).toHaveBeenCalledTimes(1);
 });
 test("events errors remain private and generic", async () => {
- m.query.mockRejectedValue(new Error("secret logistics"));let r=await GET();expect(r.headers.get("cache-control")).toContain("no-store");expect(await r.text()).not.toContain("secret");
+ m.mutation.mockRejectedValue(new Error("secret logistics"));let r=await GET();expect(r.headers.get("cache-control")).toContain("no-store");expect(await r.text()).not.toContain("secret");
  m.session.mockResolvedValue(null);r=await GET();expect(r.status).toBe(401);expect(r.headers.get("cache-control")).toContain("no-store");
 });
 for(const extra of [{sessionHash:"forged"},{applicantId:"other"},{registrationId:"other"}]) test("events reject body identity "+JSON.stringify(extra),async()=>{
@@ -58,18 +58,18 @@ test("backend denial cannot send event notification",async()=>{
  m.mutation.mockRejectedValue(new Error("Event unavailable"));expect((await POST(post({action:"register",eventId:"event"}))).status).toBe(500);expect(m.receipt).not.toHaveBeenCalled();
 });
 for(const result of [null,event]) test("private checkout fails before payment or writes "+JSON.stringify(result),async()=>{
- vi.stubEnv("CONVEX_URL","https://example.invalid");m.query.mockResolvedValue(result);
+ vi.stubEnv("CONVEX_URL","https://example.invalid");m.mutation.mockResolvedValue(result);
  const r=await checkout(post({name:"Synthetic",dateOfBirth:"1996-01-01",gender:"male",maritalStatus:"single",education:"College",job:"Test",email:"synthetic@example.invalid",phone:"synthetic",ethnicity:"Test",prayerCommitment:"always_five",hijabResponse:"no",spouseRequirement1:"one",spouseRequirement2:"two",spouseRequirement3:"three",shareableBio:"Synthetic",photoSharingPermission:"yes",imageStorageIds:["image"],eventCode:"private",sessionHash:"forged",applicantId:"other"}));
- expect(r.status).toBe(404);expect(m.query.mock.calls[0][1]).toEqual({eventCode:"private"});expect(m.stripe).not.toHaveBeenCalled();expect(m.mutation).not.toHaveBeenCalled();vi.unstubAllEnvs();
+ expect(r.status).toBe(404);expect(m.mutation.mock.calls[0][1]).toEqual({eventCode:"private"});expect(m.stripe).not.toHaveBeenCalled();expect(m.mutation).toHaveBeenCalledTimes(1);vi.unstubAllEnvs();
 });
 
 for (const cleanupFails of [false, true]) test("admission revocation retires unissued checkout and never returns its URL: " + cleanupFails, async () => {
  vi.stubEnv("CONVEX_URL", "https://example.invalid"); vi.stubEnv("ATTENDANCE_ADMIN_SECRET", "synthetic-admin");
  const log = vi.spyOn(console, "error").mockImplementation(() => {});
  try {
- m.query.mockResolvedValueOnce({...event, visibility:"default"}).mockResolvedValueOnce(null);
+ m.query.mockResolvedValue(null);
  m.stripe.mockResolvedValue({id:"synthetic-checkout",url:"https://payment.example.invalid/private"});
- m.mutation.mockRejectedValue(new Error("Event not found"));
+ m.mutation.mockResolvedValueOnce({...event, visibility:"default"}).mockRejectedValue(new Error("Event not found"));
  if(cleanupFails) m.expire.mockRejectedValue(new Error("provider private details"));
  const response = await checkout(post({name:"Synthetic",dateOfBirth:"1996-01-01",gender:"male",maritalStatus:"single",education:"College",job:"Test",email:"synthetic@example.invalid",phone:"synthetic",ethnicity:"Test",prayerCommitment:"always_five",hijabResponse:"no",spouseRequirement1:"one",spouseRequirement2:"two",spouseRequirement3:"three",shareableBio:"Synthetic",photoSharingPermission:"yes",imageStorageIds:["image"],eventCode:"private"}));
  expect(response.ok).toBe(false); expect(m.expire).toHaveBeenCalledWith("synthetic-checkout");

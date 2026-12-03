@@ -40,7 +40,7 @@ test("unset is off; selected older event persists beyond all dates and newer eve
   expect((await dashboard()).interestSubmissionEventId).toBe(older);
   const interest = await submit();
   expect((await t.run(ctx => ctx.db.get(interest.interestId)))?.eventId).toBe(older);
-  expect((await t.query(api.events.getApplicantEvents, { sessionHash: "session0" })).canSubmitInterest).toBe(true);
+  expect((await t.mutation(api.events.getApplicantEvents, { sessionHash: "session0" })).canSubmitInterest).toBe(true);
 });
 
 test("explicit off blocks new writes but preserves interests, flows and response history", async () => {

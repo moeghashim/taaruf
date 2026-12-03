@@ -19,7 +19,7 @@ type PageProps = {
 async function getEvent(eventCode: string) {
   try {
     const sessionHash = await getApplicantSessionHash();
-    return await getConvexClient().query(api.events.getPublicByCode, { eventCode, ...(sessionHash ? { sessionHash } : {}) });
+    return await getConvexClient().mutation(api.events.getPublicByCode, { eventCode, ...(sessionHash ? { sessionHash } : {}) });
   } catch {
     console.error("Failed to load registration event");
     return null;

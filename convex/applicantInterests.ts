@@ -1,3 +1,4 @@
+import { canAccessEvent } from "./eventAccess";
 import { relationshipEventAccess, requireRelationshipEventAccess } from "./eventRelationshipAccess";
 import { decisionNoteArgs, saveDecisionNote, decisionAlreadyRecorded } from "./privateDecisionNotes";
 import { consumeEventWithdrawal, eventWithdrawalCount, isCountedWithdrawalEvent, EVENT_WITHDRAWAL_LIMIT } from "./eventInterestWithdrawals";
@@ -423,7 +424,7 @@ export const lookupInterestName = mutation({
     if (person.status !== "approved" || !event || event._id !== args.expectedEventId) return { firstName: null };
     const target = Number.isSafeInteger(args.applicantNumber) && args.applicantNumber > 0
       ? await ctx.db.query("registrations").withIndex("by_publicApplicantNumber", q => q.eq("publicApplicantNumber", args.applicantNumber)).unique() : null;
-    if (!target || (target.archivedAt !== undefined || isSecurityRetired(target)) || target.status !== "approved" || target.gender === person.gender || target._id === person._id) return { firstName: null };
+    if (!canAccessEvent(event, target) || !target || (target.archivedAt !== undefined || isSecurityRetired(target)) || target.status !== "approved" || target.gender === person.gender || target._id === person._id) return { firstName: null };
     return { firstName: target.name.trim().split(/\s+/u)[0] };
   },
 });
@@ -452,6 +453,7 @@ export const submitInterestNumber = mutation({
       for (const row of charged) {
         const known = await ctx.db.get(row.toRegistrationId);
         if (known?.publicApplicantNumber === args.applicantNumber && !isSecurityRetired(known)) {
+          if (!canAccessEvent(selected, known)) throw new Error("Applicant details could not be verified");
           if (!isVisibleInApplicantDashboard(row)) throw new Error("Interest already submitted for this event");
           return { interestId: row._id, private: row.visibility === "internal_only", inboundInterestNotification: null };
         }
@@ -461,7 +463,7 @@ export const submitInterestNumber = mutation({
     const target = Number.isSafeInteger(args.applicantNumber) && args.applicantNumber > 0
       ? await ctx.db.query("registrations").withIndex("by_publicApplicantNumber", q => q.eq("publicApplicantNumber", args.applicantNumber)).unique()
       : null;
-    if (!target || (target.archivedAt !== undefined || isSecurityRetired(target)) ||
+    if (!canAccessEvent(selected, target) || !target || (target.archivedAt !== undefined || isSecurityRetired(target)) ||
         target._id === registration._id || target.gender === registration.gender || target.status !== "approved" || target.profileCompletionStatus !== "completed") {
       throw new Error("Applicant details could not be verified");
     }

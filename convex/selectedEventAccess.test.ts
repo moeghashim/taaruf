@@ -1,9 +1,10 @@
 import { convexTest } from "convex-test";
-import { beforeEach, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { api } from "./_generated/api";
 import schema from "./schema";
 import { modules } from "./test.setup";
 import { findEligibleInterestSubmissionEvent } from "./eventRules";
+afterEach(() => { vi.restoreAllMocks(); vi.unstubAllEnvs(); });
 const adminSecret = "selected-synthetic";
 beforeEach(() => vi.stubEnv("ATTENDANCE_ADMIN_SECRET", adminSecret));
 async function fixture(gender: "male" | "female" = "male") {
@@ -21,10 +22,10 @@ async function fixture(gender: "male" | "female" = "male") {
 for(const gender of ["male","female"] as const) test("live selected audience and safe DTO: "+gender,async()=>{
  const {t,eventId,viewer}=await fixture(gender);
  expect(await t.query(api.events.getPublicActive,{})).toEqual([]);
- for(const sessionHash of [undefined,"invalid","other"]) expect(await t.query(api.events.getPublicByCode,{eventCode:"hidden-secret-code",sessionHash})).toBeNull();
- const visible=await t.query(api.events.getPublicByCode,{eventCode:"hidden-secret-code",sessionHash:"viewer"});
+ for(const sessionHash of [undefined,"invalid","other"]) expect(await t.mutation(api.events.getPublicByCode,{eventCode:"hidden-secret-code",sessionHash})).toBeNull();
+ const visible=await t.mutation(api.events.getPublicByCode,{eventCode:"hidden-secret-code",sessionHash:"viewer"});
  expect(visible?.visibility).toBe("selected");
- const portal=await t.query(api.events.getApplicantEvents,{sessionHash:"viewer"});
+ const portal=await t.mutation(api.events.getApplicantEvents,{sessionHash:"viewer"});
  expect(portal.upcoming).toHaveLength(1);
  for(const payload of [visible,portal]) for(const forbidden of ["selectedApplicantIds","adminNotes","Never disclose"]) expect(JSON.stringify(payload)).not.toContain(forbidden);
  await expect(t.mutation(api.events.registerForEvent,{sessionHash:"other",eventId})).rejects.toThrow("Event not found");
@@ -33,13 +34,13 @@ for(const gender of ["male","female"] as const) test("live selected audience and
  const before=await t.run(ctx=>ctx.db.get(joined.eventRegistrationId));
  await t.mutation(api.events.update,{adminSecret,eventId,selectedApplicantIds:[]});
  expect(await t.run(ctx=>ctx.db.get(joined.eventRegistrationId))).toEqual(before);
- const hidden=await t.query(api.events.getApplicantEvents,{sessionHash:"viewer"});
+ const hidden=await t.mutation(api.events.getApplicantEvents,{sessionHash:"viewer"});
  expect(hidden.upcoming).toEqual([]); expect(hidden.history[0]).toMatchObject({event:null,eventReference:"Event #1",canWithdraw:true});
  for(const text of ["Hidden Gala","Secret venue","hidden-secret-code"]) expect(JSON.stringify(hidden)).not.toContain(text);
  await expect(t.mutation(api.events.confirmParticipation,{sessionHash:"viewer",eventRegistrationId:joined.eventRegistrationId})).rejects.toThrow("Event not found");
  expect((await t.query(api.events.getAll,{adminSecret}))[0].selectedApplicantIds).toEqual([]);
  await t.mutation(api.events.update,{adminSecret,eventId,selectedApplicantIds:[viewer]});
- expect((await t.query(api.events.getApplicantEvents,{sessionHash:"viewer"})).upcoming).toHaveLength(1);
+ expect((await t.mutation(api.events.getApplicantEvents,{sessionHash:"viewer"})).upcoming).toHaveLength(1);
  await t.mutation(api.events.update,{adminSecret,eventId,selectedApplicantIds:[]});
  await t.mutation(api.events.withdrawParticipation,{sessionHash:"viewer",eventRegistrationId:joined.eventRegistrationId});
  expect((await t.run(ctx=>ctx.db.get(joined.eventRegistrationId)))?.registrationStatus).toBe("withdrawn");
@@ -68,7 +69,7 @@ test("default and legacy public behavior; IDs never grant permission; invalid au
  await t.mutation(api.events.update,{adminSecret,eventId,visibility:"default"});
  expect((await t.query(api.events.getPublicActive,{}))).toHaveLength(1);
  await t.run(ctx=>ctx.db.patch(eventId,{visibility:undefined}));
- expect((await t.query(api.events.getPublicByCode,{eventCode:"hidden-secret-code"}))?.visibility).toBe("default");
+ expect((await t.mutation(api.events.getPublicByCode,{eventCode:"hidden-secret-code"}))?.visibility).toBe("default");
 });
 test("expired, revoked, archived identity and public checkout fail closed",async()=>{
  const {t,eventId,viewer}=await fixture();
@@ -76,10 +77,10 @@ test("expired, revoked, archived identity and public checkout fail closed",async
  const session=await t.run(ctx=>ctx.db.query("applicantSessions").withIndex("by_sessionHash",q=>q.eq("sessionHash","viewer")).unique());
  for(const patch of [{expiresAt:0},{expiresAt:Date.now()+3600000,revokedAt:1}]) {
   await t.run(ctx=>ctx.db.patch(session!._id,patch));
-  expect(await t.query(api.events.getPublicByCode,{eventCode:"hidden-secret-code",sessionHash:"viewer"})).toBeNull();
+  expect(await t.mutation(api.events.getPublicByCode,{eventCode:"hidden-secret-code",sessionHash:"viewer"})).toBeNull();
  }
  await t.run(async ctx=>{await ctx.db.patch(session!._id,{revokedAt:undefined});await ctx.db.patch(viewer,{archivedAt:1});});
- expect(await t.query(api.events.getPublicByCode,{eventCode:"hidden-secret-code",sessionHash:"viewer"})).toBeNull();
+ expect(await t.mutation(api.events.getPublicByCode,{eventCode:"hidden-secret-code",sessionHash:"viewer"})).toBeNull();
  await expect(t.mutation(api.events.registerForEvent,{sessionHash:"viewer",eventId})).rejects.toThrow();
 });
 test("interest authorization removed despite approved confirmed attendance; audience save never promotes waitlist",async()=>{
@@ -116,7 +117,7 @@ test("event references are permanent independent counters, never codes or applic
  await t.mutation(api.events.update,{adminSecret,eventId:next.eventId,selectedApplicantIds:[]});
  const claim=await t.mutation(api.events.claimRegistrationReceivedEmail,{adminSecret,eventRegistrationId:joined.eventRegistrationId,token:"lease"});
  expect(claim.eventReference).toBe("Event #2");expect(claim.eventTitle).toBeUndefined();
- expect(await t.query(api.events.getPublicByCode,{eventCode:claim.eventReference!})).toBeNull();
+ expect(await t.mutation(api.events.getPublicByCode,{eventCode:claim.eventReference!})).toBeNull();
 });
 
 for (const initial of ["selected", "default"] as const) test("armed sensitive receipt excludes revocation including " + initial, async () => {
@@ -179,4 +180,30 @@ test("final named payload uses current name/title, not historical audit",async()
  expect(payload).toMatchObject({name:"Current name",eventTitle:"Current title",referenceOnly:false});
  const audit=await t.run(ctx=>ctx.db.query("receiptDeliveries").withIndex("by_key",q=>q.eq("key",claim.key!)).unique());
  expect(audit?.eventTitle).toBe("Hidden Gala");
+});
+
+for (const gender of ["male", "female"] as const) {
+ for (const restriction of [{status:"rejected" as const}, {backgroundCheck:"failed"}]) test(`selected direct reads enforce logistics eligibility ${gender} ${JSON.stringify(restriction)}`, async () => {
+  const {t,viewer,eventId}=await fixture(gender);
+  const args={eventCode:"hidden-secret-code",sessionHash:"viewer"};
+  expect(await t.mutation(api.events.getPublicByCode,args)).not.toBeNull();
+  await t.run(ctx=>ctx.db.patch(viewer,restriction));
+  expect(await t.mutation(api.events.getPublicByCode,args)).toBeNull();
+  expect((await t.mutation(api.events.getApplicantEvents,{sessionHash:"viewer"})).upcoming).toEqual([]);
+  await t.mutation(api.events.update,{adminSecret,eventId,visibility:"default"});
+  expect(await t.mutation(api.events.getPublicByCode,args)).not.toBeNull();
+  expect(await t.mutation(api.events.getPublicByCode,{eventCode:args.eventCode})).not.toBeNull();
+ });
+}
+
+test("identical private reads expire with clock advancement and no database writes", async () => {
+ const {t}=await fixture();
+ const session=await t.run(ctx=>ctx.db.query("applicantSessions").withIndex("by_sessionHash",q=>q.eq("sessionHash","viewer")).unique());
+ const clock=vi.spyOn(Date,"now").mockReturnValue(session!.expiresAt-1);
+ const args={eventCode:"hidden-secret-code",sessionHash:"viewer"};
+ expect(await t.mutation(api.events.getPublicByCode,args)).not.toBeNull();
+ expect((await t.mutation(api.events.getApplicantEvents,{sessionHash:"viewer"})).upcoming).toHaveLength(1);
+ clock.mockReturnValue(session!.expiresAt+1);
+ expect(await t.mutation(api.events.getPublicByCode,args)).toBeNull();
+ await expect(t.mutation(api.events.getApplicantEvents,{sessionHash:"viewer"})).rejects.toThrow("Unauthorized");
 });

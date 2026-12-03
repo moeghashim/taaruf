@@ -77,7 +77,7 @@ export async function POST(request: NextRequest) {
       if (typeof eventCode !== "string" || !eventCode.trim()) {
         return NextResponse.json({ error: "Event unavailable" }, { status: 404 });
       }
-      const event = await convexClient.query(api.events.getPublicByCode, { eventCode });
+      const event = await convexClient.mutation(api.events.getPublicByCode, { eventCode });
       if (!event || event.visibility === "selected") {
         return NextResponse.json({ error: "Event unavailable" }, { status: 404 });
       }

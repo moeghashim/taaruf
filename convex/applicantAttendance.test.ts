@@ -33,7 +33,7 @@ test("requires session and exact number; no applicant directory in either portal
   const dashboard = await t.query(api.applicantInterests.getDashboard, { sessionHash: "session0" });
   expect(dashboard).not.toHaveProperty("eligibleInterestTargets");
   expect(dashboard.canSubmitInterest).toBe(true);
-  const events = await t.query(api.events.getApplicantEvents, { sessionHash: "session0" });
+  const events = await t.mutation(api.events.getApplicantEvents, { sessionHash: "session0" });
   expect(events).not.toHaveProperty("eligibleInterestTargetIds");
   await expect(t.mutation(api.applicantInterests.submitInterestNumber, submit(2, "  PERSON  "))).resolves.toHaveProperty("interestId");
 });

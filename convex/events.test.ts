@@ -478,7 +478,7 @@ test("public capacity counts reservations beyond 500 historical rows", async () 
     for (let i = 0; i < 501; i++) await insertEventRegistration(ctx, eventId, person, "male", "withdrawn");
     await insertEventRegistration(ctx, eventId, person, "male", "pending");
   });
-  const event = await t.query(api.events.getPublicByCode, { eventCode: "long-history" });
+  const event = await t.mutation(api.events.getPublicByCode, { eventCode: "long-history" });
   expect(event?.maleAvailable).toBe(0);
   expect(event?.maleWaitlisted).toBe(true);
   expect(event?.femaleAvailable).toBe(1);
