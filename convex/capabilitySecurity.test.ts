@@ -57,7 +57,7 @@ test("all old read/write/upload/redemption paths deny without changing preserved
   expect(await t.query(api.applicantAuth.getSession, { adminSecret, sessionHash: "old-session" })).toBeNull();
   expect(await t.mutation(api.applicantAuth.touchSession, { adminSecret, sessionHash: "old-session" })).toBe(false);
   expect(await t.mutation(api.applicantAuth.claimLoginToken, { adminSecret, tokenHash: "old-login", sessionHash: "forbidden-session" })).toBeNull();
-  await expect(t.mutation(api.events.getApplicantEvents, { sessionHash: "old-session" })).rejects.toThrow("Unauthorized");
+  await expect(t.mutation(api.events.getApplicantEventsFresh, { sessionHash: "old-session" })).rejects.toThrow("Unauthorized");
   for (const target of [api.applicantProfile.getProfile, api.applicantInterests.getDashboard]) await expect(t.query(target, { sessionHash: "old-session" })).rejects.toThrow("Unauthorized");
   for (const credential of [{ sessionHash: "old-session" }, { profileToken: "old-profile" }]) await expect(t.query(api.photoUploads.authorize, { adminSecret, ...credential })).rejects.toThrow("Unauthorized");
   await expect(t.mutation(api.registrations.updateProfile, { token: "old-profile", ethnicity: "Test", imageStorageIds: [image], prayerCommitment: "always_five", hijabResponse: "no", spouseRequirement1: "one", spouseRequirement2: "two", spouseRequirement3: "three", shareableBio: "Test", photoSharingPermission: "yes" })).rejects.toThrow("Profile not found");

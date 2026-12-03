@@ -59,7 +59,7 @@ for (const gender of ["male", "female"] as const) {
     });
     const profiles = await t.run(ctx => ctx.db.query("registrations").collect());
     const before = await t.run(async ctx => Promise.all(fixture.map(id => ctx.db.get(id))));
-    const publicEvent = await t.mutation(api.events.getPublicByCode, { eventCode: "synthetic-expiry" });
+    const publicEvent = await t.mutation(api.events.getPublicByCodeFresh, { eventCode: "synthetic-expiry" });
     expect(publicEvent?.[gender === "male" ? "maleAvailable" : "femaleAvailable"]).toBe(2);
     expect(publicEvent?.[gender === "male" ? "maleWaitlisted" : "femaleWaitlisted"]).toBe(false);
     if (trigger === "scheduled") expect(await t.mutation(internal.events.expireUnconfirmed, {})).toEqual({ cancelled: 3 });

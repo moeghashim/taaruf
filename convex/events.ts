@@ -293,39 +293,52 @@ export const getPublicActive = query({
   },
 });
 
-export const getPublicByCode = mutation({
+// Cacheable legacy callers never receive selected logistics, regardless of identity.
+export const getPublicByCode = query({
+  args: { eventCode: v.string() },
+  handler: async (ctx, args) => {
+    const event = await getEventByCode(ctx, args.eventCode.trim());
+    if (!event || event.status !== "scheduled" || event.visibility === "selected") return null;
+    return publicEventAvailability(ctx, event);
+  },
+});
+
+export const getPublicByCodeFresh = mutation({
   args: { eventCode: v.string(), sessionHash: v.optional(v.string()) },
   handler: async (ctx, args) => {
     const event = await getEventByCode(ctx, args.eventCode.trim());
     const applicant = await eventSessionApplicant(ctx, args.sessionHash);
     if (!event || event.status !== "scheduled" || !canAccessEvent(event, applicant) ||
         (event.visibility === "selected" && !canReceiveEventMessages(applicant))) return null;
-
-    const now = Date.now();
-    if (event.registrationOpensAt && event.registrationOpensAt > now) return null;
-    if (event.registrationClosesAt && event.registrationClosesAt < now) return null;
-
-    const maleUsed = await countCapacityUsed(ctx, event._id, "male");
-    const femaleUsed = await countCapacityUsed(ctx, event._id, "female");
-
-    return {
-      _id: event._id,
-      visibility: event.visibility ?? "default",
-      title: event.title,
-      eventCode: event.eventCode,
-      eventMonth: event.eventMonth,
-      location: event.location,
-      startsAt: event.startsAt,
-      endsAt: event.endsAt,
-      maleCapacity: event.maleCapacity,
-      femaleCapacity: event.femaleCapacity,
-      maleAvailable: Math.max(event.maleCapacity - maleUsed, 0),
-      femaleAvailable: Math.max(event.femaleCapacity - femaleUsed, 0),
-      maleWaitlisted: maleUsed >= event.maleCapacity,
-      femaleWaitlisted: femaleUsed >= event.femaleCapacity,
-    };
+    return publicEventAvailability(ctx, event);
   },
 });
+
+async function publicEventAvailability(ctx: ReadCtx, event: Doc<"events">) {
+  const now = Date.now();
+  if (event.registrationOpensAt && event.registrationOpensAt > now) return null;
+  if (event.registrationClosesAt && event.registrationClosesAt < now) return null;
+
+  const maleUsed = await countCapacityUsed(ctx, event._id, "male");
+  const femaleUsed = await countCapacityUsed(ctx, event._id, "female");
+
+  return {
+    _id: event._id,
+    visibility: event.visibility ?? "default",
+    title: event.title,
+    eventCode: event.eventCode,
+    eventMonth: event.eventMonth,
+    location: event.location,
+    startsAt: event.startsAt,
+    endsAt: event.endsAt,
+    maleCapacity: event.maleCapacity,
+    femaleCapacity: event.femaleCapacity,
+    maleAvailable: Math.max(event.maleCapacity - maleUsed, 0),
+    femaleAvailable: Math.max(event.femaleCapacity - femaleUsed, 0),
+    maleWaitlisted: maleUsed >= event.maleCapacity,
+    femaleWaitlisted: femaleUsed >= event.femaleCapacity,
+  };
+}
 
 export const getWaitlistedRegistrationIds = query({
   args: { adminSecret: v.optional(v.string()),},
@@ -393,32 +406,40 @@ export const getDetail = query({
   },
 });
 
-export const getApplicantEvents = mutation({
+export const getApplicantEvents = query({
   args: { sessionHash: v.string() },
-  handler: async (ctx, args) => {
-    const registration = await getRegistrationForSession(ctx, args.sessionHash);
-    const rows = await enrollmentsForRegistration(ctx, registration._id);
-    const logisticsRestricted = !canReceiveEventMessages(registration);
-    const events = await ctx.db.query("events").withIndex("by_startsAt").order("desc").take(100);
-    const byEventId = new Map(rows.map(row => [row.eventId, row]));
-    const eligibleEvent = await findEligibleInterestSubmissionEvent(ctx, registration._id);
-    return {
-      logisticsRestricted,
-      upcoming: events.filter(event => !logisticsRestricted && event.status === "scheduled" && canAccessEvent(event, registration)).map(event => ({
-        ...applicantEventDto(event), registration: byEventId.has(event._id) ? withoutCapabilities(byEventId.get(event._id)!) : null,
-        canWithdraw: byEventId.has(event._id) && canWithdrawRegistration(byEventId.get(event._id)!, event, Date.now()),
-      })),
-      history: await Promise.all(rows.map(async row => {
-        const event = await ctx.db.get(row.eventId);
-        return { _id: row._id, registrationStatus: row.registrationStatus, confirmationStatus: row.confirmationStatus,
-          attendanceStatus: row.attendanceStatus, ...(eventReference(event) ? { eventReference: eventReference(event) } : {}),
-          event: !logisticsRestricted && event && canAccessEvent(event, registration) ? applicantEventDto(event) : null,
-          canWithdraw: canWithdrawRegistration(row, event, Date.now()) };
-      })),
-      canSubmitInterest: !logisticsRestricted && registration.archivedAt === undefined && Boolean(eligibleEvent),
-    };
-  },
+  handler: (ctx, args) => applicantEvents(ctx, args.sessionHash, false),
 });
+
+// Current authorization is evaluated on every direct call, without query-cache reuse.
+export const getApplicantEventsFresh = mutation({
+  args: { sessionHash: v.string() },
+  handler: (ctx, args) => applicantEvents(ctx, args.sessionHash, true),
+});
+
+async function applicantEvents(ctx: ReadCtx, sessionHash: string, includeSelected: boolean) {
+  const registration = await getRegistrationForSession(ctx, sessionHash);
+  const rows = await enrollmentsForRegistration(ctx, registration._id);
+  const logisticsRestricted = !canReceiveEventMessages(registration);
+  const events = await ctx.db.query("events").withIndex("by_startsAt").order("desc").take(100);
+  const byEventId = new Map(rows.map(row => [row.eventId, row]));
+  const eligibleEvent = await findEligibleInterestSubmissionEvent(ctx, registration._id);
+  return {
+    logisticsRestricted,
+    upcoming: events.filter(event => !logisticsRestricted && event.status === "scheduled" && (includeSelected ? canAccessEvent(event, registration) : event.visibility !== "selected")).map(event => ({
+      ...applicantEventDto(event), registration: byEventId.has(event._id) ? withoutCapabilities(byEventId.get(event._id)!) : null,
+      canWithdraw: byEventId.has(event._id) && canWithdrawRegistration(byEventId.get(event._id)!, event, Date.now()),
+    })),
+    history: await Promise.all(rows.map(async row => {
+      const event = await ctx.db.get(row.eventId);
+      return { _id: row._id, registrationStatus: row.registrationStatus, confirmationStatus: row.confirmationStatus,
+        attendanceStatus: row.attendanceStatus, ...(eventReference(event) ? { eventReference: eventReference(event) } : {}),
+        event: !logisticsRestricted && event && (includeSelected ? canAccessEvent(event, registration) : event.visibility !== "selected") ? applicantEventDto(event) : null,
+        canWithdraw: canWithdrawRegistration(row, event, Date.now()) };
+    })),
+    canSubmitInterest: !logisticsRestricted && registration.archivedAt === undefined && Boolean(eligibleEvent && (includeSelected || eligibleEvent.visibility !== "selected")),
+  };
+}
 
 export const getByRegistration = query({
   args: { adminSecret: v.optional(v.string()), registrationId: v.id("registrations") },

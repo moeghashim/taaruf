@@ -127,7 +127,7 @@ describe("applicant withdrawal", () => {
     expect(await f.t.run(ctx => ctx.db.get(f.rowId))).toEqual(after);
     expect(await f.t.run(ctx => ctx.db.get(f.otherRowId))).toEqual(before);
     expect((await f.t.run(ctx => ctx.db.get(f.waiterId)))?.registrationStatus).toBe("waitlisted");
-    expect((await f.t.mutation(api.events.getApplicantEvents, {sessionHash:f.sessionHash})).history[0].canWithdraw).toBe(false);
+    expect((await f.t.mutation(api.events.getApplicantEventsFresh, {sessionHash:f.sessionHash})).history[0].canWithdraw).toBe(false);
   });
   test("invalidates old confirmation invitations without promoting anyone", async () => {
     const f = await fixture();
@@ -150,7 +150,7 @@ describe("applicant withdrawal", () => {
   test.each(["draft", "completed", "cancelled"] as const)("locks %s events", async status => {
     const f = await fixture();
     await f.t.run(ctx => ctx.db.patch(f.eventId,{status}));
-    expect((await f.t.mutation(api.events.getApplicantEvents,{sessionHash:f.sessionHash})).history[0].canWithdraw).toBe(false);
+    expect((await f.t.mutation(api.events.getApplicantEventsFresh,{sessionHash:f.sessionHash})).history[0].canWithdraw).toBe(false);
     await expect(f.t.mutation(api.events.withdrawParticipation,{sessionHash:f.sessionHash,eventRegistrationId:f.rowId})).rejects.toThrow("cannot be withdrawn");
   });
   test.each([0,-1,-86400000])("locks events at/past start (%s)", async delta => {
@@ -170,7 +170,7 @@ describe("applicant withdrawal", () => {
   test.each(["archived", "rejected", "failed-background"])("lets %s owners release reservations without granting eligibility", async kind => {
     const f = await fixture();
     await f.t.run(ctx => ctx.db.patch(f.registrationId, kind === "archived" ? {archivedAt:Date.now()} : kind === "rejected" ? {status:"rejected"} : {backgroundCheck:"failed"}));
-    const data = await f.t.mutation(api.events.getApplicantEvents,{sessionHash:f.sessionHash});
+    const data = await f.t.mutation(api.events.getApplicantEventsFresh,{sessionHash:f.sessionHash});
     expect(data.history[0].canWithdraw).toBe(true);
     if (["rejected","failed-background"].includes(kind)) {
       expect(data.upcoming).toEqual([]); expect(data.history[0].event).toBeNull();

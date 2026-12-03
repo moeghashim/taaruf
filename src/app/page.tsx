@@ -24,7 +24,7 @@ async function getActiveEvents(): Promise<PublicEvent[]> {
     const client = getConvexClient();
     const events = await client.query(api.events.getPublicActive, {});
     return await openHomepageEvents(events, eventCode =>
-      client.mutation(api.events.getPublicByCode, { eventCode }),
+      client.mutation(api.events.getPublicByCodeFresh, { eventCode }),
     );
   } catch (error) {
     console.error("Failed to load public events", error);

@@ -15,7 +15,7 @@ export async function GET() {
       return privateJson({ error: "Unauthorized" }, 401);
     }
     const convex = getConvexClient();
-    const events = await convex.mutation(api.events.getApplicantEvents, { sessionHash });
+    const events = await convex.mutation(api.events.getApplicantEventsFresh, { sessionHash });
     return privateJson(events, 200);
   } catch (error) {
     return privateJson(

@@ -36,7 +36,7 @@ test("retirement denies old and fresh authentication, upload and share capabilit
   expect(await t.query(api.registrations.getByProfileAccessToken, {token:"profile"})).toBeNull();
   expect(await t.query(api.profileShares.getByShareToken, {shareToken:"share"})).toBeNull();
   for (const credential of [{sessionHash:"session"}, {profileToken:"profile"}]) await expect(t.query(api.photoUploads.authorize, {adminSecret,...credential})).rejects.toThrow("Unauthorized");
-  await expect(t.mutation(api.events.getApplicantEvents, { sessionHash: "session" })).rejects.toThrow("Unauthorized");
+  await expect(t.mutation(api.events.getApplicantEventsFresh, { sessionHash: "session" })).rejects.toThrow("Unauthorized");
   for (const query of [api.applicantProfile.getProfile, api.applicantInterests.getDashboard]) await expect(t.query(query, {sessionHash:"session"})).rejects.toThrow("Unauthorized");
   await expect(t.mutation(api.registrations.setProfileAccessToken,{adminSecret,id:source,token:"new",recoveryOnly:true})).rejects.toThrow("security retired");
   await expect(t.mutation(api.registrations.ensureProfileAccessToken,{adminSecret,id:source,token:"new",expectedEmail:base.email})).rejects.toThrow("security retired");
