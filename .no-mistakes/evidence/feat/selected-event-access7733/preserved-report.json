@@ -1,0 +1,216 @@
+{
+  "command": "node ops/final7590-runtime.mjs",
+  "startedAt": "2026-12-03T21:37:42.247Z",
+  "sourceCommit": "2e81081a5f2c4fbd2d8eb0faafc03703c33ff40c",
+  "version": "precompiled-2026-11-21-cf39368",
+  "name": "final7590-de5c6438-08f7-4a96-81ef-e37a6871a229",
+  "url": "http://127.0.0.1:47590",
+  "oracle": "7590: explicit final approval first/second, focused refresh, retry/concurrency and no contacts before admin release",
+  "checks": [
+    {
+      "mode": "male",
+      "first": 0,
+      "width": 390,
+      "entry": "portal",
+      "ownClick": true,
+      "reload": true,
+      "focusedCounterpartRefresh": true,
+      "noPrematureContacts": true
+    },
+    {
+      "mode": "male",
+      "first": 0,
+      "width": 1280,
+      "entry": "portal",
+      "ownClick": true,
+      "reload": true,
+      "focusedCounterpartRefresh": true,
+      "noPrematureContacts": true
+    },
+    {
+      "mode": "female",
+      "first": 0,
+      "width": 390,
+      "entry": "portal",
+      "ownClick": true,
+      "reload": true,
+      "focusedCounterpartRefresh": true,
+      "noPrematureContacts": true
+    },
+    {
+      "mode": "female",
+      "first": 0,
+      "width": 390,
+      "entry": "token",
+      "ownClick": true,
+      "reload": true,
+      "focusedCounterpartRefresh": true,
+      "noPrematureContacts": true
+    },
+    {
+      "mode": "female",
+      "first": 0,
+      "width": 1280,
+      "entry": "portal",
+      "ownClick": true,
+      "reload": true,
+      "focusedCounterpartRefresh": true,
+      "noPrematureContacts": true
+    },
+    {
+      "mode": "female",
+      "first": 0,
+      "width": 1280,
+      "entry": "token",
+      "ownClick": true,
+      "reload": true,
+      "focusedCounterpartRefresh": true,
+      "noPrematureContacts": true
+    },
+    {
+      "mode": "matchmaker",
+      "first": 0,
+      "width": 390,
+      "entry": "portal",
+      "ownClick": true,
+      "reload": true,
+      "focusedCounterpartRefresh": true,
+      "noPrematureContacts": true
+    },
+    {
+      "mode": "matchmaker",
+      "first": 0,
+      "width": 1280,
+      "entry": "portal",
+      "ownClick": true,
+      "reload": true,
+      "focusedCounterpartRefresh": true,
+      "noPrematureContacts": true
+    },
+    {
+      "mode": "male",
+      "concurrentAndRetry": true
+    },
+    {
+      "mode": "female",
+      "concurrentAndRetry": true
+    },
+    {
+      "mode": "matchmaker",
+      "concurrentAndRetry": true
+    },
+    {
+      "mode": "male",
+      "who": 1,
+      "width": 390,
+      "entry": "portal",
+      "ownSecond": true,
+      "token": false,
+      "adminReleaseRequired": true
+    },
+    {
+      "mode": "male",
+      "who": 1,
+      "width": 1280,
+      "entry": "portal",
+      "ownSecond": true,
+      "token": false,
+      "adminReleaseRequired": true
+    },
+    {
+      "mode": "female",
+      "who": 1,
+      "width": 390,
+      "entry": "portal",
+      "ownSecond": true,
+      "token": false,
+      "adminReleaseRequired": true
+    },
+    {
+      "mode": "female",
+      "who": 1,
+      "width": 390,
+      "entry": "token",
+      "ownSecond": true,
+      "token": true,
+      "adminReleaseRequired": true
+    },
+    {
+      "mode": "female",
+      "who": 1,
+      "width": 1280,
+      "entry": "portal",
+      "ownSecond": true,
+      "token": false,
+      "adminReleaseRequired": true
+    },
+    {
+      "mode": "female",
+      "who": 1,
+      "width": 1280,
+      "entry": "token",
+      "ownSecond": true,
+      "token": true,
+      "adminReleaseRequired": true
+    },
+    {
+      "mode": "matchmaker",
+      "who": 1,
+      "width": 390,
+      "entry": "portal",
+      "ownSecond": true,
+      "token": false,
+      "adminReleaseRequired": true
+    },
+    {
+      "mode": "matchmaker",
+      "who": 1,
+      "width": 1280,
+      "entry": "portal",
+      "ownSecond": true,
+      "token": false,
+      "adminReleaseRequired": true
+    },
+    {
+      "mode": "male",
+      "pausedLive": true
+    },
+    {
+      "mode": "female",
+      "pausedLive": true
+    },
+    {
+      "mode": "matchmaker",
+      "pausedLive": true
+    },
+    {
+      "externalShare": true,
+      "minimalTextProjection": true,
+      "revocation": true
+    }
+  ],
+  "binarySha256": "c20e92b96ec806211410938c58d9321251d784984eb2a9c62e527a322b955d92",
+  "isolation": {
+    "freshDatabase": true,
+    "bind": "127.0.0.1",
+    "inheritedEnvironment": [
+      "HOME",
+      "PATH",
+      "TMPDIR",
+      "DISABLE_BEACON",
+      "SENTRY_DSN",
+      "CONVEX_OVERRIDE_ACCESS_TOKEN",
+      "CONVEX_PROVISION_HOST"
+    ],
+    "initialEnvironmentEmpty": true,
+    "onlyBackendVariable": "ATTENDANCE_ADMIN_SECRET (synthetic)",
+    "beaconDisabled": true,
+    "actionFetchProxy": "http://127.0.0.1:1 (deny outbound)",
+    "credentials": "fresh random instance secret; synthetic admin/session values only",
+    "productionConfigurationRead": false
+  },
+  "work": "{run-worktree}/.runtime-test/preserved-dVqaoF",
+  "finishedAt": "2026-12-03T21:41:23.621Z",
+  "executedCommand": "node .runtime-test/preserved.mjs",
+  "processExitCode": 0
+}

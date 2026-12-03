@@ -1,0 +1,28 @@
+PASS backend anonymous/default/legacy/empty
+PASS backend selected male
+PASS backend selected female
+PASS backend unselected male
+PASS backend unselected female
+PASS identical direct reads expire without database writes
+PASS admin retains access and unauthenticated admin denied
+PASS direct URL and API null 390
+PASS direct URL and API 0 390
+PASS direct URL and API 1 390
+PASS direct URL and API 2 390
+PASS direct URL and API 3 390
+PASS direct URL and API null 1280
+PASS direct URL and API 0 1280
+PASS direct URL and API 1 1280
+PASS direct URL and API 2 1280
+PASS direct URL and API 3 1280
+PASS same browser cross-user cache and revoked access
+PASS admin create/search/save/edit/remove 390
+PASS admin create/search/save/edit/remove 1280
+PASS real registration success and removal preserves enrollment/payment/history and reference-only receipts
+PASS selected eligibility rejection and failed background checks, both genders
+PASS admin audience validation rejects wrong secret and duplicate IDs without writes
+PASS selected audience does not bypass draft, time, profile or capacity rules
+PASS fresh notification and named receipt validation serialize revocation and uncertain reconciliation
+PASS both genders cannot look up or charge quota for an excluded target, and old relationship tokens revoke
+PASS removed applicant sees numbered history in portal and can only withdraw own enrollment
+EVIDENCE ~/.no-mistakes/evidence/01M8YX1QV8A39T73XJR6R6C81Q/runtime-report.json

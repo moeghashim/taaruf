@@ -1,0 +1,13 @@
+
+> taaruf-app@0.1.0 test
+> vitest run convex/selectedEventAccess.test.ts convex/eventRelationshipAccess.test.ts convex/interestSelection.test.ts convex/eventLogisticsPrivacy.test.ts src/lib/homepage-events.test.ts src/lib/event-registration-receipt.test.ts src/app/selected-event-access.test.ts src/app/me/event-history.test.ts src/app/external-share/[token]/route.test.ts --maxWorkers=2
+
+
+ RUN  v4.1.6 {run-worktree}
+
+
+ Test Files  9 passed (9)
+      Tests  116 passed (116)
+   Start at  15:36:24
+   Duration  919ms (transform 392ms, setup 0ms, import 564ms, tests 397ms, environment 96ms)
+

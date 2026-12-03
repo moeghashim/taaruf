@@ -1,0 +1,17 @@
+PASS male 0 390
+PASS male 0 1280
+PASS female 0 390
+PASS female 0 390
+PASS female 0 1280
+PASS female 0 1280
+PASS matchmaker 0 390
+PASS matchmaker 0 1280
+PASS SECOND male 1 390
+PASS SECOND male 1 1280
+PASS SECOND female 1 390
+PASS SECOND female 1 390
+PASS SECOND female 1 1280
+PASS SECOND female 1 1280
+PASS SECOND matchmaker 1 390
+PASS SECOND matchmaker 1 1280
+RUNTIME PASS 23

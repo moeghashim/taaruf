@@ -1,0 +1,18 @@
+{
+  "commit": "2e81081a5f2c4fbd2d8eb0faafc03703c33ff40c",
+  "oracle": "Layla7733 selected audience; Layla7751 numbered retained records; recorded R1/R2/R3 and live status/share preservation decisions",
+  "backendRelease": "precompiled-2026-11-21-cf39368",
+  "backendSHA256": "c20e92b96ec806211410938c58d9321251d784984eb2a9c62e527a322b955d92",
+  "sourceSHA256": {
+    "ops/selected7733-runtime.mjs": "8f09a911ac5dc8a75a8412dd955e2ddd2a63bc29604c19ac186fb56247c99259",
+    "ops/final7590-runtime.mjs": "c6cfad6e31d93a0548d42d456d96774798fc59d7c8d6999a4a4bd6ce07709dc4",
+    "convex/events.ts": "a541c59b09fffa967992d5055de2d9b852d6ac43fdb6ef4691ba78e71d9c43bd",
+    "convex/eventAccess.ts": "7b98bcdd3d9482e0126f4f5b1dd7b62ff58f2eacb1b54eea964da0b8c4e9f614",
+    "convex/eventRelationshipAccess.ts": "61d89e56169ebb3d0c99b70177762c774739b9361458fda32cd6ebe7b09809bc",
+    "convex/applicantInterests.ts": "ebba3f360795d799574526bb4e0266f60d46bc09e6bf42938209df20279da337",
+    "src/app/me/page.tsx": "413f0766455291dfc3786bdcbfe4693ed5a41dc5bb832d8a88dc1695bb68bb33",
+    "src/components/applicant/female-reviews.tsx": "ce8826083029865f61525d3d47a63b7c8729cbb542d16cbd682fe0be441def0d"
+  },
+  "environment": "Fresh isolated synthetic Convex + Next dev + headless Chrome; loopback only; no live deployment or provider sends",
+  "harnessChanges": "Exact managed root, workspace-local official pinned backend, evidence output paths, isolated copy of source, fixture-only edit/insert/dump endpoints, targeted additional adversarial checks. Preserved workflow uses first approver 0, second approver 1 at both widths; original focused-refresh/retry/admin-release/pause assertions retained."
+}

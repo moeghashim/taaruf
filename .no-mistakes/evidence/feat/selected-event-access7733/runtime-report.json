@@ -1,0 +1,1760 @@
+{
+  "startedAt": "2026-12-03T21:36:13.871Z",
+  "checks": [
+    "backend anonymous/default/legacy/empty",
+    "backend selected male",
+    "backend selected female",
+    "backend unselected male",
+    "backend unselected female",
+    "identical direct reads expire without database writes",
+    "admin retains access and unauthenticated admin denied",
+    "direct URL and API null 390",
+    "direct URL and API 0 390",
+    "direct URL and API 1 390",
+    "direct URL and API 2 390",
+    "direct URL and API 3 390",
+    "direct URL and API null 1280",
+    "direct URL and API 0 1280",
+    "direct URL and API 1 1280",
+    "direct URL and API 2 1280",
+    "direct URL and API 3 1280",
+    "same browser cross-user cache and revoked access",
+    "admin create/search/save/edit/remove 390",
+    "admin create/search/save/edit/remove 1280",
+    "real registration success and removal preserves enrollment/payment/history and reference-only receipts",
+    "selected eligibility rejection and failed background checks, both genders",
+    "admin audience validation rejects wrong secret and duplicate IDs without writes",
+    "selected audience does not bypass draft, time, profile or capacity rules",
+    "fresh notification and named receipt validation serialize revocation and uncertain reconciliation",
+    "both genders cannot look up or charge quota for an excluded target, and old relationship tokens revoke",
+    "removed applicant sees numbered history in portal and can only withdraw own enrollment"
+  ],
+  "failures": [],
+  "isolation": {
+    "freshDatabase": true,
+    "projectEnvRead": false,
+    "backendOutboundProxy": "http://127.0.0.1:1",
+    "syntheticOnly": true,
+    "ports": [
+      47733,
+      47734,
+      37733
+    ]
+  },
+  "conflicts": [],
+  "sourceCommit": "2e81081a5f2c4fbd2d8eb0faafc03703c33ff40c",
+  "observations": [
+    {
+      "operation": "events:create",
+      "args": {
+        "title": "Synthetic selected7733",
+        "eventCode": "selected7733",
+        "eventMonth": "2027-01",
+        "location": "Synthetic private venue",
+        "startsAt": 1796506586376,
+        "endsAt": 1796510186376,
+        "status": "scheduled",
+        "visibility": "selected",
+        "selectedApplicantIds": [
+          "pn760098p35cgkjs25ewq0vpsn8kdyyf",
+          "pn79tf1hvrhvf5zkvwk45ggnws8kdpjr"
+        ]
+      },
+      "result": {
+        "carryover": null,
+        "eventId": "m976ys26qjyh51cbh3j05yktt18kdq8f"
+      }
+    },
+    {
+      "operation": "events:create",
+      "args": {
+        "title": "Synthetic empty7733",
+        "eventCode": "empty7733",
+        "eventMonth": "2027-01",
+        "location": "Synthetic private venue",
+        "startsAt": 1796506586376,
+        "endsAt": 1796510186376,
+        "status": "scheduled",
+        "visibility": "selected",
+        "selectedApplicantIds": []
+      },
+      "result": {
+        "carryover": null,
+        "eventId": "m974z4j9nckd19t4vk2y1dq59h8kd5e0"
+      }
+    },
+    {
+      "operation": "events:create",
+      "args": {
+        "title": "Synthetic default7733",
+        "eventCode": "default7733",
+        "eventMonth": "2027-01",
+        "location": "Synthetic private venue",
+        "startsAt": 1796506586376,
+        "endsAt": 1796510186376,
+        "status": "scheduled",
+        "visibility": "default"
+      },
+      "result": {
+        "carryover": null,
+        "eventId": "m97bx618pmy9ggz4aybepbfnkh8kceva"
+      }
+    },
+    {
+      "operation": "events:getPublicByCode",
+      "args": {
+        "eventCode": "selected7733"
+      },
+      "result": null
+    },
+    {
+      "operation": "events:getPublicByCode",
+      "args": {
+        "eventCode": "empty7733"
+      },
+      "result": null
+    },
+    {
+      "operation": "events:getPublicByCode",
+      "args": {
+        "eventCode": "legacy7733"
+      },
+      "result": {
+        "_id": "m97fs282w1m99jfdzwf1phmhrd8kcrkf",
+        "endsAt": 1796423786366,
+        "eventCode": "legacy7733",
+        "eventMonth": "2027-01",
+        "femaleAvailable": 10,
+        "femaleCapacity": 10,
+        "femaleWaitlisted": false,
+        "location": "Synthetic venue",
+        "maleAvailable": 10,
+        "maleCapacity": 10,
+        "maleWaitlisted": false,
+        "startsAt": 1796420186366,
+        "title": "Legacy Synthetic Public",
+        "visibility": "default"
+      }
+    },
+    {
+      "operation": "events:getPublicByCode",
+      "args": {
+        "eventCode": "default7733"
+      },
+      "result": {
+        "_id": "m97bx618pmy9ggz4aybepbfnkh8kceva",
+        "endsAt": 1796510186376,
+        "eventCode": "default7733",
+        "eventMonth": "2027-01",
+        "femaleAvailable": 60,
+        "femaleCapacity": 60,
+        "femaleWaitlisted": false,
+        "location": "Synthetic private venue",
+        "maleAvailable": 60,
+        "maleCapacity": 60,
+        "maleWaitlisted": false,
+        "startsAt": 1796506586376,
+        "title": "Synthetic default7733",
+        "visibility": "default"
+      }
+    },
+    {
+      "operation": "events:getPublicByCode",
+      "args": {
+        "eventCode": "selected7733"
+      },
+      "result": {
+        "_id": "m976ys26qjyh51cbh3j05yktt18kdq8f",
+        "endsAt": 1796510186376,
+        "eventCode": "selected7733",
+        "eventMonth": "2027-01",
+        "femaleAvailable": 60,
+        "femaleCapacity": 60,
+        "femaleWaitlisted": false,
+        "location": "Synthetic private venue",
+        "maleAvailable": 60,
+        "maleCapacity": 60,
+        "maleWaitlisted": false,
+        "startsAt": 1796506586376,
+        "title": "Synthetic selected7733",
+        "visibility": "selected"
+      }
+    },
+    {
+      "operation": "events:getApplicantEvents",
+      "args": {},
+      "result": {
+        "canSubmitInterest": false,
+        "history": [],
+        "logisticsRestricted": false,
+        "upcoming": [
+          {
+            "_creationTime": 1796333786385.542,
+            "_id": "m97bx618pmy9ggz4aybepbfnkh8kceva",
+            "canWithdraw": false,
+            "createdAt": 1796333786385,
+            "endsAt": 1796510186376,
+            "eventCode": "default7733",
+            "eventMonth": "2027-01",
+            "femaleCapacity": 60,
+            "location": "Synthetic private venue",
+            "maleCapacity": 60,
+            "publicEventNumber": 3,
+            "registration": null,
+            "series": "1plus1_match",
+            "startsAt": 1796506586376,
+            "status": "scheduled",
+            "title": "Synthetic default7733",
+            "updatedAt": 1796333786385,
+            "visibility": "default"
+          },
+          {
+            "_creationTime": 1796333786377.5652,
+            "_id": "m976ys26qjyh51cbh3j05yktt18kdq8f",
+            "canWithdraw": false,
+            "createdAt": 1796333786377,
+            "endsAt": 1796510186376,
+            "eventCode": "selected7733",
+            "eventMonth": "2027-01",
+            "femaleCapacity": 60,
+            "location": "Synthetic private venue",
+            "maleCapacity": 60,
+            "publicEventNumber": 1,
+            "registration": null,
+            "series": "1plus1_match",
+            "startsAt": 1796506586376,
+            "status": "scheduled",
+            "title": "Synthetic selected7733",
+            "updatedAt": 1796333786377,
+            "visibility": "selected"
+          },
+          {
+            "_creationTime": 1796333786366.8188,
+            "_id": "m97fs282w1m99jfdzwf1phmhrd8kcrkf",
+            "canWithdraw": false,
+            "createdAt": 1796333786366,
+            "endsAt": 1796423786366,
+            "eventCode": "legacy7733",
+            "eventMonth": "2027-01",
+            "femaleCapacity": 10,
+            "location": "Synthetic venue",
+            "maleCapacity": 10,
+            "registration": null,
+            "series": "1plus1_match",
+            "startsAt": 1796420186366,
+            "status": "scheduled",
+            "title": "Legacy Synthetic Public",
+            "updatedAt": 1796333786366,
+            "visibility": "default"
+          }
+        ]
+      }
+    },
+    {
+      "operation": "events:registerForEvent",
+      "error": "[Request ID: 134338c44271252e] Server Error\nUncaught Error: Event not found\n    at requireEventAccess (../../convex/eventAccess.ts:13:0)\n    at handler (../convex/events.ts:689:8)\n"
+    },
+    {
+      "operation": "events:getPublicByCode",
+      "args": {
+        "eventCode": "selected7733"
+      },
+      "result": {
+        "_id": "m976ys26qjyh51cbh3j05yktt18kdq8f",
+        "endsAt": 1796510186376,
+        "eventCode": "selected7733",
+        "eventMonth": "2027-01",
+        "femaleAvailable": 60,
+        "femaleCapacity": 60,
+        "femaleWaitlisted": false,
+        "location": "Synthetic private venue",
+        "maleAvailable": 60,
+        "maleCapacity": 60,
+        "maleWaitlisted": false,
+        "startsAt": 1796506586376,
+        "title": "Synthetic selected7733",
+        "visibility": "selected"
+      }
+    },
+    {
+      "operation": "events:getApplicantEvents",
+      "args": {},
+      "result": {
+        "canSubmitInterest": false,
+        "history": [],
+        "logisticsRestricted": false,
+        "upcoming": [
+          {
+            "_creationTime": 1796333786385.542,
+            "_id": "m97bx618pmy9ggz4aybepbfnkh8kceva",
+            "canWithdraw": false,
+            "createdAt": 1796333786385,
+            "endsAt": 1796510186376,
+            "eventCode": "default7733",
+            "eventMonth": "2027-01",
+            "femaleCapacity": 60,
+            "location": "Synthetic private venue",
+            "maleCapacity": 60,
+            "publicEventNumber": 3,
+            "registration": null,
+            "series": "1plus1_match",
+            "startsAt": 1796506586376,
+            "status": "scheduled",
+            "title": "Synthetic default7733",
+            "updatedAt": 1796333786385,
+            "visibility": "default"
+          },
+          {
+            "_creationTime": 1796333786377.5652,
+            "_id": "m976ys26qjyh51cbh3j05yktt18kdq8f",
+            "canWithdraw": false,
+            "createdAt": 1796333786377,
+            "endsAt": 1796510186376,
+            "eventCode": "selected7733",
+            "eventMonth": "2027-01",
+            "femaleCapacity": 60,
+            "location": "Synthetic private venue",
+            "maleCapacity": 60,
+            "publicEventNumber": 1,
+            "registration": null,
+            "series": "1plus1_match",
+            "startsAt": 1796506586376,
+            "status": "scheduled",
+            "title": "Synthetic selected7733",
+            "updatedAt": 1796333786377,
+            "visibility": "selected"
+          },
+          {
+            "_creationTime": 1796333786366.8188,
+            "_id": "m97fs282w1m99jfdzwf1phmhrd8kcrkf",
+            "canWithdraw": false,
+            "createdAt": 1796333786366,
+            "endsAt": 1796423786366,
+            "eventCode": "legacy7733",
+            "eventMonth": "2027-01",
+            "femaleCapacity": 10,
+            "location": "Synthetic venue",
+            "maleCapacity": 10,
+            "registration": null,
+            "series": "1plus1_match",
+            "startsAt": 1796420186366,
+            "status": "scheduled",
+            "title": "Legacy Synthetic Public",
+            "updatedAt": 1796333786366,
+            "visibility": "default"
+          }
+        ]
+      }
+    },
+    {
+      "operation": "events:registerForEvent",
+      "error": "[Request ID: 9cb64f71b1a9837a] Server Error\nUncaught Error: Event not found\n    at requireEventAccess (../../convex/eventAccess.ts:13:0)\n    at handler (../convex/events.ts:689:8)\n"
+    },
+    {
+      "operation": "events:getPublicByCode",
+      "args": {
+        "eventCode": "selected7733"
+      },
+      "result": null
+    },
+    {
+      "operation": "events:getApplicantEvents",
+      "args": {},
+      "result": {
+        "canSubmitInterest": false,
+        "history": [],
+        "logisticsRestricted": false,
+        "upcoming": [
+          {
+            "_creationTime": 1796333786385.542,
+            "_id": "m97bx618pmy9ggz4aybepbfnkh8kceva",
+            "canWithdraw": false,
+            "createdAt": 1796333786385,
+            "endsAt": 1796510186376,
+            "eventCode": "default7733",
+            "eventMonth": "2027-01",
+            "femaleCapacity": 60,
+            "location": "Synthetic private venue",
+            "maleCapacity": 60,
+            "publicEventNumber": 3,
+            "registration": null,
+            "series": "1plus1_match",
+            "startsAt": 1796506586376,
+            "status": "scheduled",
+            "title": "Synthetic default7733",
+            "updatedAt": 1796333786385,
+            "visibility": "default"
+          },
+          {
+            "_creationTime": 1796333786366.8188,
+            "_id": "m97fs282w1m99jfdzwf1phmhrd8kcrkf",
+            "canWithdraw": false,
+            "createdAt": 1796333786366,
+            "endsAt": 1796423786366,
+            "eventCode": "legacy7733",
+            "eventMonth": "2027-01",
+            "femaleCapacity": 10,
+            "location": "Synthetic venue",
+            "maleCapacity": 10,
+            "registration": null,
+            "series": "1plus1_match",
+            "startsAt": 1796420186366,
+            "status": "scheduled",
+            "title": "Legacy Synthetic Public",
+            "updatedAt": 1796333786366,
+            "visibility": "default"
+          }
+        ]
+      }
+    },
+    {
+      "operation": "events:registerForEvent",
+      "error": "[Request ID: cd482a024bdb544e] Server Error\nUncaught Error: Event not found\n    at requireEventAccess (../../convex/eventAccess.ts:13:0)\n    at handler (../convex/events.ts:689:8)\n"
+    },
+    {
+      "operation": "events:registerForEvent",
+      "error": "[Request ID: 53281e3d510d9f3b] Server Error\nUncaught Error: Event not found\n    at requireEventAccess (../../convex/eventAccess.ts:13:0)\n    at handler (../convex/events.ts:689:8)\n"
+    },
+    {
+      "operation": "events:getPublicByCode",
+      "args": {
+        "eventCode": "selected7733"
+      },
+      "result": null
+    },
+    {
+      "operation": "events:getApplicantEvents",
+      "args": {},
+      "result": {
+        "canSubmitInterest": false,
+        "history": [],
+        "logisticsRestricted": false,
+        "upcoming": [
+          {
+            "_creationTime": 1796333786385.542,
+            "_id": "m97bx618pmy9ggz4aybepbfnkh8kceva",
+            "canWithdraw": false,
+            "createdAt": 1796333786385,
+            "endsAt": 1796510186376,
+            "eventCode": "default7733",
+            "eventMonth": "2027-01",
+            "femaleCapacity": 60,
+            "location": "Synthetic private venue",
+            "maleCapacity": 60,
+            "publicEventNumber": 3,
+            "registration": null,
+            "series": "1plus1_match",
+            "startsAt": 1796506586376,
+            "status": "scheduled",
+            "title": "Synthetic default7733",
+            "updatedAt": 1796333786385,
+            "visibility": "default"
+          },
+          {
+            "_creationTime": 1796333786366.8188,
+            "_id": "m97fs282w1m99jfdzwf1phmhrd8kcrkf",
+            "canWithdraw": false,
+            "createdAt": 1796333786366,
+            "endsAt": 1796423786366,
+            "eventCode": "legacy7733",
+            "eventMonth": "2027-01",
+            "femaleCapacity": 10,
+            "location": "Synthetic venue",
+            "maleCapacity": 10,
+            "registration": null,
+            "series": "1plus1_match",
+            "startsAt": 1796420186366,
+            "status": "scheduled",
+            "title": "Legacy Synthetic Public",
+            "updatedAt": 1796333786366,
+            "visibility": "default"
+          }
+        ]
+      }
+    },
+    {
+      "operation": "events:registerForEvent",
+      "error": "[Request ID: 7d962d171269883b] Server Error\nUncaught Error: Event not found\n    at requireEventAccess (../../convex/eventAccess.ts:13:0)\n    at handler (../convex/events.ts:689:8)\n"
+    },
+    {
+      "operation": "events:registerForEvent",
+      "error": "[Request ID: 53849b1781a9f683] Server Error\nUncaught Error: Event not found\n    at requireEventAccess (../../convex/eventAccess.ts:13:0)\n    at handler (../convex/events.ts:689:8)\n"
+    },
+    {
+      "operation": "events:getPublicByCode",
+      "args": {
+        "eventCode": "selected7733"
+      },
+      "result": {
+        "_id": "m976ys26qjyh51cbh3j05yktt18kdq8f",
+        "endsAt": 1796510186376,
+        "eventCode": "selected7733",
+        "eventMonth": "2027-01",
+        "femaleAvailable": 60,
+        "femaleCapacity": 60,
+        "femaleWaitlisted": false,
+        "location": "Synthetic private venue",
+        "maleAvailable": 60,
+        "maleCapacity": 60,
+        "maleWaitlisted": false,
+        "startsAt": 1796506586376,
+        "title": "Synthetic selected7733",
+        "visibility": "selected"
+      }
+    },
+    {
+      "operation": "events:getApplicantEvents",
+      "args": {},
+      "result": {
+        "canSubmitInterest": false,
+        "history": [],
+        "logisticsRestricted": false,
+        "upcoming": [
+          {
+            "_creationTime": 1796333786385.542,
+            "_id": "m97bx618pmy9ggz4aybepbfnkh8kceva",
+            "canWithdraw": false,
+            "createdAt": 1796333786385,
+            "endsAt": 1796510186376,
+            "eventCode": "default7733",
+            "eventMonth": "2027-01",
+            "femaleCapacity": 60,
+            "location": "Synthetic private venue",
+            "maleCapacity": 60,
+            "publicEventNumber": 3,
+            "registration": null,
+            "series": "1plus1_match",
+            "startsAt": 1796506586376,
+            "status": "scheduled",
+            "title": "Synthetic default7733",
+            "updatedAt": 1796333786385,
+            "visibility": "default"
+          },
+          {
+            "_creationTime": 1796333786377.5652,
+            "_id": "m976ys26qjyh51cbh3j05yktt18kdq8f",
+            "canWithdraw": false,
+            "createdAt": 1796333786377,
+            "endsAt": 1796510186376,
+            "eventCode": "selected7733",
+            "eventMonth": "2027-01",
+            "femaleCapacity": 60,
+            "location": "Synthetic private venue",
+            "maleCapacity": 60,
+            "publicEventNumber": 1,
+            "registration": null,
+            "series": "1plus1_match",
+            "startsAt": 1796506586376,
+            "status": "scheduled",
+            "title": "Synthetic selected7733",
+            "updatedAt": 1796333786377,
+            "visibility": "selected"
+          },
+          {
+            "_creationTime": 1796333786366.8188,
+            "_id": "m97fs282w1m99jfdzwf1phmhrd8kcrkf",
+            "canWithdraw": false,
+            "createdAt": 1796333786366,
+            "endsAt": 1796423786366,
+            "eventCode": "legacy7733",
+            "eventMonth": "2027-01",
+            "femaleCapacity": 10,
+            "location": "Synthetic venue",
+            "maleCapacity": 10,
+            "registration": null,
+            "series": "1plus1_match",
+            "startsAt": 1796420186366,
+            "status": "scheduled",
+            "title": "Legacy Synthetic Public",
+            "updatedAt": 1796333786366,
+            "visibility": "default"
+          }
+        ]
+      }
+    },
+    {
+      "operation": "events:getPublicByCode",
+      "args": {
+        "eventCode": "selected7733"
+      },
+      "result": null
+    },
+    {
+      "operation": "events:getApplicantEvents",
+      "error": "[Request ID: db30b9a9b23073dc] Server Error\nUncaught Error: Unauthorized\n    at getRegistrationForSession (../convex/events.ts:94:23)\n    at async handler (../convex/events.ts:404:11)\n"
+    },
+    {
+      "operation": "events:update",
+      "args": {
+        "eventId": "m976ys26qjyh51cbh3j05yktt18kdq8f",
+        "selectedApplicantIds": [
+          "pn79tf1hvrhvf5zkvwk45ggnws8kdpjr"
+        ]
+      },
+      "result": "m976ys26qjyh51cbh3j05yktt18kdq8f"
+    },
+    {
+      "operation": "events:getPublicByCode",
+      "args": {
+        "eventCode": "selected7733"
+      },
+      "result": null
+    },
+    {
+      "operation": "events:update",
+      "args": {
+        "eventId": "m976ys26qjyh51cbh3j05yktt18kdq8f",
+        "selectedApplicantIds": [
+          "pn760098p35cgkjs25ewq0vpsn8kdyyf",
+          "pn79tf1hvrhvf5zkvwk45ggnws8kdpjr"
+        ]
+      },
+      "result": "m976ys26qjyh51cbh3j05yktt18kdq8f"
+    },
+    {
+      "operation": "events:registerForEvent",
+      "args": {
+        "eventId": "m976ys26qjyh51cbh3j05yktt18kdq8f"
+      },
+      "result": {
+        "event": {
+          "_creationTime": 1796333786377.5652,
+          "_id": "m976ys26qjyh51cbh3j05yktt18kdq8f",
+          "createdAt": 1796333786377,
+          "endsAt": 1796510186376,
+          "eventCode": "selected7733",
+          "eventMonth": "2027-01",
+          "femaleCapacity": 60,
+          "location": "Synthetic private venue",
+          "maleCapacity": 60,
+          "publicEventNumber": 1,
+          "series": "1plus1_match",
+          "startsAt": 1796506586376,
+          "status": "scheduled",
+          "title": "Synthetic selected7733",
+          "updatedAt": 1796333811692,
+          "visibility": "selected"
+        },
+        "eventRegistrationId": "ks752mmqzy9e6aacxhcpbpeyz58kdw71",
+        "registration": {
+          "_creationTime": 1796333786366.817,
+          "_id": "pn760098p35cgkjs25ewq0vpsn8kdyyf",
+          "adminNotes": "Synthetic preserved admin audit",
+          "age": 30,
+          "amountPaid": 1000,
+          "backgroundMatchmakingOptIn": true,
+          "createdAt": 1796333786366,
+          "education": "College",
+          "email": "runtime7733-0@example.invalid",
+          "gender": "male",
+          "job": "Engineer",
+          "maritalStatus": "single",
+          "name": "Synthetic Selected Brother",
+          "paymentStatus": "paid",
+          "phone": "5550100999",
+          "profileCompletionStatus": "completed",
+          "publicApplicantNumber": 77330,
+          "searchStatus": "active",
+          "shareableBio": "Synthetic bio",
+          "status": "approved",
+          "stripeSessionId": "synthetic-local-0"
+        },
+        "registrationStatus": "pending"
+      }
+    },
+    {
+      "operation": "events:registerForEvent",
+      "args": {
+        "eventId": "m976ys26qjyh51cbh3j05yktt18kdq8f"
+      },
+      "result": {
+        "event": {
+          "_creationTime": 1796333786377.5652,
+          "_id": "m976ys26qjyh51cbh3j05yktt18kdq8f",
+          "createdAt": 1796333786377,
+          "endsAt": 1796510186376,
+          "eventCode": "selected7733",
+          "eventMonth": "2027-01",
+          "femaleCapacity": 60,
+          "location": "Synthetic private venue",
+          "maleCapacity": 60,
+          "publicEventNumber": 1,
+          "series": "1plus1_match",
+          "startsAt": 1796506586376,
+          "status": "scheduled",
+          "title": "Synthetic selected7733",
+          "updatedAt": 1796333811692,
+          "visibility": "selected"
+        },
+        "eventRegistrationId": "ks7439ayycjta0n9d7bgv3w8mh8kc9vy",
+        "registration": {
+          "_creationTime": 1796333786366.8174,
+          "_id": "pn79tf1hvrhvf5zkvwk45ggnws8kdpjr",
+          "adminNotes": "Synthetic preserved admin audit",
+          "age": 30,
+          "amountPaid": 1000,
+          "backgroundMatchmakingOptIn": true,
+          "createdAt": 1796333786366,
+          "education": "College",
+          "email": "runtime7733-1@example.invalid",
+          "gender": "female",
+          "job": "Engineer",
+          "maritalStatus": "single",
+          "name": "Synthetic Selected Sister",
+          "paymentStatus": "paid",
+          "phone": "5550100999",
+          "profileCompletionStatus": "completed",
+          "publicApplicantNumber": 77331,
+          "searchStatus": "active",
+          "shareableBio": "Synthetic bio",
+          "status": "approved",
+          "stripeSessionId": "synthetic-local-1"
+        },
+        "registrationStatus": "pending"
+      }
+    },
+    {
+      "operation": "events:update",
+      "args": {
+        "eventId": "m976ys26qjyh51cbh3j05yktt18kdq8f",
+        "selectedApplicantIds": []
+      },
+      "result": "m976ys26qjyh51cbh3j05yktt18kdq8f"
+    },
+    {
+      "operation": "events:getApplicantEvents",
+      "args": {},
+      "result": {
+        "canSubmitInterest": false,
+        "history": [
+          {
+            "_id": "ks752mmqzy9e6aacxhcpbpeyz58kdw71",
+            "attendanceStatus": "not_checked_in",
+            "canWithdraw": true,
+            "confirmationStatus": "confirmed",
+            "event": null,
+            "eventReference": "Event #1",
+            "registrationStatus": "pending"
+          }
+        ],
+        "logisticsRestricted": false,
+        "upcoming": [
+          {
+            "_creationTime": 1796333786385.542,
+            "_id": "m97bx618pmy9ggz4aybepbfnkh8kceva",
+            "canWithdraw": false,
+            "createdAt": 1796333786385,
+            "endsAt": 1796510186376,
+            "eventCode": "default7733",
+            "eventMonth": "2027-01",
+            "femaleCapacity": 60,
+            "location": "Synthetic private venue",
+            "maleCapacity": 60,
+            "publicEventNumber": 3,
+            "registration": null,
+            "series": "1plus1_match",
+            "startsAt": 1796506586376,
+            "status": "scheduled",
+            "title": "Synthetic default7733",
+            "updatedAt": 1796333786385,
+            "visibility": "default"
+          },
+          {
+            "_creationTime": 1796333786366.8188,
+            "_id": "m97fs282w1m99jfdzwf1phmhrd8kcrkf",
+            "canWithdraw": false,
+            "createdAt": 1796333786366,
+            "endsAt": 1796423786366,
+            "eventCode": "legacy7733",
+            "eventMonth": "2027-01",
+            "femaleCapacity": 10,
+            "location": "Synthetic venue",
+            "maleCapacity": 10,
+            "registration": null,
+            "series": "1plus1_match",
+            "startsAt": 1796420186366,
+            "status": "scheduled",
+            "title": "Legacy Synthetic Public",
+            "updatedAt": 1796333786366,
+            "visibility": "default"
+          }
+        ]
+      }
+    },
+    {
+      "operation": "events:claimRegistrationReceivedEmail",
+      "args": {
+        "eventRegistrationId": "ks752mmqzy9e6aacxhcpbpeyz58kdw71"
+      },
+      "result": {
+        "claimed": true,
+        "email": "runtime7733-0@example.invalid",
+        "eventReference": "Event #1",
+        "key": "event-registration-received/ks752mmqzy9e6aacxhcpbpeyz58kdw71/1",
+        "name": "Synthetic Selected Brother",
+        "referenceOnly": true,
+        "registrationStatus": "pending"
+      }
+    },
+    {
+      "operation": "events:validateRegistrationReceivedEmail",
+      "args": {
+        "eventRegistrationId": "ks752mmqzy9e6aacxhcpbpeyz58kdw71",
+        "key": "event-registration-received/ks752mmqzy9e6aacxhcpbpeyz58kdw71/1"
+      },
+      "result": {
+        "email": "runtime7733-0@example.invalid",
+        "eventReference": "Event #1",
+        "name": "Synthetic Selected Brother",
+        "referenceOnly": true,
+        "registrationStatus": "pending"
+      }
+    },
+    {
+      "operation": "events:registerForEvent",
+      "error": "[Request ID: f65991055cb6623b] Server Error\nUncaught Error: Event not found\n    at requireEventAccess (../../convex/eventAccess.ts:13:0)\n    at handler (../convex/events.ts:689:8)\n"
+    },
+    {
+      "operation": "events:getApplicantEvents",
+      "args": {},
+      "result": {
+        "canSubmitInterest": false,
+        "history": [
+          {
+            "_id": "ks7439ayycjta0n9d7bgv3w8mh8kc9vy",
+            "attendanceStatus": "not_checked_in",
+            "canWithdraw": true,
+            "confirmationStatus": "confirmed",
+            "event": null,
+            "eventReference": "Event #1",
+            "registrationStatus": "pending"
+          }
+        ],
+        "logisticsRestricted": false,
+        "upcoming": [
+          {
+            "_creationTime": 1796333786385.542,
+            "_id": "m97bx618pmy9ggz4aybepbfnkh8kceva",
+            "canWithdraw": false,
+            "createdAt": 1796333786385,
+            "endsAt": 1796510186376,
+            "eventCode": "default7733",
+            "eventMonth": "2027-01",
+            "femaleCapacity": 60,
+            "location": "Synthetic private venue",
+            "maleCapacity": 60,
+            "publicEventNumber": 3,
+            "registration": null,
+            "series": "1plus1_match",
+            "startsAt": 1796506586376,
+            "status": "scheduled",
+            "title": "Synthetic default7733",
+            "updatedAt": 1796333786385,
+            "visibility": "default"
+          },
+          {
+            "_creationTime": 1796333786366.8188,
+            "_id": "m97fs282w1m99jfdzwf1phmhrd8kcrkf",
+            "canWithdraw": false,
+            "createdAt": 1796333786366,
+            "endsAt": 1796423786366,
+            "eventCode": "legacy7733",
+            "eventMonth": "2027-01",
+            "femaleCapacity": 10,
+            "location": "Synthetic venue",
+            "maleCapacity": 10,
+            "registration": null,
+            "series": "1plus1_match",
+            "startsAt": 1796420186366,
+            "status": "scheduled",
+            "title": "Legacy Synthetic Public",
+            "updatedAt": 1796333786366,
+            "visibility": "default"
+          }
+        ]
+      }
+    },
+    {
+      "operation": "events:claimRegistrationReceivedEmail",
+      "args": {
+        "eventRegistrationId": "ks7439ayycjta0n9d7bgv3w8mh8kc9vy"
+      },
+      "result": {
+        "claimed": true,
+        "email": "runtime7733-1@example.invalid",
+        "eventReference": "Event #1",
+        "key": "event-registration-received/ks7439ayycjta0n9d7bgv3w8mh8kc9vy/1",
+        "name": "Synthetic Selected Sister",
+        "referenceOnly": true,
+        "registrationStatus": "pending"
+      }
+    },
+    {
+      "operation": "events:validateRegistrationReceivedEmail",
+      "args": {
+        "eventRegistrationId": "ks7439ayycjta0n9d7bgv3w8mh8kc9vy",
+        "key": "event-registration-received/ks7439ayycjta0n9d7bgv3w8mh8kc9vy/1"
+      },
+      "result": {
+        "email": "runtime7733-1@example.invalid",
+        "eventReference": "Event #1",
+        "name": "Synthetic Selected Sister",
+        "referenceOnly": true,
+        "registrationStatus": "pending"
+      }
+    },
+    {
+      "operation": "events:registerForEvent",
+      "error": "[Request ID: b5b81b74e9c4386d] Server Error\nUncaught Error: Event not found\n    at requireEventAccess (../../convex/eventAccess.ts:13:0)\n    at handler (../convex/events.ts:689:8)\n"
+    },
+    {
+      "operation": "events:update",
+      "args": {
+        "eventId": "m976ys26qjyh51cbh3j05yktt18kdq8f",
+        "selectedApplicantIds": [
+          "pn760098p35cgkjs25ewq0vpsn8kdyyf",
+          "pn79tf1hvrhvf5zkvwk45ggnws8kdpjr"
+        ]
+      },
+      "result": "m976ys26qjyh51cbh3j05yktt18kdq8f"
+    },
+    {
+      "operation": "events:getPublicByCode",
+      "args": {
+        "eventCode": "selected7733"
+      },
+      "result": null
+    },
+    {
+      "operation": "events:getApplicantEvents",
+      "args": {},
+      "result": {
+        "canSubmitInterest": false,
+        "history": [
+          {
+            "_id": "ks752mmqzy9e6aacxhcpbpeyz58kdw71",
+            "attendanceStatus": "not_checked_in",
+            "canWithdraw": true,
+            "confirmationStatus": "confirmed",
+            "event": null,
+            "eventReference": "Event #1",
+            "registrationStatus": "pending"
+          }
+        ],
+        "logisticsRestricted": true,
+        "upcoming": []
+      }
+    },
+    {
+      "operation": "events:registerForEvent",
+      "error": "[Request ID: 0eb1a0047989e864] Server Error\nUncaught Error: Event messaging and confirmation are unavailable for this profile\n    at requireEventMessagingEligibility (../../convex/eventMessagingEligibility.ts:12:0)\n    at handler (../convex/events.ts:686:4)\n"
+    },
+    {
+      "operation": "events:getPublicByCode",
+      "args": {
+        "eventCode": "selected7733"
+      },
+      "result": null
+    },
+    {
+      "operation": "events:getApplicantEvents",
+      "args": {},
+      "result": {
+        "canSubmitInterest": false,
+        "history": [
+          {
+            "_id": "ks752mmqzy9e6aacxhcpbpeyz58kdw71",
+            "attendanceStatus": "not_checked_in",
+            "canWithdraw": true,
+            "confirmationStatus": "confirmed",
+            "event": null,
+            "eventReference": "Event #1",
+            "registrationStatus": "pending"
+          }
+        ],
+        "logisticsRestricted": true,
+        "upcoming": []
+      }
+    },
+    {
+      "operation": "events:registerForEvent",
+      "error": "[Request ID: d2fc952c62bbfcfe] Server Error\nUncaught Error: Event messaging and confirmation are unavailable for this profile\n    at requireEventMessagingEligibility (../../convex/eventMessagingEligibility.ts:12:0)\n    at handler (../convex/events.ts:686:4)\n"
+    },
+    {
+      "operation": "events:getPublicByCode",
+      "args": {
+        "eventCode": "selected7733"
+      },
+      "result": null
+    },
+    {
+      "operation": "events:getApplicantEvents",
+      "args": {},
+      "result": {
+        "canSubmitInterest": false,
+        "history": [
+          {
+            "_id": "ks7439ayycjta0n9d7bgv3w8mh8kc9vy",
+            "attendanceStatus": "not_checked_in",
+            "canWithdraw": true,
+            "confirmationStatus": "confirmed",
+            "event": null,
+            "eventReference": "Event #1",
+            "registrationStatus": "pending"
+          }
+        ],
+        "logisticsRestricted": true,
+        "upcoming": []
+      }
+    },
+    {
+      "operation": "events:registerForEvent",
+      "error": "[Request ID: 0da1e40eb7d08da4] Server Error\nUncaught Error: Event messaging and confirmation are unavailable for this profile\n    at requireEventMessagingEligibility (../../convex/eventMessagingEligibility.ts:12:0)\n    at handler (../convex/events.ts:686:4)\n"
+    },
+    {
+      "operation": "events:getPublicByCode",
+      "args": {
+        "eventCode": "selected7733"
+      },
+      "result": null
+    },
+    {
+      "operation": "events:getApplicantEvents",
+      "args": {},
+      "result": {
+        "canSubmitInterest": false,
+        "history": [
+          {
+            "_id": "ks7439ayycjta0n9d7bgv3w8mh8kc9vy",
+            "attendanceStatus": "not_checked_in",
+            "canWithdraw": true,
+            "confirmationStatus": "confirmed",
+            "event": null,
+            "eventReference": "Event #1",
+            "registrationStatus": "pending"
+          }
+        ],
+        "logisticsRestricted": true,
+        "upcoming": []
+      }
+    },
+    {
+      "operation": "events:registerForEvent",
+      "error": "[Request ID: fd02f7cd42dc7148] Server Error\nUncaught Error: Event messaging and confirmation are unavailable for this profile\n    at requireEventMessagingEligibility (../../convex/eventMessagingEligibility.ts:12:0)\n    at handler (../convex/events.ts:686:4)\n"
+    },
+    {
+      "operation": "events:update",
+      "error": "[Request ID: 3a6291012354de6d] Server Error\nUncaught Error: Unauthorized\n    at requireEventAdmin (../../convex/eventCapacity.ts:10:0)\n    at handler (../convex/events.ts:521:4)\n"
+    },
+    {
+      "operation": "events:update",
+      "error": "[Request ID: 0f2da782b8304fe5] Server Error\nUncaught Error: Select at most 1000 unique applicants\n    at validateAudience (../../convex/eventAccess.ts:28:24)\n    at handler (../convex/events.ts:528:10)\n"
+    },
+    {
+      "operation": "events:create",
+      "args": {
+        "title": "Synthetic boundaries7733",
+        "eventCode": "boundaries7733",
+        "eventMonth": "2027-01",
+        "location": "Synthetic private venue",
+        "startsAt": 1796506586376,
+        "endsAt": 1796510186376,
+        "status": "scheduled",
+        "visibility": "selected",
+        "selectedApplicantIds": [
+          "pn760098p35cgkjs25ewq0vpsn8kdyyf",
+          "pn79tf1hvrhvf5zkvwk45ggnws8kdpjr",
+          "pn79tezeshn2tkwr559zqqgh8n8kchcj",
+          "pn79d9acgr4shw1vkp7wbvhr518kd8mn"
+        ],
+        "maleCapacity": 1,
+        "femaleCapacity": 1
+      },
+      "result": {
+        "carryover": null,
+        "eventId": "m974zrq6t9kcz7sh2v0j2vqmf98kceck"
+      }
+    },
+    {
+      "operation": "events:registerForEvent",
+      "error": "[Request ID: e3d7bf6ee99a4a67] Server Error\nUncaught Error: Event registration is not open\n    at handler (../convex/events.ts:690:25)\n"
+    },
+    {
+      "operation": "events:registerForEvent",
+      "error": "[Request ID: ab8b659cd516905d] Server Error\nUncaught Error: Event registration is not open yet\n    at handler (../convex/events.ts:692:72)\n"
+    },
+    {
+      "operation": "events:registerForEvent",
+      "error": "[Request ID: 4f91a98e754cb714] Server Error\nUncaught Error: Event registration is closed\n    at handler (../convex/events.ts:694:78)\n"
+    },
+    {
+      "operation": "events:registerForEvent",
+      "error": "[Request ID: 44e9751b55285385] Server Error\nUncaught Error: Complete your profile before registering for an event\n    at requireCompletedProfile (../convex/events.ts:106:0)\n    at handler (../convex/events.ts:686:18)\n"
+    },
+    {
+      "operation": "events:registerForEvent",
+      "args": {
+        "eventId": "m974zrq6t9kcz7sh2v0j2vqmf98kceck"
+      },
+      "result": {
+        "event": {
+          "_creationTime": 1796333818473.052,
+          "_id": "m974zrq6t9kcz7sh2v0j2vqmf98kceck",
+          "createdAt": 1796333818473,
+          "endsAt": 1796510186376,
+          "eventCode": "boundaries7733",
+          "eventMonth": "2027-01",
+          "femaleCapacity": 1,
+          "location": "Synthetic private venue",
+          "maleCapacity": 1,
+          "publicEventNumber": 6,
+          "registrationClosesAt": 1796420218491,
+          "registrationOpensAt": 0,
+          "series": "1plus1_match",
+          "startsAt": 1796506586376,
+          "status": "scheduled",
+          "title": "Synthetic boundaries7733",
+          "updatedAt": 1796333818473,
+          "visibility": "selected"
+        },
+        "eventRegistrationId": "ks7021db3pbqy94113v4kdm2dd8kdsjh",
+        "registration": {
+          "_creationTime": 1796333786366.817,
+          "_id": "pn760098p35cgkjs25ewq0vpsn8kdyyf",
+          "adminNotes": "Synthetic preserved admin audit",
+          "age": 30,
+          "amountPaid": 1000,
+          "backgroundCheck": "passed",
+          "backgroundMatchmakingOptIn": true,
+          "createdAt": 1796333786366,
+          "education": "College",
+          "email": "runtime7733-0@example.invalid",
+          "gender": "male",
+          "job": "Engineer",
+          "maritalStatus": "single",
+          "name": "Synthetic Selected Brother",
+          "paymentStatus": "paid",
+          "phone": "5550100999",
+          "profileCompletionStatus": "completed",
+          "publicApplicantNumber": 77330,
+          "searchStatus": "active",
+          "shareableBio": "Synthetic bio",
+          "status": "approved",
+          "stripeSessionId": "synthetic-local-0"
+        },
+        "registrationStatus": "pending"
+      }
+    },
+    {
+      "operation": "events:registerForEvent",
+      "args": {
+        "eventId": "m974zrq6t9kcz7sh2v0j2vqmf98kceck"
+      },
+      "result": {
+        "event": {
+          "_creationTime": 1796333818473.052,
+          "_id": "m974zrq6t9kcz7sh2v0j2vqmf98kceck",
+          "createdAt": 1796333818473,
+          "endsAt": 1796510186376,
+          "eventCode": "boundaries7733",
+          "eventMonth": "2027-01",
+          "femaleCapacity": 1,
+          "location": "Synthetic private venue",
+          "maleCapacity": 1,
+          "publicEventNumber": 6,
+          "registrationClosesAt": 1796420218491,
+          "registrationOpensAt": 0,
+          "series": "1plus1_match",
+          "startsAt": 1796506586376,
+          "status": "scheduled",
+          "title": "Synthetic boundaries7733",
+          "updatedAt": 1796333818473,
+          "visibility": "selected"
+        },
+        "eventRegistrationId": "ks7dh6h9bp1d6sjcrgwd8xtjnn8kde5j",
+        "registration": {
+          "_creationTime": 1796333786366.8179,
+          "_id": "pn79tezeshn2tkwr559zqqgh8n8kchcj",
+          "adminNotes": "Synthetic preserved admin audit",
+          "age": 30,
+          "amountPaid": 1000,
+          "backgroundMatchmakingOptIn": true,
+          "createdAt": 1796333786366,
+          "education": "College",
+          "email": "runtime7733-2@example.invalid",
+          "gender": "male",
+          "job": "Engineer",
+          "maritalStatus": "single",
+          "name": "Synthetic Other Brother",
+          "paymentStatus": "paid",
+          "phone": "5550100999",
+          "profileCompletionStatus": "completed",
+          "publicApplicantNumber": 77332,
+          "searchStatus": "active",
+          "shareableBio": "Synthetic bio",
+          "status": "approved",
+          "stripeSessionId": "synthetic-local-2"
+        },
+        "registrationStatus": "waitlisted"
+      }
+    },
+    {
+      "operation": "events:update",
+      "args": {
+        "eventId": "m974zrq6t9kcz7sh2v0j2vqmf98kceck",
+        "selectedApplicantIds": [
+          "pn79tezeshn2tkwr559zqqgh8n8kchcj"
+        ]
+      },
+      "result": "m974zrq6t9kcz7sh2v0j2vqmf98kceck"
+    },
+    {
+      "operation": "events:create",
+      "args": {
+        "title": "Synthetic send7733",
+        "eventCode": "send7733",
+        "eventMonth": "2027-01",
+        "location": "Synthetic private venue",
+        "startsAt": 1796506586376,
+        "endsAt": 1796510186376,
+        "status": "scheduled",
+        "visibility": "selected",
+        "selectedApplicantIds": [
+          "pn760098p35cgkjs25ewq0vpsn8kdyyf"
+        ]
+      },
+      "result": {
+        "carryover": null,
+        "eventId": "m977k2zrhskf79511afzqte2sd8kdedg"
+      }
+    },
+    {
+      "operation": "events:registerForEvent",
+      "args": {
+        "eventId": "m977k2zrhskf79511afzqte2sd8kdedg"
+      },
+      "result": {
+        "event": {
+          "_creationTime": 1796333818511.512,
+          "_id": "m977k2zrhskf79511afzqte2sd8kdedg",
+          "createdAt": 1796333818511,
+          "endsAt": 1796510186376,
+          "eventCode": "send7733",
+          "eventMonth": "2027-01",
+          "femaleCapacity": 60,
+          "location": "Synthetic private venue",
+          "maleCapacity": 60,
+          "publicEventNumber": 7,
+          "series": "1plus1_match",
+          "startsAt": 1796506586376,
+          "status": "scheduled",
+          "title": "Synthetic send7733",
+          "updatedAt": 1796333818511,
+          "visibility": "selected"
+        },
+        "eventRegistrationId": "ks70hxzmwgwmsfdkba325j2yrh8kcawp",
+        "registration": {
+          "_creationTime": 1796333786366.817,
+          "_id": "pn760098p35cgkjs25ewq0vpsn8kdyyf",
+          "adminNotes": "Synthetic preserved admin audit",
+          "age": 30,
+          "amountPaid": 1000,
+          "backgroundCheck": "passed",
+          "backgroundMatchmakingOptIn": true,
+          "createdAt": 1796333786366,
+          "education": "College",
+          "email": "runtime7733-0@example.invalid",
+          "gender": "male",
+          "job": "Engineer",
+          "maritalStatus": "single",
+          "name": "Synthetic Selected Brother",
+          "paymentStatus": "paid",
+          "phone": "5550100999",
+          "profileCompletionStatus": "completed",
+          "publicApplicantNumber": 77330,
+          "searchStatus": "active",
+          "shareableBio": "Synthetic bio",
+          "status": "approved",
+          "stripeSessionId": "synthetic-local-0"
+        },
+        "registrationStatus": "pending"
+      }
+    },
+    {
+      "operation": "events:claimRegistrationReceivedEmail",
+      "args": {
+        "eventRegistrationId": "ks70hxzmwgwmsfdkba325j2yrh8kcawp"
+      },
+      "result": {
+        "claimed": true,
+        "email": "runtime7733-0@example.invalid",
+        "eventReference": "Event #7",
+        "eventTitle": "Synthetic send7733",
+        "key": "event-registration-received/ks70hxzmwgwmsfdkba325j2yrh8kcawp/1",
+        "name": "Synthetic Selected Brother",
+        "referenceOnly": false,
+        "registrationStatus": "pending"
+      }
+    },
+    {
+      "operation": "events:validateRegistrationReceivedEmail",
+      "args": {
+        "eventRegistrationId": "ks70hxzmwgwmsfdkba325j2yrh8kcawp",
+        "key": "event-registration-received/ks70hxzmwgwmsfdkba325j2yrh8kcawp/1"
+      },
+      "result": {
+        "email": "runtime7733-0@example.invalid",
+        "eventReference": "Event #7",
+        "eventTitle": "Synthetic send7733",
+        "name": "Synthetic Selected Brother",
+        "referenceOnly": false,
+        "registrationStatus": "pending"
+      }
+    },
+    {
+      "operation": "events:update",
+      "error": "[Request ID: b1825eca72a016bf] Server Error\nUncaught Error: Audience change conflicts with unresolved sensitive email; retry after completion or explicit provider reconciliation\n    at requireAudienceSendExclusion (../../convex/eventAccess.ts:60:196)\n    at async handler (../convex/events.ts:529:26)\n"
+    },
+    {
+      "operation": "events:recordRegistrationReceivedEmailFailure",
+      "args": {
+        "eventRegistrationId": "ks70hxzmwgwmsfdkba325j2yrh8kcawp",
+        "key": "event-registration-received/ks70hxzmwgwmsfdkba325j2yrh8kcawp/1",
+        "error": "synthetic provider timeout",
+        "uncertain": true
+      },
+      "result": null
+    },
+    {
+      "operation": "events:update",
+      "error": "[Request ID: f2cfb19bc98a1ae2] Server Error\nUncaught Error: Audience change conflicts with unresolved sensitive email; retry after completion or explicit provider reconciliation\n    at requireAudienceSendExclusion (../../convex/eventAccess.ts:60:196)\n    at async handler (../convex/events.ts:529:26)\n"
+    },
+    {
+      "operation": "events:reconcileSensitiveEventSend",
+      "error": "[Request ID: 63aa4a8ebd00bdb0] Server Error\nUncaught Error: Verified provider outcome and terminated sender evidence required\n    at handler (../convex/events.ts:1339:75)\n"
+    },
+    {
+      "operation": "events:reconcileSensitiveEventSend",
+      "args": {
+        "key": "event-registration-received/ks70hxzmwgwmsfdkba325j2yrh8kcawp/1",
+        "outcome": "not_accepted",
+        "senderTerminated": true,
+        "evidence": "Synthetic sender terminated before contacting provider; no provider was called"
+      },
+      "result": null
+    },
+    {
+      "operation": "events:update",
+      "args": {
+        "eventId": "m977k2zrhskf79511afzqte2sd8kdedg",
+        "selectedApplicantIds": []
+      },
+      "result": "m977k2zrhskf79511afzqte2sd8kdedg"
+    },
+    {
+      "operation": "events:claimRegistrationReceivedEmail",
+      "args": {
+        "eventRegistrationId": "ks70hxzmwgwmsfdkba325j2yrh8kcawp"
+      },
+      "result": {
+        "claimed": true,
+        "email": "runtime7733-0@example.invalid",
+        "eventReference": "Event #7",
+        "key": "event-registration-received/ks70hxzmwgwmsfdkba325j2yrh8kcawp/1",
+        "name": "Synthetic Selected Brother",
+        "referenceOnly": true,
+        "registrationStatus": "pending"
+      }
+    },
+    {
+      "operation": "events:validateRegistrationReceivedEmail",
+      "args": {
+        "eventRegistrationId": "ks70hxzmwgwmsfdkba325j2yrh8kcawp",
+        "key": "event-registration-received/ks70hxzmwgwmsfdkba325j2yrh8kcawp/1"
+      },
+      "result": {
+        "email": "runtime7733-0@example.invalid",
+        "eventReference": "Event #7",
+        "name": "Synthetic Selected Brother",
+        "referenceOnly": true,
+        "registrationStatus": "pending"
+      }
+    },
+    {
+      "operation": "events:claimEventRegistrationEmail",
+      "error": "[Request ID: 68bead9d12b3e9d0] Server Error\nUncaught Error: Event not found\n    at requireEventAccess (../../convex/eventAccess.ts:13:0)\n    at handler (../convex/events.ts:1158:6)\n"
+    },
+    {
+      "operation": "events:create",
+      "args": {
+        "title": "Synthetic interest7733",
+        "eventCode": "interest7733",
+        "eventMonth": "2027-01",
+        "location": "Synthetic private venue",
+        "startsAt": 1796506586376,
+        "endsAt": 1796510186376,
+        "status": "scheduled",
+        "visibility": "selected",
+        "selectedApplicantIds": [
+          "pn760098p35cgkjs25ewq0vpsn8kdyyf",
+          "pn79tf1hvrhvf5zkvwk45ggnws8kdpjr"
+        ]
+      },
+      "result": {
+        "carryover": null,
+        "eventId": "m975bw868fwvy8d9cesheervt18kdpst"
+      }
+    },
+    {
+      "operation": "events:registerForEvent",
+      "args": {
+        "eventId": "m975bw868fwvy8d9cesheervt18kdpst"
+      },
+      "result": {
+        "event": {
+          "_creationTime": 1796333818546.929,
+          "_id": "m975bw868fwvy8d9cesheervt18kdpst",
+          "createdAt": 1796333818546,
+          "endsAt": 1796510186376,
+          "eventCode": "interest7733",
+          "eventMonth": "2027-01",
+          "femaleCapacity": 60,
+          "interestSubmissionsEnabled": true,
+          "location": "Synthetic private venue",
+          "maleCapacity": 60,
+          "publicEventNumber": 8,
+          "series": "1plus1_match",
+          "startsAt": 1796506586376,
+          "status": "scheduled",
+          "title": "Synthetic interest7733",
+          "updatedAt": 1796333818546,
+          "visibility": "selected"
+        },
+        "eventRegistrationId": "ks7cfb2zwshpk19ckvv02344ms8kcwts",
+        "registration": {
+          "_creationTime": 1796333786366.817,
+          "_id": "pn760098p35cgkjs25ewq0vpsn8kdyyf",
+          "adminNotes": "Synthetic preserved admin audit",
+          "age": 30,
+          "amountPaid": 1000,
+          "backgroundCheck": "passed",
+          "backgroundMatchmakingOptIn": true,
+          "createdAt": 1796333786366,
+          "education": "College",
+          "email": "runtime7733-0@example.invalid",
+          "gender": "male",
+          "job": "Engineer",
+          "maritalStatus": "single",
+          "name": "Synthetic Selected Brother",
+          "paymentStatus": "paid",
+          "phone": "5550100999",
+          "profileCompletionStatus": "completed",
+          "publicApplicantNumber": 77330,
+          "searchStatus": "active",
+          "shareableBio": "Synthetic bio",
+          "status": "approved",
+          "stripeSessionId": "synthetic-local-0"
+        },
+        "registrationStatus": "pending"
+      }
+    },
+    {
+      "operation": "applicantInterests:lookupInterestName",
+      "args": {
+        "applicantNumber": 77333,
+        "expectedEventId": "m975bw868fwvy8d9cesheervt18kdpst"
+      },
+      "result": {
+        "firstName": null
+      }
+    },
+    {
+      "operation": "applicantInterests:submitInterestNumber",
+      "error": "[Request ID: 70eed3783ab0a20b] Server Error\nUncaught Error: Applicant details could not be verified\n    at handler (../convex/applicantInterests.ts:470:21)\n"
+    },
+    {
+      "operation": "events:registerForEvent",
+      "args": {
+        "eventId": "m975bw868fwvy8d9cesheervt18kdpst"
+      },
+      "result": {
+        "event": {
+          "_creationTime": 1796333818546.929,
+          "_id": "m975bw868fwvy8d9cesheervt18kdpst",
+          "createdAt": 1796333818546,
+          "endsAt": 1796510186376,
+          "eventCode": "interest7733",
+          "eventMonth": "2027-01",
+          "femaleCapacity": 60,
+          "interestSubmissionsEnabled": true,
+          "location": "Synthetic private venue",
+          "maleCapacity": 60,
+          "publicEventNumber": 8,
+          "series": "1plus1_match",
+          "startsAt": 1796506586376,
+          "status": "scheduled",
+          "title": "Synthetic interest7733",
+          "updatedAt": 1796333818546,
+          "visibility": "selected"
+        },
+        "eventRegistrationId": "ks70q0cq2sp1dqwv93y1g3vv098kd46x",
+        "registration": {
+          "_creationTime": 1796333786366.8174,
+          "_id": "pn79tf1hvrhvf5zkvwk45ggnws8kdpjr",
+          "adminNotes": "Synthetic preserved admin audit",
+          "age": 30,
+          "amountPaid": 1000,
+          "backgroundCheck": "passed",
+          "backgroundMatchmakingOptIn": true,
+          "createdAt": 1796333786366,
+          "education": "College",
+          "email": "runtime7733-1@example.invalid",
+          "gender": "female",
+          "job": "Engineer",
+          "maritalStatus": "single",
+          "name": "Synthetic Selected Sister",
+          "paymentStatus": "paid",
+          "phone": "5550100999",
+          "profileCompletionStatus": "completed",
+          "publicApplicantNumber": 77331,
+          "searchStatus": "active",
+          "shareableBio": "Synthetic bio",
+          "status": "approved",
+          "stripeSessionId": "synthetic-local-1"
+        },
+        "registrationStatus": "pending"
+      }
+    },
+    {
+      "operation": "applicantInterests:lookupInterestName",
+      "args": {
+        "applicantNumber": 77332,
+        "expectedEventId": "m975bw868fwvy8d9cesheervt18kdpst"
+      },
+      "result": {
+        "firstName": null
+      }
+    },
+    {
+      "operation": "applicantInterests:submitInterestNumber",
+      "error": "[Request ID: 13d96e7239f127ca] Server Error\nUncaught Error: Applicant details could not be verified\n    at handler (../convex/applicantInterests.ts:470:21)\n"
+    },
+    {
+      "operation": "applicantInterests:lookupInterestName",
+      "args": {
+        "applicantNumber": 77331,
+        "expectedEventId": "m975bw868fwvy8d9cesheervt18kdpst"
+      },
+      "result": {
+        "firstName": "Synthetic"
+      }
+    },
+    {
+      "operation": "applicantInterests:submitInterestNumber",
+      "args": {
+        "applicantNumber": 77331,
+        "expectedEventId": "m975bw868fwvy8d9cesheervt18kdpst",
+        "photoConsent": "no"
+      },
+      "result": {
+        "inboundInterestNotification": {
+          "interestId": "n576jgzrbhtre53yhhy04srz5h8kdj7k"
+        },
+        "interestId": "n576jgzrbhtre53yhhy04srz5h8kdj7k",
+        "private": false
+      }
+    },
+    {
+      "operation": "profileShares:create",
+      "args": {
+        "ownerRegistrationId": "pn760098p35cgkjs25ewq0vpsn8kdyyf",
+        "recipientRegistrationId": "pn79tf1hvrhvf5zkvwk45ggnws8kdpjr",
+        "interestId": "n576jgzrbhtre53yhhy04srz5h8kdj7k",
+        "includeImages": false,
+        "shareToken": "synthetic-old-token"
+      },
+      "result": "p576j5b4epdwkjj3resd5ywxjn8kdgpe"
+    },
+    {
+      "operation": "events:update",
+      "args": {
+        "eventId": "m975bw868fwvy8d9cesheervt18kdpst",
+        "selectedApplicantIds": [
+          "pn760098p35cgkjs25ewq0vpsn8kdyyf"
+        ]
+      },
+      "result": "m975bw868fwvy8d9cesheervt18kdpst"
+    },
+    {
+      "operation": "applicantInterests:submitInterestNumber",
+      "error": "[Request ID: c281b14600de0a5e] Server Error\nUncaught Error: Applicant details could not be verified\n    at handler (../convex/applicantInterests.ts:470:21)\n"
+    },
+    {
+      "operation": "events:update",
+      "args": {
+        "eventId": "m976ys26qjyh51cbh3j05yktt18kdq8f",
+        "selectedApplicantIds": []
+      },
+      "result": "m976ys26qjyh51cbh3j05yktt18kdq8f"
+    },
+    {
+      "operation": "events:getApplicantEvents",
+      "args": {},
+      "result": {
+        "canSubmitInterest": true,
+        "history": [
+          {
+            "_id": "ks752mmqzy9e6aacxhcpbpeyz58kdw71",
+            "attendanceStatus": "not_checked_in",
+            "canWithdraw": true,
+            "confirmationStatus": "confirmed",
+            "event": null,
+            "eventReference": "Event #1",
+            "registrationStatus": "pending"
+          },
+          {
+            "_id": "ks7021db3pbqy94113v4kdm2dd8kdsjh",
+            "attendanceStatus": "not_checked_in",
+            "canWithdraw": true,
+            "confirmationStatus": "confirmed",
+            "event": null,
+            "eventReference": "Event #6",
+            "registrationStatus": "pending"
+          },
+          {
+            "_id": "ks70hxzmwgwmsfdkba325j2yrh8kcawp",
+            "attendanceStatus": "not_checked_in",
+            "canWithdraw": true,
+            "confirmationStatus": "confirmed",
+            "event": null,
+            "eventReference": "Event #7",
+            "registrationStatus": "pending"
+          },
+          {
+            "_id": "ks7cfb2zwshpk19ckvv02344ms8kcwts",
+            "attendanceStatus": "attended",
+            "canWithdraw": false,
+            "confirmationStatus": "confirmed",
+            "event": {
+              "_creationTime": 1796333818546.929,
+              "_id": "m975bw868fwvy8d9cesheervt18kdpst",
+              "createdAt": 1796333818546,
+              "endsAt": 1796510186376,
+              "eventCode": "interest7733",
+              "eventMonth": "2027-01",
+              "femaleCapacity": 60,
+              "interestSubmissionsEnabled": true,
+              "location": "Synthetic private venue",
+              "maleCapacity": 60,
+              "publicEventNumber": 8,
+              "series": "1plus1_match",
+              "startsAt": 1796506586376,
+              "status": "scheduled",
+              "title": "Synthetic interest7733",
+              "updatedAt": 1796333818591,
+              "visibility": "selected"
+            },
+            "eventReference": "Event #8",
+            "registrationStatus": "approved"
+          }
+        ],
+        "logisticsRestricted": false,
+        "upcoming": [
+          {
+            "_creationTime": 1796333818546.929,
+            "_id": "m975bw868fwvy8d9cesheervt18kdpst",
+            "canWithdraw": false,
+            "createdAt": 1796333818546,
+            "endsAt": 1796510186376,
+            "eventCode": "interest7733",
+            "eventMonth": "2027-01",
+            "femaleCapacity": 60,
+            "interestSubmissionsEnabled": true,
+            "location": "Synthetic private venue",
+            "maleCapacity": 60,
+            "publicEventNumber": 8,
+            "registration": {
+              "_creationTime": 1796333818552.14,
+              "_id": "ks7cfb2zwshpk19ckvv02344ms8kcwts",
+              "attendanceStatus": "attended",
+              "confirmationStatus": "confirmed",
+              "confirmedAt": 1796333818552,
+              "createdAt": 1796333818552,
+              "eligibilityStatus": "approved_member",
+              "eventId": "m975bw868fwvy8d9cesheervt18kdpst",
+              "gender": "male",
+              "receiptAttempt": 1,
+              "registrationId": "pn760098p35cgkjs25ewq0vpsn8kdyyf",
+              "registrationStatus": "approved",
+              "updatedAt": 1796333818552
+            },
+            "series": "1plus1_match",
+            "startsAt": 1796506586376,
+            "status": "scheduled",
+            "title": "Synthetic interest7733",
+            "updatedAt": 1796333818591,
+            "visibility": "selected"
+          },
+          {
+            "_creationTime": 1796333786385.542,
+            "_id": "m97bx618pmy9ggz4aybepbfnkh8kceva",
+            "canWithdraw": false,
+            "createdAt": 1796333786385,
+            "endsAt": 1796510186376,
+            "eventCode": "default7733",
+            "eventMonth": "2027-01",
+            "femaleCapacity": 60,
+            "location": "Synthetic private venue",
+            "maleCapacity": 60,
+            "publicEventNumber": 3,
+            "registration": null,
+            "series": "1plus1_match",
+            "startsAt": 1796506586376,
+            "status": "scheduled",
+            "title": "Synthetic default7733",
+            "updatedAt": 1796333786385,
+            "visibility": "default"
+          },
+          {
+            "_creationTime": 1796333786366.8188,
+            "_id": "m97fs282w1m99jfdzwf1phmhrd8kcrkf",
+            "canWithdraw": false,
+            "createdAt": 1796333786366,
+            "endsAt": 1796423786366,
+            "eventCode": "legacy7733",
+            "eventMonth": "2027-01",
+            "femaleCapacity": 10,
+            "location": "Synthetic venue",
+            "maleCapacity": 10,
+            "registration": null,
+            "series": "1plus1_match",
+            "startsAt": 1796420186366,
+            "status": "scheduled",
+            "title": "Legacy Synthetic Public",
+            "updatedAt": 1796333786366,
+            "visibility": "default"
+          }
+        ]
+      }
+    },
+    {
+      "operation": "events:withdrawParticipation",
+      "error": "[Request ID: 993379eb74362a2a] Server Error\nUncaught Error: Event registration not found\n    at handler (../convex/events.ts:994:35)\n"
+    },
+    {
+      "operation": "events:confirmParticipation",
+      "error": "[Request ID: 15665094e1439c49] Server Error\nUncaught Error: Event not found\n    at requireEventAccess (../../convex/eventAccess.ts:13:0)\n    at handler (../convex/events.ts:1022:6)\n"
+    },
+    {
+      "operation": "events:withdrawParticipation",
+      "args": {
+        "eventRegistrationId": "ks752mmqzy9e6aacxhcpbpeyz58kdw71"
+      },
+      "result": "ks752mmqzy9e6aacxhcpbpeyz58kdw71"
+    }
+  ],
+  "finishedAt": "2026-12-03T21:37:05.677Z",
+  "passed": true,
+  "executedCommand": "node .runtime-test/runner.mjs",
+  "processExitCode": 0
+}

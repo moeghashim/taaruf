@@ -1,0 +1,199 @@
+ ⚠ Warning: Next.js inferred your workspace root, but it may not be correct.
+ We detected multiple lockfiles and selected the directory of ~/package-lock.json as the root directory.
+ To silence this warning, set `outputFileTracingRoot` in your Next.js config, or consider removing one of the lockfiles if it's not needed.
+   See https://nextjs.org/docs/app/api-reference/config/next-config-js/output#caveats for more information.
+ Detected additional lockfiles: 
+   * {run-worktree}/package-lock.json
+
+   ▲ Next.js 15.5.14
+   - Local:        http://127.0.0.1:37733
+   - Network:      http://127.0.0.1:37733
+   - Environments: .env.local
+
+ ✓ Starting...
+ ✓ Ready in 625ms
+(node:98250) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ ○ Compiling /login ...
+ ✓ Compiled /login in 1812ms (758 modules)
+ GET /login 200 in 1967ms
+ ○ Compiling /register/[eventCode] ...
+ ✓ Compiled /register/[eventCode] in 936ms (943 modules)
+ GET /register/selected7733 404 in 1284ms
+ ✓ Compiled /middleware in 152ms (717 modules)
+ GET /icon.svg?e9db3031a9b6505e 200 in 237ms
+ ✓ Compiled /api/applicant/events in 205ms (1203 modules)
+ GET /api/applicant/events 401 in 240ms
+ GET /register/empty7733 404 in 64ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 5ms
+ GET /register/default7733 200 in 46ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 9ms
+ GET /register/legacy7733 200 in 25ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 5ms
+ POST /api/applicant/events 401 in 6ms
+ GET /register/selected7733 200 in 28ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 5ms
+ GET /api/applicant/events 200 in 10ms
+ GET /register/empty7733 404 in 23ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 4ms
+ GET /register/default7733 200 in 26ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 4ms
+ GET /register/legacy7733 200 in 28ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 5ms
+ POST /api/applicant/events 500 in 10ms
+ POST /api/applicant/events 400 in 6ms
+ GET /register/selected7733 200 in 25ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 4ms
+ GET /api/applicant/events 200 in 9ms
+ GET /register/empty7733 404 in 25ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 5ms
+ GET /register/default7733 200 in 25ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 5ms
+ GET /register/legacy7733 200 in 29ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 4ms
+ POST /api/applicant/events 500 in 9ms
+ POST /api/applicant/events 400 in 5ms
+ GET /register/selected7733 404 in 28ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 5ms
+ GET /api/applicant/events 200 in 10ms
+ GET /register/empty7733 404 in 22ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 5ms
+ GET /register/default7733 200 in 25ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 4ms
+ GET /register/legacy7733 200 in 27ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 4ms
+ POST /api/applicant/events 500 in 10ms
+ POST /api/applicant/events 400 in 5ms
+ GET /register/selected7733 404 in 27ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 9ms
+ GET /api/applicant/events 200 in 11ms
+ GET /register/empty7733 404 in 23ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 5ms
+ GET /register/default7733 200 in 26ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 5ms
+ GET /register/legacy7733 200 in 27ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 4ms
+ POST /api/applicant/events 500 in 10ms
+ POST /api/applicant/events 400 in 5ms
+ GET /register/selected7733 404 in 26ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 5ms
+ GET /api/applicant/events 401 in 6ms
+ GET /register/empty7733 404 in 22ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 4ms
+ GET /register/default7733 200 in 26ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 4ms
+ GET /register/legacy7733 200 in 26ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 4ms
+ POST /api/applicant/events 401 in 5ms
+ GET /register/selected7733 200 in 23ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 4ms
+ GET /api/applicant/events 200 in 9ms
+ GET /register/empty7733 404 in 22ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 5ms
+ GET /register/default7733 200 in 31ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 5ms
+ GET /register/legacy7733 200 in 23ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 4ms
+ POST /api/applicant/events 500 in 9ms
+ POST /api/applicant/events 400 in 5ms
+ GET /register/selected7733 200 in 21ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 8ms
+ GET /api/applicant/events 200 in 9ms
+ GET /register/empty7733 404 in 25ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 5ms
+ GET /register/default7733 200 in 30ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 5ms
+ GET /register/legacy7733 200 in 25ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 5ms
+ POST /api/applicant/events 500 in 10ms
+ POST /api/applicant/events 400 in 5ms
+ GET /register/selected7733 404 in 32ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 10ms
+ GET /api/applicant/events 200 in 14ms
+ GET /register/empty7733 404 in 30ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 7ms
+ GET /register/default7733 200 in 64ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 6ms
+ GET /register/legacy7733 200 in 72ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 4ms
+ POST /api/applicant/events 500 in 9ms
+ POST /api/applicant/events 400 in 6ms
+ GET /register/selected7733 404 in 26ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 8ms
+ GET /api/applicant/events 200 in 10ms
+ GET /register/empty7733 404 in 23ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 5ms
+ GET /register/default7733 200 in 31ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 5ms
+ GET /register/legacy7733 200 in 25ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 5ms
+ POST /api/applicant/events 500 in 10ms
+ POST /api/applicant/events 400 in 5ms
+ GET /register/selected7733 200 in 24ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 10ms
+ GET /register/selected7733 404 in 24ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 5ms
+ GET /register/selected7733 404 in 28ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 5ms
+ ✓ Compiled /admin/events in 404ms (1421 modules)
+ GET /admin/events 200 in 566ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 8ms
+ ✓ Compiled /api/admin/bridge in 122ms (1426 modules)
+ POST /api/admin/bridge 200 in 143ms
+ POST /api/admin/bridge 200 in 80ms
+ POST /api/admin/bridge 200 in 146ms
+ ✓ Compiled /api/admin/event-registration in 93ms (1428 modules)
+ POST /api/admin/event-registration 200 in 111ms
+ POST /api/admin/bridge 200 in 12ms
+ POST /api/admin/bridge 200 in 13ms
+ POST /api/admin/bridge 200 in 8ms
+ ⨯ [Error: aborted]
+ POST /api/admin/bridge 200 in 12ms
+ ✓ Compiled /_error in 459ms (1774 modules)
+ POST /api/admin/event-registration 200 in 22ms
+ POST /api/admin/bridge 200 in 13ms
+ POST /api/admin/bridge 200 in 18ms
+ POST /api/admin/bridge 200 in 16ms
+ POST /api/admin/bridge 200 in 18ms
+ GET /admin/events 200 in 69ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 4ms
+ POST /api/admin/bridge 200 in 7ms
+ POST /api/admin/bridge 200 in 9ms
+ POST /api/admin/bridge 200 in 6ms
+ ⨯ [Error: aborted]
+ POST /api/admin/bridge 200 in 6ms
+ GET /admin/events 200 in 23ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 5ms
+ POST /api/admin/bridge 200 in 7ms
+ POST /api/admin/bridge 200 in 10ms
+ POST /api/admin/bridge 200 in 5ms
+ POST /api/admin/event-registration 200 in 14ms
+ POST /api/admin/bridge 200 in 12ms
+ POST /api/admin/bridge 200 in 13ms
+ POST /api/admin/bridge 200 in 11ms
+ ⨯ [Error: aborted]
+ POST /api/admin/bridge 200 in 5ms
+ POST /api/admin/event-registration 200 in 9ms
+ POST /api/admin/bridge 200 in 11ms
+ POST /api/admin/bridge 200 in 11ms
+ POST /api/admin/bridge 200 in 12ms
+ POST /api/admin/bridge 200 in 14ms
+ GET /admin/events 200 in 17ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 8ms
+ POST /api/admin/bridge 200 in 7ms
+ POST /api/admin/bridge 200 in 9ms
+ POST /api/admin/bridge 200 in 6ms
+ ⨯ [Error: aborted]
+ POST /api/admin/bridge 200 in 5ms
+ ✓ Compiled /me in 461ms (1842 modules)
+ GET /me 200 in 507ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 7ms
+ ✓ Compiled /api/applicant/profile in 245ms (1838 modules)
+ GET /api/applicant/events 200 in 284ms
+ GET /api/applicant/profile 200 in 291ms
+ GET /api/applicant/me 200 in 294ms
+ ✓ Compiled /api/applicant/female-review in 270ms (1847 modules)
+ GET /api/applicant/matchmaker 200 in 297ms
+ GET /api/applicant/interest-eligibility 200 in 297ms
+ GET /api/applicant/female-review 200 in 317ms
+[?25h
