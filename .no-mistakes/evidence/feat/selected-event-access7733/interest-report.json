@@ -1,0 +1,725 @@
+{
+  "startedAt": "2026-12-03T17:31:45.489Z",
+  "checks": [
+    "excluded target lookup creation retry quota and old share tokens both directions"
+  ],
+  "failures": [],
+  "isolation": {
+    "freshDatabase": true,
+    "projectEnvRead": false,
+    "backendOutboundProxy": "http://127.0.0.1:1",
+    "syntheticOnly": true,
+    "ports": [
+      47733,
+      47734,
+      37733
+    ]
+  },
+  "conflicts": [],
+  "observations": [
+    {
+      "function": "events:create",
+      "args": {
+        "adminSecret": "[synthetic credential]",
+        "title": "Synthetic selected7733",
+        "eventCode": "selected7733",
+        "eventMonth": "2027-01",
+        "location": "Synthetic private venue",
+        "startsAt": 1796491916767,
+        "endsAt": 1796495516767,
+        "status": "scheduled",
+        "visibility": "selected",
+        "selectedApplicantIds": [
+          "pn74qwba0fmkgv3sfbe296xyp58kdf8d",
+          "pn72c7rgz62pdcn81h8cqz1va58kdk0d"
+        ]
+      },
+      "result": {
+        "carryover": null,
+        "eventId": "m971bjas4r727rmjx0wtxgyxs98kdcqg"
+      }
+    },
+    {
+      "function": "events:create",
+      "args": {
+        "adminSecret": "[synthetic credential]",
+        "title": "Synthetic empty7733",
+        "eventCode": "empty7733",
+        "eventMonth": "2027-01",
+        "location": "Synthetic private venue",
+        "startsAt": 1796491916767,
+        "endsAt": 1796495516767,
+        "status": "scheduled",
+        "visibility": "selected",
+        "selectedApplicantIds": []
+      },
+      "result": {
+        "carryover": null,
+        "eventId": "m97bvn9cn3vttxay5sarb6dr558kdnp1"
+      }
+    },
+    {
+      "function": "events:create",
+      "args": {
+        "adminSecret": "[synthetic credential]",
+        "title": "Synthetic default7733",
+        "eventCode": "default7733",
+        "eventMonth": "2027-01",
+        "location": "Synthetic private venue",
+        "startsAt": 1796491916767,
+        "endsAt": 1796495516767,
+        "status": "scheduled",
+        "visibility": "default"
+      },
+      "result": {
+        "carryover": null,
+        "eventId": "m979c24vrs5wrd0j8m5v8afdms8kd4yw"
+      }
+    },
+    {
+      "function": "events:create",
+      "args": {
+        "adminSecret": "[synthetic credential]",
+        "title": "Synthetic interest7733",
+        "eventCode": "interest7733",
+        "eventMonth": "2027-01",
+        "location": "Synthetic private venue",
+        "startsAt": 1796491916767,
+        "endsAt": 1796495516767,
+        "status": "scheduled",
+        "visibility": "selected",
+        "selectedApplicantIds": [
+          "pn74qwba0fmkgv3sfbe296xyp58kdf8d",
+          "pn72c7rgz62pdcn81h8cqz1va58kdk0d",
+          "pn7f39hbsverxx94ttsckjj8158kc2gq",
+          "pn7aaka5kpfkvsr1405mma28bh8kcrvs"
+        ]
+      },
+      "result": {
+        "carryover": null,
+        "eventId": "m972cmaz1zakzqxcvdtc1kb66d8kcw57"
+      }
+    },
+    {
+      "function": "events:setInterestSubmissionsEnabled",
+      "args": {
+        "adminSecret": "[synthetic credential]",
+        "eventId": "m972cmaz1zakzqxcvdtc1kb66d8kcw57",
+        "enabled": true
+      },
+      "result": {
+        "enabled": true
+      }
+    },
+    {
+      "function": "events:addRegistration",
+      "args": {
+        "adminSecret": "[synthetic credential]",
+        "eventId": "m972cmaz1zakzqxcvdtc1kb66d8kcw57",
+        "registrationId": "pn74qwba0fmkgv3sfbe296xyp58kdf8d"
+      },
+      "result": {
+        "event": {
+          "_creationTime": 1796319116779.048,
+          "_id": "m972cmaz1zakzqxcvdtc1kb66d8kcw57",
+          "createdAt": 1796319116779,
+          "endsAt": 1796495516767,
+          "eventCode": "interest7733",
+          "eventMonth": "2027-01",
+          "femaleCapacity": 60,
+          "interestSubmissionsEnabled": true,
+          "location": "Synthetic private venue",
+          "maleCapacity": 60,
+          "publicEventNumber": 4,
+          "selectedApplicantIds": [
+            "pn74qwba0fmkgv3sfbe296xyp58kdf8d",
+            "pn72c7rgz62pdcn81h8cqz1va58kdk0d",
+            "pn7f39hbsverxx94ttsckjj8158kc2gq",
+            "pn7aaka5kpfkvsr1405mma28bh8kcrvs"
+          ],
+          "series": "1plus1_match",
+          "startsAt": 1796491916767,
+          "status": "scheduled",
+          "title": "Synthetic interest7733",
+          "updatedAt": 1796319116782,
+          "visibility": "selected"
+        },
+        "eventRegistrationId": "ks78wp6b8md83r3eyyw8rshpds8kd5te",
+        "registration": {
+          "_creationTime": 1796319116759.197,
+          "_id": "pn74qwba0fmkgv3sfbe296xyp58kdf8d",
+          "adminNotes": "Synthetic preserved admin audit",
+          "age": 30,
+          "amountPaid": 1000,
+          "backgroundMatchmakingOptIn": true,
+          "createdAt": 1796319116759,
+          "education": "College",
+          "email": "runtime7733-0@example.invalid",
+          "gender": "male",
+          "job": "Engineer",
+          "maritalStatus": "single",
+          "name": "Synthetic Selected Brother",
+          "paymentStatus": "paid",
+          "phone": "5550100999",
+          "profileCompletionStatus": "completed",
+          "publicApplicantNumber": 77330,
+          "searchStatus": "active",
+          "shareableBio": "Synthetic bio",
+          "status": "approved",
+          "stripeSessionId": "synthetic-local-0"
+        },
+        "registrationStatus": "pending"
+      }
+    },
+    {
+      "function": "events:addRegistration",
+      "args": {
+        "adminSecret": "[synthetic credential]",
+        "eventId": "m972cmaz1zakzqxcvdtc1kb66d8kcw57",
+        "registrationId": "pn72c7rgz62pdcn81h8cqz1va58kdk0d"
+      },
+      "result": {
+        "event": {
+          "_creationTime": 1796319116779.048,
+          "_id": "m972cmaz1zakzqxcvdtc1kb66d8kcw57",
+          "createdAt": 1796319116779,
+          "endsAt": 1796495516767,
+          "eventCode": "interest7733",
+          "eventMonth": "2027-01",
+          "femaleCapacity": 60,
+          "interestSubmissionsEnabled": true,
+          "location": "Synthetic private venue",
+          "maleCapacity": 60,
+          "publicEventNumber": 4,
+          "selectedApplicantIds": [
+            "pn74qwba0fmkgv3sfbe296xyp58kdf8d",
+            "pn72c7rgz62pdcn81h8cqz1va58kdk0d",
+            "pn7f39hbsverxx94ttsckjj8158kc2gq",
+            "pn7aaka5kpfkvsr1405mma28bh8kcrvs"
+          ],
+          "series": "1plus1_match",
+          "startsAt": 1796491916767,
+          "status": "scheduled",
+          "title": "Synthetic interest7733",
+          "updatedAt": 1796319116782,
+          "visibility": "selected"
+        },
+        "eventRegistrationId": "ks70wzqbsm1w0whfnttdj8s81h8kdb8b",
+        "registration": {
+          "_creationTime": 1796319116759.1975,
+          "_id": "pn72c7rgz62pdcn81h8cqz1va58kdk0d",
+          "adminNotes": "Synthetic preserved admin audit",
+          "age": 30,
+          "amountPaid": 1000,
+          "backgroundMatchmakingOptIn": true,
+          "createdAt": 1796319116759,
+          "education": "College",
+          "email": "runtime7733-1@example.invalid",
+          "gender": "female",
+          "job": "Engineer",
+          "maritalStatus": "single",
+          "name": "Synthetic Selected Sister",
+          "paymentStatus": "paid",
+          "phone": "5550100999",
+          "profileCompletionStatus": "completed",
+          "publicApplicantNumber": 77331,
+          "searchStatus": "active",
+          "shareableBio": "Synthetic bio",
+          "status": "approved",
+          "stripeSessionId": "synthetic-local-1"
+        },
+        "registrationStatus": "pending"
+      }
+    },
+    {
+      "function": "events:update",
+      "args": {
+        "adminSecret": "[synthetic credential]",
+        "eventId": "m972cmaz1zakzqxcvdtc1kb66d8kcw57",
+        "selectedApplicantIds": [
+          "pn74qwba0fmkgv3sfbe296xyp58kdf8d",
+          "pn72c7rgz62pdcn81h8cqz1va58kdk0d",
+          "pn7f39hbsverxx94ttsckjj8158kc2gq"
+        ]
+      },
+      "result": "m972cmaz1zakzqxcvdtc1kb66d8kcw57"
+    },
+    {
+      "function": "applicantInterests:lookupInterestName",
+      "args": {
+        "sessionHash": "[synthetic credential]",
+        "expectedEventId": "m972cmaz1zakzqxcvdtc1kb66d8kcw57",
+        "applicantNumber": 77333
+      },
+      "result": {
+        "firstName": null
+      }
+    },
+    {
+      "function": "applicantInterests:submitInterestNumber",
+      "args": {
+        "sessionHash": "[synthetic credential]",
+        "expectedEventId": "m972cmaz1zakzqxcvdtc1kb66d8kcw57",
+        "applicantNumber": 77333
+      },
+      "error": "[Request ID: f13986f55116efa9] Server Error\nUncaught Error: Applicant details could not be verified\n    at handler (../convex/applicantInterests.ts:470:21)\n"
+    },
+    {
+      "function": "events:update",
+      "args": {
+        "adminSecret": "[synthetic credential]",
+        "eventId": "m972cmaz1zakzqxcvdtc1kb66d8kcw57",
+        "selectedApplicantIds": [
+          "pn74qwba0fmkgv3sfbe296xyp58kdf8d",
+          "pn72c7rgz62pdcn81h8cqz1va58kdk0d",
+          "pn7f39hbsverxx94ttsckjj8158kc2gq",
+          "pn7aaka5kpfkvsr1405mma28bh8kcrvs"
+        ]
+      },
+      "result": "m972cmaz1zakzqxcvdtc1kb66d8kcw57"
+    },
+    {
+      "function": "applicantInterests:lookupInterestName",
+      "args": {
+        "sessionHash": "[synthetic credential]",
+        "expectedEventId": "m972cmaz1zakzqxcvdtc1kb66d8kcw57",
+        "applicantNumber": 77333
+      },
+      "result": {
+        "firstName": "Synthetic"
+      }
+    },
+    {
+      "function": "applicantInterests:submitInterestNumber",
+      "args": {
+        "sessionHash": "[synthetic credential]",
+        "expectedEventId": "m972cmaz1zakzqxcvdtc1kb66d8kcw57",
+        "applicantNumber": 77333
+      },
+      "result": {
+        "inboundInterestNotification": {
+          "interestId": "n5760ewvexpd3axsf9y7h08z8x8kc8fp"
+        },
+        "interestId": "n5760ewvexpd3axsf9y7h08z8x8kc8fp",
+        "private": false
+      }
+    },
+    {
+      "function": "applicantInterests:submitInterestNumber",
+      "args": {
+        "sessionHash": "[synthetic credential]",
+        "expectedEventId": "m972cmaz1zakzqxcvdtc1kb66d8kcw57",
+        "applicantNumber": 77333
+      },
+      "result": {
+        "inboundInterestNotification": null,
+        "interestId": "n5760ewvexpd3axsf9y7h08z8x8kc8fp",
+        "private": false
+      }
+    },
+    {
+      "function": "events:update",
+      "args": {
+        "adminSecret": "[synthetic credential]",
+        "eventId": "m972cmaz1zakzqxcvdtc1kb66d8kcw57",
+        "selectedApplicantIds": [
+          "pn74qwba0fmkgv3sfbe296xyp58kdf8d",
+          "pn72c7rgz62pdcn81h8cqz1va58kdk0d",
+          "pn7f39hbsverxx94ttsckjj8158kc2gq",
+          "pn7aaka5kpfkvsr1405mma28bh8kcrvs",
+          "pn7e6jd202tp77hfzzkhbamkcn8kdphq",
+          "pn7692y0wmytc3r038ptktd9ch8kdxhr"
+        ]
+      },
+      "result": "m972cmaz1zakzqxcvdtc1kb66d8kcw57"
+    },
+    {
+      "function": "applicantInterests:submitInterestNumber",
+      "args": {
+        "sessionHash": "[synthetic credential]",
+        "expectedEventId": "m972cmaz1zakzqxcvdtc1kb66d8kcw57",
+        "applicantNumber": 77400
+      },
+      "result": {
+        "inboundInterestNotification": {
+          "interestId": "n578x6s0krs9nsskr5wtehqrfx8kdtb6"
+        },
+        "interestId": "n578x6s0krs9nsskr5wtehqrfx8kdtb6",
+        "private": false
+      }
+    },
+    {
+      "function": "applicantInterests:submitInterestNumber",
+      "args": {
+        "sessionHash": "[synthetic credential]",
+        "expectedEventId": "m972cmaz1zakzqxcvdtc1kb66d8kcw57",
+        "applicantNumber": 77401
+      },
+      "result": {
+        "inboundInterestNotification": {
+          "interestId": "n57e3a9jg2ggjv6y5zmpgm9yd18kc98w"
+        },
+        "interestId": "n57e3a9jg2ggjv6y5zmpgm9yd18kc98w",
+        "private": false
+      }
+    },
+    {
+      "function": "applicantInterests:submitInterestNumber",
+      "args": {
+        "sessionHash": "[synthetic credential]",
+        "expectedEventId": "m972cmaz1zakzqxcvdtc1kb66d8kcw57",
+        "applicantNumber": 77333
+      },
+      "result": {
+        "inboundInterestNotification": null,
+        "interestId": "n5760ewvexpd3axsf9y7h08z8x8kc8fp",
+        "private": false
+      }
+    },
+    {
+      "function": "profileShares:create",
+      "args": {
+        "adminSecret": "[synthetic credential]",
+        "ownerRegistrationId": "pn74qwba0fmkgv3sfbe296xyp58kdf8d",
+        "recipientRegistrationId": "pn7aaka5kpfkvsr1405mma28bh8kcrvs",
+        "interestId": "n5760ewvexpd3axsf9y7h08z8x8kc8fp",
+        "includeImages": true,
+        "shareToken": "synthetic-share-0-consent"
+      },
+      "error": "[Request ID: 8d6487df1f900f61] Server Error\nUncaught Error: Photo sharing requires explicit owner consent\n    at handler (../convex/profileShares.ts:116:76)\n"
+    },
+    {
+      "function": "profileShares:create",
+      "args": {
+        "adminSecret": "[synthetic credential]",
+        "ownerRegistrationId": "pn74qwba0fmkgv3sfbe296xyp58kdf8d",
+        "recipientRegistrationId": "pn7aaka5kpfkvsr1405mma28bh8kcrvs",
+        "interestId": "n5760ewvexpd3axsf9y7h08z8x8kc8fp",
+        "includeImages": false,
+        "shareToken": "synthetic-share-0"
+      },
+      "result": "p579tpb900bv1885k8xnberwz98kcke8"
+    },
+    {
+      "function": "profileShares:getByShareToken",
+      "args": {
+        "shareToken": "synthetic-share-0"
+      },
+      "result": {
+        "images": [],
+        "includeImages": false,
+        "owner": {
+          "age": 30,
+          "education": "College",
+          "gender": "male",
+          "imageStorageIds": [],
+          "job": "Engineer",
+          "maritalStatus": "single"
+        },
+        "recipient": {
+          "name": "Synthetic Other Sister"
+        },
+        "status": "shared"
+      }
+    },
+    {
+      "function": "events:update",
+      "args": {
+        "adminSecret": "[synthetic credential]",
+        "eventId": "m972cmaz1zakzqxcvdtc1kb66d8kcw57",
+        "selectedApplicantIds": [
+          "pn74qwba0fmkgv3sfbe296xyp58kdf8d",
+          "pn72c7rgz62pdcn81h8cqz1va58kdk0d",
+          "pn7f39hbsverxx94ttsckjj8158kc2gq"
+        ]
+      },
+      "result": "m972cmaz1zakzqxcvdtc1kb66d8kcw57"
+    },
+    {
+      "function": "applicantInterests:submitInterestNumber",
+      "args": {
+        "sessionHash": "[synthetic credential]",
+        "expectedEventId": "m972cmaz1zakzqxcvdtc1kb66d8kcw57",
+        "applicantNumber": 77333
+      },
+      "error": "[Request ID: d3997118d9edb4f8] Server Error\nUncaught Error: Applicant details could not be verified\n    at handler (../convex/applicantInterests.ts:456:61)\n"
+    },
+    {
+      "function": "profileShares:getByShareToken",
+      "args": {
+        "shareToken": "synthetic-share-0"
+      },
+      "result": null
+    },
+    {
+      "function": "applicantInterests:getDashboard",
+      "args": {
+        "sessionHash": "[synthetic credential]",
+        "connectionId": "n5760ewvexpd3axsf9y7h08z8x8kc8fp"
+      },
+      "error": "[Request ID: 3fd192e49b7bf732] Server Error\nUncaught Error: Connection unavailable\n    at requireRelationshipEventAccess (../../convex/eventRelationshipAccess.ts:48:0)\n    at async handler (../convex/applicantInterests.ts:338:6)\n"
+    },
+    {
+      "function": "applicantInterests:respondToInbound",
+      "args": {
+        "sessionHash": "[synthetic credential]",
+        "interestId": "n5760ewvexpd3axsf9y7h08z8x8kc8fp",
+        "decision": "accept"
+      },
+      "error": "[Request ID: 3430226836973855] Server Error\nUncaught Error: Connection unavailable\n    at requireRelationshipEventAccess (../../convex/eventRelationshipAccess.ts:48:0)\n    at async handler (../convex/applicantInterests.ts:563:17)\n"
+    },
+    {
+      "function": "applicantInterests:withdrawOutbound",
+      "args": {
+        "sessionHash": "[synthetic credential]",
+        "interestId": "n5760ewvexpd3axsf9y7h08z8x8kc8fp"
+      },
+      "result": "n5760ewvexpd3axsf9y7h08z8x8kc8fp"
+    },
+    {
+      "function": "events:update",
+      "args": {
+        "adminSecret": "[synthetic credential]",
+        "eventId": "m972cmaz1zakzqxcvdtc1kb66d8kcw57",
+        "selectedApplicantIds": [
+          "pn74qwba0fmkgv3sfbe296xyp58kdf8d",
+          "pn72c7rgz62pdcn81h8cqz1va58kdk0d",
+          "pn7aaka5kpfkvsr1405mma28bh8kcrvs"
+        ]
+      },
+      "result": "m972cmaz1zakzqxcvdtc1kb66d8kcw57"
+    },
+    {
+      "function": "applicantInterests:lookupInterestName",
+      "args": {
+        "sessionHash": "[synthetic credential]",
+        "expectedEventId": "m972cmaz1zakzqxcvdtc1kb66d8kcw57",
+        "applicantNumber": 77332
+      },
+      "result": {
+        "firstName": null
+      }
+    },
+    {
+      "function": "applicantInterests:submitInterestNumber",
+      "args": {
+        "sessionHash": "[synthetic credential]",
+        "expectedEventId": "m972cmaz1zakzqxcvdtc1kb66d8kcw57",
+        "applicantNumber": 77332
+      },
+      "error": "[Request ID: 250dadc1ffac6c69] Server Error\nUncaught Error: Applicant details could not be verified\n    at handler (../convex/applicantInterests.ts:470:21)\n"
+    },
+    {
+      "function": "events:update",
+      "args": {
+        "adminSecret": "[synthetic credential]",
+        "eventId": "m972cmaz1zakzqxcvdtc1kb66d8kcw57",
+        "selectedApplicantIds": [
+          "pn74qwba0fmkgv3sfbe296xyp58kdf8d",
+          "pn72c7rgz62pdcn81h8cqz1va58kdk0d",
+          "pn7f39hbsverxx94ttsckjj8158kc2gq",
+          "pn7aaka5kpfkvsr1405mma28bh8kcrvs"
+        ]
+      },
+      "result": "m972cmaz1zakzqxcvdtc1kb66d8kcw57"
+    },
+    {
+      "function": "applicantInterests:lookupInterestName",
+      "args": {
+        "sessionHash": "[synthetic credential]",
+        "expectedEventId": "m972cmaz1zakzqxcvdtc1kb66d8kcw57",
+        "applicantNumber": 77332
+      },
+      "result": {
+        "firstName": "Synthetic"
+      }
+    },
+    {
+      "function": "applicantInterests:submitInterestNumber",
+      "args": {
+        "sessionHash": "[synthetic credential]",
+        "expectedEventId": "m972cmaz1zakzqxcvdtc1kb66d8kcw57",
+        "applicantNumber": 77332
+      },
+      "result": {
+        "inboundInterestNotification": null,
+        "interestId": "n578rkyz166b4mye7x18tqr9fn8kd4sc",
+        "private": true
+      }
+    },
+    {
+      "function": "applicantInterests:submitInterestNumber",
+      "args": {
+        "sessionHash": "[synthetic credential]",
+        "expectedEventId": "m972cmaz1zakzqxcvdtc1kb66d8kcw57",
+        "applicantNumber": 77332
+      },
+      "result": {
+        "inboundInterestNotification": null,
+        "interestId": "n578rkyz166b4mye7x18tqr9fn8kd4sc",
+        "private": true
+      }
+    },
+    {
+      "function": "events:update",
+      "args": {
+        "adminSecret": "[synthetic credential]",
+        "eventId": "m972cmaz1zakzqxcvdtc1kb66d8kcw57",
+        "selectedApplicantIds": [
+          "pn74qwba0fmkgv3sfbe296xyp58kdf8d",
+          "pn72c7rgz62pdcn81h8cqz1va58kdk0d",
+          "pn7f39hbsverxx94ttsckjj8158kc2gq",
+          "pn7aaka5kpfkvsr1405mma28bh8kcrvs",
+          "pn79y1sjknev60e68akejszeh98kd1j4",
+          "pn71yv39j1bdwctdsk0bwewfgn8kcptx"
+        ]
+      },
+      "result": "m972cmaz1zakzqxcvdtc1kb66d8kcw57"
+    },
+    {
+      "function": "applicantInterests:submitInterestNumber",
+      "args": {
+        "sessionHash": "[synthetic credential]",
+        "expectedEventId": "m972cmaz1zakzqxcvdtc1kb66d8kcw57",
+        "applicantNumber": 77410
+      },
+      "result": {
+        "inboundInterestNotification": null,
+        "interestId": "n574g5xjcskkps1kcj8kq0htnn8kdhxd",
+        "private": true
+      }
+    },
+    {
+      "function": "applicantInterests:submitInterestNumber",
+      "args": {
+        "sessionHash": "[synthetic credential]",
+        "expectedEventId": "m972cmaz1zakzqxcvdtc1kb66d8kcw57",
+        "applicantNumber": 77411
+      },
+      "result": {
+        "inboundInterestNotification": null,
+        "interestId": "n57e6q28jxmprrkb3awc20zarh8kd0mz",
+        "private": true
+      }
+    },
+    {
+      "function": "applicantInterests:submitInterestNumber",
+      "args": {
+        "sessionHash": "[synthetic credential]",
+        "expectedEventId": "m972cmaz1zakzqxcvdtc1kb66d8kcw57",
+        "applicantNumber": 77332
+      },
+      "result": {
+        "inboundInterestNotification": null,
+        "interestId": "n578rkyz166b4mye7x18tqr9fn8kd4sc",
+        "private": true
+      }
+    },
+    {
+      "function": "profileShares:create",
+      "args": {
+        "adminSecret": "[synthetic credential]",
+        "ownerRegistrationId": "pn72c7rgz62pdcn81h8cqz1va58kdk0d",
+        "recipientRegistrationId": "pn7f39hbsverxx94ttsckjj8158kc2gq",
+        "interestId": "n578rkyz166b4mye7x18tqr9fn8kd4sc",
+        "includeImages": false,
+        "shareToken": "synthetic-share-1"
+      },
+      "error": "[Request ID: 4a4c5e911f04ff2b] Server Error\nUncaught Error: Share context is unavailable; select the active interest\n    at handler (../convex/profileShares.ts:111:73)\n"
+    },
+    {
+      "function": "profileShares:create",
+      "args": {
+        "adminSecret": "[synthetic credential]",
+        "ownerRegistrationId": "pn72c7rgz62pdcn81h8cqz1va58kdk0d",
+        "recipientRegistrationId": "pn7f39hbsverxx94ttsckjj8158kc2gq",
+        "interestId": "n578rkyz166b4mye7x18tqr9fn8kd4sc",
+        "includeImages": true,
+        "shareToken": "synthetic-share-1-consent"
+      },
+      "error": "[Request ID: 1426f0f5e9445031] Server Error\nUncaught Error: Photo sharing requires explicit owner consent\n    at handler (../convex/profileShares.ts:116:76)\n"
+    },
+    {
+      "function": "profileShares:create",
+      "args": {
+        "adminSecret": "[synthetic credential]",
+        "ownerRegistrationId": "pn72c7rgz62pdcn81h8cqz1va58kdk0d",
+        "recipientRegistrationId": "pn7f39hbsverxx94ttsckjj8158kc2gq",
+        "interestId": "n578rkyz166b4mye7x18tqr9fn8kd4sc",
+        "includeImages": false,
+        "shareToken": "synthetic-share-1"
+      },
+      "result": "p5752xcjw0c1afcpq1xdnw0zph8kd3f8"
+    },
+    {
+      "function": "profileShares:getByShareToken",
+      "args": {
+        "shareToken": "synthetic-share-1"
+      },
+      "result": {
+        "images": [],
+        "includeImages": false,
+        "owner": {
+          "age": 30,
+          "education": "College",
+          "gender": "female",
+          "imageStorageIds": [],
+          "job": "Engineer",
+          "maritalStatus": "single"
+        },
+        "recipient": {
+          "name": "Synthetic Other Brother"
+        },
+        "status": "shared"
+      }
+    },
+    {
+      "function": "events:update",
+      "args": {
+        "adminSecret": "[synthetic credential]",
+        "eventId": "m972cmaz1zakzqxcvdtc1kb66d8kcw57",
+        "selectedApplicantIds": [
+          "pn74qwba0fmkgv3sfbe296xyp58kdf8d",
+          "pn72c7rgz62pdcn81h8cqz1va58kdk0d",
+          "pn7aaka5kpfkvsr1405mma28bh8kcrvs"
+        ]
+      },
+      "result": "m972cmaz1zakzqxcvdtc1kb66d8kcw57"
+    },
+    {
+      "function": "applicantInterests:submitInterestNumber",
+      "args": {
+        "sessionHash": "[synthetic credential]",
+        "expectedEventId": "m972cmaz1zakzqxcvdtc1kb66d8kcw57",
+        "applicantNumber": 77332
+      },
+      "error": "[Request ID: afcc682daa7d28a0] Server Error\nUncaught Error: Applicant details could not be verified\n    at handler (../convex/applicantInterests.ts:456:61)\n"
+    },
+    {
+      "function": "profileShares:getByShareToken",
+      "args": {
+        "shareToken": "synthetic-share-1"
+      },
+      "result": null
+    },
+    {
+      "function": "applicantInterests:getDashboard",
+      "args": {
+        "sessionHash": "[synthetic credential]",
+        "connectionId": "n578rkyz166b4mye7x18tqr9fn8kd4sc"
+      },
+      "error": "[Request ID: 30744f62607c1d59] Server Error\nUncaught Error: Connection unavailable\n    at handler (../convex/applicantInterests.ts:337:57)\n"
+    },
+    {
+      "function": "applicantInterests:respondToInbound",
+      "args": {
+        "sessionHash": "[synthetic credential]",
+        "interestId": "n578rkyz166b4mye7x18tqr9fn8kd4sc",
+        "decision": "accept"
+      },
+      "error": "[Request ID: a08bf6832c89393d] Server Error\nUncaught Error: Connection unavailable\n    at requireRelationshipEventAccess (../../convex/eventRelationshipAccess.ts:48:0)\n    at async handler (../convex/applicantInterests.ts:563:17)\n"
+    }
+  ],
+  "finishedAt": "2026-12-03T17:31:56.943Z",
+  "passed": true
+}
