@@ -48,8 +48,8 @@ test("concurrent acceptance queues once; email and authenticated GET never creat
  for(const value of ["Synthetic Brother","brother@example.com","5550100",hash,"photo"])expect(payload.text).not.toContain(value);
  await f.t.query(api.femaleInterestWorkflow.getReviewAccess,{sessionHash:"sister",interestId:f.interestId});await expect(f.t.query(api.femaleInterestWorkflow.getReviewAccess,{sessionHash:"other",interestId:f.interestId})).rejects.toThrow("Unauthorized");
  expect(await f.t.run(ctx=>ctx.db.query("matches").take(10))).toEqual([]);expect((await f.t.run(ctx=>ctx.db.query("interestFlows").first()))?.requesterFinalApproval).toBe("pending");
- await f.t.mutation(api.femaleInterestWorkflow.confirm,{sessionHash:"sister",interestId:f.interestId,confirmed:true});expect(await f.t.run(ctx=>ctx.db.query("matches").take(10))).toHaveLength(0);
- await f.t.mutation(api.femaleInterestWorkflow.brotherFinal,{sessionHash:"brother",interestId:f.interestId,approved:true});expect(await f.t.run(ctx=>ctx.db.query("matches").take(10))).toHaveLength(1);
+ await f.t.mutation(api.femaleInterestWorkflow.confirm,{confirmationAcknowledged: true, sessionHash:"sister",interestId:f.interestId,confirmed:true});expect(await f.t.run(ctx=>ctx.db.query("matches").take(10))).toHaveLength(0);
+ await f.t.mutation(api.femaleInterestWorkflow.brotherFinal,{confirmationAcknowledged: true, sessionHash:"brother",interestId:f.interestId,approved:true});expect(await f.t.run(ctx=>ctx.db.query("matches").take(10))).toHaveLength(1);
 });
 for(const status of [429,500,400])test("sister provider retry stable payload/key "+status,async()=>{
  const f=await prepared();await accept(f);const provider=vi.fn().mockResolvedValueOnce(new Response("{}",{status})).mockResolvedValue(new Response("{}",{status:200}));vi.stubGlobal("fetch",provider);
@@ -58,7 +58,7 @@ for(const status of [429,500,400])test("sister provider retry stable payload/key
 });
 for(const invalid of ["revoked","expired","reset","closed","recipient","email","unapproved","confirmed","transition"] as const)test("pre-provider suppresses "+invalid,async()=>{
  const f=await prepared();await accept(f);const [row]=await f.t.mutation(internal.femaleWorkflowDelivery.claim,{});
- if(invalid==="revoked")await f.t.mutation(api.femaleInterestWorkflow.revokeReview,{adminSecret,interestId:f.interestId});if(invalid==="confirmed")await f.t.mutation(api.femaleInterestWorkflow.confirm,{sessionHash:"sister",interestId:f.interestId,confirmed:true});
+ if(invalid==="revoked")await f.t.mutation(api.femaleInterestWorkflow.revokeReview,{adminSecret,interestId:f.interestId});if(invalid==="confirmed")await f.t.mutation(api.femaleInterestWorkflow.confirm,{confirmationAcknowledged: true, sessionHash:"sister",interestId:f.interestId,confirmed:true});
  await f.t.run(async ctx=>{
  if(invalid==="expired"||invalid==="transition"){const i=(await ctx.db.get(f.interestId))!;await ctx.db.patch(i._id,{femaleWorkflow:{...i.femaleWorkflow!,...(invalid==="expired"?{reviewExpiresAt:Date.now()-1}:{brotherAcceptedAt:Date.now()+1})}});}
  if(invalid==="reset")await ctx.db.patch(f.interestId,{testReset:{at:Date.now(),reason:"synthetic",actor:"admin"}});if(invalid==="closed")await ctx.db.patch(f.interestId,{status:"closed"});if(invalid==="recipient")await ctx.db.patch(row._id,{recipientId:f.brother});if(invalid==="email")await ctx.db.patch(f.sister,{email:"changed@example.com"});if(invalid==="unapproved")await ctx.db.patch(f.sister,{status:"rejected"});

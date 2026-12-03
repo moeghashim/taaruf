@@ -1,3 +1,4 @@
+import { conflictingCommitment, holdStatus, matchHoldStatus } from "./finalCommitment";
 import { isSecurityRetired } from "./registrationSecurity";
 import { interestBioVisible } from "./bioVisibility";
 import { isManualMatchDraft } from "../src/lib/manual-match-draft";
@@ -11,6 +12,7 @@ import type { Doc } from "./_generated/dataModel";
 
 type ShareScope = Pick<Doc<"profileShares">, "ownerRegistrationId" | "recipientRegistrationId" | "interestId" | "matchId">;
 async function resolvedInterest(ctx: QueryCtx, share: ShareScope & { createdAt?: number }): Promise<Doc<"interests"> | null | false> {
+  if (await conflictingCommitment(ctx, [share.ownerRegistrationId, share.recipientRegistrationId], share.interestId, share.matchId)) return false;
   if (share.ownerRegistrationId === share.recipientRegistrationId) return false;
   // Only context-free shares need the pair guard; preserve legitimate linked history.
   if (!share.interestId && !share.matchId) {
@@ -27,6 +29,7 @@ async function resolvedInterest(ctx: QueryCtx, share: ShareScope & { createdAt?:
   if (share.matchId) {
     const match = await ctx.db.get(share.matchId);
     if (isManualMatchDraft(match)) return false;
+    if (match && (await matchHoldStatus(ctx, match) || match.matchmakerConsentHistory?.some(cycle => (share.createdAt ?? 0) <= cycle.reopenedAt))) return false;
     if (!match || match.testResetAt !== undefined || ["closed", "declined"].includes(match.status)) return false;
     if (![match.maleRegistrationId, match.femaleRegistrationId].includes(share.ownerRegistrationId) ||
         ![match.maleRegistrationId, match.femaleRegistrationId].includes(share.recipientRegistrationId)) return false;
@@ -39,12 +42,13 @@ async function resolvedInterest(ctx: QueryCtx, share: ShareScope & { createdAt?:
         ["closed", "declined", "withdrawn"].includes(interest.status)) return false;
     if (![interest.fromRegistrationId, interest.toRegistrationId].includes(share.ownerRegistrationId) ||
         ![interest.fromRegistrationId, interest.toRegistrationId].includes(share.recipientRegistrationId)) return false;
+    if (await holdStatus(ctx, interest) || (interest.finalReopenedAt !== undefined && (share.createdAt ?? 0) <= interest.finalReopenedAt)) return false;
     return interest;
   }
   // A context-free bearer share must never bypass a recipient-specific choice or private lifecycle.
   for (const [from, to] of [[share.ownerRegistrationId, share.recipientRegistrationId], [share.recipientRegistrationId, share.ownerRegistrationId]]) {
     const interests = await ctx.db.query("interests").withIndex("by_fromRegistrationId_and_toRegistrationId", q => q.eq("fromRegistrationId", from).eq("toRegistrationId", to)).take(1001);
-    if (interests.length > 1000 || interests.some(row => row.senderPhotoConsent !== undefined || row.senderPhotoConsentRevokedAt !== undefined || row.testReset || row.visibility === "internal_only" || ["closed", "declined", "withdrawn"].includes(row.status))) return false;
+    if (interests.length > 1000 || interests.some(row => row.finalHoldAt !== undefined || row.finalReopenedAt !== undefined || row.senderPhotoConsent !== undefined || row.senderPhotoConsentRevokedAt !== undefined || row.testReset || row.visibility === "internal_only" || ["closed", "declined", "withdrawn"].includes(row.status))) return false;
   }
   return null;
 }

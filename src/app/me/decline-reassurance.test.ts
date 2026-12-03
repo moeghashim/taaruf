@@ -12,6 +12,12 @@ vi.mock('react', async (importOriginal) => {
     return actual.useState(initial);
   } };
 });
+// Final-confirmation interaction is exercised separately by Playwright; keep this
+// notice-render test independent of the confirmation hook's internal state.
+vi.mock('@/components/applicant/final-approval-confirmation', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/components/applicant/final-approval-confirmation')>();
+  return { ...actual, useFinalApprovalConfirmation: () => ({ request: async (body: unknown) => body, warning: null, cancel: () => {} }) };
+});
 vi.mock('@/components/applicant/private-decision-prompt', () => ({ usePrivateDecisionPrompt: () => ({ request: async (body: unknown) => body, dialog: null, completed: () => {} }) }));
 vi.mock('@/components/applicant/support-ribbon', () => ({ SupportRibbon: () => null }));
 import ApplicantDashboardPage from './page';

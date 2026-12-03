@@ -1,3 +1,4 @@
+import { holdStatus } from "./finalCommitment";
 import type { Doc } from "./_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
 import { assertMatchInterest } from "./contactGate";
@@ -9,6 +10,7 @@ export async function interestBioVisible(
   ctx: QueryCtx | MutationCtx,
   interest: Doc<"interests">,
 ): Promise<boolean> {
+  if (await holdStatus(ctx, interest)) return false;
   if (interest.canonicalInterestId || interest.testReset || interest.fromRegistrationId === interest.toRegistrationId ||
       ["closed", "declined", "withdrawn"].includes(interest.status)) return false;
   const workflow = interest.femaleWorkflow;

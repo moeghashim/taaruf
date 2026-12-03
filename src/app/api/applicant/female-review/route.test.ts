@@ -82,3 +82,11 @@ for (const action of ["brother_final", "confirm"] as const) test(action + " retu
  expect(response.headers.get("cache-control")).toContain("no-store");
  expect(response.headers.get("set-cookie")).toBeNull();
 });
+
+for (const [action, field] of [["brother_final", "approved"], ["confirm", "confirmed"]]) test(action + " forwards only explicit true final acknowledgment", async () => {
+  expect((await POST(post({action, interestId:"id", [field]:true, confirmationAcknowledged:true}))).status).toBe(200);
+  expect(mutation.mock.calls[0][1]).toMatchObject({confirmationAcknowledged:true});
+  mutation.mockClear();
+  expect((await POST(post({action, interestId:"id", [field]:true, confirmationAcknowledged:"true"}))).status).toBe(200);
+  expect(mutation.mock.calls[0][1]).not.toHaveProperty("confirmationAcknowledged");
+});

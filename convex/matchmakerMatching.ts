@@ -1,3 +1,5 @@
+import { connectionPhotoUrl } from "../src/lib/connection-photo";
+import { reserve, commitment, matchHoldStatus } from "./finalCommitment";
 import { decisionNoteArgs, saveDecisionNote, decisionAlreadyRecorded } from "./privateDecisionNotes";
 import { reconcileForPerson } from "./suggestionOptin";
 import { clearMatchParticipantPointers } from "./matchAvailability";
@@ -79,7 +81,9 @@ export const getMine = query({
       if (!manual(m) || m.testResetAt !== undefined || (m.matchmakerPresentedAt === undefined && !released(m))) continue;
       const male = m.maleRegistrationId === owner._id;
       const p = await ctx.db.get(male ? m.femaleRegistrationId : m.maleRegistrationId);
-      const accessible = owner.archivedAt === undefined && !isSecurityRetired(owner) && p?.archivedAt === undefined && !isSecurityRetired(p) && m.closedReason !== "participant_archived" &&
+      const held = await matchHoldStatus(ctx, m);
+      const own = await commitment(ctx, owner._id);
+      const accessible = !held && owner.archivedAt === undefined && !isSecurityRetired(owner) && p?.archivedAt === undefined && !isSecurityRetired(p) && m.closedReason !== "participant_archived" &&
         ![owner, p].some(person => person?.lastRestoredArchivedAt !== undefined && m.createdAt <= person.lastRestoredArchivedAt);
       const contactShared = released(m);
       let approvalNote: ApplicantApprovalNote = null;
@@ -90,8 +94,8 @@ export const getMine = query({
           if ((male ? m.maleMatchmakerApprovalAt : m.femaleMatchmakerApprovalAt) !== undefined) approvalNote = (male ? m.femaleMatchmakerApprovalAt : m.maleMatchmakerApprovalAt) !== undefined ? "both_approved" : male ? "awaiting_sister" : "awaiting_brother";
         } catch { connectionNotice = "unavailable"; /* Never changes consent. */ }
       }
-      const images = accessible && (contactShared || active(m)) && p?.photoSharingPermission === "yes" ? (await Promise.all((p.imageStorageIds ?? []).map(async storageId => ({storageId, url: await ctx.storage.getUrl(storageId)})))).filter(image => image.url !== null) : [];
-      matches.push({connectionNotice, approvalNote, _id: m._id, status: m.status === "declined" ? "closed" : m.status, presentedAt: m.matchmakerPresentedAt, contactShared, canWithdraw: accessible && !contactShared && m.matchmakerWithdrawnAt === undefined, canApprove: !connectionNotice && accessible && !contactShared && active(m) && p !== null && owner.status === "approved", withdrawnAt: m.matchmakerWithdrawnBy === owner._id ? m.matchmakerWithdrawnAt : undefined,
+      const images = accessible && (contactShared || active(m)) && p?.photoSharingPermission === "yes" ? (p.imageStorageIds ?? []).map(storageId => ({storageId, url: connectionPhotoUrl({ matchId: m._id }, storageId)})) : [];
+      matches.push({holdStatus: held, canCloseCommitment: !held && active(m) && !contactShared && own?.matchId === m._id, connectionNotice, approvalNote, _id: m._id, status: m.status === "declined" ? "closed" : m.status, presentedAt: m.matchmakerPresentedAt, contactShared, canWithdraw: accessible && !contactShared && m.matchmakerWithdrawnAt === undefined && own?.matchId !== m._id && (male ? m.maleMatchmakerApprovalAt : m.femaleMatchmakerApprovalAt) === undefined, canApprove: !connectionNotice && accessible && !contactShared && active(m) && p !== null && owner.status === "approved", withdrawnAt: m.matchmakerWithdrawnBy === owner._id ? m.matchmakerWithdrawnAt : undefined,
         myApproval: (male ? m.maleMatchmakerApprovalAt : m.femaleMatchmakerApprovalAt) !== undefined,
         myFollowup: publicFollowup(male ? m.maleFollowup : m.femaleFollowup),
         partner: accessible && p ? {publicApplicantNumber: p.publicApplicantNumber, age: await currentAge(ctx, p), gender: p.gender, maritalStatus: p.maritalStatus, education: p.education, job: p.job, ethnicity: p.ethnicity, prayerCommitment: p.prayerCommitment, hijabResponse: p.hijabResponse, spouseRequirement1: p.spouseRequirement1, spouseRequirement2: p.spouseRequirement2, spouseRequirement3: p.spouseRequirement3, shareableBio: p.shareableBio, images, ...(contactShared ? {name: p.name, email: p.email, phone: p.phone} : {})} : null});
@@ -100,19 +104,23 @@ export const getMine = query({
   },
 });
 const applicantMatchArgs = {sessionHash: v.string(), matchId: v.id("matches")};
-export const approve = mutation({args: applicantMatchArgs, handler: async (ctx, args) => {
+export const approve = mutation({args: {...applicantMatchArgs, confirmationAcknowledged: v.optional(v.boolean())}, handler: async (ctx, args) => {
   const {owner, match} = await ownMatch(ctx, args.sessionHash, args.matchId);
   assertNotArchived(owner);
   assertNotArchived(await ctx.db.get(owner._id === match.maleRegistrationId ? match.femaleRegistrationId : match.maleRegistrationId));
   if (!active(match) || owner.status !== "approved") throw new Error("Match unavailable");
   if (released(match)) return null;
   const field = owner._id === match.maleRegistrationId ? "maleMatchmakerApprovalAt" : "femaleMatchmakerApprovalAt";
+  if (await matchHoldStatus(ctx, match)) throw new Error("Connection is on hold");
+  const own = await commitment(ctx, owner._id);
+  if (own?.matchId !== match._id) await reserve(ctx, owner._id, { match }, args.confirmationAcknowledged);
   if (match[field] === undefined) await ctx.db.patch(match._id, {[field]: Date.now(), updatedAt: Date.now()});
   return null;
 }});
 export const withdraw = mutation({args: applicantMatchArgs, handler: async (ctx, args) => {
   const {owner, match} = await ownMatch(ctx, args.sessionHash, args.matchId);
   if (released(match)) throw new Error("Contacts have already been shared; this record is retained");
+  if ((owner._id === match.maleRegistrationId ? match.maleMatchmakerApprovalAt : match.femaleMatchmakerApprovalAt) !== undefined || (await commitment(ctx, owner._id))?.matchId === match._id) throw new Error("Use Close connection with a private reason");
   if (match.matchmakerWithdrawnAt !== undefined) {
     await clearMatchParticipantPointers(ctx, match);
     return null;
@@ -120,6 +128,22 @@ export const withdraw = mutation({args: applicantMatchArgs, handler: async (ctx,
   await ctx.db.patch(match._id, {status: "closed", matchmakerWithdrawnAt: Date.now(), matchmakerWithdrawnBy: owner._id, updatedAt: Date.now()});
   await clearMatchParticipantPointers(ctx, match);
   return null;
+}});
+export const closeConnection = mutation({args: {...applicantMatchArgs, ...decisionNoteArgs}, handler: async (ctx, args) => {
+ const {owner, match} = await ownMatch(ctx, args.sessionHash, args.matchId);
+ if (await decisionAlreadyRecorded(ctx, args, owner._id, "close_connection", {matchId: match._id})) return null;
+ if (!active(match) || released(match) || (await commitment(ctx, owner._id))?.matchId !== match._id) throw new Error("Connection unavailable");
+ await saveDecisionNote(ctx, args, owner._id, "close_connection", "final_commitment", {match});
+ await ctx.db.patch(match._id, {status: "closed", updatedAt: Date.now()});
+ await clearMatchParticipantPointers(ctx, match);
+ return null;
+}});
+export const reopenHeldConnection = mutation({args: applicantMatchArgs, handler: async (ctx, args) => {
+ const {owner, match} = await ownMatch(ctx, args.sessionHash, args.matchId);
+ if (!active(match) || released(match) || await matchHoldStatus(ctx, match) !== "reopen_available") throw new Error("Connection unavailable");
+ await ctx.db.patch(match._id, {finalHoldAt: undefined, maleMatchmakerApprovalAt: undefined, femaleMatchmakerApprovalAt: undefined,
+  matchmakerConsentHistory: [...(match.matchmakerConsentHistory ?? []), {maleApprovalAt: match.maleMatchmakerApprovalAt, femaleApprovalAt: match.femaleMatchmakerApprovalAt, reopenedAt: Date.now(), reopenedBy: owner._id}], updatedAt: Date.now()});
+ return null;
 }});
 export const followup = mutation({args: {...applicantMatchArgs, ...decisionNoteArgs, status: v.union(v.literal("contact_made"), v.literal("getting_to_know"), v.literal("not_proceeding"), v.literal("engaged"))}, handler: async (ctx, args) => {
   const {owner, match} = await ownMatch(ctx, args.sessionHash, args.matchId);
@@ -142,6 +166,7 @@ export const claimNotification = mutation({args: {adminSecret: v.optional(v.stri
   if (cooldown && Number(cooldown.value) > Date.now()) return null;
   const m = await ctx.db.get(args.matchId);
   if (!m || !manual(m) || m.matchmakerPresentedAt === undefined || m.testResetAt !== undefined || !active(m) || ![m.maleRegistrationId, m.femaleRegistrationId].includes(args.recipientId)) throw new Error("Match unavailable");
+  if (await matchHoldStatus(ctx, m)) return null;
   assertNotArchived(await ctx.db.get(m.maleRegistrationId));
   assertNotArchived(await ctx.db.get(m.femaleRegistrationId));
   const key = "matchmaker:" + m._id + ":" + args.recipientId;

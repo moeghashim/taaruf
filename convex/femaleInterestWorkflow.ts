@@ -1,3 +1,5 @@
+import { connectionPhotoUrl } from "../src/lib/connection-photo";
+import { commitmentProjection, assertConnectionAvailable } from "./finalCommitment";
 import { decisionNoteArgs, saveDecisionNote, decisionAlreadyRecorded } from "./privateDecisionNotes";
 import { assertCanonicalAction, sharedMutual, pendingReciprocal, linkPendingReciprocal, aliases } from "./reciprocalConnection";
 import { ownClosedDecision } from "./ownClosedConnection";
@@ -33,6 +35,7 @@ export async function active(ctx: ReadCtx, id: Id<"interests">, allowPaused = fa
   const interest = await ctx.db.get(id);
   if (!interest?.femaleWorkflow || interest.testReset || ["closed", "declined", "withdrawn"].includes(interest.status) || ["declined", "revoked"].includes(interest.femaleWorkflow.state)) throw new Error("Female review unavailable");
   await assertCanonicalAction(ctx, interest);
+  await assertConnectionAvailable(ctx, interest);
   const sister = await ctx.db.get(interest.fromRegistrationId);
   const brother = await ctx.db.get(interest.toRegistrationId);
   if (!sister || !brother || sister.gender !== "female" || brother.gender !== "male" || sister.status !== "approved" || brother.status !== "approved") throw new Error("Applicants unavailable");
@@ -122,7 +125,9 @@ async function visibleReviews(ctx: ReadCtx, person: Doc<"registrations">, rows: 
   for (const row of rows) {
     if (!row.femaleWorkflow || (person.gender === "male" && (row.femaleWorkflow.state === "private_documented" || !row.femaleWorkflow.reviewTokenHash))) continue;
     const role = person.gender === "male" ? "brother" as const : "sister" as const;
-    try { const { flow, match } = await active(ctx, row._id, true); result.push({ ...applicantReview(row, role, flow, match?.status === "paused", false, await contactsVisible(ctx, row, flow)), connectionNotice: await applicantConnectionNotice(ctx, row, person._id), approvalNote: await applicantApprovalNote(ctx, row, person._id), ...(await sharedMutual(ctx, row) ? { mutualInterest: true } : {}) }); }
+    const commitmentState = await commitmentProjection(ctx, row, person._id);
+    if (commitmentState.holdStatus) { result.push({ ...applicantReview(row, role, null), ...commitmentState, ownAction: null, ownActionStage: null, canView: false, canPause: false, approvalNote: null }); continue; }
+    try { const { flow, match } = await active(ctx, row._id, true); result.push({ ...commitmentState, ...applicantReview(row, role, flow, match?.status === "paused", false, await contactsVisible(ctx, row, flow)), connectionNotice: await applicantConnectionNotice(ctx, row, person._id), approvalNote: await applicantApprovalNote(ctx, row, person._id), ...(await sharedMutual(ctx, row) ? { mutualInterest: true } : {}) }); }
     catch {
       // Retain only neutral history, never restore profile/contact access on closure.
       if (row.testReset) continue;
@@ -152,6 +157,7 @@ export const getReviewAccess = query({ args: reviewArgs, handler: async (ctx, ar
   const data = await active(ctx, args.interestId, true);
   if (![data.brother._id, data.sister._id].includes(person._id)) throw new Error("Unauthorized");
   if (data.workflow.state === "private_documented" || !data.workflow.reviewTokenHash) throw new Error("Review unavailable");
+  if (args.reviewTokenHash !== undefined && data.interest.finalReopenedAt !== undefined) throw new Error("Review link expired or invalid");
   if (person._id === data.brother._id && (data.workflow.state === "awaiting_brother_review" || args.reviewTokenHash !== undefined)) checkReview(data.workflow, args.reviewTokenHash);
   const profile = person._id === data.brother._id ? data.sister : data.brother;
   const linked = await aliases(ctx, data.interest);
@@ -162,10 +168,10 @@ export const getReviewAccess = query({ args: reviewArgs, handler: async (ctx, ar
       ? brotherGrant.senderPhotoConsent === "yes" && brotherGrant.senderPhotoConsentRevokedAt === undefined
       : profile.photoSharingPermission === "yes" ||
         (data.flow.photoDecision === "approved" && data.flow.photoRequestedByRegistrationId === person._id);
-  const imageUrls = photos ? (await Promise.all((profile.imageStorageIds ?? []).map(id => ctx.storage.getUrl(id)))).filter((url): url is string => !!url) : [];
+  const imageUrls = photos ? (profile.imageStorageIds ?? []).map(id => connectionPhotoUrl({ interestId: data.interest._id }, id, args.reviewTokenHash)) : [];
   const released = await contactsVisible(ctx, data.interest, data.flow);
   const firstName = await acceptedInboundFirstName(ctx, data.interest, person._id);
-  return { ...applicantReview(data.interest, person._id === data.brother._id ? "brother" : "sister", data.flow, data.match?.status === "paused", false, released),
+  return { ...await commitmentProjection(ctx, data.interest, person._id), ...applicantReview(data.interest, person._id === data.brother._id ? "brother" : "sister", data.flow, data.match?.status === "paused", false, released),
     connectionNotice: await applicantConnectionNotice(ctx, data.interest, person._id), approvalNote: await applicantApprovalNote(ctx, data.interest, person._id),
     ...(await sharedMutual(ctx, data.interest) ? { mutualInterest: true } : {}),
     profile: { requirementsVisible: person._id === data.brother._id || Boolean(data.workflow.brotherAcceptedAt), ...(person._id === data.brother._id ? (firstName ? { name: firstName } : {}) : { name: profile.name }), label: person._id === data.brother._id ? firstName ?? `Applicant #${profile.publicApplicantNumber ?? "—"}` : profile.name, applicantNumber: profile.publicApplicantNumber ?? null, age: await currentAge(ctx, profile), maritalStatus: profile.maritalStatus, education: profile.education, job: profile.job, ethnicity: profile.ethnicity ?? null, shareableBio: await interestBioVisible(ctx, data.interest) ? profile.shareableBio ?? null : null, prayerCommitment: profile.prayerCommitment ?? null, hijabResponse: profile.hijabResponse ?? null, spouseRequirement1: person._id === data.brother._id || data.workflow.brotherAcceptedAt ? profile.spouseRequirement1 ?? null : null, spouseRequirement2: person._id === data.brother._id || data.workflow.brotherAcceptedAt ? profile.spouseRequirement2 ?? null : null, spouseRequirement3: person._id === data.brother._id || data.workflow.brotherAcceptedAt ? profile.spouseRequirement3 ?? null : null, imageUrls, email: released ? profile.email : null, phone: released ? profile.phone : null } };
@@ -177,6 +183,7 @@ export const respond = mutation({ args: { ...decisionNoteArgs, ...reviewArgs, de
   if (person._id !== brother._id) throw new Error("Unauthorized");
   if (!workflow.reviewTokenHash) throw new Error("Review unavailable");
   if (["pending_admin_approval", "contacts_released"].includes(workflow.state) && args.decision === "accept") return { ownDecision: "approved" as const };
+  if (args.reviewTokenHash !== undefined && interest.finalReopenedAt !== undefined) throw new Error("Review link expired or invalid");
   checkReview(workflow, args.reviewTokenHash);
   if (workflow.state === "awaiting_sister_confirmation" && args.decision === "accept") return { ownDecision: flow?.recipientExplicitFinalAt !== undefined ? "approved" as const : "pending" as const };
   if (workflow.state !== "awaiting_brother_review") throw new Error("Review already decided");
@@ -194,11 +201,12 @@ export const respond = mutation({ args: { ...decisionNoteArgs, ...reviewArgs, de
   }
   return { ownDecision: args.decision === "accept" ? "pending" as const : "declined" as const };
 }});
-export const brotherFinal = mutation({ args: { ...decisionNoteArgs, ...reviewArgs, approved: v.boolean() }, handler: async (ctx, args) => {
+export const brotherFinal = mutation({ args: { ...decisionNoteArgs, ...reviewArgs, approved: v.boolean(), confirmationAcknowledged: v.optional(v.boolean()) }, handler: async (ctx, args) => {
   const person = await actor(ctx, args.sessionHash);
   if (!args.approved && await decisionAlreadyRecorded(ctx, args, person._id, "decline", {interestId: args.interestId})) return {ownDecision: "declined" as const};
   const { interest, workflow, brother } = await active(ctx, args.interestId);
   if (person._id !== brother._id) throw new Error("Unauthorized");
+  if (args.reviewTokenHash !== undefined && interest.finalReopenedAt !== undefined) throw new Error("Review link expired or invalid");
   // Historical matched rows are immutable here; do not retroactively certify consent.
   if (interest.matchId) {
     if (args.approved) return { ownDecision: "approved" as const };
@@ -207,10 +215,10 @@ export const brotherFinal = mutation({ args: { ...decisionNoteArgs, ...reviewArg
   checkReview(workflow, args.reviewTokenHash);
   if (workflow.state !== "awaiting_sister_confirmation" || !await interestBioVisible(ctx, interest)) throw new Error("Initial acceptance required before final review");
   if (!args.approved) await saveDecisionNote(ctx, args, person._id, "decline", "final", { interest });
-  await recordPairApproval(ctx, interest, person._id, args.approved);
+  await recordPairApproval(ctx, interest, person._id, args.approved, args.confirmationAcknowledged);
   return { ownDecision: args.approved ? "approved" as const : "declined" as const };
 }});
-export const confirm = mutation({ args: { ...decisionNoteArgs, ...applicantArgs, confirmed: v.boolean() }, handler: async (ctx, args) => {
+export const confirm = mutation({ args: { ...decisionNoteArgs, ...applicantArgs, confirmed: v.boolean(), confirmationAcknowledged: v.optional(v.boolean()) }, handler: async (ctx, args) => {
   const person = await actor(ctx, args.sessionHash);
   if (!args.confirmed && await decisionAlreadyRecorded(ctx, args, person._id, "decline", {interestId: args.interestId})) return {ownDecision: "declined" as const};
   const { interest, workflow } = await active(ctx, args.interestId);
@@ -220,7 +228,7 @@ export const confirm = mutation({ args: { ...decisionNoteArgs, ...applicantArgs,
   if (workflow.state !== "awaiting_sister_confirmation" || !await interestBioVisible(ctx, interest)) throw new Error("Review unavailable");
   if (!args.confirmed) { await saveDecisionNote(ctx, args, person._id, "decline", "final", { interest }); await recordPairApproval(ctx, interest, person._id, false); await ctx.db.patch(interest._id, { femaleWorkflow: { ...workflow, state: "declined" }, status: "declined", adminStatus: "declined", updatedAt: Date.now() }); return { ownDecision: "declined" as const }; }
   await ctx.db.patch(interest._id, { femaleWorkflow: { ...workflow, sisterConfirmedAt: workflow.sisterConfirmedAt ?? Date.now() } });
-  await recordPairApproval(ctx, (await ctx.db.get(interest._id))!, person._id, true);
+  await recordPairApproval(ctx, (await ctx.db.get(interest._id))!, person._id, true, args.confirmationAcknowledged);
   return { ownDecision: "approved" as const };
 }});
 export const releaseContacts = mutation({ args: adminArgs, handler: async (ctx, args) => {

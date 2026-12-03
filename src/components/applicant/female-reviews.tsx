@@ -1,10 +1,10 @@
 "use client";
 import { useStatusPoll } from "@/components/applicant/use-status-poll";
+import { useFinalApprovalConfirmation, HeldConnection } from "@/components/applicant/final-approval-confirmation";
 import { usePrivateDecisionPrompt } from "@/components/applicant/private-decision-prompt";
 import type { ApplicantApprovalNote, ConnectionNotice } from "../../../convex/contactGate";
 import { ACTIVE_MATCH_CONFLICT_MESSAGE } from "@/lib/applicant-match-conflict";
 import { ContactGuidance } from "@/components/applicant/contact-guidance";
-import { ownClosedHistory } from "@/lib/own-closed-history";
 import { applicantLoginHref } from "@/lib/applicant-destination";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
@@ -14,13 +14,13 @@ import { ReviewNextSteps } from "./review-next-steps";
 import { formatEducation } from "@/lib/education";
 import { FactList } from "@/components/admin/primitives/fact-list";
 
-type Review = { connectionNotice?: ConnectionNotice | null; approvalNote?: ApplicantApprovalNote; mutualInterest?: boolean; paused?: boolean; interestId: string; state: string; role: string; ownDecision?: string; ownAction?: "review" | null; ownActionStage?: "initial" | "final" | null; reviewExpired?: boolean; canView?: boolean; canPause?: boolean };
+type Review = { holdStatus?: "held" | "reopen_available" | null; canCloseCommitment?: boolean; connectionNotice?: ConnectionNotice | null; approvalNote?: ApplicantApprovalNote; mutualInterest?: boolean; paused?: boolean; interestId: string; state: string; role: string; ownDecision?: string; ownAction?: "review" | null; ownActionStage?: "initial" | "final" | null; reviewExpired?: boolean; canView?: boolean; canPause?: boolean };
 type Profile = { requirementsVisible?: boolean; name?: string; label?: string; applicantNumber?: number; publicApplicantNumber?: number; age?: number; shareableBio?: string; education?: string; job?: string; ethnicity?: string; imageUrls?: string[]; email?: string; phone?: string; spouseRequirement1?: string; spouseRequirement2?: string; spouseRequirement3?: string };
-type Access = { connectionNotice?: ConnectionNotice | null; approvalNote?: ApplicantApprovalNote; paused?: boolean; canPause?: boolean; ownAction?: "review" | null; ownActionStage?: "initial" | "final" | null; ownDecision?: string; state: string; role: string; profile?: Profile; counterparty?: Profile };
+type Access = { holdStatus?: "held" | "reopen_available" | null; canCloseCommitment?: boolean; connectionNotice?: ConnectionNotice | null; approvalNote?: ApplicantApprovalNote; paused?: boolean; canPause?: boolean; ownAction?: "review" | null; ownActionStage?: "initial" | "final" | null; ownDecision?: string; state: string; role: string; profile?: Profile; counterparty?: Profile };
 // List status is not authorization: only the existing detail GET supplies contacts.
 const contactsReady = (value: Access | null) => {
   const profile = value?.profile || value?.counterparty;
-  return value?.state === "contacts_released" && !value.paused && !!(profile?.email?.trim() || profile?.phone?.trim());
+  return !value?.holdStatus && value?.state === "contacts_released" && !value.paused && !!(profile?.email?.trim() || profile?.phone?.trim());
 };
 const stateCopy: Record<string, string> = {
   in_review: "Check your decision and current connection status below. Contact details are not shared by your approval alone.",
@@ -30,11 +30,12 @@ const stateLabels: Record<string, string> = {
   in_review: "Connection review", closed: "Connection closed",
 };
 const reviewExpired = (item: Review) => item.reviewExpired === true;
-const needsBrotherReview = (item: Review) => item.role === "brother" && item.ownAction === "review" && !item.paused && !item.reviewExpired && !["closed", "revoked", "expired"].includes(item.state);
-const needsSisterConfirmation = (item: Review) => item.role === "sister" && item.ownAction === "review" && !item.paused && !item.reviewExpired && !["closed", "revoked", "expired"].includes(item.state);
+const needsBrotherReview = (item: Review) => item.role === "brother" && item.ownAction === "review" && !item.holdStatus && !item.paused && !item.reviewExpired && !["closed", "revoked", "expired"].includes(item.state);
+const needsSisterConfirmation = (item: Review) => item.role === "sister" && item.ownAction === "review" && !item.holdStatus && !item.paused && !item.reviewExpired && !["closed", "revoked", "expired"].includes(item.state);
 /** An embedded interestId selects a review, never authorizes it: detail GET remains authoritative. */
 export function FemaleReviews({ inline = false, active = true, interestId, focusOnSelect = false }: { inline?: boolean; active?: boolean; interestId?: string; focusOnSelect?: boolean }) {
   const privateDecision = usePrivateDecisionPrompt();
+  const finalConfirmation = useFinalApprovalConfirmation();
   const [loginHref, setLoginHref] = useState("/login");
   const [rows, setRows] = useState<Review[]>([]);
   const [selected, setSelected] = useState<string | null>(interestId ?? null);
@@ -75,7 +76,7 @@ export function FemaleReviews({ inline = false, active = true, interestId, focus
       }
       payload = { ...payload!, page: refreshed };
       if (signal?.aborted || requestId !== listRequest.current) return false;
-      const visible: Review[] = payload.page.filter((item: Review) => item.state !== "closed" || ownClosedHistory([item]).length > 0);
+      const visible: Review[] = payload.page;
       setRows(previous => next ? [...previous, ...visible.filter(item => !previous.some(row => row.interestId === item.interestId))] : visible);
       if (!background) loadedPages.current = next ? loadedPages.current + 1 : 1;
       setListError(""); setCursor(payload.continueCursor); setDone(payload.isDone);
@@ -116,13 +117,12 @@ export function FemaleReviews({ inline = false, active = true, interestId, focus
     return () => { window.removeEventListener("focus", refresh); window.removeEventListener("popstate", sync); window.removeEventListener("hashchange", sync); document.removeEventListener("visibilitychange", visible); };
   }, [load, inline, interestId]);
   const row = rows.find(item => item.interestId === selected);
-  // Retain the current view during revalidation so a focus event cannot
-  // unmount a pressed button before its click. A changed selection is cleared.
+  // Clear private details while a focus/navigation read reauthorizes access.
   const accessSelection = useRef<string | null>(null);
   const accessRequest = useRef(0);
   useEffect(() => {
     const requestId = ++accessRequest.current;
-    if (accessSelection.current !== selected) setAccess(null);
+    setAccess(null);
     accessSelection.current = selected;
     if (!selected) return;
     let stopped = false;
@@ -135,7 +135,7 @@ export function FemaleReviews({ inline = false, active = true, interestId, focus
       if (!stopped && requestId === accessRequest.current) { setAccess(payload); setError(""); }
     }).catch(error => { if (!stopped && requestId === accessRequest.current) { setAccess(null); setError(error.message); } }).finally(() => { if (!stopped && requestId === accessRequest.current) setReviewLoading(false); });
     return () => { stopped = true; };
-  }, [selected, token, row?.role, row?.state, row?.ownAction, row?.ownActionStage, row?.paused, accessVersion]);
+  }, [selected, token, row?.role, row?.state, row?.ownAction, row?.ownActionStage, row?.paused, row?.holdStatus, accessVersion]);
   useStatusPoll(async signal => {
     if (!active || actionInFlight.current || loading || reviewLoading) return true;
     if (!selected) return Boolean(await load(null, signal, true));
@@ -148,7 +148,7 @@ export function FemaleReviews({ inline = false, active = true, interestId, focus
       if (signal.aborted || requestId !== accessRequest.current || selectedRef.current !== selected) return true;
       if (!response.ok) { setAccess(null); setError(payload.error || "Review unavailable. Refresh your portal."); return false; }
       setAccess(payload); setError("");
-      setRows(previous => previous.map(item => item.interestId === selected ? { ...item, state: payload.state, paused: payload.paused, ownAction: payload.ownAction, ownActionStage: payload.ownActionStage, ownDecision: payload.ownDecision, approvalNote: payload.approvalNote, connectionNotice: payload.connectionNotice } : item));
+      setRows(previous => previous.map(item => item.interestId === selected ? { ...item, state: payload.state, holdStatus: payload.holdStatus, canCloseCommitment: payload.canCloseCommitment, paused: payload.paused, ownAction: payload.ownAction, ownActionStage: payload.ownActionStage, ownDecision: payload.ownDecision, approvalNote: payload.approvalNote, connectionNotice: payload.connectionNotice } : item));
       return true;
     } catch { if (!signal.aborted && requestId === accessRequest.current) { setAccess(null); setError("Unable to refresh current status. Refresh your portal."); } return false; }
   });
@@ -158,7 +158,7 @@ export function FemaleReviews({ inline = false, active = true, interestId, focus
     // Serial reads bound load; notification state never retains contact values.
     void (async () => {
       const verified: string[] = [];
-      for (const item of rows.filter(item => item.state === "contacts_released" && !item.paused && !item.reviewExpired)) {
+      for (const item of rows.filter(item => item.state === "contacts_released" && !item.holdStatus && !item.paused && !item.reviewExpired)) {
         try {
           const response = await fetch("/api/applicant/female-review?" + new URLSearchParams({ interestId: item.interestId }), { cache: "no-store", signal: controller.signal });
           if (!response.ok) continue;
@@ -204,7 +204,9 @@ export function FemaleReviews({ inline = false, active = true, interestId, focus
     : "/dashboard?femaleReview=" + encodeURIComponent(id) + (contacts ? "#contact-details" : "");
   async function act(body: Record<string, unknown>) {
     if (actionInFlight.current) return;
-    const decision = await privateDecision.request(body);
+    const confirmed = await finalConfirmation.request(body);
+    if (!confirmed) return;
+    const decision = await privateDecision.request(confirmed);
     if (!decision || actionInFlight.current) return;
     body = decision;
     actionInFlight.current = true;
@@ -212,7 +214,7 @@ export function FemaleReviews({ inline = false, active = true, interestId, focus
     ++accessRequest.current;
     setBusy(true); setError(""); setMessage(""); setMatchConflict(false);
     try {
-      const response = await fetch(["pause", "resume"].includes(String(body.action)) ? "/api/applicant/interests" : "/api/applicant/female-review", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(["pause", "resume"].includes(String(body.action)) ? { ...body, action: body.action === "pause" ? "pause_connection" : "resume_connection" } : body) });
+      const response = await fetch(["pause", "resume", "close_connection", "reopen_connection"].includes(String(body.action)) ? "/api/applicant/interests" : "/api/applicant/female-review", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(["pause", "resume", "close_connection", "reopen_connection"].includes(String(body.action)) ? { ...body, action: body.action === "pause" ? "pause_connection" : body.action === "resume" ? "resume_connection" : body.action } : body) });
       const payload = await response.json();
       // Availability is a business rule, not an authentication or load failure.
       // Preserve the authorized review and require an explicit retry.
@@ -233,12 +235,13 @@ export function FemaleReviews({ inline = false, active = true, interestId, focus
     finally { actionInFlight.current = false; setBusy(false); }
   }
   const canApprove = !access?.connectionNotice || access.connectionNotice === "unconfirmed";
-  const actionable = access?.ownAction === "review" && !access.paused && !["closed", "revoked", "expired"].includes(access.state);
+  const held = access?.holdStatus || row?.holdStatus;
+  const actionable = !held && access?.ownAction === "review" && !access.paused && !["closed", "revoked", "expired"].includes(access.state);
   // Explicit stages are required: never infer final approval from legacy responses.
   const brotherInitial = actionable && access?.role === "brother" && access.ownActionStage === "initial";
   const brotherFinal = actionable && access?.role === "brother" && access.ownActionStage === "final";
   const sisterFinal = actionable && access?.role === "sister" && access.ownActionStage === "final";
-  const profile = access?.profile || access?.counterparty;
+  const profile = held || ["closed", "revoked", "expired"].includes(access?.state ?? "") ? undefined : access?.profile || access?.counterparty;
   const invitations = rows.filter(needsBrotherReview);
   const confirmations = rows.filter(needsSisterConfirmation);
   const history = rows.filter(item => !needsBrotherReview(item) && !needsSisterConfirmation(item));
@@ -251,6 +254,7 @@ export function FemaleReviews({ inline = false, active = true, interestId, focus
     window.dispatchEvent(new PopStateEvent("popstate"));
   }}>
     {privateDecision.dialog}
+    {finalConfirmation.warning}
     {/* Inline mode uses the portal’s unified top ribbon; keep these banners for standalone reviews only. */}
     {!inline && !!readyIds.length && !selected && !loading && !listError && <section className="interest-invitation contacts-ready" aria-labelledby="contacts-ready-heading">
       <div className="interest-invitation-copy">
@@ -292,11 +296,11 @@ export function FemaleReviews({ inline = false, active = true, interestId, focus
     </section>}
     {!inline && !selected && !loading && !listError && history.filter(item => !readyIds.includes(item.interestId)).map((item, index) => <section key={item.interestId} className="interest-invitation" aria-label={"Connection update " + (index + 1)}>
       <div className="interest-invitation-copy">
-        {item.state !== "contacts_released" && <><h2>{reviewExpired(item) ? "Review invitation expired" : item.paused ? "Connection paused" : stateLabels[item.state] || "Profile review update"}</h2>
+        {!item.holdStatus && item.state !== "contacts_released" && <><h2>{reviewExpired(item) ? "Review invitation expired" : item.paused ? "Connection paused" : stateLabels[item.state] || "Profile review update"}</h2>
         <p>{reviewExpired(item) ? "Please contact the matchmaking team to request a new review invitation." : stateCopy[item.state]}</p></>}
-        <ReviewDecision decision={item.ownDecision} approvalNote={item.approvalNote} connectionNotice={item.connectionNotice} />
+        {item.holdStatus ? <HeldConnection status={item.holdStatus} busy={busy} onReopen={() => void act({action: "reopen_connection", interestId: item.interestId})} /> : <ReviewDecision decision={item.ownDecision} approvalNote={item.approvalNote} connectionNotice={item.connectionNotice} />}
       </div>
-      {!reviewExpired(item) && !["closed", "revoked", "expired"].includes(item.state) && item.canView && <a className="btn btn-primary" aria-label={history.length > 1 ? "View review for connection " + (index + 1) : undefined} href={reviewHref(item.interestId)}>View review</a>}
+      {!item.holdStatus && !reviewExpired(item) && !["closed", "revoked", "expired"].includes(item.state) && item.canView && <a className="btn btn-primary" aria-label={history.length > 1 ? "View review for connection " + (index + 1) : undefined} href={reviewHref(item.interestId)}>View review</a>}
     </section>)}
     {!inline && selected && <a className="btn" href="/me#applicant-interests">Back to applicant interests</a>}
     <div style={{ padding: inline ? 0 : 16, display: "grid", gap: 16 }}>
@@ -310,14 +314,16 @@ export function FemaleReviews({ inline = false, active = true, interestId, focus
         {/* Closed reviews have no profile payload, but retain the viewer-owned receipt. */}
         {item.state === "closed" && !profile && <ReviewDecision decision={item.ownDecision} />}
         {/* The embedded profile already sits under its interest direction; standalone routes retain their review header. */}
-        {item.state !== "contacts_released" && (!inline || reviewExpired(item) || item.state !== "in_review") && <><h4>{reviewExpired(item) ? "Review invitation expired" : stateLabels[item.state] || "Profile review update"}</h4><p>{reviewExpired(item) ? "Please contact the matchmaking team to request a new review invitation." : item.ownAction === "review" ? "This connection is awaiting your review." : stateCopy[item.state]}</p></>}
+        {!item.holdStatus && item.state !== "contacts_released" && (!inline || reviewExpired(item) || item.state !== "in_review") && <><h4>{reviewExpired(item) ? "Review invitation expired" : stateLabels[item.state] || "Profile review update"}</h4><p>{reviewExpired(item) ? "Please contact the matchmaking team to request a new review invitation." : item.ownAction === "review" ? "This connection is awaiting your review." : stateCopy[item.state]}</p></>}
 
 
 
       </div>)}
       {!interestId && !done && <button type="button" className="btn" disabled={busy || loading} onClick={() => void load(cursor)}>Load more reviews</button>}
       {selected && <section id={inline ? (interestId ? "inline-review-" + interestId : "inline-selected-review") : undefined} tabIndex={-1} aria-label="Selected profile review" className={inline ? "interest-detail-panel" : "selected-profile-review"}>
-        {access?.canPause && <button type="button" className="btn" disabled={busy} onClick={() => void act({ action: access.paused ? "resume" : "pause", interestId: selected })}>{access.paused ? "Resume" : "Pause"}</button>}
+        {held && <HeldConnection status={held} busy={busy} onReopen={() => void act({action: "reopen_connection", interestId: selected})} />}
+        {!held && access?.canCloseCommitment && <button type="button" className="btn" disabled={busy} onClick={() => void act({action: "close_connection", interestId: selected})}>Close connection</button>}
+        {!held && access?.canPause && <button type="button" className="btn" disabled={busy} onClick={() => void act({ action: access.paused ? "resume" : "pause", interestId: selected })}>{access.paused ? "Resume" : "Pause"}</button>}
         {reviewLoading && !access && <p role="status">Loading profile…</p>}
         {profile && inline && <div className="inline-review-content" style={{ visibility: reviewLoading ? "hidden" : undefined }} aria-hidden={reviewLoading || undefined}>
           <div className="interest-detail-head"><div><h3>{profile.label || profile.name || "Applicant #" + (profile.publicApplicantNumber ?? profile.applicantNumber ?? "—")}</h3></div></div>

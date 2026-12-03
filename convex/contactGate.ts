@@ -1,3 +1,4 @@
+import { reserve, commitment, matchHoldStatus, assertConnectionAvailable, conflictingCommitment } from "./finalCommitment";
 import { isManualMatchDraft } from "../src/lib/manual-match-draft";
 import { hasBlockingMatch } from "./matchAvailability";
 import { enqueueReleasedContacts } from "./contactReleaseEmail";
@@ -110,6 +111,9 @@ export async function deliveryParticipants(ctx: ReadCtx, interestId: Id<"interes
 }
 
 export async function assertParticipantsAvailable(ctx: ReadCtx, maleId: Id<"registrations">, femaleId: Id<"registrations">, except?: Id<"matches">) {
+  const selected = except ? await ctx.db.get(except) : null;
+  if (selected && await matchHoldStatus(ctx, selected)) throw new Error("Connection is on hold");
+  if (await conflictingCommitment(ctx, [maleId, femaleId], selected?.interestId, except)) throw new Error("Connection is on hold");
   const male = await ctx.db.get(maleId);
   const female = await ctx.db.get(femaleId);
   if (!male || !female || maleId === femaleId || male.gender !== "male" || female.gender !== "female") throw new Error("Linked pair mismatch");
@@ -134,12 +138,12 @@ async function pairHistory(ctx: ReadCtx, interest: Doc<"interests">) {
 
 /** Two platform submissions are independent expressions, even after one is
  * shared. Only explicit canonicalization or an existing common match authorizes
- * pooling them. Keep legacy/non-platform pair semantics unchanged. */
+ * pooling them. New explicit consent never pools independent origins. */
 function sharesConsentScope(source: Doc<"interests">, row: Doc<"interests">) {
   if (source._id === row._id) return true;
   if (source.matchId && source.matchId === row.matchId) return true;
   if ((source.canonicalInterestId ?? source._id) === (row.canonicalInterestId ?? row._id)) return true;
-  return source.source !== "platform_submission" || row.source !== "platform_submission";
+  return false; // Independent directional expressions never pool new consent.
 }
 
 export async function pairFlows(ctx: ReadCtx, interest: Doc<"interests">) {
@@ -150,6 +154,7 @@ export async function pairFlows(ctx: ReadCtx, interest: Doc<"interests">) {
   const rows = (await pairHistory(ctx, interest)).filter(row => sharesConsentScope(interest, row));
   const result = [];
   for (const row of rows) {
+    if (row._id !== interest._id && row.finalHoldAt !== undefined) continue;
     if (row.testReset || ["closed", "declined", "withdrawn"].includes(row.status) || (row.femaleWorkflow && ["declined", "revoked"].includes(row.femaleWorkflow.state))) continue;
     const flow = await ctx.db.query("interestFlows").withIndex("by_interestId", q => q.eq("interestId", row._id)).unique();
     if (!flow) throw new Error("Linked flow missing; explicit consent required");
@@ -169,7 +174,7 @@ export async function pairFlows(ctx: ReadCtx, interest: Doc<"interests">) {
 }
 
 /** Provenance belongs only to the source explicit action, never propagated flags. */
-export async function recordPairApproval(ctx: MutationCtx, interest: Doc<"interests">, actorId: Id<"registrations">, approved: boolean) {
+export async function recordPairApproval(ctx: MutationCtx, interest: Doc<"interests">, actorId: Id<"registrations">, approved: boolean, confirmationAcknowledged?: boolean) {
   await assertCanonicalAction(ctx, interest);
   if (![interest.fromRegistrationId, interest.toRegistrationId].includes(actorId)) throw new Error("Unauthorized");
   const rows = await pairFlows(ctx, interest);
@@ -190,6 +195,7 @@ export async function recordPairApproval(ctx: MutationCtx, interest: Doc<"intere
   if (previous === "declined" || (evidence !== undefined && !approved)) throw new Error("Final approval has already been recorded for this interest");
   if (approved) {
     if (evidence === undefined) {
+      await reserve(ctx, actorId, { interest }, confirmationAcknowledged);
       await ctx.db.patch(source.flow._id, {
         ...(requester ? { requesterFinalApproval: "approved" as const, requesterFinalApprovalAt: now, requesterExplicitFinalAt: now } : { recipientFinalApproval: "approved" as const, recipientFinalApprovalAt: now, recipientExplicitFinalAt: now }), updatedAt: now,
       });
@@ -220,7 +226,7 @@ async function pairDecisions(ctx: ReadCtx, rows: Awaited<ReturnType<typeof pairF
     ] as const) {
       if (approval !== "approved") continue;
       if (explicit !== undefined) { decisions.set(id, explicit); continue; }
-      if (!hasFemaleWorkflow) { decisions.set(id, at ?? flow.updatedAt); continue; }
+      if (!hasFemaleWorkflow) continue;
       const ambiguous = history.some(row => row.femaleWorkflow && row.toRegistrationId === id && (row._id === interest._id || row.femaleWorkflow.brotherAcceptedAt === undefined || row.femaleWorkflow.brotherAcceptedAt === at));
       if (ambiguous || at === undefined) continue;
       const events = await ctx.db.query("interestFlowEvents").withIndex("by_interestId", q => q.eq("interestId", interest._id)).take(1001);
@@ -246,7 +252,8 @@ export async function applicantApprovalNote(ctx: ReadCtx, interest: Doc<"interes
     if (!from || !to || [from, to].some(person => person.lastRestoredArchivedAt !== undefined && interest.createdAt <= person.lastRestoredArchivedAt)) return null;
     const maleId = from.gender === "male" ? from._id : to._id;
     const femaleId = from.gender === "female" ? from._id : to._id;
-    await assertParticipantsAvailable(ctx, maleId, femaleId, interest.matchId);
+    if (await conflictingCommitment(ctx, [maleId, femaleId], interest._id, interest.matchId)) return null;
+    for (const p of [from, to]) if (await hasBlockingMatch(ctx, p, interest.matchId)) return null;
     // Presentation requires explicit source evidence, not legacy propagated flags.
     const decisions = new Set(rows.flatMap(({ flow }) => [
       ...(flow.requesterFinalApproval === "approved" && flow.requesterExplicitFinalAt !== undefined ? [flow.fromRegistrationId] : []),
@@ -277,7 +284,8 @@ export async function applicantConnectionNotice(ctx: ReadCtx, interest: Doc<"int
   if (await contactsVisible(ctx, interest, flow)) return "released";
   const from = await ctx.db.get(interest.fromRegistrationId), to = await ctx.db.get(interest.toRegistrationId);
   if (!from || !to) return "unconfirmed";
-  try { await assertParticipantsAvailable(ctx, from.gender === "male" ? from._id : to._id, from.gender === "female" ? from._id : to._id, interest.matchId); }
+  if (await conflictingCommitment(ctx, [from._id, to._id], interest._id, interest.matchId)) return "unavailable";
+  try { for (const p of [from, to]) if (await hasBlockingMatch(ctx, p, interest.matchId)) throw new Error("Unavailable"); }
   catch { return "unavailable"; }
   const own = viewerId === flow.fromRegistrationId ? flow.requesterFinalApproval : flow.recipientFinalApproval;
   return own === "approved" && !await applicantApprovalNote(ctx, interest, viewerId) ? "unconfirmed" : null;
@@ -285,6 +293,7 @@ export async function applicantConnectionNotice(ctx: ReadCtx, interest: Doc<"int
 
 export async function joinApprovedPair(ctx: MutationCtx, interest: Doc<"interests">) {
   await assertCanonicalAction(ctx, interest);
+  await assertConnectionAvailable(ctx, interest);
   const rows = await pairFlows(ctx, interest);
   const decisions = await pairDecisions(ctx, rows);
   if (!decisions.has(interest.fromRegistrationId) || !decisions.has(interest.toRegistrationId)) return null;
@@ -294,7 +303,13 @@ export async function joinApprovedPair(ctx: MutationCtx, interest: Doc<"interest
   if (!from || !to) throw new Error("Applicants unavailable");
   const maleId = from.gender === "male" ? from._id : to._id;
   const femaleId = from.gender === "female" ? from._id : to._id;
-  await assertParticipantsAvailable(ctx, maleId, femaleId, matchId);
+  if (!matchId) {
+    for (const p of [from, to]) {
+      assertNotArchived(p);
+      if (p.status !== "approved") throw new Error("Both applicants must be approved");
+      if (await hasBlockingMatch(ctx, p)) throw new Error("Applicant already has an active match");
+    }
+  } else await assertParticipantsAvailable(ctx, maleId, femaleId, matchId);
   const now = Date.now();
   if (!matchId) matchId = await ctx.db.insert("matches", { maleRegistrationId: maleId, femaleRegistrationId: femaleId, interestId: interest._id, interestType: "mutual_interest", status: "reviewing", contactGate: "pending_admin_approval", initiatedBy: "interest_signal", createdAt: now, updatedAt: now });
   const match = (await ctx.db.get(matchId))!;
@@ -312,6 +327,9 @@ export async function releasePairContacts(ctx: MutationCtx, match: Doc<"matches"
   if (match.closedReason === "participant_archived" || match.testResetAt !== undefined || ["closed", "declined", "paused"].includes(match.status)) throw new Error("Match is not active");
   if (!match.interestId && match.matchmakerPresentedAt !== undefined) {
     if (match.matchmakerWithdrawnAt !== undefined || match.maleMatchmakerApprovalAt === undefined || match.femaleMatchmakerApprovalAt === undefined) throw new Error("Both applicants must give final approval before contacts can be shared");
+    if (match.contactGate !== "contacts_released" && match.adminReleasedAt === undefined && match.status !== "contact_shared" && match.contactSharedNotificationSentAt === undefined) {
+      for (const id of [match.maleRegistrationId, match.femaleRegistrationId]) if ((await commitment(ctx, id))?.matchId !== match._id) throw new Error("Both applicants must give final approval before contacts can be shared");
+    }
     const {male, female} = await assertParticipantsAvailable(ctx, match.maleRegistrationId, match.femaleRegistrationId, match._id);
     if ([male, female].some(p => !p.email || !p.phone)) throw new Error("Both applicants must have contact details");
     const now = Date.now();

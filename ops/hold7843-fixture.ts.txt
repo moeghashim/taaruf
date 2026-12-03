@@ -1,0 +1,31 @@
+// COPIED APP ONLY. Never place this fixture in the source convex directory.
+import { internalMutation, internalQuery } from './_generated/server';
+import { v } from 'convex/values';
+export const seed = internalMutation({args:{mode:v.string(),hashes:v.array(v.string()),tokenHash:v.string(),storageId:v.id('_storage')},handler:async(ctx,a)=>{
+ const now=Date.now(), ids=[];
+ for(let i=0;i<6;i++) {
+  const gender=i%2?'female':'male';
+  const id=await ctx.db.insert('registrations',{name:'SECRET_NAME_'+i,publicApplicantNumber:100000+now+i,gender,age:30,maritalStatus:'single',education:'SECRET_EDUCATION_'+i,job:'SECRET_JOB_'+i,email:'secret-'+now+'-'+i+'@example.invalid',phone:'5550100999',shareableBio:'SECRET_BIO_'+i,photoSharingPermission:'yes',imageStorageIds:[a.storageId],status:'approved',profileCompletionStatus:'completed',searchStatus:'active',backgroundMatchmakingOptIn:true,paymentStatus:'paid',createdAt:now});ids.push(id);
+  await ctx.db.insert('applicantSessions',{registrationId:id,sessionHash:a.hashes[i],expiresAt:now+86400000,createdAt:now});
+ }
+ const eventId=await ctx.db.insert('events',{title:'Synthetic7843',eventCode:'synthetic'+now,eventMonth:'2026-12',series:'1plus1_match',location:'Test',startsAt:now-2000,endsAt:now-1000,status:'completed',maleCapacity:20,femaleCapacity:20,interestSubmissionsEnabled:true,createdAt:now,updatedAt:now});
+ for(let i=0;i<ids.length;i++) await ctx.db.insert('eventRegistrations',{eventId,registrationId:ids[i],gender:i%2?'female':'male',registrationStatus:'approved',confirmationStatus:'confirmed',attendanceStatus:'attended',eligibilityStatus:'approved_member',createdAt:now,updatedAt:now});
+ const connections=[];
+ // Chosen 0-1; two alternatives for each actor. Counterpart can independently choose.
+ for(const [male,female] of [[0,1],[0,3],[2,1],[0,5],[4,1]]) {
+  if(a.mode==='matchmaker') {connections.push({male,female,matchId:await ctx.db.insert('matches',{maleRegistrationId:ids[male],femaleRegistrationId:ids[female],interestType:'admin_suggested',initiatedBy:'admin_recommendation',status:'reviewing',matchmakerPresentedAt:now,createdAt:now,updatedAt:now})});continue;}
+  const isFemale=a.mode==='female';const from=ids[isFemale?female:male],to=ids[isFemale?male:female];
+  const interestId=await ctx.db.insert('interests',{fromRegistrationId:from,toRegistrationId:to,eventId,source:a.mode==='platform'?'platform_submission':'admin_entered',visibility:'admin_actionable',status:'active',senderPhotoConsent:'yes',createdAt:now,updatedAt:now,...(isFemale?{femaleWorkflow:{state:'awaiting_sister_confirmation',brotherAcceptedAt:now-1,reviewTokenHash:a.tokenHash,reviewExpiresAt:now+86400000}}:{})});
+  const flowId=await ctx.db.insert('interestFlows',{interestId,fromRegistrationId:from,toRegistrationId:to,recipientDecision:'accepted',requesterFinalApproval:'pending',recipientFinalApproval:'pending',photoDecision:'pending',flowStatus:'awaiting_final_approvals',bioVisibleAt:now,createdAt:now,updatedAt:now});connections.push({male,female,interestId,flowId});
+ }
+ return {ids,eventId,connections};
+}});
+export const upload = internalMutation({args:{},handler:async ctx=>ctx.storage.generateUploadUrl()});
+export const alias = internalMutation({args:{interestId:v.id('interests')},handler:async(ctx,a)=>{const row=(await ctx.db.get(a.interestId))!;const now=Date.now();const id=await ctx.db.insert('interests',{fromRegistrationId:row.toRegistrationId,toRegistrationId:row.fromRegistrationId,eventId:row.eventId,source:'platform_submission',visibility:'admin_actionable',status:'active',canonicalInterestId:row._id,canonicalizedAt:now,senderPhotoConsent:'yes',createdAt:now,updatedAt:now});await ctx.db.insert('interestFlows',{interestId:id,fromRegistrationId:row.toRegistrationId,toRegistrationId:row.fromRegistrationId,recipientDecision:'accepted',requesterFinalApproval:'pending',recipientFinalApproval:'pending',photoDecision:'pending',flowStatus:'awaiting_final_approvals',bioVisibleAt:now,createdAt:now,updatedAt:now});return id;}});
+export const edit=internalMutation({args:{id:v.string(),patch:v.any()},handler:async(ctx,a)=>{await ctx.db.patch(a.id,a.patch);}});
+export const snapshot=internalQuery({args:{ids:v.array(v.id('registrations')),connections:v.any()},handler:async(ctx,a)=>{
+ const people=await Promise.all(a.ids.map(id=>ctx.db.get(id)));
+ const connections=await Promise.all(a.connections.map(async(c:any)=>{const interest=c.interestId?await ctx.db.get(c.interestId):null;return {...c,interest,flow:c.flowId?await ctx.db.get(c.flowId):null,match:(c.matchId??interest?.matchId)?await ctx.db.get(c.matchId??interest.matchId):null};}));
+ const withdrawals=(await ctx.db.query('eventInterestWithdrawals').collect()).filter((r:any)=>a.ids.includes(r.registrationId));
+ return {people,connections,withdrawals};
+}});

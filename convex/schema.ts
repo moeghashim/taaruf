@@ -220,6 +220,9 @@ export default defineSchema({
     email: v.string(), activationAt: v.optional(v.number()), attempts: v.number(), nextAt: v.number(), firstAttemptAt: v.optional(v.number()), providerId: v.optional(v.string()),
   }).index("by_key", ["key"]).index("by_state_and_nextAt", ["state", "nextAt"]),
   registrations: defineTable({
+    finalCommitmentInterestId: v.optional(v.id("interests")),
+    finalCommitmentMatchId: v.optional(v.id("matches")),
+    finalCommitmentAt: v.optional(v.number()),
     matchingEmailSuppressed: v.optional(v.boolean()),
     // Permanent retirement: rollback must preserve securityRetiredAt.
     mergedIntoRegistrationId: v.optional(v.id("registrations")),
@@ -345,6 +348,8 @@ export default defineSchema({
     updatedAt: v.number(),
   }).index("by_registrationId_and_eventId", ["registrationId", "eventId"]),
   interests: defineTable({
+    finalHoldAt: v.optional(v.number()),
+    finalReopenedAt: v.optional(v.number()),
     applicantWithdrawnAt: v.optional(v.number()),
     adminRemovedAt: v.optional(v.number()),
     canonicalInterestId: v.optional(v.id("interests")),
@@ -522,6 +527,8 @@ export default defineSchema({
     suggestionOptinStartedAt: v.optional(v.number()),
     suggestionOptinAlertAt: v.optional(v.number()),
     suggestionDeliveryAlertAt: v.optional(v.number()),
+    finalHoldAt: v.optional(v.number()),
+    matchmakerConsentHistory: v.optional(v.array(v.object({ maleApprovalAt: v.optional(v.number()), femaleApprovalAt: v.optional(v.number()), reopenedAt: v.number(), reopenedBy: v.id("registrations") }))),
     matchmakerPresentedAt: v.optional(v.number()),
     matchmakerWithdrawnAt: v.optional(v.number()),
     matchmakerWithdrawnBy: v.optional(v.id("registrations")),

@@ -150,7 +150,7 @@ test("feature97 drafts stay private and presented/current/historical partners us
     expect(mine.matches[0].partner?.images).toEqual([]);
     expect(mine.matches[0].partner).not.toHaveProperty("email"); expect(mine.matches[0].partner).not.toHaveProperty("phone");
     privateDobAbsent(mine); expect(JSON.stringify(mine)).not.toContain("private draft note");
-    await t.mutation(api.matchmakerMatching.approve, { sessionHash, matchId });
+    await t.mutation(api.matchmakerMatching.approve, {confirmationAcknowledged: true,  sessionHash, matchId });
   }
   await t.mutation(api.matchmakerMatching.releaseContacts, { adminSecret, matchId });
   await t.mutation(api.matches.updateStatus, { adminSecret, id: matchId, status: "closed" });

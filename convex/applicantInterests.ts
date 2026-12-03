@@ -1,3 +1,6 @@
+import { connectionPhotoUrl } from "../src/lib/connection-photo";
+import { hasBlockingMatch } from "./matchAvailability";
+import { commitmentProjection, holdStatus, assertConnectionAvailable } from "./finalCommitment";
 import { decisionNoteArgs, saveDecisionNote, decisionAlreadyRecorded } from "./privateDecisionNotes";
 import { consumeEventWithdrawal, eventWithdrawalCount, isCountedWithdrawalEvent, EVENT_WITHDRAWAL_LIMIT } from "./eventInterestWithdrawals";
 import { pendingReciprocal, assertCanonicalAction, sharedMutual } from "./reciprocalConnection";
@@ -24,7 +27,6 @@ import {
 } from "./eventRules";
 import {
   createApplicantInterestWithRules,
-  promoteOldestQueuedForRegistration,
 } from "./interestRules";
 import { buildRegistrationNumberMaps } from "./registrationNumbers";
 
@@ -201,7 +203,7 @@ async function safeCounterparty(
       : (counterparty.photoSharingPermission === "yes" ||
         (flow?.photoDecision === "approved" && flow.photoRequestedByRegistrationId === viewer._id)));
   const imageUrls = imagesVisible
-    ? await Promise.all((counterparty.imageStorageIds || []).map((storageId) => ctx.storage.getUrl(storageId)))
+    ? (counterparty.imageStorageIds || []).map(storageId => connectionPhotoUrl({ interestId: interest._id }, storageId))
     : [];
 
   return {
@@ -261,6 +263,8 @@ async function serializeInterest(
     direction === "inbound" ? interest.fromRegistrationId : interest.toRegistrationId;
   const counterparty = await ctx.db.get(counterpartyId);
 
+  const commitmentState = await commitmentProjection(ctx, interest, viewer._id);
+  const held = commitmentState.holdStatus !== null;
   const internalStatus = flowStatus(flow, interest);
   const ownFinalApproval = (direction === "inbound" ? flow?.recipientFinalApproval : flow?.requesterFinalApproval) ?? "pending";
   const released = await contactsVisible(ctx, interest, flow);
@@ -271,21 +275,22 @@ async function serializeInterest(
   const withdrawalCount = interest.eventId && await isCountedWithdrawalEvent(ctx, interest.eventId) ? await eventWithdrawalCount(ctx, viewer._id, interest.eventId) : null;
   const canFinalApprove = !receiptOnly && viewer.status === "approved" && !closed && !interest.femaleWorkflow && !paused && await interestBioVisible(ctx, interest) && ownFinalApproval === "pending" && !["contact_shared", "declined", "closed"].includes(internalStatus);
   return {
+    ...commitmentState,
     interestId: interest._id,
     withdrawalLimit: EVENT_WITHDRAWAL_LIMIT,
     withdrawalCount,
     withdrawalsRemaining: withdrawalCount === null ? null : Math.max(0, EVENT_WITHDRAWAL_LIMIT - withdrawalCount),
     receiptOnly,
-    approvalNote: receiptOnly ? null : await applicantApprovalNote(ctx, interest, viewer._id),
-    connectionNotice: receiptOnly ? null : await applicantConnectionNotice(ctx, interest, viewer._id),
+    approvalNote: held || receiptOnly ? null : await applicantApprovalNote(ctx, interest, viewer._id),
+    connectionNotice: held || receiptOnly ? null : await applicantConnectionNotice(ctx, interest, viewer._id),
     ...(interest.femaleWorkflow ? { femaleWorkflow: true } : {}),
     canPause: !receiptOnly && !closed && released && Boolean(interest.matchId),
     paused: receiptOnly ? false : paused,
     direction,
     status: closed ? "closed" : internalStatus === "contact_shared" ? "contact_shared" : "in_progress",
     flowStatus: closed ? "closed" : internalStatus === "contact_shared" ? "contact_shared" : "in_progress",
-    canRespond,
-    canFinalApprove,
+    canRespond: !held && canRespond,
+    canFinalApprove: !held && canFinalApprove,
     canWithdraw: !receiptOnly && !closed && !interest.matchId && viewer.status === "approved" && (!interest.femaleWorkflow || (interest.femaleWorkflow.state === "private_documented" && interest.visibility === "internal_only" && (interest.adminStatus ?? "pending") === "pending")) && (direction === "outbound" || direction === "private") && ["awaiting_inbound_response", "kept_open", "private_documented"].includes(internalStatus),
     ownInitialDecision: direction === "inbound" ? flow?.recipientDecision ?? "pending" : null,
     ownFinalApproval: receiptOnly ? "pending" as const : ownFinalApproval,
@@ -296,7 +301,7 @@ async function serializeInterest(
     photoDecision: receiptOnly ? "pending" as const : flow?.photoDecision ?? "pending",
     senderPhotoConsent: viewer._id === interest.fromRegistrationId ? interest.senderPhotoConsent ?? null : null,
     senderPhotoConsentRevokedAt: viewer._id === interest.fromRegistrationId ? interest.senderPhotoConsentRevokedAt ?? null : null,
-    counterparty: receiptOnly ? null : await safeCounterparty(ctx, viewer, counterparty, counterparty ? numberById.get(counterparty._id) : undefined, flow, direction, interest),
+    counterparty: held || receiptOnly ? null : await safeCounterparty(ctx, viewer, counterparty, counterparty ? numberById.get(counterparty._id) : undefined, flow, direction, interest),
   };
 }
 
@@ -556,6 +561,7 @@ export const respondToInbound = mutation({
     if (interest && args.decision === "decline" && await decisionAlreadyRecorded(ctx, args, registration._id, "decline", {interestId: interest._id})) { return (await getFlowByInterestId(ctx, interest._id))!._id; }
     if (interest) await assertCanonicalAction(ctx, interest);
     if (!interest || interest.testReset) throw new Error("Interest not found");
+    if (args.decision === "accept") await assertConnectionAvailable(ctx, interest);
     if (interest.femaleWorkflow || (!interest.matchId && interest.source === "platform_submission" && interest.visibility === "internal_only")) throw new Error("Use female website workflow");
     if (interest.toRegistrationId !== registration._id || interest.visibility === "internal_only") {
       throw new Error("Interest is not available for this applicant");
@@ -688,13 +694,14 @@ export const closeConnection = mutation({
 
     const flow = await ensureFlow(ctx, interest);
     const match = interest.matchId ? await ctx.db.get(interest.matchId) : null;
-    const connectionIsOpen = flow.flowStatus === "contact_shared" || Boolean(flow.contactSharedAt) || match?.status === "contact_shared";
+    const commitmentState = await commitmentProjection(ctx, interest, registration._id);
+    const connectionIsOpen = commitmentState.canCloseCommitment || flow.flowStatus === "contact_shared" || Boolean(flow.contactSharedAt) || match?.status === "contact_shared";
     if (!connectionIsOpen) {
       throw new Error("Contact information has not been shared for this connection");
     }
 
     const now = Date.now();
-    await saveDecisionNote(ctx, args, registration._id, "close", "contacts_released", { interest, ...(match ? {match} : {}) });
+    await saveDecisionNote(ctx, args, registration._id, "close", commitmentState.canCloseCommitment ? "final_commitment" : "contacts_released", { interest, ...(match ? {match} : {}) });
     const linked = match ? await ctx.db.query("interests").withIndex("by_matchId", q => q.eq("matchId", match._id)).collect() : [interest];
     if (match) await linkedFlows(ctx, interest);
     for (const row of linked) {
@@ -710,7 +717,7 @@ export const closeConnection = mutation({
       for (const id of [match.maleRegistrationId, match.femaleRegistrationId]) {
         const person = await ctx.db.get(id);
         if (person?.activeMatchId === match._id) await ctx.db.patch(id, { activeMatchId: undefined });
-        await promoteOldestQueuedForRegistration(ctx, id);
+        // Explicit closure never promotes another interest.
       }
     }
 
@@ -727,6 +734,7 @@ export const giveFinalApproval = mutation({
     sessionHash: v.string(),
     interestId: v.id("interests"),
     approved: v.boolean(),
+    confirmationAcknowledged: v.optional(v.boolean()),
     adminSecret: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
@@ -764,7 +772,7 @@ export const giveFinalApproval = mutation({
     const requestedFinalApproval = args.approved ? "approved" as const : "declined" as const;
     if (existingViewerFinalApproval !== "pending") {
       if (existingViewerFinalApproval === requestedFinalApproval) {
-        const matchId = args.approved ? await recordPairApproval(ctx, interest, registration._id, true) : interest.matchId;
+        const matchId = args.approved ? await recordPairApproval(ctx, interest, registration._id, true, args.confirmationAcknowledged) : interest.matchId;
         return {
           flowId: serverDelivery ? flow._id : null,
           matchId: serverDelivery ? matchId ?? null : null,
@@ -776,7 +784,7 @@ export const giveFinalApproval = mutation({
     }
 
     if (!args.approved) await saveDecisionNote(ctx, args, registration._id, "decline", "final", { interest });
-    const matchId = await recordPairApproval(ctx, interest, registration._id, args.approved);
+    const matchId = await recordPairApproval(ctx, interest, registration._id, args.approved, args.confirmationAcknowledged);
     const updatedFlow = (await ctx.db.get(flow._id))!;
     const shouldNotify = !finalRequestEnabled() && args.approved && !matchId && !updatedFlow.finalApprovalNotificationSentAt;
     if (shouldNotify) await ctx.db.patch(flow._id, { finalApprovalNotificationSentAt: now, finalApprovalNotificationError: undefined });
@@ -830,6 +838,7 @@ export const getNotificationRecipient = query({
     if (interest) await assertCanonicalAction(ctx, interest);
     if (!interest || interest.testReset || ["closed", "declined", "withdrawn"].includes(interest.status)) throw new Error("Interest unavailable");
     if (![interest.fromRegistrationId, interest.toRegistrationId].includes(person._id)) throw new Error("Unauthorized");
+    await assertConnectionAvailable(ctx, interest);
     if (args.kind === "inbound" && (person._id !== interest.fromRegistrationId || interest.visibility === "internal_only")) throw new Error("Unauthorized");
     if (args.kind === "final_approval" && finalRequestEnabled()) throw new Error("Legacy final notification disabled");
     const id = args.kind === "inbound" || person._id === interest.fromRegistrationId ? interest.toRegistrationId : interest.fromRegistrationId;
@@ -837,5 +846,31 @@ export const getNotificationRecipient = query({
     if (!recipient) throw new Error("Applicant unavailable");
     await assertMatchingParticipants(ctx, interest.fromRegistrationId, interest.toRegistrationId);
     return { interestId: interest._id, name: recipient.name, email: recipient.email };
+  },
+});
+
+/** Explicit reopen only; no reservation, final consent, slot return or promotion. */
+export const reopenHeldConnection = mutation({
+  args: { sessionHash: v.string(), interestId: v.id("interests") },
+  handler: async (ctx, args) => {
+    const viewer = await getRegistrationForSession(ctx, args.sessionHash);
+    requireApprovedForInterestAction(viewer);
+    const row = await ctx.db.get(args.interestId);
+    if (!row || ![row.fromRegistrationId, row.toRegistrationId].includes(viewer._id)) throw new Error("Connection unavailable");
+    await assertCanonicalAction(ctx, row);
+    await assertMatchingParticipants(ctx, row.fromRegistrationId, row.toRegistrationId);
+    if (await holdStatus(ctx, row) !== "reopen_available") throw new Error("Connection unavailable");
+    for (const id of [row.fromRegistrationId, row.toRegistrationId]) {
+      const p = (await ctx.db.get(id))!;
+      if (p.status !== "approved" || await hasBlockingMatch(ctx, p)) throw new Error("Connection unavailable");
+    }
+    const flow = await ensureFlow(ctx, row);
+    if (row.matchId) throw new Error("Official connection requires support review");
+    const now = Date.now();
+    await ctx.db.patch(row._id, { finalHoldAt: undefined, finalReopenedAt: now, updatedAt: now,
+      ...(row.femaleWorkflow ? { femaleWorkflow: { ...row.femaleWorkflow, sisterConfirmedAt: undefined } } : {}) });
+    await ctx.db.patch(flow._id, { requesterFinalApproval: "pending", recipientFinalApproval: "pending", requesterExplicitFinalAt: undefined, recipientExplicitFinalAt: undefined, requesterFinalApprovalAt: undefined, recipientFinalApprovalAt: undefined, updatedAt: now });
+    await appendEvent(ctx, flow, "held_connection_reopened", viewer._id);
+    return { interestId: row._id };
   },
 });

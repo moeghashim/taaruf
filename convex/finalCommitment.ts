@@ -1,0 +1,91 @@
+import { isManualMatchDraft } from "../src/lib/manual-match-draft";
+import { hasBlockingMatch } from "./matchAvailability";
+import type { Doc, Id } from "./_generated/dataModel";
+import type { MutationCtx, QueryCtx } from "./_generated/server";
+type Ctx = MutationCtx | QueryCtx;
+export async function commitment(ctx: Ctx, id: Id<"registrations">) {
+  const person = await ctx.db.get(id);
+  if (!person || person.archivedAt !== undefined) return null;
+  if (person?.finalCommitmentInterestId) {
+    const row = await ctx.db.get(person.finalCommitmentInterestId);
+    if (row && (row.fromRegistrationId === id || row.toRegistrationId === id) && row.adminRemovedAt === undefined && !["revoked", "declined"].includes(row.femaleWorkflow?.state ?? "") && !row.testReset && !["closed", "declined", "withdrawn"].includes(row.status)) {
+      const match = row.matchId ? await ctx.db.get(row.matchId) : null;
+      if (!match || !["closed", "declined"].includes(match.status)) return { interestId: row._id, matchId: row.matchId };
+    }
+  }
+  if (person?.finalCommitmentMatchId) {
+    const match = await ctx.db.get(person.finalCommitmentMatchId);
+    if (match && [match.maleRegistrationId, match.femaleRegistrationId].includes(id) && !match.testResetAt && !["closed", "declined"].includes(match.status) && match.matchmakerWithdrawnAt === undefined) return { matchId: match._id, interestId: match.interestId };
+  }
+  return null;
+}
+export async function conflictingCommitment(ctx: Ctx, ids: Id<"registrations">[], interestId?: Id<"interests">, matchId?: Id<"matches">) {
+  for (const id of ids) {
+    const own = await commitment(ctx, id);
+    if (own && !(interestId && own.interestId === interestId) && !(matchId && own.matchId === matchId)) return true;
+  }
+  return false;
+}
+export async function holdStatus(ctx: Ctx, row: Doc<"interests">): Promise<"held" | "reopen_available" | null> {
+  if (row.testReset || ["closed", "declined", "withdrawn"].includes(row.status)) return null;
+  if (await conflictingCommitment(ctx, [row.fromRegistrationId, row.toRegistrationId], row.canonicalInterestId ?? row._id, row.matchId)) return "held";
+  if (row.finalHoldAt !== undefined) {
+    for (const id of [row.fromRegistrationId, row.toRegistrationId]) {
+      const p = await ctx.db.get(id);
+      if (!p || p.status !== "approved" || p.archivedAt !== undefined || await hasBlockingMatch(ctx, p, row.matchId)) return "held";
+    }
+    return "reopen_available";
+  }
+  return null;
+}
+export async function assertConnectionAvailable(ctx: Ctx, row: Doc<"interests">) {
+  if (await holdStatus(ctx, row)) throw new Error("Connection is on hold");
+}
+export async function commitmentProjection(ctx: Ctx, row: Doc<"interests">, viewer: Id<"registrations">) {
+  const hold = await holdStatus(ctx, row);
+  const own = await commitment(ctx, viewer);
+  return { holdStatus: hold, canCloseCommitment: !hold && own?.interestId === row._id };
+}
+/** The registration read/write serializes competing final actions. Only this own
+ * explicit action reserves; propagated/legacy consent flags never do. */
+export async function reserve(ctx: MutationCtx, actor: Id<"registrations">, target: { interest?: Doc<"interests">; match?: Doc<"matches"> }, acknowledged?: boolean) {
+  const row = target.interest, match = target.match;
+  if (acknowledged !== true) throw new Error("Final confirmation acknowledgement required");
+  const ids = row ? [row.fromRegistrationId, row.toRegistrationId] : [match!.maleRegistrationId, match!.femaleRegistrationId];
+  if (!ids.includes(actor)) throw new Error("Unauthorized");
+  for (const id of ids) {
+    const person = await ctx.db.get(id);
+    if (!person || person.status !== "approved" || person.archivedAt !== undefined) throw new Error("Both applicants must be approved");
+    if (await hasBlockingMatch(ctx, person, match?._id ?? row?.matchId)) throw new Error("Applicant already has an active match");
+  }
+  if (row) await assertConnectionAvailable(ctx, row);
+  if (match && await matchHoldStatus(ctx, match)) throw new Error("Connection is on hold");
+  if (await conflictingCommitment(ctx, ids, row?._id, match?._id ?? row?.matchId)) throw new Error("Connection is on hold");
+  await ctx.db.patch(actor, { finalCommitmentInterestId: row?._id, finalCommitmentMatchId: match?._id, finalCommitmentAt: Date.now() });
+  const matches = [...await ctx.db.query("matches").withIndex("by_maleRegistrationId", q => q.eq("maleRegistrationId", actor)).take(1001), ...await ctx.db.query("matches").withIndex("by_femaleRegistrationId", q => q.eq("femaleRegistrationId", actor)).take(1001)];
+  if (matches.length > 1000) throw new Error("Connection history requires support review");
+  for (const other of matches) {
+    if (isManualMatchDraft(other) || other._id === (match?._id ?? row?.matchId) || (row && other.interestId === row._id) || other.testResetAt !== undefined || ["closed", "declined"].includes(other.status)) continue;
+    await ctx.db.patch(other._id, { finalHoldAt: other.finalHoldAt ?? Date.now() });
+  }
+  // Durable holds do not change statuses, quotas, slots, initial decisions or history.
+  const others = [...await ctx.db.query("interests").withIndex("by_fromRegistrationId", q => q.eq("fromRegistrationId", actor)).take(1001), ...await ctx.db.query("interests").withIndex("by_toRegistrationId", q => q.eq("toRegistrationId", actor)).take(1001)];
+  if (others.length > 1000) throw new Error("Connection history requires support review");
+  for (const other of others) {
+    if ((other.canonicalInterestId ?? other._id) === row?._id || (match && other.matchId === match._id) || other.testReset || ["revoked", "declined"].includes(other.femaleWorkflow?.state ?? "") || ["closed", "declined", "withdrawn"].includes(other.status)) continue;
+    await ctx.db.patch(other._id, { finalHoldAt: other.finalHoldAt ?? Date.now() });
+  }
+}
+
+export async function matchHoldStatus(ctx: Ctx, row: Doc<"matches">): Promise<"held" | "reopen_available" | null> {
+ if (row.testResetAt !== undefined || ["closed", "declined"].includes(row.status) || row.matchmakerWithdrawnAt !== undefined) return null;
+ if (await conflictingCommitment(ctx, [row.maleRegistrationId, row.femaleRegistrationId], row.interestId, row._id)) return "held";
+ if (row.finalHoldAt !== undefined) {
+  for (const id of [row.maleRegistrationId, row.femaleRegistrationId]) {
+   const p = await ctx.db.get(id);
+   if (!p || p.status !== "approved" || p.archivedAt !== undefined || await hasBlockingMatch(ctx, p, row._id)) return "held";
+  }
+  return "reopen_available";
+ }
+ return null;
+}

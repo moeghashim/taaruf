@@ -1,3 +1,4 @@
+import { holdStatus, assertConnectionAvailable } from "./finalCommitment";
 import { hasBlockingMatch } from "./matchAvailability";
 import { assertCanonicalAction } from "./reciprocalConnection";
 import { isSecurityRetired } from "./registrationSecurity";
@@ -280,6 +281,7 @@ export async function activateInterestAndQueueCompetitors(
   // Recording preference/consent while queued remains allowed. Formation and
   // disclosure, not the first response, enforce participant availability.
   await assertCanonicalAction(ctx, interest);
+  await assertConnectionAvailable(ctx, interest);
   await assertMatchingParticipants(ctx, interest.fromRegistrationId, interest.toRegistrationId);
   const now = Date.now();
   const inboundCompetitors = await ctx.db
@@ -343,7 +345,7 @@ export async function promoteOldestQueuedForRegistration(
   const registration = await ctx.db.get(registrationId);
   if (!registration || (registration.archivedAt !== undefined || isSecurityRetired(registration))) return null;
   for (const queued of await getQueuedInterestsForRegistration(ctx, registrationId)) {
-    if (queued.canonicalInterestId) continue;
+    if (queued.canonicalInterestId || await holdStatus(ctx, queued)) continue;
     const pair = await Promise.all([ctx.db.get(queued.fromRegistrationId), ctx.db.get(queued.toRegistrationId)]);
     if (pair.some(person => !person || (person.archivedAt !== undefined || isSecurityRetired(person)))) continue;
     if ((await Promise.all(pair.map(person => hasBlockingMatch(ctx, person!)))).some(Boolean)) continue;
