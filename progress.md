@@ -950,3 +950,6 @@ Append-only learning log for commits and deploys. Add new entries only at the en
 
 ## 2026-12-02
 - Replaced persistent interest-withdrawal counters with a refresh-scoped yellow success receipt in the shared applicant portal; added authoritative receipt formatting, scope/race guards, behavioral browser/unit coverage and docs/withdrawal-ribbon7579.md. No backend or withdrawal enforcement changes.
+
+## 2026-12-02
+- Add separate text-only external profile grants, seven-day maximum expiry, authenticated issuance/revocation, private HTML route, behavioral tests and release-boundary documentation. No live issuance.
