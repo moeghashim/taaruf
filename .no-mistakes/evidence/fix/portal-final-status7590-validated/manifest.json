@@ -1,0 +1,78 @@
+{
+  "sourceCommit": "dc8726430c0371dfcb0994ca6cc7e8ed586db5bc",
+  "baseline": "2c569966805bc2a37e1e32c76d0794ffbfa2995a",
+  "oracle": "Author intent: explicit final consent, waiting then admin review, no contacts before admin release, neutral exceptional states, private blocking reasons, bounded refresh",
+  "matrixCases": 38,
+  "guardCases": 38,
+  "realApiRecovery": {
+    "liveRealApiFocusRace": true,
+    "realRequestsDelayedNotMocked": true,
+    "outageInjectedByNetworkAbort": true,
+    "backoffAndRecovery": true,
+    "focusPreserved": true,
+    "hiddenSuppressesRequests": true,
+    "slowRequestDoesNotOverlap": true,
+    "unmountStopsRequests": true
+  },
+  "setupCorrections": [
+    "Initial additional guard checker rejected expected Connection unavailable for closed/missing data; corrected guard-only rerun passed.",
+    "Initial recovery checker installed clock after app timers and matched route announcer; corrected to install before navigation and match network error.",
+    "Added real-network settling before advancing clock for slow-request test; completed rerun passed."
+  ],
+  "isolation": {
+    "freshDatabase": true,
+    "bind": "127.0.0.1",
+    "inheritedEnvironment": [
+      "PATH",
+      "TMPDIR",
+      "DISABLE_BEACON",
+      "SENTRY_DSN",
+      "CONVEX_OVERRIDE_ACCESS_TOKEN",
+      "CONVEX_PROVISION_HOST"
+    ],
+    "initialEnvironmentEmpty": true,
+    "onlyBackendVariable": "ATTENDANCE_ADMIN_SECRET (synthetic)",
+    "beaconDisabled": true,
+    "actionFetchProxy": "http://127.0.0.1:1 (deny outbound)",
+    "credentials": "fresh random instance secret; synthetic admin/session values only",
+    "productionConfigurationRead": false
+  },
+  "sourceChanges": false,
+  "visualInspection": [
+    "male-0-390-portal.png",
+    "female-0-390-token.png",
+    "matchmaker-1-1280-portal.png",
+    "guard-female-denied.png",
+    "live-focus-race.png"
+  ],
+  "drivers": [
+    {
+      "path": "runtime-driver.mjs",
+      "sha256": "f1a4a7a3058f39df816d34af0452e07f4f815d4398d4fd0d3e83153ec565ae63"
+    },
+    {
+      "path": "guards-driver.mjs",
+      "sha256": "ff22fd885c6abf79b8f56cf75e47ee01463d9424cd799b6bfdcbcd14549ddb56"
+    },
+    {
+      "path": "recovery-driver.mjs",
+      "sha256": "6e591ac9e20a9f9df45eb2c5480600ee9dfbde95f1c7d94f194022706096bff3"
+    },
+    {
+      "path": "guards-sister-driver.mjs",
+      "sha256": "b14f6d636b4fc5230b1f120e942a945a97fe575937151f37424c3c715a1130cd"
+    }
+  ],
+  "guardViewers": [
+    "brother",
+    "sister"
+  ],
+  "finalRuns": {
+    "matrix": "runtime.json (38 completed matrix checks before added checker rejected expected closed denial)",
+    "guards": "guards.json (exit 0)",
+    "sisterGuards": "guards-sister.json (exit 0)",
+    "recovery": "recovery.json; recovery-completed.log (exit 0)",
+    "supporting": "targeted-tests.log; browser.log (exit 0)"
+  },
+  "cleanup": "Disposable testing files removed; worktree clean; all browser/backend/Next children awaited; ports 3759/47590/47591 stopped."
+}

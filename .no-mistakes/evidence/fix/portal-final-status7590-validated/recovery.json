@@ -1,0 +1,50 @@
+{
+  "command": "node ops/final7590-runtime.mjs",
+  "startedAt": "2026-12-03T01:28:15.621Z",
+  "sourceCommit": "dc8726430c0371dfcb0994ca6cc7e8ed586db5bc",
+  "version": "precompiled-2026-11-21-cf39368",
+  "name": "final7590-4427b82d-08bd-49f3-ab09-5674b2adf8da",
+  "url": "http://127.0.0.1:47590",
+  "oracle": "7590: explicit final approval first/second, focused refresh, retry/concurrency and no contacts before admin release",
+  "checks": [
+    {
+      "liveRealApiFocusRace": true,
+      "realRequestsDelayedNotMocked": true,
+      "outageInjectedByNetworkAbort": true,
+      "backoffAndRecovery": true,
+      "focusPreserved": true,
+      "hiddenSuppressesRequests": true,
+      "slowRequestDoesNotOverlap": true,
+      "unmountStopsRequests": true
+    },
+    {
+      "schedulerBrowser": true,
+      "hidden": true,
+      "noOverlap": true,
+      "backoff": true,
+      "recovery": true,
+      "cleanup": true
+    }
+  ],
+  "binarySha256": "c20e92b96ec806211410938c58d9321251d784984eb2a9c62e527a322b955d92",
+  "isolation": {
+    "freshDatabase": true,
+    "bind": "127.0.0.1",
+    "inheritedEnvironment": [
+      "PATH",
+      "TMPDIR",
+      "DISABLE_BEACON",
+      "SENTRY_DSN",
+      "CONVEX_OVERRIDE_ACCESS_TOKEN",
+      "CONVEX_PROVISION_HOST"
+    ],
+    "initialEnvironmentEmpty": true,
+    "onlyBackendVariable": "ATTENDANCE_ADMIN_SECRET (synthetic)",
+    "beaconDisabled": true,
+    "actionFetchProxy": "http://127.0.0.1:1 (deny outbound)",
+    "credentials": "fresh random instance secret; synthetic admin/session values only",
+    "productionConfigurationRead": false
+  },
+  "work": "{run-worktree}/ops/final-runtime7590-YNTDDo",
+  "finishedAt": "2026-12-03T01:28:24.753Z"
+}

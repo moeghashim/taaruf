@@ -1,0 +1,50 @@
+PASS male 0 390
+PASS male 0 1280
+PASS male 1 390
+PASS male 1 1280
+PASS female 0 390
+PASS female 0 390
+PASS female 0 1280
+PASS female 0 1280
+PASS female 1 390
+PASS female 1 390
+PASS female 1 1280
+PASS female 1 1280
+PASS matchmaker 0 390
+PASS matchmaker 0 1280
+PASS matchmaker 1 390
+PASS matchmaker 1 1280
+PASS SECOND male 0 390
+PASS SECOND male 0 1280
+PASS SECOND male 1 390
+PASS SECOND male 1 1280
+PASS SECOND female 0 390
+PASS SECOND female 0 390
+PASS SECOND female 0 1280
+PASS SECOND female 0 1280
+PASS SECOND female 1 390
+PASS SECOND female 1 390
+PASS SECOND female 1 1280
+PASS SECOND female 1 1280
+PASS SECOND matchmaker 0 390
+PASS SECOND matchmaker 0 1280
+PASS SECOND matchmaker 1 390
+PASS SECOND matchmaker 1 1280
+PASS GUARD male initial
+PASS GUARD male legacy
+PASS GUARD male blocked
+file://{run-worktree}/node_modules/convex/dist/esm/browser/http_client.js:250
+        throw new Error(respJSON.errorMessage);
+              ^
+
+Error: [Request ID: 7826cb31c466942a] Server Error
+Uncaught Error: Connection unavailable
+    at handler (../convex/applicantInterests.ts:334:58)
+
+    at ConvexHttpClient.queryInner (file://{run-worktree}/node_modules/convex/dist/esm/browser/http_client.js:250:15)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async ConvexHttpClient.query (file://{run-worktree}/node_modules/convex/dist/esm/browser/http_client.js:202:12)
+    at async dto (file://{run-worktree}/ops/.test-runtime7590.mjs:88:306)
+    at async file://{run-worktree}/ops/.test-runtime7590.mjs:146:37
+
+Node.js v26.13.1

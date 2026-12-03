@@ -1,0 +1,65 @@
+OUTAGE 0 Profile review
+
+Return to your applicant portal
+
+Connection review
+
+Check your decision and current connection status below. Contact details are not shared by your approval alone.
+
+Your decision:
+Approved
+.
+
+Your final approval has been recorded. We’re waiting for the sister’s final approval. If she approves, our team will review the match before sharing contact details.
+
+View review
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+ExpectError: expect(locator).toHaveCount(expected) failed
+
+Locator:  locator('a[href="/dashboard?femaleReview=ms7e2d329hgk9smkwexr3q4wsh8kdbtg"]')
+Expected: 0
+Received: 1
+Timeout:  5000ms
+
+Call log:
+  - Expect "to.have.count" with timeout 5000ms
+  - waiting for locator('a[href="/dashboard?femaleReview=ms7e2d329hgk9smkwexr3q4wsh8kdbtg"]')
+    14 × locator resolved to 1 element
+       - unexpected value "1"
+
+    at captureRawStack ({run-worktree}/node_modules/playwright-core/lib/coreBundle.js:3130:17)
+    at callMatcherAsStep ({run-worktree}/node_modules/playwright/lib/matchers/expect.js:12873:57)
+    at Object.toHaveCount ({run-worktree}/node_modules/playwright/lib/matchers/expect.js:12863:23)
+    at {run-worktree}/ops/.test-recovery7590.mjs:157:303 {
+  matcherResult: {
+    actual: 1,
+    expected: 0,
+    message: 'expect(locator).toHaveCount(expected) failed\n' +
+      '\n' +
+      `Locator:  locator('a[href="/dashboard?femaleReview=ms7e2d329hgk9smkwexr3q4wsh8kdbtg"]')\n` +
+      'Expected: 0\n' +
+      'Received: 1\n' +
+      'Timeout:  5000ms\n' +
+      '\n' +
+      'Call log:\n' +
+      '  - Expect "to.have.count" with timeout 5000ms\n' +
+      `  - waiting for locator('a[href="/dashboard?femaleReview=ms7e2d329hgk9smkwexr3q4wsh8kdbtg"]')\n` +
+      '    14 × locator resolved to 1 element\n' +
+      '       - unexpected value "1"\n',
+    name: 'toHaveCount',
+    pass: false,
+    log: [
+      '  - Expect "to.have.count" with timeout 5000ms',
+      `  - waiting for locator('a[href="/dashboard?femaleReview=ms7e2d329hgk9smkwexr3q4wsh8kdbtg"]')`,
+      '    14 × locator resolved to 1 element',
+      '       - unexpected value "1"'
+    ],
+    timeout: 5000,
+    ariaSnapshot: undefined
+  }
+}
+
+Node.js v26.13.1
