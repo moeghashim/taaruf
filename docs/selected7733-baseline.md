@@ -7,3 +7,9 @@ Fresh read-only verification 2026-12-03:
 - This isolated feature branch starts at PR234 88822423, preserving both PR232 17faf1dc and PR233 2c569966 ancestry (git merge-base verified). No other worktrees, pipeline ownership or locks changed.
 - Release worker reports live backend is PR232; backend exact-hash verification remains release responsibility, not assumed from remote main.
 - No deployment, live data changes or emails authorized for this feature. Final baseline must be refreshed before approval/release if concurrent PR234 advances.
+
+## Fresh preservation update (2026-12-03 ~10:02 CST)
+- Production frontend changed during implementation to READY dpl_3EtvSavaDwL38gu6YnnT72oVgfdU / taaruf-170p00kb5-bannaa.vercel.app, metadata source963557dc5c44a6f48d56f400f26bbf584cc1c177 (external-share release).
+- PR234 remote advanced to777de1998c811c0b301440bd9b394ef36501fab4: documentation-only source difference versus88822423.
+- Candidate explicitly merged both PR234 current head and live963557dc, preserving all release histories and source. Only merge conflicts were append-only progress entries (both retained) and schema-table audit inventory (union retained all tables). External profile share implementation is unchanged deployed dependency, not newly issued/shared data.
+- Reverified merged composition:192files/2583tests and root TypeScript pass; fresh build/runtime follow. No other worktree, lock, release pipeline or deployment was changed by this task.

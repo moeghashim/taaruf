@@ -5,10 +5,10 @@ Implemented the default/selected audience editor, authenticated backend enforcem
 Layla7751 approved number-only retained history/receipts; see product-decision and backend/receipt contracts. Admins retain management. Empty selected denies applicant access. Existing events default unchanged. Audience-only saves do not promote waitlists.
 
 ## Verification before pipeline
-- 190 test files / 2,572 tests pass. Root TypeScript passes.
+- 192 test files / 2,583 tests pass after preserving current PR234 and newly live external-share dependency. Root TypeScript passes.
 - Real isolated Convex + Next + Chrome: 20/20 acceptance checks pass at 390/1280 widths, covering selected/unselected both genders, anonymous/admin, default/legacy/empty, direct links/API, same-browser identity change, removal, admin create/search/count/edit/save and retained enrollment/payment snapshots plus reference-only receipts.
-- Evidence: privateops/selected7733-runtime/run-1WxpnR/report.json and 12 screenshots (local-only artifacts). Harness binds only loopback with fresh synthetic database, scrubbed environment and outbound denial; all owned processes cleaned.
-- Normal production build passed before final send changes; final build rerun and independent normal pipeline are required for final package. No tests/checks waived.
+- Evidence: privateops/selected7733-runtime/run-4OZtw8/report.json and 12 screenshots (local-only artifacts). Harness binds only loopback with fresh synthetic database, scrubbed environment and outbound denial; all owned processes cleaned.
+- Normal production build passes on the final merged composition, with type/lint checks enabled. Independent normal pipeline remains required for publication. No tests/checks waived.
 
 ## Important boundaries
 - Sensitive event email sends and audience removal serialize transactionally; uncertain provider outcomes retain a guard until verified authenticated reconciliation. No reconciliation UI currently; see receipt contract. Accepted email cannot be recalled or prevented from arriving later.
