@@ -11,4 +11,3 @@ Implementation notes:
 - Audience-only edits never promote/expire/mutate enrollments. Removed applicants retain records and self-withdrawal.
 - Legacy default events without a number omit eventReference until edited or receipt-claimed; supported creation/conversion to selected always assigns the number. No migration required.
 - Login tokens authenticate only; current event audience is rechecked for actual operations. No code/reference grants access.
-- No deployment, live data/email operations, commit or push.

@@ -6,4 +6,4 @@ Preserve registration/payment records. After access removal, future applicant re
 
 Fresh send/retry validation must prevent persisted title snapshots from leaking after removal. Audience-only saves must not invoke unrelated waitlist promotions or participant changes. Existing owned metadata-free history and self-withdrawal remain compatible.
 
-Previous blocker is resolved; implementation and full validation resumed. No production deployment or actual email/participant writes authorized.
+The receipt decision resolved the implementation blocker. Current release authorization and operational limits are owned by the [baseline release boundary](selected7733-baseline.md#current-integration-and-release-boundary-2026-12-03).
