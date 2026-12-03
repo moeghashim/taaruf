@@ -48,17 +48,17 @@ for(const gender of ["male","female"] as const) test("live selected audience and
 test("claim-removal-validation and retry never revive title snapshot",async()=>{
  const {t,eventId,viewer}=await fixture();
  const {eventRegistrationId}=await t.mutation(api.events.registerForEvent,{sessionHash:"viewer",eventId});
- const claim=await t.mutation(api.events.claimRegistrationReceivedEmail,{adminSecret,eventRegistrationId,token:"lease"});
+ const claim=await t.mutation(api.events.claimRegistrationReceivedEmailV2,{adminSecret,eventRegistrationId,token:"lease"});
  expect(claim.eventTitle).toBe("Hidden Gala");
- const notification=await t.mutation(api.events.claimEventRegistrationEmail,{adminSecret,eventRegistrationId,kind:"reminder"});
+ const notification=await t.mutation(api.events.claimEventRegistrationEmailV2,{ token: "test-attempt", adminSecret,eventRegistrationId,kind:"reminder"});
  await t.mutation(api.events.update,{adminSecret,eventId,selectedApplicantIds:[]});
- const safe=await t.mutation(api.events.validateRegistrationReceivedEmail,{adminSecret,eventRegistrationId,key:claim.key!,token:"lease"});
+ const safe=await t.mutation(api.events.validateRegistrationReceivedEmailV2,{adminSecret,eventRegistrationId,key:claim.key!,token:"lease"});
  expect(safe).toMatchObject({referenceOnly:true,eventReference:"Event #1"}); expect(safe.eventTitle).toBeUndefined();
- await expect(t.mutation(api.events.validateEventRegistrationEmail,{adminSecret,emailId:notification.emailId!,token:notification.attemptToken})).rejects.toThrow("Event not found");
- await expect(t.mutation(api.events.claimEventRegistrationEmail,{adminSecret,eventRegistrationId,kind:"reminder"})).rejects.toThrow("Event not found");
- await t.mutation(api.events.recordRegistrationReceivedEmailFailure,{adminSecret,eventRegistrationId,key:claim.key!,token:"lease",error:"retry"});
+ await expect(t.mutation(api.events.validateEventRegistrationEmailV2,{adminSecret,emailId:notification.emailId!,token:notification.attemptToken!})).rejects.toThrow("Event not found");
+ await expect(t.mutation(api.events.claimEventRegistrationEmailV2,{ token: "test-attempt", adminSecret,eventRegistrationId,kind:"reminder"})).rejects.toThrow("Event not found");
+ await t.mutation(api.events.recordRegistrationReceivedEmailFailureV2,{adminSecret,eventRegistrationId,key:claim.key!,token:"lease",error:"retry"});
  await t.mutation(api.events.update,{adminSecret,eventId,selectedApplicantIds:[viewer]});
- const retry=await t.mutation(api.events.claimRegistrationReceivedEmail,{adminSecret,eventRegistrationId,token:"retry"});
+ const retry=await t.mutation(api.events.claimRegistrationReceivedEmailV2,{adminSecret,eventRegistrationId,token:"retry"});
  expect(retry.eventTitle).toBeUndefined(); expect(retry.referenceOnly).toBe(true);expect(retry.key).toBe(claim.key);
 });
 test("default and legacy public behavior; IDs never grant permission; invalid audience rejected",async()=>{
@@ -98,13 +98,13 @@ test("interest authorization removed despite approved confirmed attendance; audi
 test("legacy snapshot stays admin-auditable while removed retry is reference-only",async()=>{
  const {t,eventId}=await fixture();
  const {eventRegistrationId}=await t.mutation(api.events.registerForEvent,{sessionHash:"viewer",eventId});
- const first=await t.mutation(api.events.claimRegistrationReceivedEmail,{adminSecret,eventRegistrationId,token:"first"});
- await t.mutation(api.events.recordRegistrationReceivedEmailFailure,{adminSecret,eventRegistrationId,key:first.key!,token:"first",error:"retry"});
+ const first=await t.mutation(api.events.claimRegistrationReceivedEmailV2,{adminSecret,eventRegistrationId,token:"first"});
+ await t.mutation(api.events.recordRegistrationReceivedEmailFailureV2,{adminSecret,eventRegistrationId,key:first.key!,token:"first",error:"retry"});
  await t.mutation(api.events.update,{adminSecret,eventId,selectedApplicantIds:[]});
- const retry=await t.mutation(api.events.claimRegistrationReceivedEmail,{adminSecret,eventRegistrationId,token:"retry"});
+ const retry=await t.mutation(api.events.claimRegistrationReceivedEmailV2,{adminSecret,eventRegistrationId,token:"retry"});
  expect(retry.eventTitle).toBeUndefined();expect(retry.eventReference).toBe("Event #1");
  expect((await t.run(ctx=>ctx.db.query("receiptDeliveries").first()))?.eventTitle).toBe("Hidden Gala");
- const payload=await t.mutation(api.events.validateRegistrationReceivedEmail,{adminSecret,eventRegistrationId,key:retry.key!,token:"retry"});
+ const payload=await t.mutation(api.events.validateRegistrationReceivedEmailV2,{adminSecret,eventRegistrationId,key:retry.key!,token:"retry"});
  expect(JSON.stringify(payload)).not.toContain("Hidden Gala");
  expect((await t.run(ctx=>ctx.db.query("receiptDeliveries").first()))?.eventTitle).toBe("Hidden Gala");
 });
@@ -115,7 +115,7 @@ test("event references are permanent independent counters, never codes or applic
  const next=await t.mutation(api.events.create,{adminSecret,title:"Next",eventCode:"private-token-looking-code",eventMonth:"2027-01",location:"Venue",startsAt:Date.now()+100000,endsAt:Date.now()+200000,status:"scheduled",visibility:"selected",selectedApplicantIds:[viewer]});
  const joined=await t.mutation(api.events.registerForEvent,{sessionHash:"viewer",eventId:next.eventId});
  await t.mutation(api.events.update,{adminSecret,eventId:next.eventId,selectedApplicantIds:[]});
- const claim=await t.mutation(api.events.claimRegistrationReceivedEmail,{adminSecret,eventRegistrationId:joined.eventRegistrationId,token:"lease"});
+ const claim=await t.mutation(api.events.claimRegistrationReceivedEmailV2,{adminSecret,eventRegistrationId:joined.eventRegistrationId,token:"lease"});
  expect(claim.eventReference).toBe("Event #2");expect(claim.eventTitle).toBeUndefined();
  expect(await t.mutation(api.events.getPublicByCodeFresh,{eventCode:claim.eventReference!})).toBeNull();
 });
@@ -124,22 +124,22 @@ for (const initial of ["selected", "default"] as const) test("armed sensitive re
  const {t,eventId,viewer}=await fixture();
  if(initial === "default") await t.mutation(api.events.update,{adminSecret,eventId,visibility:"default"});
  const {eventRegistrationId}=await t.mutation(api.events.registerForEvent,{sessionHash:"viewer",eventId});
- const claim=await t.mutation(api.events.claimRegistrationReceivedEmail,{adminSecret,eventRegistrationId,token:"sending"});
+ const claim=await t.mutation(api.events.claimRegistrationReceivedEmailV2,{adminSecret,eventRegistrationId,token:"sending"});
  const args={adminSecret,eventRegistrationId,key:claim.key!,token:"sending"};
- await t.mutation(api.events.validateRegistrationReceivedEmail,args);
+ await t.mutation(api.events.validateRegistrationReceivedEmailV2,args);
  const before=await t.run(ctx=>ctx.db.get(eventRegistrationId));
  await expect(t.mutation(api.events.update,{adminSecret,eventId,visibility:"selected",selectedApplicantIds:[]})).rejects.toThrow("unresolved sensitive email");
  expect(await t.run(ctx=>ctx.db.get(eventRegistrationId))).toEqual(before);
  // Expiry neither releases the exclusion nor permits another sender.
  await t.run(async ctx=>{const d=await ctx.db.query("receiptDeliveries").withIndex("by_key",q=>q.eq("key",claim.key!)).unique();await ctx.db.patch(d!._id,{leaseUntil:0});});
- expect((await t.mutation(api.events.claimRegistrationReceivedEmail,{adminSecret,eventRegistrationId,token:"other"})).claimed).toBe(false);
- await t.mutation(api.events.recordRegistrationReceivedEmailFailure,{...args,error:"timeout",uncertain:true});
+ expect((await t.mutation(api.events.claimRegistrationReceivedEmailV2,{adminSecret,eventRegistrationId,token:"other"})).claimed).toBe(false);
+ await t.mutation(api.events.recordRegistrationReceivedEmailFailureV2,{...args,error:"timeout",uncertain:true});
  await expect(t.mutation(api.events.update,{adminSecret,eventId,visibility:"selected",selectedApplicantIds:[]})).rejects.toThrow("unresolved sensitive email");
  await expect(t.mutation(api.events.reconcileSensitiveEventSend,{adminSecret,key:claim.key!,token:"sending",outcome:"not_accepted",senderTerminated:false,evidence:"timeout"})).rejects.toThrow("terminated sender");
  await t.mutation(api.events.reconcileSensitiveEventSend,{adminSecret,key:claim.key!,token:"sending",outcome:"not_accepted",senderTerminated:true,evidence:"Synthetic provider rejection and terminated worker"});
  await t.mutation(api.events.update,{adminSecret,eventId,visibility:"selected",selectedApplicantIds:[]});
- const retry=await t.mutation(api.events.claimRegistrationReceivedEmail,{adminSecret,eventRegistrationId,token:"safe"});
- const safe=await t.mutation(api.events.validateRegistrationReceivedEmail,{adminSecret,eventRegistrationId,key:retry.key!,token:"safe"});
+ const retry=await t.mutation(api.events.claimRegistrationReceivedEmailV2,{adminSecret,eventRegistrationId,token:"safe"});
+ const safe=await t.mutation(api.events.validateRegistrationReceivedEmailV2,{adminSecret,eventRegistrationId,key:retry.key!,token:"safe"});
  expect(safe.referenceOnly).toBe(true);expect(safe.eventTitle).toBeUndefined();
  await t.mutation(api.events.update,{adminSecret,eventId,selectedApplicantIds:[viewer]});
  await t.mutation(api.events.update,{adminSecret,eventId,selectedApplicantIds:[]});
@@ -147,36 +147,36 @@ for (const initial of ["selected", "default"] as const) test("armed sensitive re
 for(const outcome of ["success","known-unsent","accepted-reconciliation"] as const) test("sensitive completion releases exclusion: "+outcome,async()=>{
  const {t,eventId}=await fixture();
  const {eventRegistrationId}=await t.mutation(api.events.registerForEvent,{sessionHash:"viewer",eventId});
- const claim=await t.mutation(api.events.claimRegistrationReceivedEmail,{adminSecret,eventRegistrationId,token:"one"});
+ const claim=await t.mutation(api.events.claimRegistrationReceivedEmailV2,{adminSecret,eventRegistrationId,token:"one"});
  const args={adminSecret,eventRegistrationId,key:claim.key!,token:"one"};
- await t.mutation(api.events.validateRegistrationReceivedEmail,args);
+ await t.mutation(api.events.validateRegistrationReceivedEmailV2,args);
  if(outcome==="accepted-reconciliation") await t.mutation(api.events.reconcileSensitiveEventSend,{adminSecret,key:claim.key!,token:"one",outcome:"accepted",senderTerminated:true,evidence:"Synthetic provider acceptance, sender stopped"});
- else await t.mutation(api.events.recordRegistrationReceivedEmailFailure,{...args,error:outcome==="known-unsent"?"local pre-provider failure":undefined});
+ else await t.mutation(api.events.recordRegistrationReceivedEmailFailureV2,{...args,error:outcome==="known-unsent"?"local pre-provider failure":undefined});
  await t.mutation(api.events.update,{adminSecret,eventId,selectedApplicantIds:[]});
- const retry=await t.mutation(api.events.claimRegistrationReceivedEmail,{adminSecret,eventRegistrationId,token:"two"});
+ const retry=await t.mutation(api.events.claimRegistrationReceivedEmailV2,{adminSecret,eventRegistrationId,token:"two"});
  expect(retry.claimed).toBe(outcome==="known-unsent");
 });
 test("notification attempts are fenced and block removal until settled",async()=>{
  const {t,eventId}=await fixture();
  const {eventRegistrationId}=await t.mutation(api.events.registerForEvent,{sessionHash:"viewer",eventId});
- const claim=await t.mutation(api.events.claimEventRegistrationEmail,{adminSecret,eventRegistrationId,kind:"reminder",token:"one"});
+ const claim=await t.mutation(api.events.claimEventRegistrationEmailV2,{adminSecret,eventRegistrationId,kind:"reminder",token:"one"});
  const args={adminSecret,emailId:claim.emailId!,token:"one"};
- await t.mutation(api.events.validateEventRegistrationEmail,args);
- await expect(t.mutation(api.events.validateEventRegistrationEmail,args)).rejects.toThrow("unresolved");
- await t.mutation(api.events.recordEventRegistrationEmailSuccess,{...args,token:"stale"});
+ await t.mutation(api.events.validateEventRegistrationEmailV2,args);
+ await expect(t.mutation(api.events.validateEventRegistrationEmailV2,args)).rejects.toThrow("unresolved");
+ await t.mutation(api.events.recordEventRegistrationEmailSuccessV2,{...args,token:"stale"});
  await expect(t.mutation(api.events.update,{adminSecret,eventId,selectedApplicantIds:[]})).rejects.toThrow("unresolved sensitive email");
- await t.mutation(api.events.recordEventRegistrationEmailFailure,{...args,error:"timeout",uncertain:true});
- await expect(t.mutation(api.events.claimEventRegistrationEmail,{adminSecret,eventRegistrationId,kind:"reminder",force:true,token:"two"})).rejects.toThrow("unresolved");
- await t.mutation(api.events.recordEventRegistrationEmailSuccess,args);
+ await t.mutation(api.events.recordEventRegistrationEmailFailureV2,{...args,error:"timeout",uncertain:true});
+ await expect(t.mutation(api.events.claimEventRegistrationEmailV2,{adminSecret,eventRegistrationId,kind:"reminder",force:true,token:"two"})).rejects.toThrow("unresolved");
+ await t.mutation(api.events.recordEventRegistrationEmailSuccessV2,args);
  await t.mutation(api.events.update,{adminSecret,eventId,selectedApplicantIds:[]});
 });
 
 test("final named payload uses current name/title, not historical audit",async()=>{
  const {t,eventId,viewer}=await fixture();
  const {eventRegistrationId}=await t.mutation(api.events.registerForEvent,{sessionHash:"viewer",eventId});
- const claim=await t.mutation(api.events.claimRegistrationReceivedEmail,{adminSecret,eventRegistrationId,token:"fresh"});
+ const claim=await t.mutation(api.events.claimRegistrationReceivedEmailV2,{adminSecret,eventRegistrationId,token:"fresh"});
  await t.run(async ctx=>{await ctx.db.patch(eventId,{title:"Current title"});await ctx.db.patch(viewer,{name:"Current name"});});
- const payload=await t.mutation(api.events.validateRegistrationReceivedEmail,{adminSecret,eventRegistrationId,key:claim.key!,token:"fresh"});
+ const payload=await t.mutation(api.events.validateRegistrationReceivedEmailV2,{adminSecret,eventRegistrationId,key:claim.key!,token:"fresh"});
  expect(payload).toMatchObject({name:"Current name",eventTitle:"Current title",referenceOnly:false});
  const audit=await t.run(ctx=>ctx.db.query("receiptDeliveries").withIndex("by_key",q=>q.eq("key",claim.key!)).unique());
  expect(audit?.eventTitle).toBe("Hidden Gala");

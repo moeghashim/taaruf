@@ -11,3 +11,9 @@ Implementation notes:
 - Audience-only edits never promote/expire/mutate enrollments. Removed applicants retain records and self-withdrawal.
 - Legacy default events without a number omit eventReference until edited or receipt-claimed; supported creation/conversion to selected always assigns the number. No migration required.
 - Login tokens authenticate only; current event audience is rechecked for actual operations. No code/reference grants access.
+
+## Permanent legacy public-send fence
+
+An event with legacy named-send exposure or any historical unversioned notification/receipt attempt cannot switch from default to selected. The admin error directs the operator to create a new selected event. V2-only history does not impose this permanent restriction; unresolved sensitive sends still exclude recipient removal. Existing default events need no migration, and new selected events work through V2. Conversion reads the same event and indexed ledger ranges that legacy claims/validation write, so Convex OCC prevents both operations succeeding concurrently. Ledgers, event associations and markers must survive merges, deletion safeguards and rollback.
+
+Stage backend B1 before frontend F1. F0/B1 remains default-functional and selected-denying. F1/B0 is unsupported and has no automatic fallback. After selected data exists, never roll the backend below B1 or delete guards/ledgers; repair forward. F1 to F0 is a degraded selected-feature rollback requiring owner acceptance. Already public cached copies cannot be recalled.

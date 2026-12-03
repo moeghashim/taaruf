@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { beforeEach, expect, it, vi } from "vitest";
 import type { ConvexHttpClient } from "convex/browser";
+import { getFunctionName } from "convex/server";
 import type { Id } from "../../convex/_generated/dataModel";
 import { sendEventReceipt, sendCheckoutEventReceipt, sendCheckoutReceipt } from "./event-registration-receipt";
 import { sendEventRegistrationReceivedEmail } from "./email";
@@ -28,6 +29,9 @@ it("duplicate signup claims send once, using claim status rather than requested 
   const convex = { mutation } as unknown as ConvexHttpClient;
   expect(await sendEventReceipt(convex, id)).toEqual({ sent: true, error: undefined });
   expect(await sendEventReceipt(convex, id)).toEqual({ sent: false });
+  expect(mutation.mock.calls.map(call => getFunctionName(call[0]))).toEqual(["events:claimRegistrationReceivedEmailV2", "events:validateRegistrationReceivedEmailV2", "events:recordRegistrationReceivedEmailFailureV2", "events:claimRegistrationReceivedEmailV2"]);
+  expect(mutation.mock.calls[1][1].token).toBe(mutation.mock.calls[0][1].token);
+  expect(mutation.mock.calls[2][1].token).toBe(mutation.mock.calls[0][1].token);
   expect(send).toHaveBeenCalledTimes(1);
   expect(send.mock.calls[0][0].subject).toContain("waitlist");
 });

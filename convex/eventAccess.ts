@@ -19,8 +19,8 @@ export async function eventSessionApplicant(ctx: QueryCtx, sessionHash?: string)
   return await ctx.db.get(session.registrationId);
 }
 export function applicantEventDto(event: Doc<"events">) {
-  const { selectedApplicantIds, adminNotes, ...safe } = event;
-  void selectedApplicantIds; void adminNotes;
+  const { selectedApplicantIds, adminNotes, legacyNamedSendExposed, ...safe } = event;
+  void selectedApplicantIds; void adminNotes; void legacyNamedSendExposed;
   return { ...safe, visibility: event.visibility ?? "default" };
 }
 export async function validateAudience(ctx: QueryCtx, ids?: Id<"registrations">[]) {
@@ -57,9 +57,32 @@ export function eventReference(event: Doc<"events"> | null) {
 export async function requireAudienceSendExclusion(ctx: MutationCtx, event: Doc<"events">,
   visibility: "default" | "selected", selectedApplicantIds: Id<"registrations">[]) {
   if (visibility !== "selected") return;
+  if (event.visibility !== "selected") {
+    const deny = () => { throw new Error("This event has legacy public email exposure and must remain public. Create a new selected event instead."); };
+    if (event.legacyNamedSendExposed) deny();
+    for await (const email of ctx.db.query("eventRegistrationEmails").withIndex("by_eventId_and_kind", q => q.eq("eventId", event._id))) {
+      if (email.protocol !== "v2") deny();
+    }
+    // Include superseded enrollments and EVERY historical attempt, including sent rows.
+    // ASCII '/' < every suffix character < '0' at the final delimiter position.
+    // The exclusive upper bound is the next ASCII delimiter, not an attempt cap.
+    for await (const row of ctx.db.query("eventRegistrations").withIndex("by_eventId", q => q.eq("eventId", event._id))) {
+      const prefix = `event-registration-received/${row._id}/`;
+      const upper = `event-registration-received/${row._id}0`;
+      for await (const delivery of ctx.db.query("receiptDeliveries").withIndex("by_key", q => q.gte("key", prefix).lt("key", upper))) {
+        if (delivery.protocol !== "v2") deny();
+      }
+    }
+  }
   for await (const send of ctx.db.query("eventSensitiveSends").withIndex("by_eventId", q => q.eq("eventId", event._id))) {
     if (!selectedApplicantIds.includes(send.registrationId)) throw new Error("Audience change conflicts with unresolved sensitive email; retry after completion or explicit provider reconciliation");
   }
+}
+
+/** Same event read/write as conversion: OCC serializes exposure against privacy changes. */
+export async function exposeLegacyNamedSend(ctx: MutationCtx, eventId: Id<"events">) {
+  const event = await requireLegacyPublicEvent(ctx, eventId);
+  if (!event.legacyNamedSendExposed) await ctx.db.patch(eventId, { legacyNamedSendExposed: true });
 }
 export async function armSensitiveSend(ctx: MutationCtx, eventId: Id<"events">, registrationId: Id<"registrations">, key: string, token: string) {
   const prior = await ctx.db.query("eventSensitiveSends").withIndex("by_key", q => q.eq("key", key)).unique();
@@ -71,4 +94,10 @@ export async function settleSensitiveSend(ctx: MutationCtx, key: string, token: 
   if (!guard || guard.token !== token) return;
   if (uncertain) await ctx.db.patch(guard._id, { state: "uncertain" });
   else await ctx.db.delete(guard._id);
+}
+
+export async function requireLegacyPublicEvent(ctx: QueryCtx, eventId: Id<"events">) {
+  const event = await ctx.db.get(eventId);
+  if (!event || event.visibility === "selected") throw new Error("Legacy sender supports public events only");
+  return event;
 }

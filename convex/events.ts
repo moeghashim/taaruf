@@ -1,4 +1,4 @@
-import { armSensitiveSend, settleSensitiveSend, requireAudienceSendExclusion, canAccessEvent, requireEventAccess, eventSessionApplicant, applicantEventDto, validateAudience, nextEventNumber, ensureEventNumber, eventReference } from "./eventAccess";
+import { requireLegacyPublicEvent, exposeLegacyNamedSend, armSensitiveSend, settleSensitiveSend, requireAudienceSendExclusion, canAccessEvent, requireEventAccess, eventSessionApplicant, applicantEventDto, validateAudience, nextEventNumber, ensureEventNumber, eventReference } from "./eventAccess";
 import { isCurrentEnrollment, enrollmentRegistrationId, requireCurrentEnrollment, enrollmentForEvent, enrollmentsForRegistration } from "./eventEnrollmentIdentity";
 import { withCurrentAge } from "./birthdays";
 import { canReceiveEventMessages, requireEventMessagingEligibility } from "./eventMessagingEligibility";
@@ -1092,7 +1092,7 @@ export const expireUnconfirmed = internalMutation({
   },
 });
 
-export const claimRegistrationReceivedEmail = mutation({
+export const claimRegistrationReceivedEmailV2 = mutation({
   args: { eventRegistrationId: v.id("eventRegistrations"), adminSecret: v.string(), token: v.string(), receiptAttempt: v.optional(v.number()) },
   handler: async (ctx, args) => {
     if (!process.env.ATTENDANCE_ADMIN_SECRET || args.adminSecret !== process.env.ATTENDANCE_ADMIN_SECRET) throw new Error("Unauthorized");
@@ -1105,6 +1105,7 @@ export const claimRegistrationReceivedEmail = mutation({
     const existing = await ctx.db.query("receiptDeliveries").withIndex("by_key", q => q.eq("key", key)).unique();
     const now = Date.now();
     if (existing?.sentAt) return { claimed: false };
+    if (existing && existing.protocol !== "v2") return { claimed: false, error: "Legacy receipt history cannot be adopted by V2; use the legacy default sender" };
     if (await ctx.db.query("eventSensitiveSends").withIndex("by_key", q => q.eq("key", key)).unique()) return { claimed: false, error: "Sensitive email unresolved; explicit provider reconciliation required" };
     if (existing && existing.leaseUntil > now) return { claimed: false, error: "Receipt delivery in progress; retry later" };
     if (existing && now - existing.firstAttemptAt >= 23 * 60 * 60 * 1000) return { claimed: false, error: "Receipt delivery uncertain; manual reconciliation required" };
@@ -1118,17 +1119,17 @@ export const claimRegistrationReceivedEmail = mutation({
       registrationStatus: row.registrationStatus as "pending" | "waitlisted" };
     if (existing && (existing.registrationStatus !== row.registrationStatus || existing.email !== registration.email)) return { claimed: false, error: "Receipt status changed; manual reconciliation required" };
     if (existing) await ctx.db.patch(existing._id, { token: args.token, leaseUntil: now + 120000, eventReference, referenceOnly });
-    else await ctx.db.insert("receiptDeliveries", { key, token: args.token, leaseUntil: now + 120000, firstAttemptAt: now, ...payload });
+    else await ctx.db.insert("receiptDeliveries", { protocol: "v2", key, token: args.token, leaseUntil: now + 120000, firstAttemptAt: now, ...payload });
     return { claimed: true, key, name: payload.name, email: payload.email, eventTitle: payload.eventTitle, eventReference: payload.eventReference, referenceOnly: payload.referenceOnly, registrationStatus: payload.registrationStatus };
   },
 });
-export const validateRegistrationReceivedEmail = mutation({
+export const validateRegistrationReceivedEmailV2 = mutation({
   args: { eventRegistrationId: v.id("eventRegistrations"), adminSecret: v.string(), key: v.string(), token: v.string() },
   handler: async (ctx, args) => {
     if (!process.env.ATTENDANCE_ADMIN_SECRET || args.adminSecret !== process.env.ATTENDANCE_ADMIN_SECRET) throw new Error("Unauthorized");
     const row = await ctx.db.get(args.eventRegistrationId);
     const delivery = await ctx.db.query("receiptDeliveries").withIndex("by_key", q => q.eq("key", args.key)).unique();
-    if (!row || !isCurrentEnrollment(row) || !delivery || delivery.token !== args.token || delivery.sentAt || delivery.leaseUntil <= Date.now()
+    if (!row || !isCurrentEnrollment(row) || !delivery || delivery.protocol !== "v2" || delivery.token !== args.token || delivery.sentAt || delivery.leaseUntil <= Date.now()
       || args.key !== "event-registration-received/" + row._id + "/" + (row.receiptAttempt ?? 0)) throw new Error("Receipt claim is no longer current");
     const recipient = await ctx.db.get(enrollmentRegistrationId(row));
     assertNotArchived(recipient);
@@ -1146,12 +1147,12 @@ export const validateRegistrationReceivedEmail = mutation({
   },
 });
 
-export const recordRegistrationReceivedEmailFailure = mutation({
+export const recordRegistrationReceivedEmailFailureV2 = mutation({
   args: { eventRegistrationId: v.id("eventRegistrations"), adminSecret: v.string(), key: v.string(), token: v.string(), error: v.optional(v.string()), uncertain: v.optional(v.boolean()) },
   handler: async (ctx, args) => {
     if (!process.env.ATTENDANCE_ADMIN_SECRET || args.adminSecret !== process.env.ATTENDANCE_ADMIN_SECRET) throw new Error("Unauthorized");
     const delivery = await ctx.db.query("receiptDeliveries").withIndex("by_key", q => q.eq("key", args.key)).unique();
-    if (!delivery || delivery.token !== args.token || delivery.sentAt) return;
+    if (!delivery || delivery.protocol !== "v2" || delivery.token !== args.token || delivery.sentAt) return;
     const row = await ctx.db.get(args.eventRegistrationId);
     if (!row || args.key.split("/")[1] !== String(row._id)) return;
     await settleSensitiveSend(ctx, args.key, args.token, args.uncertain === true);
@@ -1160,12 +1161,12 @@ export const recordRegistrationReceivedEmailFailure = mutation({
   },
 });
 
-export const claimEventRegistrationEmail = mutation({
+export const claimEventRegistrationEmailV2 = mutation({
   args: { adminSecret: v.optional(v.string()),
     eventRegistrationId: v.id("eventRegistrations"),
     kind: eventRegistrationEmailKind,
     force: v.optional(v.boolean()),
-    token: v.optional(v.string()),
+    token: v.string(),
   },
   handler: async (ctx, args) => {
     requireAdmin(args.adminSecret);
@@ -1186,6 +1187,10 @@ export const claimEventRegistrationEmail = mutation({
         q.eq("eventRegistrationId", row._id).eq("kind", args.kind)
       )
       .unique();
+    if (existing && existing.protocol !== "v2") {
+      if (existing.sentAt && !args.force) return { claimed: false, alreadySent: true };
+      throw new Error("Legacy notification history cannot be adopted by V2; use the legacy default sender");
+    }
     if (existing && await ctx.db.query("eventSensitiveSends").withIndex("by_key", q => q.eq("key", String(existing._id))).unique()) throw new Error("Sensitive email unresolved; explicit provider reconciliation required");
     if (existing && (existing.claimUntil ?? 0) > Date.now()) throw new Error("Email claim in progress; retry later");
     if (existing?.sentAt && !args.force) {
@@ -1194,6 +1199,7 @@ export const claimEventRegistrationEmail = mutation({
 
     const now = Date.now();
     const emailId = existing?._id ?? await ctx.db.insert("eventRegistrationEmails", {
+      protocol: "v2",
       eventRegistrationId: row._id,
       eventId: row.eventId,
       registrationId: enrollmentRegistrationId(row),
@@ -1201,7 +1207,7 @@ export const claimEventRegistrationEmail = mutation({
       createdAt: now,
       updatedAt: now,
     });
-    const attemptToken = args.token ?? String(now);
+    const attemptToken = args.token;
     await ctx.db.patch(emailId, {
       attemptToken, claimUntil: now + 120000,
       registrationId: enrollmentRegistrationId(row),
@@ -1224,12 +1230,12 @@ export const claimEventRegistrationEmail = mutation({
 });
 
 /** Run after token issuance, immediately before invoking the mail provider. */
-export const validateEventRegistrationEmail = mutation({
-  args: { adminSecret: v.string(), emailId: v.id("eventRegistrationEmails"), token: v.optional(v.string()) },
+export const validateEventRegistrationEmailV2 = mutation({
+  args: { adminSecret: v.string(), emailId: v.id("eventRegistrationEmails"), token: v.string() },
   handler: async (ctx, args) => {
     requireAdmin(args.adminSecret);
     const email = await ctx.db.get(args.emailId);
-    if (!email) throw new Error("Email claim not found");
+    if (!email || email.protocol !== "v2") throw new Error("V2 email claim not found");
     if (email.attemptToken !== args.token || (email.claimUntil ?? 0) <= Date.now()) throw new Error("Email claim is no longer current");
     const enrollment = await ctx.db.get(email.eventRegistrationId);
     requireCurrentEnrollment(enrollment);
@@ -1246,17 +1252,190 @@ export const validateEventRegistrationEmail = mutation({
   },
 });
 
-export const recordEventRegistrationEmailSuccess = mutation({
+export const recordEventRegistrationEmailSuccessV2 = mutation({
   args: { adminSecret: v.optional(v.string()),
     emailId: v.id("eventRegistrationEmails"),
-    token: v.optional(v.string()),
+    token: v.string(),
   },
   handler: async (ctx, args) => {
     requireAdmin(args.adminSecret);
     const email = await ctx.db.get(args.emailId);
-    if (!email || email.attemptToken !== args.token) return;
+    if (!email || email.protocol !== "v2" || email.attemptToken !== args.token) return;
     await settleSensitiveSend(ctx, String(email._id), args.token!, false);
     await ctx.db.patch(args.emailId, { claimUntil: 0,
+      sentAt: Date.now(),
+      error: undefined,
+      updatedAt: Date.now(),
+    });
+  },
+});
+
+export const recordEventRegistrationEmailFailureV2 = mutation({
+  args: { adminSecret: v.optional(v.string()),
+    emailId: v.id("eventRegistrationEmails"),
+    token: v.string(), uncertain: v.optional(v.boolean()),
+    error: v.string(),
+  },
+  handler: async (ctx, args) => {
+    requireAdmin(args.adminSecret);
+    const email = await ctx.db.get(args.emailId);
+    if (!email || email.protocol !== "v2" || email.attemptToken !== args.token) return;
+    await settleSensitiveSend(ctx, String(email._id), args.token!, args.uncertain === true);
+    await ctx.db.patch(args.emailId, { claimUntil: 0,
+      sentAt: undefined,
+      error: args.error,
+      updatedAt: Date.now(),
+    });
+  },
+});
+
+// Immutable e048 senders use these default-only endpoints. Never infer V2 ownership.
+export const claimRegistrationReceivedEmail = mutation({
+  args: { eventRegistrationId: v.id("eventRegistrations"), adminSecret: v.string(), token: v.string(), receiptAttempt: v.optional(v.number()) },
+  handler: async (ctx, args) => {
+    if (!process.env.ATTENDANCE_ADMIN_SECRET || args.adminSecret !== process.env.ATTENDANCE_ADMIN_SECRET) throw new Error("Unauthorized");
+    const row = await ctx.db.get(args.eventRegistrationId);
+    requireCurrentEnrollment(row);
+    await requireLegacyPublicEvent(ctx, row.eventId);
+    requireEventMessagingEligibility(await ctx.db.get(enrollmentRegistrationId(row)));
+    if (args.receiptAttempt !== undefined && args.receiptAttempt !== (row.receiptAttempt ?? 0)) return { claimed: false };
+    if (row.registrationReceivedEmailSentAt || !["pending", "waitlisted"].includes(row.registrationStatus)) return { claimed: false };
+    const key = "event-registration-received/" + row._id + "/" + (row.receiptAttempt ?? 0);
+    const existing = await ctx.db.query("receiptDeliveries").withIndex("by_key", q => q.eq("key", key)).unique();
+    const now = Date.now();
+    if (existing?.protocol === "v2") return { claimed: false, error: "V2 receipt ownership cannot be used by legacy sender" };
+    if (existing?.sentAt) return { claimed: false };
+    if (existing && existing.leaseUntil > now) return { claimed: false, error: "Receipt delivery in progress; retry later" };
+    if (existing && now - existing.firstAttemptAt >= 23 * 60 * 60 * 1000) return { claimed: false, error: "Receipt delivery uncertain; manual reconciliation required" };
+    const [event, registration] = await Promise.all([ctx.db.get(row.eventId), ctx.db.get(enrollmentRegistrationId(row))]);
+    if (!event || !registration) throw new Error("Missing receipt records");
+    assertNotArchived(registration);
+    const payload = { name: registration.name, email: registration.email, eventTitle: event.title, registrationStatus: row.registrationStatus as "pending" | "waitlisted" };
+    if (existing && (existing.registrationStatus !== row.registrationStatus || existing.email !== registration.email)) return { claimed: false, error: "Receipt status changed; manual reconciliation required" };
+    if (existing) await ctx.db.patch(existing._id, { token: args.token, leaseUntil: now + 120000 });
+    else await ctx.db.insert("receiptDeliveries", { key, token: args.token, leaseUntil: now + 120000, firstAttemptAt: now, ...payload });
+    await exposeLegacyNamedSend(ctx, row.eventId);
+    return { claimed: true, key, name: existing?.name ?? payload.name, email: existing?.email ?? payload.email, eventTitle: existing?.eventTitle ?? payload.eventTitle, registrationStatus: payload.registrationStatus };
+  },
+});
+/** Admission messaging only; payment receipts remain independent. */
+export const validateRegistrationReceivedEmail = mutation({
+  args: { eventRegistrationId: v.id("eventRegistrations"), adminSecret: v.string(), key: v.string(), token: v.string() },
+  handler: async (ctx, args) => {
+    if (!process.env.ATTENDANCE_ADMIN_SECRET || args.adminSecret !== process.env.ATTENDANCE_ADMIN_SECRET) throw new Error("Unauthorized");
+    const row = await ctx.db.get(args.eventRegistrationId);
+    const delivery = await ctx.db.query("receiptDeliveries").withIndex("by_key", q => q.eq("key", args.key)).unique();
+    if (!row || !isCurrentEnrollment(row) || !delivery || delivery.protocol === "v2" || delivery.token !== args.token || delivery.sentAt || delivery.leaseUntil <= Date.now()
+      || args.key !== "event-registration-received/" + row._id + "/" + (row.receiptAttempt ?? 0)) throw new Error("Receipt claim is no longer current");
+    await exposeLegacyNamedSend(ctx, row.eventId);
+    const recipient = await ctx.db.get(enrollmentRegistrationId(row));
+    assertNotArchived(recipient);
+    requireEventMessagingEligibility(recipient);
+    if (!recipient || recipient.email !== delivery.email) throw new Error("Receipt recipient changed");
+    if (!["pending", "waitlisted"].includes(row.registrationStatus) || row.registrationStatus !== delivery.registrationStatus) throw new Error("Receipt status changed");
+  },
+});
+
+export const recordRegistrationReceivedEmailFailure = mutation({
+  args: { eventRegistrationId: v.id("eventRegistrations"), adminSecret: v.string(), key: v.string(), token: v.string(), error: v.optional(v.string()) },
+  handler: async (ctx, args) => {
+    if (!process.env.ATTENDANCE_ADMIN_SECRET || args.adminSecret !== process.env.ATTENDANCE_ADMIN_SECRET) throw new Error("Unauthorized");
+    const delivery = await ctx.db.query("receiptDeliveries").withIndex("by_key", q => q.eq("key", args.key)).unique();
+    if (!delivery || delivery.protocol === "v2" || delivery.token !== args.token || delivery.sentAt) return;
+    const row = await ctx.db.get(args.eventRegistrationId);
+    if (!row || args.key !== "event-registration-received/" + row._id + "/" + (row.receiptAttempt ?? 0)) return;
+    await ctx.db.patch(delivery._id, { leaseUntil: 0, error: args.error, sentAt: args.error ? undefined : Date.now() });
+    await ctx.db.patch(row._id, { registrationReceivedEmailSentAt: args.error ? undefined : Date.now(), registrationReceivedEmailError: args.error });
+  },
+});
+
+export const claimEventRegistrationEmail = mutation({
+  args: { adminSecret: v.optional(v.string()),
+    eventRegistrationId: v.id("eventRegistrations"),
+    kind: eventRegistrationEmailKind,
+    force: v.optional(v.boolean()),
+  },
+  handler: async (ctx, args) => {
+    requireAdmin(args.adminSecret);
+    const row = await ctx.db.get(args.eventRegistrationId);
+    requireCurrentEnrollment(row);
+    await requireLegacyPublicEvent(ctx, row.eventId);
+    const [event, registration] = await Promise.all([ctx.db.get(row.eventId), ctx.db.get(enrollmentRegistrationId(row))]);
+    if (!event || !registration) throw new Error("Event registration is missing related records");
+    requireEventMessagingEligibility(registration);
+    assertNotArchived(registration);
+    if (event.status === "completed" || event.status === "cancelled") {
+      throw new Error("Notification actions are locked for completed or cancelled events");
+    }
+
+    const existing = await ctx.db
+      .query("eventRegistrationEmails")
+      .withIndex("by_eventRegistrationId_and_kind", (q) =>
+        q.eq("eventRegistrationId", row._id).eq("kind", args.kind)
+      )
+      .unique();
+    if (existing?.protocol === "v2") throw new Error("V2 email ownership cannot be used by legacy sender");
+    if (existing?.sentAt && !args.force) {
+      return { claimed: false, alreadySent: true };
+    }
+
+    const now = Date.now();
+    const emailId = existing?._id ?? await ctx.db.insert("eventRegistrationEmails", {
+      eventRegistrationId: row._id,
+      eventId: row.eventId,
+      registrationId: enrollmentRegistrationId(row),
+      kind: args.kind,
+      createdAt: now,
+      updatedAt: now,
+    });
+    await ctx.db.patch(emailId, {
+      registrationId: enrollmentRegistrationId(row),
+      error: undefined,
+      updatedAt: now,
+    });
+
+    await exposeLegacyNamedSend(ctx, row.eventId);
+    return {
+      claimed: true,
+      alreadySent: false,
+      emailId,
+      name: registration.name,
+      email: registration.email,
+      eventTitle: event.title,
+      eventStartsAt: event.startsAt,
+      eventLocation: event.location,
+      kind: args.kind,
+    };
+  },
+});
+
+/** Run after token issuance, immediately before invoking the mail provider. */
+export const validateEventRegistrationEmail = mutation({
+  args: { adminSecret: v.string(), emailId: v.id("eventRegistrationEmails") },
+  handler: async (ctx, args) => {
+    requireAdmin(args.adminSecret);
+    const email = await ctx.db.get(args.emailId);
+    if (!email || email.protocol === "v2") throw new Error("Legacy email claim not found");
+    await exposeLegacyNamedSend(ctx, email.eventId);
+    const enrollment = await ctx.db.get(email.eventRegistrationId);
+    requireCurrentEnrollment(enrollment);
+    requireEventMessagingEligibility(await ctx.db.get(enrollmentRegistrationId(enrollment)));
+    assertNotArchived(await ctx.db.get(enrollmentRegistrationId(enrollment)));
+    if (email.registrationId !== enrollmentRegistrationId(enrollment)) throw new Error("Email ownership changed; create a new claim");
+    const event = await ctx.db.get(email.eventId);
+    if (!event || event.status === "completed" || event.status === "cancelled") throw new Error("Notification actions are locked for completed or cancelled events");
+  },
+});
+
+export const recordEventRegistrationEmailSuccess = mutation({
+  args: { adminSecret: v.optional(v.string()),
+    emailId: v.id("eventRegistrationEmails"),
+  },
+  handler: async (ctx, args) => {
+    requireAdmin(args.adminSecret);
+    const email = await ctx.db.get(args.emailId);
+    if (!email || email.protocol === "v2") return;
+    await ctx.db.patch(args.emailId, {
       sentAt: Date.now(),
       error: undefined,
       updatedAt: Date.now(),
@@ -1267,15 +1446,13 @@ export const recordEventRegistrationEmailSuccess = mutation({
 export const recordEventRegistrationEmailFailure = mutation({
   args: { adminSecret: v.optional(v.string()),
     emailId: v.id("eventRegistrationEmails"),
-    token: v.optional(v.string()), uncertain: v.optional(v.boolean()),
     error: v.string(),
   },
   handler: async (ctx, args) => {
     requireAdmin(args.adminSecret);
     const email = await ctx.db.get(args.emailId);
-    if (!email || email.attemptToken !== args.token) return;
-    await settleSensitiveSend(ctx, String(email._id), args.token!, args.uncertain === true);
-    await ctx.db.patch(args.emailId, { claimUntil: 0,
+    if (!email || email.protocol === "v2") return;
+    await ctx.db.patch(args.emailId, {
       sentAt: undefined,
       error: args.error,
       updatedAt: Date.now(),

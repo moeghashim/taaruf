@@ -8,18 +8,18 @@ export async function sendEventReceipt(convex: ConvexHttpClient, eventRegistrati
   const adminSecret = process.env.ATTENDANCE_ADMIN_SECRET;
   if (!adminSecret) throw new Error("Receipt server authorization not configured");
   const token = crypto.randomUUID();
-  const claim = await convex.mutation(api.events.claimRegistrationReceivedEmail, { eventRegistrationId, adminSecret, token, receiptAttempt });
+  const claim = await convex.mutation(api.events.claimRegistrationReceivedEmailV2, { eventRegistrationId, adminSecret, token, receiptAttempt });
   if (!claim.claimed) return { sent: false, ...(claim.error ? { error: claim.error } : {}) };
   if (!claim.key) throw new Error("Incomplete event receipt claim");
   let payload;
   try {
-    payload = await convex.mutation(api.events.validateRegistrationReceivedEmail, { eventRegistrationId, adminSecret, token, key: claim.key });
+    payload = await convex.mutation(api.events.validateRegistrationReceivedEmailV2, { eventRegistrationId, adminSecret, token, key: claim.key });
     if (!payload?.name || !payload.email || typeof payload.referenceOnly !== "boolean"
       || !payload.eventReference || (payload.registrationStatus !== "pending" && payload.registrationStatus !== "waitlisted")
       || (!payload.referenceOnly && !payload.eventTitle)) throw new Error("Incomplete validated event receipt payload");
   } catch (cause) {
     const error = cause instanceof Error ? cause.message : String(cause);
-    await convex.mutation(api.events.recordRegistrationReceivedEmailFailure, { eventRegistrationId, adminSecret, token, key: claim.key, error });
+    await convex.mutation(api.events.recordRegistrationReceivedEmailFailureV2, { eventRegistrationId, adminSecret, token, key: claim.key, error });
     return { sent: false, error };
   }
   // The claim may contain historical sensitive snapshots; never send from it.
@@ -30,7 +30,7 @@ export async function sendEventReceipt(convex: ConvexHttpClient, eventRegistrati
     registrationStatus: payload.registrationStatus, eventRegistrationId,
     idempotencyKey: payload.referenceOnly ? `${claim.key}/reference-only` : claim.key,
   }).catch((cause: unknown) => ({ success: false, error: cause instanceof Error ? cause.message : String(cause) }));
-  await convex.mutation(api.events.recordRegistrationReceivedEmailFailure, {
+  await convex.mutation(api.events.recordRegistrationReceivedEmailFailureV2, {
     eventRegistrationId, adminSecret, token, key: claim.key,
     error: result.success ? undefined : result.error || "Receipt delivery failed",
     // The email adapter does not distinguish transport ambiguity from rejection.

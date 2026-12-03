@@ -8,7 +8,7 @@ const { mutation, send } = vi.hoisted(() => ({ mutation: vi.fn(), send: vi.fn() 
 vi.mock("@/lib/convex", () => ({ getConvexClient: () => ({ mutation }) }));
 vi.mock("@/lib/admin-server", () => ({ adminRequestError: () => null, getAdminSecret: () => "test" }));
 vi.mock("resend", () => ({ Resend: class { emails = { send }; } }));
-const claim = { claimed: true, emailId: "email-id", name: "Old name", email: "test@example.invalid", eventTitle: "STALE TITLE", eventStartsAt: 1000, eventLocation: "STALE LOCATION", kind: "approved" };
+const claim = { claimed: true, emailId: "email-id", attemptToken: "v2-attempt", name: "Old name", email: "test@example.invalid", eventTitle: "STALE TITLE", eventStartsAt: 1000, eventLocation: "STALE LOCATION", kind: "approved" };
 const fresh = { name: "Fresh name", email: claim.email, eventTitle: "Fresh title", eventStartsAt: 2000, eventLocation: "Fresh location", kind: "approved" };
 afterEach(() => vi.unstubAllEnvs());
 function request(kind = "approved") {
@@ -22,6 +22,8 @@ beforeEach(() => {
 it("admin send renders fresh validated fields, not claim snapshots", async () => {
   mutation.mockResolvedValueOnce(claim).mockResolvedValueOnce(fresh).mockResolvedValueOnce(null);
   expect((await POST(request())).status).toBe(200);
+  expect(mutation.mock.calls[1][1].token).toBe("v2-attempt");
+  expect(mutation.mock.calls[2][1].token).toBe("v2-attempt");
   const serialized = JSON.stringify(send.mock.calls[0][0]);
   expect(serialized).toContain("Fresh title"); expect(serialized).toContain("Fresh location");
   expect(serialized).not.toMatch(/STALE|Old name/);
@@ -42,18 +44,18 @@ it("revalidates after token issuance and records archive suppression without sen
   const response = await POST(request("reminder"));
   expect(response.status).toBe(409);
   expect(await response.json()).toEqual({ success: false, error: "Participant is archived" });
-  expect(mutation.mock.calls.map(c => getFunctionName(c[0]))).toEqual(["events:claimEventRegistrationEmail", "applicantAuth:createLoginToken", "events:validateEventRegistrationEmail", "events:recordEventRegistrationEmailFailure"]);
+  expect(mutation.mock.calls.map(c => getFunctionName(c[0]))).toEqual(["events:claimEventRegistrationEmailV2", "applicantAuth:createLoginToken", "events:validateEventRegistrationEmailV2", "events:recordEventRegistrationEmailFailureV2"]);
   expect(send).not.toHaveBeenCalled();
 });
 it("records token issuance failure rather than leaving a stale claim", async () => {
   mutation.mockResolvedValueOnce({ ...claim, kind: "reminder" }).mockRejectedValueOnce(new Error("Participant is archived")).mockResolvedValueOnce(null);
   expect((await POST(request("reminder"))).status).toBe(409);
-  expect(getFunctionName(mutation.mock.calls[2][0])).toBe("events:recordEventRegistrationEmailFailure");
+  expect(getFunctionName(mutation.mock.calls[2][0])).toBe("events:recordEventRegistrationEmailFailureV2");
   expect(send).not.toHaveBeenCalled();
 });
 it("still sends active reminders after fresh validation", async () => {
   mutation.mockResolvedValueOnce({ ...claim, kind: "reminder" }).mockResolvedValueOnce("registration").mockResolvedValueOnce({ ...fresh, kind: "reminder" }).mockResolvedValueOnce(null);
   expect((await POST(request("reminder"))).status).toBe(200);
   expect(send).toHaveBeenCalledOnce();
-  expect(getFunctionName(mutation.mock.calls[3][0])).toBe("events:recordEventRegistrationEmailSuccess");
+  expect(getFunctionName(mutation.mock.calls[3][0])).toBe("events:recordEventRegistrationEmailSuccessV2");
 });

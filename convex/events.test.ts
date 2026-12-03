@@ -305,7 +305,7 @@ describe("events", () => {
       return await insertEventRegistration(ctx, eventId, registrationId, "female", "approved");
     });
 
-    const claim = await t.mutation(api.events.claimEventRegistrationEmail, { adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!,
+    const claim = await t.mutation(api.events.claimEventRegistrationEmailV2, { token: "test-attempt",  adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!,
       eventRegistrationId,
       kind: "confirmation_request",
     });
@@ -322,9 +322,9 @@ describe("events", () => {
     });
     expect(beforeSuccess?.sentAt).toBeUndefined();
 
-    await t.mutation(api.events.recordEventRegistrationEmailSuccess, { adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!,
+    await t.mutation(api.events.recordEventRegistrationEmailSuccessV2, { adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!,
       emailId: claim.emailId as Id<"eventRegistrationEmails">,
-      token: claim.attemptToken,
+      token: claim.attemptToken!,
     });
 
     const afterSuccess = await t.run(async (ctx) => await ctx.db.get(claim.emailId as Id<"eventRegistrationEmails">));

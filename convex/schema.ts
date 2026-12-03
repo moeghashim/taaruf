@@ -210,6 +210,7 @@ export default defineSchema({
     evidence: v.string(), reconciledAt: v.number(),
   }).index("by_key", ["key"]),
   receiptDeliveries: defineTable({
+    protocol: v.optional(v.literal("v2")),
     key: v.string(), token: v.string(), leaseUntil: v.number(), firstAttemptAt: v.number(),
     sentAt: v.optional(v.number()), error: v.optional(v.string()),
     name: v.string(), email: v.string(), eventTitle: v.optional(v.string()),
@@ -403,6 +404,7 @@ export default defineSchema({
     .index("by_matchId", ["matchId"]),
 
   events: defineTable({
+    legacyNamedSendExposed: v.optional(v.boolean()),
     visibility: v.optional(v.union(v.literal("default"), v.literal("selected"))),
     selectedApplicantIds: v.optional(v.array(v.id("registrations"))),
     publicEventNumber: v.optional(v.number()),
@@ -497,6 +499,7 @@ export default defineSchema({
     .index("by_registrationId_and_status", ["registrationId", "status"]),
 
   eventRegistrationEmails: defineTable({
+    protocol: v.optional(v.literal("v2")),
     eventRegistrationId: v.id("eventRegistrations"),
     eventId: v.id("events"),
     registrationId: v.id("registrations"),

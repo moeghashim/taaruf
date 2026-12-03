@@ -17,3 +17,11 @@ Layla7751 approved number-only retained history/receipts; see product-decision a
 - Screenshot files and automated layout assertions exist; model visual-image inspection was unavailable due media-path restrictions. Do not claim a pixel-level visual review.
 - Preview must use an isolated backend. Any automatic hosted frontend preview without verified isolation is UI-only, never permission to submit real data.
 - Fresh exact-source review/DCO/approval required; prior PR232/233/234 certification is not reused for this feature. Production remains gated.
+
+## Mixed-version bridge CI repair (2026-12-03)
+
+Legacy queries remain default-only; private reads use Fresh mutations. The seven legacy sender endpoints coexist with distinct V2 endpoints and cannot alter V2 ownership. Legacy public-send history permanently prevents conversion to selected; create a new selected event instead. No historical backfill, automatic invitation or operational write is required.
+
+Old default senders remain usable, while the new frontend fails closed on retry/force of existing legacy ledger rows. This intentional limitation avoids unsafe takeover by tokenless callbacks. Newly created selected events use V2 and fresh final payloads normally. Backend-first staging and forward-only backend rollback floor are documented in the backend contract.
+
+Fresh evidence is under privateops/sender-compat and privateops/selected7733-runtime; prior exact-tree test counts are historical only. The append-only DCO certificate covers exactly 205757c7ffacd61cb11995fb473efbd74dd0c94a and 8b2344ac193467d9a36ef03f7bd6119d91a47334. New sender changes need their own exact-source approval/certification. No push, deploy, provider mail or live-data write occurs in this CI phase.

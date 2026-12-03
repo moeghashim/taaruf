@@ -113,7 +113,7 @@ test.each(["rejected", "failed background check"])("birthday rollover preserves 
   const before = await t.run(ctx => ctx.db.get(eventRegistrationId));
   const events = await t.mutation(api.events.getApplicantEventsFresh, { sessionHash: "brother" });
   privateDobAbsent(events);
-  for (const kind of ["approved", "waitlisted", "confirmation_request", "cancelled", "reminder"] as const) await expect(t.mutation(api.events.claimEventRegistrationEmail, { adminSecret, eventRegistrationId, kind, force: true })).rejects.toThrow("unavailable");
+  for (const kind of ["approved", "waitlisted", "confirmation_request", "cancelled", "reminder"] as const) await expect(t.mutation(api.events.claimEventRegistrationEmailV2, { token: "test-attempt",  adminSecret, eventRegistrationId, kind, force: true })).rejects.toThrow("unavailable");
   await expect(t.mutation(api.events.confirmParticipation, { sessionHash: "brother", eventRegistrationId })).rejects.toThrow("unavailable");
   await expect(t.mutation(api.events.addRegistration, { adminSecret, eventId, registrationId: male })).rejects.toThrow("unavailable");
   const admin = await t.query(api.events.getDetail, { adminSecret, eventId });
