@@ -34,7 +34,8 @@ export const read = query({
     if (!share || !share.ownerConsentConfirmed || share.consentRevokedAt !== undefined || Date.now() >= share.expiresAt || share.expiresAt !== share.createdAt + WEEK || !await capabilityAllowed(ctx, share.createdAt)) return null;
     const owner = await ctx.db.get(share.ownerRegistrationId);
     if (!eligible(owner) || !owner || owner.publicApplicantNumber !== 338 || (owner.lastRestoredArchivedAt !== undefined && share.createdAt <= owner.lastRestoredArchivedAt)) return null;
-    // Deliberate minimal allowlist: no free text, names, bio, contacts or media.
-    return { expiresAt: share.expiresAt, profile: { age: await currentAge(ctx, owner), gender: owner.gender, prayerCommitment: owner.prayerCommitment ?? null } };
+    // Explicit text allowlist; withhold contact-like free text rather than exposing it.
+    const text = (value: string | undefined) => value && !/[@]|https?:|www\.|(?:\+?\d[\s().-]*){7,}/i.test(value) ? value : null;
+    return { expiresAt: share.expiresAt, profile: { name: text(owner.name), bio: text(owner.shareableBio), career: text(owner.job), lookingFor: [owner.spouseRequirement1, owner.spouseRequirement2, owner.spouseRequirement3].map(text).filter((value): value is string => value !== null), age: await currentAge(ctx, owner), gender: owner.gender, prayerCommitment: owner.prayerCommitment ?? null } };
   },
 });

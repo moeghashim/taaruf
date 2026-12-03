@@ -25,7 +25,7 @@ test("fixed seven-day lifetime, exact expiry and minimal independent privacy pro
  const {t,args,get} = await fixture();
  const {expiresAt} = await t.mutation(internal.externalProfileShares.issue338,args);
  expect(expiresAt).toBe(1800604800000);
- expect(await get()).toEqual({expiresAt:1800604800000,profile:{age:30,gender:"male",prayerCommitment:null}});
+ expect(await get()).toEqual({expiresAt:1800604800000,profile:{name:"Private name",bio:null,career:"Private employer",lookingFor:[],age:30,gender:"male",prayerCommitment:null}});
  vi.setSystemTime(1800604799999); expect(await get()).not.toBeNull();
  vi.setSystemTime(1800604800000); expect(await get()).toBeNull();
 });
@@ -57,7 +57,7 @@ test("public Applicant #338 owns the grant despite conflicting legacy numbers", 
  const {t,args,get,ownerRegistrationId,decoyRegistrationId} = await fixture();
  const {id} = await t.mutation(internal.externalProfileShares.issue338,args);
  expect((await t.run(ctx=>ctx.db.get(id)))?.ownerRegistrationId).toBe(ownerRegistrationId);
- expect(await get()).toEqual({expiresAt:1800604800000,profile:{age:30,gender:"male",prayerCommitment:null}});
+ expect(await get()).toEqual({expiresAt:1800604800000,profile:{name:"Private name",bio:null,career:"Private employer",lookingFor:[],age:30,gender:"male",prayerCommitment:null}});
  await t.run(ctx=>ctx.db.patch(id,{ownerRegistrationId:decoyRegistrationId}));
  expect(await get()).toBeNull();
 });
@@ -66,4 +66,15 @@ test("issuance rejects a configurable early expiry without creating a grant", as
  const earlyExpiryArgs = {...args,expiresAt:1800000000001};
  await expect(t.mutation(internal.externalProfileShares.issue338,earlyExpiryArgs)).rejects.toThrow();
  expect(await t.run(ctx=>ctx.db.query("externalProfileShares").collect())).toEqual([]);
+});
+
+test("requested text maps actual fields and withholds embedded contacts", async () => {
+ const {t,args,get,ownerRegistrationId} = await fixture();
+ await t.mutation(internal.externalProfileShares.issue338,args);
+ await t.run(ctx=>ctx.db.patch(ownerRegistrationId,{name:"Synthetic Person",shareableBio:"Enjoys reading",job:"Engineer",spouseRequirement1:"Kind",spouseRequirement2:"Patient",spouseRequirement3:"Thoughtful"}));
+ expect((await get())?.profile).toEqual({name:"Synthetic Person",bio:"Enjoys reading",career:"Engineer",lookingFor:["Kind","Patient","Thoughtful"],age:30,gender:"male",prayerCommitment:null});
+ for (const contact of ["mail@example.invalid", "https://example.invalid", "+1 (555) 010-1234"]) {
+  await t.run(ctx=>ctx.db.patch(ownerRegistrationId,{shareableBio:contact,job:contact,spouseRequirement1:contact}));
+  expect((await get())?.profile).toMatchObject({bio:null,career:null,lookingFor:["Patient","Thoughtful"]});
+ }
 });
