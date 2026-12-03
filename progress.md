@@ -962,3 +962,7 @@ Append-only learning log for commits and deploys. Add new entries only at the en
 - 2026-12-03: `convex/events.ts`, `schema.ts`, `eventAccess.ts`, receipt/admin senders and tests now serialize sensitive final validation against audience restriction with non-expiring guards, token fencing and audited explicit uncertain-provider reconciliation; reference-only sends remain nonblocking. Contract documents irreversible acceptance boundary. <!-- project: github.com/moeghashim/clawscrewskill -->
 - Selected7733 integration: preserved default-event missing-match safe history, added unissued-checkout expiry on admission denial with two behavioral tests, and excluded ignored disposable privateops runtime copies from app typechecking. Normal production build passed; final send-race integration and exact-source revalidation remain pending. <!-- project: github.com/moeghashim/clawscrewskill -->
 - Recovered prior append-only progress entries from unchanged HEAD after a worker truncated the tail; saved pre-repair copy privately. <!-- project: github.com/moeghashim/clawscrewskill -->
+- Added the external profile share implementation and tests; see [the authoritative share guide](docs/external-profile-shares.md) for the current contract and release boundary.
+
+## 2026-12-02
+- Narrowed external share to internal applicant338-only issuance with fixed seven-day expiry; removed generic issuance/revoke API and registered the table in merge inventory.
