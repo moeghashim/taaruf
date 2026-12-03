@@ -1,0 +1,13 @@
+
+> taaruf-app@0.1.0 test
+> vitest run --maxWorkers=2
+
+
+ RUN  v4.1.6 /Users/moeghashim/.no-mistakes/worktrees/1d6337ed7fe3/01M8YAFWVV9W5F2RP3KEP35Z2S
+
+
+ Test Files  192 passed (192)
+      Tests  2594 passed (2594)
+   Start at  12:35:53
+   Duration  23.45s (transform 1.54s, setup 0ms, import 5.13s, tests 23.21s, environment 3.46s)
+

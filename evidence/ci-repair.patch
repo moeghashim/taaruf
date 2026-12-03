@@ -1,0 +1,152 @@
+diff --git a/convex/eventLogisticsPrivacy.test.ts b/convex/eventLogisticsPrivacy.test.ts
+index dbe9537..d5d0f06 100644
+--- a/convex/eventLogisticsPrivacy.test.ts
++++ b/convex/eventLogisticsPrivacy.test.ts
+@@ -23,7 +23,7 @@ async function fixture(registrationStatus: "approved" | "pending" | "waitlisted"
+   await ctx.db.insert("applicantSessions", {registrationId,sessionHash:"synthetic",expiresAt:Date.now()+100000,createdAt:1});
+   return {registrationId,eventId,eventRegistrationId};
+  });
+- mocks.query.mockImplementation((fn,args)=>t.query(fn,args)); mocks.mutation.mockResolvedValue(true); mocks.session.mockResolvedValue("synthetic");
++ mocks.query.mockImplementation((fn,args)=>t.query(fn,args)); mocks.mutation.mockImplementation((fn,args)=>t.mutation(fn,args)); mocks.session.mockResolvedValue("synthetic");
+  return {t,...ids};
+ }
+ for (const state of ["approved","pending","waitlisted","rejected","withdrawn"] as const) test("current profile overrides event state " + state, async()=>{
+diff --git a/src/app/admin/(shell)/layout.tsx b/src/app/admin/(shell)/layout.tsx
+index 97cbb64..c4a7397 100644
+--- a/src/app/admin/(shell)/layout.tsx
++++ b/src/app/admin/(shell)/layout.tsx
+@@ -1,31 +1,9 @@
+ import { cookies } from "next/headers";
+ import crypto from "crypto";
+-import { Cormorant_Garamond, Inter_Tight, JetBrains_Mono } from "next/font/google";
++import { cormorant, interTight, jetbrainsMono } from "@/app/fonts";
+ import AdminLogin from "@/components/admin-login";
+ import { AdminShell } from "@/components/admin/layout/admin-shell";
+ 
+-const cormorant = Cormorant_Garamond({
+-  subsets: ["latin"],
+-  weight: ["500"],
+-  style: ["normal", "italic"],
+-  variable: "--font-admin-serif",
+-  display: "swap",
+-});
+-
+-const interTight = Inter_Tight({
+-  subsets: ["latin"],
+-  weight: ["400", "500", "600"],
+-  variable: "--font-admin-sans",
+-  display: "swap",
+-});
+-
+-const jetbrainsMono = JetBrains_Mono({
+-  subsets: ["latin"],
+-  weight: ["400", "500"],
+-  variable: "--font-admin-mono",
+-  display: "swap",
+-});
+-
+ export default async function AdminShellLayout({ children }: { children: React.ReactNode }) {
+   const cookieStore = await cookies();
+   const adminToken = cookieStore.get("admin_token")?.value;
+diff --git a/src/app/layout.tsx b/src/app/layout.tsx
+index b6f5958..6d60dcb 100644
+--- a/src/app/layout.tsx
++++ b/src/app/layout.tsx
+@@ -1,30 +1,8 @@
+ import type { Metadata } from "next";
+-import { Cormorant_Garamond, Inter_Tight, JetBrains_Mono } from "next/font/google";
++import { cormorant, interTight, jetbrainsMono } from "./fonts";
+ import "./globals.css";
+ import { ConvexProvider } from "@/components/convex-provider";
+ 
+-const cormorant = Cormorant_Garamond({
+-  subsets: ["latin"],
+-  weight: ["500"],
+-  style: ["normal", "italic"],
+-  variable: "--font-admin-serif",
+-  display: "swap",
+-});
+-
+-const interTight = Inter_Tight({
+-  subsets: ["latin"],
+-  weight: ["400", "500", "600"],
+-  variable: "--font-admin-sans",
+-  display: "swap",
+-});
+-
+-const jetbrainsMono = JetBrains_Mono({
+-  subsets: ["latin"],
+-  weight: ["400", "500"],
+-  variable: "--font-admin-mono",
+-  display: "swap",
+-});
+-
+ export const metadata: Metadata = {
+   title: "1 Plus 1 | Taaruf Registration",
+   description:
+diff --git a/src/app/public-event-availability.test.ts b/src/app/public-event-availability.test.ts
+index e09a585..6400411 100644
+--- a/src/app/public-event-availability.test.ts
++++ b/src/app/public-event-availability.test.ts
+@@ -1,22 +1,51 @@
+ // @vitest-environment node
+ import { renderToStaticMarkup } from "react-dom/server";
+-import { beforeEach, expect, test, vi } from "vitest";
++import { convexTest } from "convex-test";
++import { afterEach, beforeEach, expect, test, vi } from "vitest";
++import schema from "../../convex/schema";
++import { modules } from "../../convex/test.setup";
+ 
+-const { query } = vi.hoisted(() => ({ query: vi.fn() }));
+-vi.mock("@/lib/convex", () => ({ getConvexClient: () => ({ query }) }));
++const { query, mutation } = vi.hoisted(() => ({ query: vi.fn(), mutation: vi.fn() }));
++vi.mock("@/lib/convex", () => ({ getConvexClient: () => ({ query, mutation }) }));
+ import Home from "./page";
+ 
+-beforeEach(() => { query.mockReset(); });
++beforeEach(() => {
++  vi.resetAllMocks();
++  vi.useFakeTimers();
++  vi.setSystemTime(new Date("2026-11-01T00:00:00Z"));
++});
++afterEach(() => { vi.useRealTimers(); });
+ 
+ for (const femaleWaitlisted of [false, true]) {
+   for (const maleWaitlisted of [false, true]) {
+     test(`60/60 event shows status, never remaining counts (sisters waitlist=${femaleWaitlisted}, brothers waitlist=${maleWaitlisted})`, async () => {
+-      query.mockResolvedValue([{
+-        _id: "fixture", title: "1 Plus1 Match Workshop", eventCode: "nov26", location: "ROIC",
+-        startsAt: Date.UTC(2026, 10, 14, 18, 45),
+-        femaleAvailable: 16, maleAvailable: 39, femaleCapacity: 60, maleCapacity: 60,
+-        femaleWaitlisted, maleWaitlisted,
+-      }]);
++      const t = convexTest(schema, modules);
++      await t.run(async ctx => {
++        const eventId = await ctx.db.insert("events", {
++          title: "1 Plus1 Match Workshop", eventCode: "nov26", location: "ROIC",
++          startsAt: Date.UTC(2026, 10, 14, 18, 45), endsAt: Date.UTC(2026, 10, 14, 21),
++          eventMonth: "2026-11", series: "1plus1_match", status: "scheduled",
++          femaleCapacity: 60, maleCapacity: 60, createdAt: 1, updatedAt: 1,
++        });
++        // Independent capacity examples: 44/60 sisters and 21/60 brothers are
++        // open; 60/60 is waitlisted. These must render status, never counts.
++        for (const gender of ["female", "male"] as const) {
++          const count = gender === "female" ? (femaleWaitlisted ? 60 : 44) : (maleWaitlisted ? 60 : 21);
++          for (let i = 0; i < count; i++) {
++            const registrationId = await ctx.db.insert("registrations", {
++              name: "Synthetic", age: 30, gender, maritalStatus: "single", education: "College",
++              job: "Test", email: `${gender}-${i}@example.invalid`, phone: "555", status: "approved", createdAt: 1,
++            });
++            await ctx.db.insert("eventRegistrations", {
++              eventId, registrationId, gender, registrationStatus: "approved",
++              confirmationStatus: "confirmed", attendanceStatus: "not_checked_in",
++              eligibilityStatus: "approved_member", createdAt: 1, updatedAt: 1,
++            });
++          }
++        }
++      });
++      query.mockImplementation((fn, args) => t.query(fn, args));
++      mutation.mockImplementation((fn, args) => t.mutation(fn, args));
+       const html = renderToStaticMarkup(await Home());
+       expect(html).toContain(`Sisters ${femaleWaitlisted ? "waitlist" : "open"}`);
+       expect(html).toContain(`Brothers ${maleWaitlisted ? "waitlist" : "open"}`);

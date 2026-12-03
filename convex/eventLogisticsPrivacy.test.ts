@@ -23,7 +23,7 @@ async function fixture(registrationStatus: "approved" | "pending" | "waitlisted"
   await ctx.db.insert("applicantSessions", {registrationId,sessionHash:"synthetic",expiresAt:Date.now()+100000,createdAt:1});
   return {registrationId,eventId,eventRegistrationId};
  });
- mocks.query.mockImplementation((fn,args)=>t.query(fn,args)); mocks.mutation.mockResolvedValue(true); mocks.session.mockResolvedValue("synthetic");
+ mocks.query.mockImplementation((fn,args)=>t.query(fn,args)); mocks.mutation.mockImplementation((fn,args)=>t.mutation(fn,args)); mocks.session.mockResolvedValue("synthetic");
  return {t,...ids};
 }
 for (const state of ["approved","pending","waitlisted","rejected","withdrawn"] as const) test("current profile overrides event state " + state, async()=>{
