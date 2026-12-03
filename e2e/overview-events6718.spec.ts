@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 for (const width of [1280, 390]) for (const gender of ["male", "female"]) test(
   "overview hides expired cards " + width + " " + gender, async ({ page }, testInfo) => {
   await page.setViewportSize({ width, height: 900 });
-  let expired = false;
+  const expired = false;
   let profile = { name: "Synthetic Applicant", gender, email: "synthetic@example.invalid", dateOfBirth: "1996-05-14", education: "bachelor", ethnicity: "Arab", prayerCommitment: "always_five", hijabResponse: "yes", spouseRequirement1: "Kind", spouseRequirement2: "Patient", spouseRequirement3: "Practicing", shareableBio: "Synthetic bio", photoSharingPermission: "no", imageStorageIds: ["synthetic-image"], images: [{ storageId: "synthetic-image", url: "/favicon.ico" }], imageUrls: ["/favicon.ico"], interestSubmissionNumbers: [], profileCompletionStatus: "completed" };
   const calls: {url: string; body: Record<string, unknown>}[] = [];
   let optedIn = false;

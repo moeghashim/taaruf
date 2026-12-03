@@ -1,0 +1,49 @@
+[
+  {
+    "case": "gate reclosed pre-destructive cancel cleanup",
+    "status": {
+      "applied": 0,
+      "blocker": null,
+      "canCancel": false,
+      "canReconcile": false,
+      "confirmation": "DELETE 90004",
+      "fingerprint": null,
+      "jobId": "qx73r66ms5nbxtrevb2evth1sn8kc2be",
+      "phase": "cancelled",
+      "retryCount": 0,
+      "runnerDeadlineAt": 1796265611500,
+      "runnerEpoch": 58,
+      "runnerError": null,
+      "runnerNextAt": null,
+      "runnerState": "idle",
+      "runnerSteps": 4,
+      "scanned": 7
+    },
+    "personRetained": true
+  },
+  {
+    "case": "schema drift retains fence",
+    "status": {
+      "applied": 0,
+      "blocker": null,
+      "canCancel": true,
+      "canReconcile": true,
+      "confirmation": "DELETE 90005",
+      "fingerprint": null,
+      "jobId": "qx7dv4x8y6t1txk9297fbhh07d8kdgy9",
+      "phase": "keys",
+      "retryCount": 1,
+      "runnerDeadlineAt": 1796265613167,
+      "runnerEpoch": 3,
+      "runnerError": "Safety check failed; reconciliation required",
+      "runnerNextAt": null,
+      "runnerState": "blocked",
+      "runnerSteps": 1,
+      "scanned": 0
+    }
+  },
+  {
+    "case": "restored compatible schema cleanup",
+    "passed": true
+  }
+]

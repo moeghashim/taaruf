@@ -1,3 +1,7 @@
+import { beforeEach, afterEach } from "vitest";
+// Manual page fixtures isolate scheduled ticks; automatic behavior is drained in runner tests.
+beforeEach(() => vi.useFakeTimers());
+afterEach(() => { vi.clearAllTimers(); vi.useRealTimers(); });
 // Synthetic transaction tests only; the deployable gate is hard-coded closed.
 vi.mock("./permanentDeletionReleaseGate", () => ({ permanentDeletionReleaseBlockers: () => [] }));
 
@@ -23,24 +27,15 @@ async function setup(archived = false) {
 async function inventory(t: ReturnType<typeof convexTest>, id: Id<"registrations">) {
  const p = await t.query(api.permanentDeletion.preview, {adminSecret,id});
  const jobId = await t.mutation(api.permanentDeletion.begin,{adminSecret,id,confirmation:p.confirmation});
- for(let i=0;i<1000;i++) {
-  await t.mutation(api.permanentDeletion.resume,{adminSecret,jobId});
-  const job=await t.query(api.permanentDeletion.status,{adminSecret,jobId});
-  if(job.phase==="ready"||job.phase==="blocked") return job;
- }
- throw new Error("Inventory test driver exhausted");
+ await t.finishAllScheduledFunctions(()=>vi.runAllTimers());
+ return t.query(api.permanentDeletion.status,{adminSecret,jobId});
 }
 async function finish(t: ReturnType<typeof convexTest>, id: Id<"registrations">) {
  const job=await inventory(t,id);
  expect(job.phase).toBe("ready");
  await t.mutation(api.permanentDeletion.execute,{adminSecret,jobId:job.jobId,confirmation:job.confirmation,fingerprint:job.fingerprint!});
- for(let i=0;i<1000;i++) {
-  await t.mutation(api.permanentDeletion.resume,{adminSecret,jobId:job.jobId});
-  const status=await t.query(api.permanentDeletion.status,{adminSecret,jobId:job.jobId});
-  if(status.phase==="done") return;
-  expect(status.phase).not.toBe("blocked");
- }
- throw new Error("Execution test driver exhausted");
+ await t.finishAllScheduledFunctions(()=>vi.runAllTimers());
+ expect((await t.query(api.permanentDeletion.status,{adminSecret,jobId:job.jobId})).phase).toBe("done");
 }
 for (const archived of [false, true]) test("resumable private erasure and completed retry: archived=" + archived, async () => {
  const { t, id } = await setup(archived);
@@ -157,10 +152,8 @@ test("singleton recovers lost begin response and survives cancellation cleanup",
  expect(await t.query(api.permanentDeletion.status,{adminSecret,jobId})).toMatchObject({phase:"keys",confirmation:"DELETE 77"});
  await t.mutation(api.permanentDeletion.cancel,{adminSecret,jobId});
  expect(await t.query(api.permanentDeletion.currentJob,{adminSecret})).toEqual({jobId});
- for(let n=0;n<20;n++) {
-  await t.mutation(api.permanentDeletion.resume,{adminSecret,jobId});
-  if((await t.query(api.permanentDeletion.status,{adminSecret,jobId})).phase==="cancelled") break;
- }
+ await t.finishAllScheduledFunctions(()=>vi.runAllTimers());
+ expect((await t.query(api.permanentDeletion.status,{adminSecret,jobId})).phase).toBe("cancelled");
  expect(await t.query(api.permanentDeletion.currentJob,{adminSecret})).toBeNull();
  expect(await t.run(ctx=>ctx.db.get(id))).not.toBeNull();
 });
@@ -175,11 +168,12 @@ test("all public controller and register APIs require admin",async()=>{
  await expect(t.query(api.permanentDeletion.registerPage,{...wrong,paginationOpts:{cursor:null,numItems:10}})).rejects.toThrow("Unauthorized");
  await expect(t.mutation(api.permanentDeletion.begin,{...wrong,id,confirmation:"DELETE 77"})).rejects.toThrow("Unauthorized");
  await expect(t.mutation(api.permanentDeletion.resume,{...wrong,jobId})).rejects.toThrow("Unauthorized");
+ for (const endpoint of [api.permanentDeletion.start,api.permanentDeletion.pause,api.permanentDeletion.retry,api.permanentDeletion.reconcile]) await expect(t.mutation(endpoint,{...wrong,jobId})).rejects.toThrow("Unauthorized");
  await expect(t.mutation(api.permanentDeletion.cancel,{...wrong,jobId})).rejects.toThrow("Unauthorized");
  await expect(t.mutation(api.permanentDeletion.execute,{...wrong,jobId,confirmation:"DELETE 77",fingerprint:"wrong"})).rejects.toThrow("Unauthorized");
  // erase uses the ordinary writer fence: cancel and drain first to exercise auth.
  await t.mutation(api.permanentDeletion.cancel,{adminSecret,jobId});
- for(let n=0;n<20;n++) {await t.mutation(api.permanentDeletion.resume,{adminSecret,jobId});if(!(await t.query(api.permanentDeletion.currentJob,{adminSecret})))break;}
+ await t.finishAllScheduledFunctions(()=>vi.runAllTimers());
  await expect(t.mutation(api.permanentDeletion.erase,{...wrong,id,confirmation:"DELETE 77",fingerprint:"wrong"})).rejects.toThrow("Unauthorized");
 });
 test("register pagination exceeds 500 without exposing private bridge fields",async()=>{

@@ -61,10 +61,11 @@ test("local HTTP admin shell denies unauthenticated access", async ({ request })
 });
 
 for (const width of [1280, 320]) {
- test('bounded controller, recovery and fingerprint at ' + width, async ({ page, context }, info) => {
+ test('durable controller, recovery and fingerprint at ' + width, async ({ page, context }, info) => {
   await page.setViewportSize({ width, height: 1000 });
   await context.addCookies([{ name: 'admin_token', value: crypto.createHash('sha256').update('synthetic-deletionsynthetic-salt').digest('hex'), url: origin }]);
   let phase = 'scan';
+  let runnerState = 'running';
   const writes: {name: string; args: Record<string, unknown>}[] = [];
   await page.routeWebSocket('**/*', s => s.close());
   await page.route('**/*', async route => {
@@ -77,16 +78,17 @@ for (const width of [1280, 320]) {
    if (body.kind === 'mutation') {
     writes.push(body);
     if (body.name === 'permanentDeletion.begin') result = 'private-job-handle';
-    else if (body.name === 'permanentDeletion.resume') phase = phase === 'scan' ? 'ready' : phase === 'execute' ? 'done' : 'cancelled';
+    else if (body.name === 'permanentDeletion.pause') runnerState = 'paused';
+    else if (body.name === 'permanentDeletion.resume' || body.name === 'permanentDeletion.retry' || body.name === 'permanentDeletion.reconcile') runnerState = 'running';
     else if (body.name === 'permanentDeletion.execute') {
      expect(body.args).toEqual({ jobId: 'private-job-handle', fingerprint: 'private-ready-fingerprint', confirmation: 'DELETE 7623' });
-     phase = 'execute';
+     phase = 'execute'; runnerState = 'running';
     } else if (body.name === 'permanentDeletion.cancel') phase = 'cleanup';
     else throw new Error('Unexpected write ' + body.name);
    }
    if (body.name === 'settings.get') result = 'Synthetic admin';
    if (body.name === 'permanentDeletion.preview') result = { blockers: [], applicantNumber: 7623, photos: 2, feeStatus: 'unknown', confirmation: 'DELETE 7623' };
-   if (body.name === 'permanentDeletion.status') result = { jobId: 'private-job-handle', phase, scanned: 32, applied: phase === 'done' ? 2 : 0, blocker: null, confirmation: 'DELETE 7623', fingerprint: phase === 'ready' ? 'private-ready-fingerprint' : null, canCancel: ['scan','ready'].includes(phase) };
+   if (body.name === 'permanentDeletion.status') result = { jobId: 'private-job-handle', phase, runnerState, runnerSteps: 8, retryCount: 0, canReconcile: phase === 'blocked', runnerError: phase === 'blocked' ? 'Synthetic evidence unresolved' : null, runnerDeadlineAt: 1796263200000, scanned: 32, applied: phase === 'done' ? 2 : 0, blocker: null, confirmation: 'DELETE 7623', fingerprint: phase === 'ready' ? 'private-ready-fingerprint' : null, canCancel: ['scan','ready'].includes(phase) };
    if (body.name === 'permanentDeletion.registerPage') result = phase === 'done' ? [{applicantNumber: 7623, feeStatus: 'unknown'}] : [];
    if (body.name === "permanentDeletion.currentJob") result = null;
    if (body.name === "permanentDeletion.registerPage") result = { page: result, isDone: true, continueCursor: "" };
@@ -106,27 +108,52 @@ for (const width of [1280, 320]) {
   await expect(page.getByText(/Saved phase: scan/)).toBeVisible();
   expect(writes).toHaveLength(1);
   await expect(page.getByRole('button', { name: 'Confirm permanent deletion' })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Continue one step' }).click();
+  await expect(page.getByText(/Closing this tab does not stop a running job/)).toBeVisible();
+  await page.getByRole('button', { name: 'Pause runner' }).click();
+  await expect(page.getByText(/Runner: paused/)).toBeVisible();
+  await page.getByRole('button', { name: 'Resume runner' }).click();
+  await expect(page.getByText(/Runner: running/)).toBeVisible();
+  // Simulate durable backend progress while no page is observing it.
+  await page.goto('about:blank');
+  phase = 'ready'; runnerState = 'idle';
+  await page.goto('/admin/deleted?job=private-job-handle');
   await expect(page.getByText(/Saved phase: ready/)).toBeVisible();
   await page.getByLabel('Type DELETE 7623 to permanently erase').fill('WRONG');
   await expect(page.getByRole('button', { name: 'Confirm permanent deletion' })).toBeDisabled();
   await page.getByLabel('Type DELETE 7623 to permanently erase').fill('DELETE 7623');
+  await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({ path: info.outputPath('ready-confirmation.png'), fullPage: true });
   await page.getByRole('button', { name: 'Confirm permanent deletion' }).click();
   await expect(page.getByText(/Saved phase: execute/)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Cancel scan' })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Continue one step' }).click();
+  runnerState = 'paused';
+  await page.getByRole('button', { name: 'Refresh status' }).click();
+  await page.getByRole('button', { name: 'Retry saved checkpoint' }).click();
+  phase = 'blocked'; runnerState = 'blocked';
+  await page.getByRole('button', { name: 'Refresh status' }).click();
+  await expect(page.getByRole('button', { name: 'Reverify evidence' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Retry saved checkpoint' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Cancel scan' })).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.screenshot({ path: info.outputPath('blocked-runner.png'), fullPage: true });
+  await page.getByRole('button', { name: 'Reverify evidence' }).click();
+  // Revalidation does not claim evidence repair; backend state is authoritative.
+  await expect(page.getByText(/Saved phase: blocked/)).toBeVisible();
+  phase = 'done'; runnerState = 'idle';
+  await page.getByRole('button', { name: 'Refresh status' }).click();
   await expect(page.getByText('Deletion completed and verified. See the register below.')).toBeVisible();
   await page.getByRole('button', { name: 'Restart register' }).click();
   await expect(page.getByText('Applicant #7623 — $10 fee: unknown')).toBeVisible();
   expect(await page.locator('main').innerText()).not.toMatch(/private-job-handle|private-ready-fingerprint|synthetic-registration/);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  expect(writes.map(x => x.name)).toEqual(['permanentDeletion.begin','permanentDeletion.resume','permanentDeletion.execute','permanentDeletion.resume']);
-  phase = 'scan';
+  expect(writes.map(x => x.name)).toEqual(['permanentDeletion.begin','permanentDeletion.pause','permanentDeletion.resume','permanentDeletion.execute','permanentDeletion.retry','permanentDeletion.reconcile']);
+  phase = 'scan'; runnerState = 'running';
   await page.reload();
   await page.getByRole('button', { name: 'Cancel scan' }).click();
   await expect(page.getByText(/Saved phase: cleanup/)).toBeVisible();
-  await page.getByRole('button', { name: 'Continue one step' }).click();
+  phase = 'cancelled'; runnerState = 'idle';
+  await page.getByRole('button', { name: 'Refresh status' }).click();
   await expect(page.getByText('Scan cancelled and cleanup completed. The profile was not deleted.')).toBeVisible();
   await info.attach('mock-controller-writes', {body: JSON.stringify(writes), contentType: 'application/json'});
  });

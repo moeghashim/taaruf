@@ -10,7 +10,12 @@ Based on current-live 2c569966805bc2a37e1e32c76d0794ffbfa2995a. Prior PR228/head
 - Payload-bound checkout intents prevent delayed consumed create resurrection; webhook dedupe validates exact session/status/amount. Unrelated applicants remain functional.
 - Admin-only lightweight preview, durable current-job discovery, explicit bounded resume/cancel/execute, ready fingerprint confirmation, cursor-paged two-field ledger. No self-service. Both number watermarks preserved. Specific $10 fee stays unknown absent verified purpose/refund evidence; event amount is not evidence.
 
-## Verification
+## Recovery7670 follow-up (supersedes manual-runner description)
+Durable one-page scheduled continuations now replace per-page Continue clicks.10,000-page/30-minute operator-run budgets, epochs, pause/retry and authenticated evidence re-verification preserve exact manifest/fence authority. Safe pre-destructive cleanup survives gate reclosure; schema drift still blocks. No post-destructive cancel or TTL unlock. Full verification after a residual block must succeed before cleanup/unlock.
+
+Current validation:206files/2,626tests, strict types, full lint0errors and production build;11desktop/mobile browser tests. Independent runner supported-domain PASS after budget, retry-epoch, blocked-pause and lost-ownership findings corrected. Actual isolated Convex12,700-owned-session run completed1,290scheduled pages in138.433seconds without per-page calls or budget renewals; predecessor/final-hunk provenance and fault-injection limits explicitly documented. See evidence/delete7670/README.md and docs/independent-runner7670-acceptance.md. This is not activation approval or a guaranteed outage bound.
+
+## Previous verification (7623 baseline)
 204 files /2611 synthetic tests pass (bounded2-worker final whole-suite run). Independent reviewer separately passed all2611 and reports supported-domain PASS, not production certification. Strict TypeScript clean. Full convex+src ESLint has zero errors (existing warnings). Production build and11 desktop/mobile browser checks pass, including active/archive, typed confirmation, lost begin recovery and601-row ledger. Actual isolated localhost backend accepts implementation and proves unchanged hard gate rejects begin without deleting synthetic applicant. Browser APIs are synthetic mocks; actual backend checks separately documented. See evidence/delete7623/README.md and independent-supported-domain-review7623.md.
 
 ## Mandatory limits / approval boundary

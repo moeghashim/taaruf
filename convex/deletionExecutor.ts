@@ -1,4 +1,5 @@
 /** Private resumable erasure. Exclusive fence spans inventory, execution and postchecks. */
+import { makeFunctionReference } from "convex/server";
 import { v } from "convex/values";
 import { hash } from "fast-sha256";
 import { internalMutation, type MutationCtx } from "./_generated/server";
@@ -47,6 +48,7 @@ export async function beginJob(ctx: MutationCtx,args:{id:Id<"registrations">;con
  // Bound target-document fanout as well as population scans.
  if ((person.imageStorageIds?.length ?? 0) > 32) throw new Error("Photo fanout requires reconciliation");
  for(const photo of person.imageStorageIds??[]) await key(ctx,jobId,photo,"photo");
+ await startRunner(ctx,{jobId});
  return jobId;
 }
 export const begin = internalMutation({args:{id:v.id("registrations"),confirmation:v.string()},handler:beginJob});
@@ -56,7 +58,7 @@ export async function stepJob(ctx: MutationCtx,{jobId}:{jobId:Id<"deletionJobs">
  if(["done","cancelled","blocked","ready"].includes(job.phase)) return job.phase;
  await fence(ctx,jobId);
  if(schemaDigest()!==job.schemaFingerprint||tables().some(t=>!reviewed.has(t))) throw new Error("Schema changed; fence retained");
- if(permanentDeletionReleaseBlockers().length) throw new Error("Deletion release blocked; fence retained");
+ if(permanentDeletionReleaseBlockers().length && !(job.phase==="cleanup" && job.cleanupTarget==="cancelled" && !job.destructiveStarted && job.applied===0)) throw new Error("Deletion release blocked; fence retained");
  if(job.phase==="keys") {
   const table=(["adminEmailChangeAudits","photoUploads"] as const)[job.tableIndex];
   const page=await ctx.db.query(table).withIndex("by_registrationId",q=>q.eq("registrationId",job.registrationId)).paginate({cursor:job.cursor,numItems:pageSize,maximumBytesRead:256000});
@@ -82,7 +84,7 @@ export async function stepJob(ctx: MutationCtx,{jobId}:{jobId:Id<"deletionJobs">
   const page=await ctx.db.query(table).paginate({cursor:job.cursor,numItems:pageSize,maximumBytesRead:256000});
   for(const row of page.page) {
    const op=await relationshipOperation(ctx,job.registrationId,table,row,job.createdAt);
-   if(op.blocker) {await ctx.db.patch(jobId,{phase:"blocked",blocker:op.blocker});return "blocked";}
+   if(op.blocker) {await ctx.db.patch(jobId,{phase:"blocked",blockedPhase:job.phase,blocker:op.blocker});return "blocked";}
    if(op.patch||op.remove) await key(ctx,jobId,row._id,"dependency");
   }
   await ctx.db.patch(jobId,{tableIndex:page.isDone?job.tableIndex+1:job.tableIndex,cursor:page.isDone?null:page.continueCursor});return "dependencies";
@@ -119,9 +121,13 @@ export async function stepJob(ctx: MutationCtx,{jobId}:{jobId:Id<"deletionJobs">
    if(table==="registrations"&&row._id!==job.registrationId&&"interestSubmissionNumbers" in row&&job.applicantNumber!==undefined&&row.interestSubmissionNumbers?.includes(job.applicantNumber)) blocker="Numeric interest reference requires reconciliation";
    // Mixed relationships, provider/send/audit snapshots fail closed, never guessed.
    if(eligible&&job.phase==="verify") blocker="Postcheck owned row remains";
-   if((eligible||planned)&&job.phase==="scan"&&job.keyCursor===null) await ctx.db.insert("deletionManifest",{jobId,table,rowId:row._id,fingerprint:digest(row),...(relation?.patch?{operation:"relationship" as const}:{})});
+   if((eligible||planned)&&job.phase==="scan"&&job.keyCursor===null) {
+ const prior=await ctx.db.query("deletionManifest").withIndex("by_jobId_and_rowId",q=>q.eq("jobId",jobId).eq("rowId",row._id)).unique();
+ if(prior && prior.fingerprint!==digest(row)) throw new Error("Inventory changed; cancel and rebuild required");
+ if(!prior) await ctx.db.insert("deletionManifest",{jobId,table,rowId:row._id,fingerprint:digest(row),...(relation?.patch?{operation:"relationship" as const}:{})});
+ }
   }
-  if(blocker) {await ctx.db.patch(jobId,{phase:"blocked",blocker});return "blocked";}
+  if(blocker) {await ctx.db.patch(jobId,{phase:"blocked",blockedPhase:job.phase,blocker});return "blocked";}
   if(!keys.isDone) {await ctx.db.patch(jobId,{keyCursor:keys.continueCursor});return job.phase;}
   await ctx.db.patch(jobId,{keyCursor:null,cursor:page.isDone?null:page.continueCursor,tableIndex:page.isDone?job.tableIndex+1:job.tableIndex,scanned:job.scanned+page.page.length,...(job.phase==="scan"?{fingerprint:digest([job.fingerprint,table,page.page])}:{})});
   return job.phase;
@@ -157,11 +163,77 @@ export async function executeJob(ctx: MutationCtx,args:{jobId:Id<"deletionJobs">
  if(schemaDigest()!==job.schemaFingerprint||tables().some(t=>!reviewed.has(t))) throw new Error("Schema changed; fence retained");
  if(permanentDeletionReleaseBlockers().length) throw new Error("Deletion release blocked");
  const person=await ctx.db.get(job.registrationId);if(!person) throw new Error("Profile missing");await watermark(ctx,person);
- await ctx.db.patch(job._id,{phase:"execute",destructiveStarted:true,cursor:null});return null;
+ await ctx.db.patch(job._id,{phase:"execute",destructiveStarted:true,cursor:null});await startRunner(ctx,{jobId:job._id});return null;
 }
 export const execute = internalMutation({args:{jobId:v.id("deletionJobs"),fingerprint:v.string()},handler:executeJob});
 export async function cancelJob(ctx: MutationCtx,{jobId}:{jobId:Id<"deletionJobs">}) {
  const job=await ctx.db.get(jobId);if(!job||!["keys","dependencies","scan","ready","blocked"].includes(job.phase)||job.applied!==0||job.destructiveStarted) throw new Error("Execution cannot be cancelled; resume under fence");
- await fence(ctx,jobId);await ctx.db.patch(jobId,{phase:"cleanup",cleanupTarget:"cancelled",tableIndex:0,cursor:null,keyCursor:null});return null;
+ await fence(ctx,jobId);await ctx.db.patch(jobId,{phase:"cleanup",cleanupTarget:"cancelled",tableIndex:0,cursor:null,keyCursor:null,runnerState:"paused"});await startRunner(ctx,{jobId});return null;
 }
 export const cancel = internalMutation({args:{jobId:v.id("deletionJobs")},handler:cancelJob});
+
+// A tick owns exactly one epoch. Chaining scheduling in the same transaction as
+// its checkpoint makes lost responses/restarts harmless. No lease ever unlocks.
+const tickRef=makeFunctionReference<"mutation",{jobId:Id<"deletionJobs">;epoch:number},null>("deletionExecutor:tick");
+const pageRef=makeFunctionReference<"mutation",{jobId:Id<"deletionJobs">},string>("deletionExecutor:step");
+export async function startRunner(ctx:MutationCtx,{jobId}:{jobId:Id<"deletionJobs">}) {
+ const job=await ctx.db.get(jobId);if(!job)throw new Error("Unknown deletion job");
+ await fence(ctx,jobId);
+ if(job.phase==="blocked"||job.runnerState==="blocked")throw new Error("Evidence blocked; use reconciliation");
+ if(["done","cancelled","ready"].includes(job.phase))throw new Error("Job is not runnable");
+ const epoch=(job.runnerEpoch??0)+1;
+ await ctx.db.patch(jobId,{runnerEpoch:epoch,runnerState:"running",runnerSteps:0,runnerDeadlineAt:Date.now()+30*60*1000,runnerNextAt:Date.now()+100,retryCount:0,runnerError:undefined});
+ await ctx.scheduler.runAfter(100,tickRef,{jobId,epoch});return null;
+}
+export async function pauseRunner(ctx:MutationCtx,{jobId}:{jobId:Id<"deletionJobs">}) {
+ const job=await ctx.db.get(jobId);if(!job)throw new Error("Unknown deletion job");await fence(ctx,jobId);
+ await ctx.db.patch(jobId,{runnerEpoch:(job.runnerEpoch??0)+1,runnerState:job.runnerState==="blocked"?"blocked":"paused",runnerNextAt:undefined});return null;
+}
+export async function reconcileJob(ctx:MutationCtx,{jobId}:{jobId:Id<"deletionJobs">}) {
+ const job=await ctx.db.get(jobId);if(!job)throw new Error("Unknown deletion job");await fence(ctx,jobId);
+ if(job.phase!=="blocked"&&job.runnerState!=="blocked")throw new Error("Job is not evidence blocked");
+ if(schemaDigest()!==job.schemaFingerprint||tables().some(t=>!reviewed.has(t)))throw new Error("Schema changed; compatible reviewed code required");
+ if(permanentDeletionReleaseBlockers().length && !(job.phase==="cleanup"&&job.cleanupTarget==="cancelled"&&!job.destructiveStarted))throw new Error("Deletion release blocked");
+ const phase=job.phase==="blocked"?job.blockedPhase:job.phase;
+ if(!phase||!["keys","dependencies","scan","execute","photos","verify","cleanup"].includes(phase))throw new Error("No authenticated recovery checkpoint");
+ // Never invent a fresh execution cursor or accept a replacement fingerprint.
+ // Verification repeats all photos and all tables, rather than skipping a failed page.
+ await ctx.db.patch(jobId,{phase:phase as Doc<"deletionJobs">["phase"],runnerState:"paused",blocker:undefined,blockedPhase:undefined,...(phase==="verify"?{phase:"photos",cursor:null,keyCursor:null,tableIndex:0}:{})});
+ return startRunner(ctx,{jobId});
+}
+export const tick=internalMutation({args:{jobId:v.id("deletionJobs"),epoch:v.number()},handler:async(ctx,{jobId,epoch})=>{
+ const job=await ctx.db.get(jobId);
+ if(!job||job.runnerEpoch!==epoch||job.runnerState!=="running")return null;
+ const lock=await ctx.db.query("deletionMaintenance").withIndex("by_key",q=>q.eq("key","global")).unique();
+ if(lock?.activeJobId!==jobId) {
+  // Never alter a foreign fence. Surface the stopped chain instead of advertising progress.
+  await ctx.db.patch(jobId,{runnerEpoch:epoch+1,runnerState:"blocked",runnerError:"Exclusive ownership lost; reconciliation required",runnerNextAt:undefined});
+  return null;
+ }
+ if(["done","cancelled","ready","blocked"].includes(job.phase)){
+  await ctx.db.patch(jobId,{runnerState:job.phase==="blocked"?"blocked":"idle",runnerNextAt:undefined});return null;
+ }
+ if((job.runnerSteps??0)>=10000||Date.now()>=(job.runnerDeadlineAt??0)){
+  if(!job.destructiveStarted&&job.applied===0&&job.phase!=="cleanup") {await cancelJob(ctx,{jobId});return null;}
+  await ctx.db.patch(jobId,{runnerState:"paused",runnerError:"Run budget exhausted; fence retained",runnerNextAt:undefined});return null;
+ }
+ try {
+  // Nested mutation is a savepoint: a thrown page rolls back ALL page writes,
+  // while this transaction can durably record failure/backoff safely.
+  await ctx.runMutation(pageRef,{jobId});
+ } catch(error) {
+  const message=error instanceof Error?error.message:String(error);
+  const transient=/^(?:.*: )?(?:Read\/write conflict|Optimistic concurrency|Service temporarily unavailable|Transient storage failure)/.test(message);
+  const retries=(job.retryCount??0)+1;
+  const retry=transient&&retries<=3;
+  const delay=1000*2**Math.min(retries,3);
+  await ctx.db.patch(jobId,{runnerEpoch:epoch+1,runnerState:retry?"running":transient?"paused":"blocked",runnerError:transient?"Transient backend failure":"Safety check failed; reconciliation required",retryCount:retries,runnerSteps:(job.runnerSteps??0)+1,runnerNextAt:retry?Date.now()+delay:undefined});
+  if(retry)await ctx.scheduler.runAfter(delay,tickRef,{jobId,epoch:epoch+1});return null;
+ }
+ const next=await ctx.db.get(jobId);if(!next)return null;
+ const stopped=["ready","blocked","done","cancelled"].includes(next.phase);
+ // Consume epoch even on successful pages so duplicate deliveries cannot advance twice.
+ const nextEpoch=epoch+1;
+ await ctx.db.patch(jobId,{runnerEpoch:nextEpoch,runnerSteps:(job.runnerSteps??0)+1,runnerState:stopped?(next.phase==="blocked"?"blocked":"idle"):"running",runnerNextAt:stopped?undefined:Date.now()+100,runnerError:undefined,retryCount:0});
+ if(!stopped)await ctx.scheduler.runAfter(100,tickRef,{jobId,epoch:nextEpoch});return null;
+}});

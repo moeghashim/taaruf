@@ -24,6 +24,9 @@ export const adminQueries = {
 export const adminMutations = {
  'permanentDeletion.begin': api.permanentDeletion.begin,
  'permanentDeletion.resume': api.permanentDeletion.resume,
+ 'permanentDeletion.pause': api.permanentDeletion.pause,
+ 'permanentDeletion.retry': api.permanentDeletion.retry,
+ 'permanentDeletion.reconcile': api.permanentDeletion.reconcile,
  'permanentDeletion.execute': api.permanentDeletion.execute,
  'permanentDeletion.cancel': api.permanentDeletion.cancel,
  'registrations.updateStatus': api.registrations.updateStatus,

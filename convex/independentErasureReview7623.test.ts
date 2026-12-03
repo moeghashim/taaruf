@@ -1,3 +1,7 @@
+import { beforeEach, afterEach } from "vitest";
+// Manual page fixtures hold scheduled ticks; scheduler behavior has its own drained suite.
+beforeEach(() => vi.useFakeTimers());
+afterEach(() => { vi.clearAllTimers(); vi.useRealTimers(); });
 // Independent synthetic review. Never a production release authorization.
 import { vi, test, expect } from 'vitest';
 vi.mock('./permanentDeletionReleaseGate',()=>({permanentDeletionReleaseBlockers:()=>[]}));

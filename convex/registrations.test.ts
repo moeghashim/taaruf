@@ -292,13 +292,14 @@ async function eraseWithPreview(t: ReturnType<typeof convexTest>, id: Id<"regist
  const adminSecret = process.env.ATTENDANCE_ADMIN_SECRET!;
  const preview = await t.query(api.permanentDeletion.preview, { adminSecret, id });
  expect(preview.blockers).toEqual([]);
+ vi.useFakeTimers();
+ try {
  const jobId = await t.mutation(api.permanentDeletion.begin, { adminSecret, id, confirmation: preview.confirmation });
- for (let n=0;n<1000;n++) {
-  await t.mutation(api.permanentDeletion.resume,{adminSecret,jobId});
-  const job=await t.query(api.permanentDeletion.status,{adminSecret,jobId});
-  expect(job.phase).not.toBe("blocked");
-  if(job.phase==="ready") await t.mutation(api.permanentDeletion.execute,{adminSecret,jobId,fingerprint:job.fingerprint!,confirmation:job.confirmation});
-  if(job.phase==="done") return;
- }
- throw new Error("Deletion test driver exhausted");
+ await t.finishAllScheduledFunctions(()=>vi.runAllTimers());
+ const job=await t.query(api.permanentDeletion.status,{adminSecret,jobId});
+ expect(job.phase).toBe("ready");
+ await t.mutation(api.permanentDeletion.execute,{adminSecret,jobId,fingerprint:job.fingerprint!,confirmation:job.confirmation});
+ await t.finishAllScheduledFunctions(()=>vi.runAllTimers());
+ expect((await t.query(api.permanentDeletion.status,{adminSecret,jobId})).phase).toBe("done");
+ } finally { vi.clearAllTimers(); vi.useRealTimers(); }
 }

@@ -10,8 +10,8 @@ const executor = { begin: makeFunctionReference<"mutation", {id:Id<"registration
 const adminSecret = "synthetic";
 const signupCapabilityHash = "a".repeat(64);
 const bytes = new Uint8Array([255,216,255,1]).buffer;
-beforeEach(() => vi.stubEnv("ATTENDANCE_ADMIN_SECRET", adminSecret));
-afterEach(() => vi.unstubAllEnvs());
+beforeEach(() => { vi.useFakeTimers(); vi.stubEnv("ATTENDANCE_ADMIN_SECRET", adminSecret); });
+afterEach(() => { vi.clearAllTimers(); vi.useRealTimers(); vi.unstubAllEnvs(); });
 async function fixture() {
  const t = convexTest(schema, modules);
  const id = await t.run(async ctx => {

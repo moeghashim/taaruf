@@ -1,0 +1,6 @@
+{
+  "binarySha256": "a19fa79daa71902491ac2fef6af7fb8e6137f68fa0600f24ec86915a1c6c3614",
+  "productionGateSha256": "3bdfe290a2ff28b513d0da1f205cef7623c7a652295d00dca88a90863cdadcef",
+  "endpoint": "http://127.0.0.1:47670",
+  "site": "http://127.0.0.1:47671"
+}

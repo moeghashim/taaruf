@@ -1,3 +1,7 @@
+import { beforeEach, afterEach } from "vitest";
+// Manual page fixtures hold scheduled ticks; scheduler behavior has its own drained suite.
+beforeEach(() => vi.useFakeTimers());
+afterEach(() => { vi.clearAllTimers(); vi.useRealTimers(); });
 import {vi,test,expect} from "vitest";
 vi.mock("./permanentDeletionReleaseGate",()=>({permanentDeletionReleaseBlockers:()=>[]}));
 import {convexTest} from "convex-test";
@@ -17,7 +21,7 @@ async function setup(){vi.stubEnv("ATTENDANCE_ADMIN_SECRET","test");const t=conv
  const flow=await ctx.db.insert("interestFlows",{interestId:interest,fromRegistrationId:target,toRegistrationId:other,flowStatus:"contact_shared",recipientDecision:"accepted",requesterFinalApproval:"approved",recipientFinalApproval:"approved",photoDecision:"approved",photosVisibleAt:1,contactSharedAt:1,createdAt:1,updatedAt:1});
  const share=await ctx.db.insert("profileShares",{ownerRegistrationId:target,recipientRegistrationId:other,includeImages:true,status:"shared",shareToken:"secret",matchId:match,createdAt:1,updatedAt:1});
  return {target,other,interest,match,flow,share};});return {t,...ids};}
-async function until(t:ReturnType<typeof convexTest>,jobId:Id<"deletionJobs">,phase:string){for(let i=0;i<3000;i++){const r=await t.mutation(fn("resume"),{adminSecret:"test",jobId});if(r===phase)return;if(r==="blocked")throw Error(JSON.stringify(await t.run(ctx=>ctx.db.get(jobId))));}throw Error("exhausted");}
+async function until(t:ReturnType<typeof convexTest>,jobId:Id<"deletionJobs">,phase:string){await t.finishAllScheduledFunctions(()=>vi.runAllTimers());expect((await t.run(ctx=>ctx.db.get(jobId)))?.phase).toBe(phase);}
 test("public admin controller closes structured history and erases authored private notes",async()=>{
  const s=await setup();const {t,target,other}=s;const before=await t.run(ctx=>ctx.db.get(other));
  await t.run(ctx=>ctx.db.insert("privateDecisionNotes",{authorRegistrationId:target,fromRegistrationId:target,toRegistrationId:other,interestId:s.interest,action:"decline",stage:"bio",note:"private",createdAt:1}));

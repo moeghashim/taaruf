@@ -1,0 +1,522 @@
+[
+  {
+    "ms": 19,
+    "status": {
+      "applied": 0,
+      "blocker": null,
+      "canCancel": true,
+      "canReconcile": false,
+      "confirmation": "DELETE 90007",
+      "fingerprint": null,
+      "jobId": "qx7887r20jy000px2e8e6hvq8h8kcr33",
+      "phase": "keys",
+      "retryCount": 0,
+      "runnerDeadlineAt": 1796267357800,
+      "runnerEpoch": 1,
+      "runnerError": null,
+      "runnerNextAt": 1796265557900,
+      "runnerState": "running",
+      "runnerSteps": 0,
+      "scanned": 0
+    }
+  },
+  {
+    "ms": 334,
+    "status": {
+      "applied": 0,
+      "blocker": null,
+      "canCancel": true,
+      "canReconcile": false,
+      "confirmation": "DELETE 90007",
+      "fingerprint": null,
+      "jobId": "qx7887r20jy000px2e8e6hvq8h8kcr33",
+      "phase": "dependencies",
+      "retryCount": 0,
+      "runnerDeadlineAt": 1796267357800,
+      "runnerEpoch": 4,
+      "runnerError": null,
+      "runnerNextAt": 1796265558210,
+      "runnerState": "running",
+      "runnerSteps": 3,
+      "scanned": 0
+    }
+  },
+  {
+    "ms": 955,
+    "status": {
+      "applied": 0,
+      "blocker": null,
+      "canCancel": true,
+      "canReconcile": false,
+      "confirmation": "DELETE 90007",
+      "fingerprint": null,
+      "jobId": "qx7887r20jy000px2e8e6hvq8h8kcr33",
+      "phase": "scan",
+      "retryCount": 0,
+      "runnerDeadlineAt": 1796267357800,
+      "runnerEpoch": 10,
+      "runnerError": null,
+      "runnerNextAt": 1796265558827,
+      "runnerState": "running",
+      "runnerSteps": 9,
+      "scanned": 0
+    }
+  },
+  {
+    "ms": 10496,
+    "status": {
+      "applied": 0,
+      "blocker": null,
+      "canCancel": true,
+      "canReconcile": false,
+      "confirmation": "DELETE 90007",
+      "fingerprint": null,
+      "jobId": "qx7887r20jy000px2e8e6hvq8h8kcr33",
+      "phase": "scan",
+      "retryCount": 0,
+      "runnerDeadlineAt": 1796267357800,
+      "runnerEpoch": 102,
+      "runnerError": null,
+      "runnerNextAt": 1796265568296,
+      "runnerState": "running",
+      "runnerSteps": 101,
+      "scanned": 2816
+    }
+  },
+  {
+    "ms": 20733,
+    "status": {
+      "applied": 0,
+      "blocker": null,
+      "canCancel": true,
+      "canReconcile": false,
+      "confirmation": "DELETE 90007",
+      "fingerprint": null,
+      "jobId": "qx7887r20jy000px2e8e6hvq8h8kcr33",
+      "phase": "scan",
+      "retryCount": 0,
+      "runnerDeadlineAt": 1796267357800,
+      "runnerEpoch": 201,
+      "runnerError": null,
+      "runnerNextAt": 1796265578548,
+      "runnerState": "running",
+      "runnerSteps": 200,
+      "scanned": 5984
+    }
+  },
+  {
+    "ms": 31113,
+    "status": {
+      "applied": 0,
+      "blocker": null,
+      "canCancel": true,
+      "canReconcile": false,
+      "confirmation": "DELETE 90007",
+      "fingerprint": null,
+      "jobId": "qx7887r20jy000px2e8e6hvq8h8kcr33",
+      "phase": "scan",
+      "retryCount": 0,
+      "runnerDeadlineAt": 1796267357800,
+      "runnerEpoch": 302,
+      "runnerError": null,
+      "runnerNextAt": 1796265588960,
+      "runnerState": "running",
+      "runnerSteps": 301,
+      "scanned": 9216
+    }
+  },
+  {
+    "ms": 41376,
+    "status": {
+      "applied": 0,
+      "blocker": null,
+      "canCancel": true,
+      "canReconcile": false,
+      "confirmation": "DELETE 90007",
+      "fingerprint": null,
+      "jobId": "qx7887r20jy000px2e8e6hvq8h8kcr33",
+      "phase": "scan",
+      "retryCount": 0,
+      "runnerDeadlineAt": 1796267357800,
+      "runnerEpoch": 401,
+      "runnerError": null,
+      "runnerNextAt": 1796265599155,
+      "runnerState": "running",
+      "runnerSteps": 400,
+      "scanned": 12384
+    }
+  },
+  {
+    "ms": 46331,
+    "status": {
+      "applied": 0,
+      "blocker": null,
+      "canCancel": true,
+      "canReconcile": false,
+      "confirmation": "DELETE 90007",
+      "fingerprint": "7ddc26e38c160b6fdaeda932ffa33dfd57cae5c86027240d69947051087286f2",
+      "jobId": "qx7887r20jy000px2e8e6hvq8h8kcr33",
+      "phase": "ready",
+      "retryCount": 0,
+      "runnerDeadlineAt": 1796267357800,
+      "runnerEpoch": 449,
+      "runnerError": null,
+      "runnerNextAt": null,
+      "runnerState": "idle",
+      "runnerSteps": 448,
+      "scanned": 12708
+    }
+  },
+  {
+    "ms": 46400,
+    "manifest": {
+      "first": {
+        "_creationTime": 1796265559253.884,
+        "_id": "kn75swm4fqdqz1wr3hbey15skd8kdww3",
+        "fingerprint": "cb0f882acf06a590bf7f935813f307c14a06ef6f49b2c663e9a465e4584907d4",
+        "jobId": "qx7887r20jy000px2e8e6hvq8h8kcr33",
+        "rowId": "js7bcng6td7rnh5xphgf75e2fn8kd1ag",
+        "table": "applicantSessions"
+      },
+      "job": {
+        "_creationTime": 1796265557800.196,
+        "_id": "qx7887r20jy000px2e8e6hvq8h8kcr33",
+        "applicantNumber": 90007,
+        "applied": 0,
+        "confirmation": "DELETE 90007",
+        "createdAt": 1796265557800,
+        "cursor": null,
+        "fingerprint": "7ddc26e38c160b6fdaeda932ffa33dfd57cae5c86027240d69947051087286f2",
+        "keyCursor": null,
+        "phase": "ready",
+        "registrationId": "q17deqj6fcte9ayyv204vm3jxx8kdyk6",
+        "retryCount": 0,
+        "runnerDeadlineAt": 1796267357800,
+        "runnerEpoch": 449,
+        "runnerState": "idle",
+        "runnerSteps": 448,
+        "scanned": 12708,
+        "schemaFingerprint": "bc875f18c0c5658356f066fd2d4fc25d016d03bc758d98a2bc1883e76c4d4437",
+        "tableIndex": 43
+      }
+    }
+  },
+  {
+    "ms": 46560,
+    "status": {
+      "applied": 32,
+      "blocker": null,
+      "canCancel": false,
+      "canReconcile": false,
+      "confirmation": "DELETE 90007",
+      "fingerprint": null,
+      "jobId": "qx7887r20jy000px2e8e6hvq8h8kcr33",
+      "phase": "execute",
+      "retryCount": 0,
+      "runnerDeadlineAt": 1796267404200,
+      "runnerEpoch": 451,
+      "runnerError": null,
+      "runnerNextAt": 1796265604403,
+      "runnerState": "running",
+      "runnerSteps": 1,
+      "scanned": 12708
+    }
+  },
+  {
+    "ms": 56894,
+    "status": {
+      "applied": 3232,
+      "blocker": null,
+      "canCancel": false,
+      "canReconcile": false,
+      "confirmation": "DELETE 90007",
+      "fingerprint": null,
+      "jobId": "qx7887r20jy000px2e8e6hvq8h8kcr33",
+      "phase": "execute",
+      "retryCount": 0,
+      "runnerDeadlineAt": 1796267404200,
+      "runnerEpoch": 551,
+      "runnerError": null,
+      "runnerNextAt": 1796265614710,
+      "runnerState": "running",
+      "runnerSteps": 101,
+      "scanned": 12708
+    }
+  },
+  {
+    "ms": 67133,
+    "status": {
+      "applied": 6432,
+      "blocker": null,
+      "canCancel": false,
+      "canReconcile": false,
+      "confirmation": "DELETE 90007",
+      "fingerprint": null,
+      "jobId": "qx7887r20jy000px2e8e6hvq8h8kcr33",
+      "phase": "execute",
+      "retryCount": 0,
+      "runnerDeadlineAt": 1796267404200,
+      "runnerEpoch": 651,
+      "runnerError": null,
+      "runnerNextAt": 1796265624979,
+      "runnerState": "running",
+      "runnerSteps": 201,
+      "scanned": 12708
+    }
+  },
+  {
+    "ms": 77390,
+    "status": {
+      "applied": 9632,
+      "blocker": null,
+      "canCancel": false,
+      "canReconcile": false,
+      "confirmation": "DELETE 90007",
+      "fingerprint": null,
+      "jobId": "qx7887r20jy000px2e8e6hvq8h8kcr33",
+      "phase": "execute",
+      "retryCount": 0,
+      "runnerDeadlineAt": 1796267404200,
+      "runnerEpoch": 751,
+      "runnerError": null,
+      "runnerNextAt": 1796265635262,
+      "runnerState": "running",
+      "runnerSteps": 301,
+      "scanned": 12708
+    }
+  },
+  {
+    "ms": 87341,
+    "status": {
+      "applied": 12701,
+      "blocker": null,
+      "canCancel": false,
+      "canReconcile": false,
+      "confirmation": "DELETE 90007",
+      "fingerprint": null,
+      "jobId": "qx7887r20jy000px2e8e6hvq8h8kcr33",
+      "phase": "photos",
+      "retryCount": 0,
+      "runnerDeadlineAt": 1796267404200,
+      "runnerEpoch": 847,
+      "runnerError": null,
+      "runnerNextAt": 1796265645163,
+      "runnerState": "running",
+      "runnerSteps": 397,
+      "scanned": 12708
+    }
+  },
+  {
+    "ms": 87500,
+    "status": {
+      "applied": 12701,
+      "blocker": null,
+      "canCancel": false,
+      "canReconcile": false,
+      "confirmation": "DELETE 90007",
+      "fingerprint": null,
+      "jobId": "qx7887r20jy000px2e8e6hvq8h8kcr33",
+      "phase": "verify",
+      "retryCount": 0,
+      "runnerDeadlineAt": 1796267404200,
+      "runnerEpoch": 849,
+      "runnerError": null,
+      "runnerNextAt": 1796265645371,
+      "runnerState": "running",
+      "runnerSteps": 399,
+      "scanned": 12708
+    }
+  },
+  {
+    "ms": 87656,
+    "status": {
+      "applied": 12701,
+      "blocker": null,
+      "canCancel": false,
+      "canReconcile": false,
+      "confirmation": "DELETE 90007",
+      "fingerprint": null,
+      "jobId": "qx7887r20jy000px2e8e6hvq8h8kcr33",
+      "phase": "verify",
+      "retryCount": 0,
+      "runnerDeadlineAt": 1796267404200,
+      "runnerEpoch": 850,
+      "runnerError": null,
+      "runnerNextAt": 1796265645475,
+      "runnerState": "running",
+      "runnerSteps": 400,
+      "scanned": 12708
+    }
+  },
+  {
+    "ms": 92007,
+    "status": {
+      "applied": 12701,
+      "blocker": null,
+      "canCancel": false,
+      "canReconcile": false,
+      "confirmation": "DELETE 90007",
+      "fingerprint": null,
+      "jobId": "qx7887r20jy000px2e8e6hvq8h8kcr33",
+      "phase": "cleanup",
+      "retryCount": 0,
+      "runnerDeadlineAt": 1796267404200,
+      "runnerEpoch": 892,
+      "runnerError": null,
+      "runnerNextAt": 1796265649793,
+      "runnerState": "running",
+      "runnerSteps": 442,
+      "scanned": 12715
+    }
+  },
+  {
+    "ms": 98029,
+    "status": {
+      "applied": 12701,
+      "blocker": null,
+      "canCancel": false,
+      "canReconcile": false,
+      "confirmation": "DELETE 90007",
+      "fingerprint": null,
+      "jobId": "qx7887r20jy000px2e8e6hvq8h8kcr33",
+      "phase": "cleanup",
+      "retryCount": 0,
+      "runnerDeadlineAt": 1796267404200,
+      "runnerEpoch": 951,
+      "runnerError": null,
+      "runnerNextAt": 1796265655838,
+      "runnerState": "running",
+      "runnerSteps": 501,
+      "scanned": 12715
+    }
+  },
+  {
+    "ms": 113395,
+    "status": {
+      "applied": 12701,
+      "blocker": null,
+      "canCancel": false,
+      "canReconcile": false,
+      "confirmation": "DELETE 90007",
+      "fingerprint": null,
+      "jobId": "qx7887r20jy000px2e8e6hvq8h8kcr33",
+      "phase": "cleanup",
+      "retryCount": 0,
+      "runnerDeadlineAt": 1796267404200,
+      "runnerEpoch": 1051,
+      "runnerError": null,
+      "runnerNextAt": 1796265671192,
+      "runnerState": "running",
+      "runnerSteps": 601,
+      "scanned": 12715
+    }
+  },
+  {
+    "ms": 123738,
+    "status": {
+      "applied": 12701,
+      "blocker": null,
+      "canCancel": false,
+      "canReconcile": false,
+      "confirmation": "DELETE 90007",
+      "fingerprint": null,
+      "jobId": "qx7887r20jy000px2e8e6hvq8h8kcr33",
+      "phase": "cleanup",
+      "retryCount": 0,
+      "runnerDeadlineAt": 1796267404200,
+      "runnerEpoch": 1150,
+      "runnerError": null,
+      "runnerNextAt": 1796265681586,
+      "runnerState": "running",
+      "runnerSteps": 700,
+      "scanned": 12715
+    }
+  },
+  {
+    "ms": 134175,
+    "status": {
+      "applied": 12701,
+      "blocker": null,
+      "canCancel": false,
+      "canReconcile": false,
+      "confirmation": "DELETE 90007",
+      "fingerprint": null,
+      "jobId": "qx7887r20jy000px2e8e6hvq8h8kcr33",
+      "phase": "cleanup",
+      "retryCount": 0,
+      "runnerDeadlineAt": 1796267404200,
+      "runnerEpoch": 1251,
+      "runnerError": null,
+      "runnerNextAt": 1796265692023,
+      "runnerState": "running",
+      "runnerSteps": 801,
+      "scanned": 12715
+    }
+  },
+  {
+    "ms": 138433,
+    "status": {
+      "applied": 12701,
+      "blocker": null,
+      "canCancel": false,
+      "canReconcile": false,
+      "confirmation": "DELETE 90007",
+      "fingerprint": null,
+      "jobId": "qx7887r20jy000px2e8e6hvq8h8kcr33",
+      "phase": "done",
+      "retryCount": 0,
+      "runnerDeadlineAt": 1796267404200,
+      "runnerEpoch": 1292,
+      "runnerError": null,
+      "runnerNextAt": null,
+      "runnerState": "idle",
+      "runnerSteps": 842,
+      "scanned": 12715
+    }
+  },
+  {
+    "ms": 138485,
+    "done": true,
+    "elapsedMs": 138433,
+    "proof": {
+      "keys": null,
+      "ledger": [
+        {
+          "_creationTime": 1796265440938.811,
+          "_id": "k97a6ad5t5yv334brjmqph1hdd8kdfq0",
+          "applicantNumber": 90001,
+          "confirmation": "DELETE 90001",
+          "feeStatus": "unknown",
+          "fingerprint": "5add86f09e19fafdf5c46570175d9a8da7f20334bc840b03cd09f7a884bc056b",
+          "registrationId": "q174af3rkt3zm57dr9s8xzarhs8kcjrc"
+        },
+        {
+          "_creationTime": 1796265539052.04,
+          "_id": "k97dgx51ygkv81bmjt0091xsjh8kd4ns",
+          "applicantNumber": 90002,
+          "confirmation": "DELETE 90002",
+          "feeStatus": "unknown",
+          "fingerprint": "6f84d98672fe28606cf3040eddd84b6248d761fc38cf7bce00e8adb89ac3dd53",
+          "registrationId": "q175qn3818vbwb6czgwvtwx3ps8kdp54"
+        },
+        {
+          "_creationTime": 1796265649693.343,
+          "_id": "k9778g2exxmdr29p5140q1xg998kdqwg",
+          "applicantNumber": 90007,
+          "confirmation": "DELETE 90007",
+          "feeStatus": "unknown",
+          "fingerprint": "7ddc26e38c160b6fdaeda932ffa33dfd57cae5c86027240d69947051087286f2",
+          "registrationId": "q17deqj6fcte9ayyv204vm3jxx8kdyk6"
+        }
+      ],
+      "lock": {
+        "_creationTime": 1796265293948.3032,
+        "_id": "kh7ffqsb53zgsfjaxpsy5d02cs8kcjxp",
+        "key": "global"
+      },
+      "manifest": null,
+      "person": null,
+      "session": null
+    }
+  }
+]

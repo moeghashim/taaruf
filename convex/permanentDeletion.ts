@@ -1,5 +1,5 @@
 import { mutation as controllerMutation } from "./_generated/server";
-import { beginJob, stepJob, executeJob, cancelJob } from "./deletionExecutor";
+import { beginJob, executeJob, cancelJob, startRunner, pauseRunner, reconcileJob } from "./deletionExecutor";
 import { v } from "convex/values";
 import { paginationOptsValidator } from "convex/server";
 import { mutation, query } from "./guardedServer";
@@ -71,7 +71,15 @@ export const currentJob = query({
 // Only these admin controller mutations bypass the ordinary writer fence.
 // Each delegates to the executor, which owns and verifies the exclusive lock.
 export const begin = controllerMutation({args:{adminSecret:v.string(),id:v.id("registrations"),confirmation:v.string()},handler:async(ctx,args)=>{requireAdmin(args.adminSecret);return beginJob(ctx,args);}});
-export const status = query({args:{adminSecret:v.string(),jobId:v.id("deletionJobs")},handler:async(ctx,args)=>{requireAdmin(args.adminSecret);const job=await ctx.db.get(args.jobId);if(!job)throw new Error("Unknown deletion job");return {jobId:job._id,phase:job.phase,scanned:job.scanned,applied:job.applied,blocker:job.blocker??null,fingerprint:job.phase==="ready"?job.fingerprint:null,confirmation:job.confirmation,canCancel:!job.destructiveStarted&&["keys","dependencies","scan","ready","blocked"].includes(job.phase)};}});
-export const resume = controllerMutation({args:{adminSecret:v.string(),jobId:v.id("deletionJobs")},handler:async(ctx,args)=>{requireAdmin(args.adminSecret);return stepJob(ctx,args);}});
+export const status = query({args:{adminSecret:v.string(),jobId:v.id("deletionJobs")},handler:async(ctx,args)=>{requireAdmin(args.adminSecret);const job=await ctx.db.get(args.jobId);if(!job)throw new Error("Unknown deletion job");return {jobId:job._id,phase:job.phase,scanned:job.scanned,applied:job.applied,blocker:job.blocker??null,fingerprint:job.phase==="ready"?job.fingerprint:null,confirmation:job.confirmation,runnerState:job.runnerState??"idle",runnerEpoch:job.runnerEpoch??0,runnerSteps:job.runnerSteps??0,runnerDeadlineAt:job.runnerDeadlineAt??null,runnerNextAt:job.runnerNextAt??null,runnerError:job.runnerError??null,retryCount:job.retryCount??0,canReconcile:job.phase==="blocked"||job.runnerState==="blocked",canCancel:job.applied===0&&!job.destructiveStarted&&["keys","dependencies","scan","ready","blocked"].includes(job.phase)};}});
+export const resume = controllerMutation({args:{adminSecret:v.string(),jobId:v.id("deletionJobs")},handler:async(ctx,args)=>{requireAdmin(args.adminSecret);return startRunner(ctx,args);}});
 export const execute = controllerMutation({args:{adminSecret:v.string(),jobId:v.id("deletionJobs"),fingerprint:v.string(),confirmation:v.string()},handler:async(ctx,args)=>{requireAdmin(args.adminSecret);const job=await ctx.db.get(args.jobId);if(!job||job.confirmation!==args.confirmation)throw new Error("Incorrect confirmation");return executeJob(ctx,args);}});
 export const cancel = controllerMutation({args:{adminSecret:v.string(),jobId:v.id("deletionJobs")},handler:async(ctx,args)=>{requireAdmin(args.adminSecret);return cancelJob(ctx,args);}});
+
+export const start = controllerMutation({args:{adminSecret:v.string(),jobId:v.id("deletionJobs")},handler:async(ctx,args)=>{requireAdmin(args.adminSecret);return startRunner(ctx,args);}});
+
+export const retry = controllerMutation({args:{adminSecret:v.string(),jobId:v.id("deletionJobs")},handler:async(ctx,args)=>{requireAdmin(args.adminSecret);return startRunner(ctx,args);}});
+
+export const pause = controllerMutation({args:{adminSecret:v.string(),jobId:v.id("deletionJobs")},handler:async(ctx,args)=>{requireAdmin(args.adminSecret);return pauseRunner(ctx,args);}});
+
+export const reconcile = controllerMutation({args:{adminSecret:v.string(),jobId:v.id("deletionJobs")},handler:async(ctx,args)=>{requireAdmin(args.adminSecret);return reconcileJob(ctx,args);}});
