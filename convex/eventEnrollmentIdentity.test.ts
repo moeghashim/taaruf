@@ -67,5 +67,5 @@ test("claims made before supersession cannot pass pre-send validation",async()=>
  const mail=await t.mutation(api.events.claimEventRegistrationEmail,{adminSecret,eventRegistrationId:loser,kind:"reminder"});
  await t.run(ctx=>ctx.db.patch(loser,{supersededBy:winner}));
  await expect(t.mutation(api.events.validateRegistrationReceivedEmail,{adminSecret,eventRegistrationId:loser,key:claim.key!,token:"test"})).rejects.toThrow();
- await expect(t.mutation(api.events.validateEventRegistrationEmail,{adminSecret,emailId:mail.emailId!})).rejects.toThrow(/superseded/);
+ await expect(t.mutation(api.events.validateEventRegistrationEmail,{adminSecret,emailId:mail.emailId!,token:mail.attemptToken})).rejects.toThrow(/superseded/);
 });

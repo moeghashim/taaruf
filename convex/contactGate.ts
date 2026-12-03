@@ -1,3 +1,4 @@
+import { relationshipEventAccess, requireRelationshipEventAccess } from "./eventRelationshipAccess";
 import { isManualMatchDraft } from "../src/lib/manual-match-draft";
 import { hasBlockingMatch } from "./matchAvailability";
 import { enqueueReleasedContacts } from "./contactReleaseEmail";
@@ -14,6 +15,7 @@ type ReadCtx = MutationCtx | QueryCtx;
 export async function enqueueContactDelivery(ctx: MutationCtx, interestId: Id<"interests">, recipientId: Id<"registrations">, kind: Doc<"femaleWorkflowDeliveries">["kind"]) {
   const source = await ctx.db.get(interestId);
   if (!source) throw new Error("Interest unavailable");
+  await requireRelationshipEventAccess(ctx, source);
   await assertCanonicalAction(ctx, source);
   assertNotArchived(await ctx.db.get(source.fromRegistrationId));
   assertNotArchived(await ctx.db.get(source.toRegistrationId));
@@ -83,7 +85,7 @@ export async function queuePendingReview(ctx: MutationCtx, matchId: Id<"matches"
 }
 /** Preserve disclosure history, but never treat archive-closed history as access. */
 export async function contactsVisible(ctx: ReadCtx, interest: Doc<"interests">, flow: Doc<"interestFlows"> | null) {
-  if (interest.canonicalInterestId) return false;
+  if (interest.canonicalInterestId || !await relationshipEventAccess(ctx, interest)) return false;
   if (!flow?.contactSharedAt || flow.closedReason === "participant_archived" || ["closed", "declined"].includes(flow.flowStatus)) return false;
   const from = await ctx.db.get(interest.fromRegistrationId);
   const to = await ctx.db.get(interest.toRegistrationId);
@@ -99,6 +101,7 @@ export async function contactsVisible(ctx: ReadCtx, interest: Doc<"interests">, 
 export async function deliveryParticipants(ctx: ReadCtx, interestId: Id<"interests">) {
   const interest = await ctx.db.get(interestId);
   if (!interest || interest.testReset || ["closed", "declined", "withdrawn"].includes(interest.status)) throw new Error("Unavailable");
+  await requireRelationshipEventAccess(ctx, interest);
   const match = interest.matchId ? await ctx.db.get(interest.matchId) : null;
   if (!match || match.testResetAt || ["closed", "declined"].includes(match.status)) throw new Error("Unavailable");
   assertMatchInterest(match, interest);
@@ -170,6 +173,7 @@ export async function pairFlows(ctx: ReadCtx, interest: Doc<"interests">) {
 
 /** Provenance belongs only to the source explicit action, never propagated flags. */
 export async function recordPairApproval(ctx: MutationCtx, interest: Doc<"interests">, actorId: Id<"registrations">, approved: boolean) {
+  await requireRelationshipEventAccess(ctx, interest);
   await assertCanonicalAction(ctx, interest);
   if (![interest.fromRegistrationId, interest.toRegistrationId].includes(actorId)) throw new Error("Unauthorized");
   const rows = await pairFlows(ctx, interest);
@@ -351,7 +355,10 @@ export async function setPairPaused(ctx: MutationCtx, match: Doc<"matches">, pau
   const primary = match.interestId ? await ctx.db.get(match.interestId) : null;
   const flows = primary ? await linkedFlows(ctx, primary) : [];
   if (match.interestId && !primary) throw new Error("Linked interest missing");
-  if (primary) assertMatchInterest(match, primary);
+  if (primary) {
+    assertMatchInterest(match, primary);
+    if (actorId && !paused) await requireRelationshipEventAccess(ctx, primary);
+  }
   const male = await ctx.db.get(match.maleRegistrationId);
   const female = await ctx.db.get(match.femaleRegistrationId);
   if (!male || !female || male.gender !== "male" || female.gender !== "female" || male._id === female._id) throw new Error("Linked pair mismatch");

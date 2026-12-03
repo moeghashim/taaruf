@@ -1,4 +1,6 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+import { getApplicantSessionHash } from "@/lib/applicant-session";
 import { notFound } from "next/navigation";
 import { api } from "../../../../convex/_generated/api";
 import { LogoMark } from "@/components/admin/primitives/logo-mark";
@@ -6,6 +8,9 @@ import { RegistrationForm } from "@/components/registration-form";
 import { getConvexClient } from "@/lib/convex";
 
 export const dynamic = "force-dynamic";
+export const revalidate = 0;
+// Keep event details out of crawler metadata and social previews.
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 type PageProps = {
   params: Promise<{ eventCode: string }>;
@@ -13,9 +18,10 @@ type PageProps = {
 
 async function getEvent(eventCode: string) {
   try {
-    return await getConvexClient().query(api.events.getPublicByCode, { eventCode });
-  } catch (error) {
-    console.error("Failed to load registration event", error);
+    const sessionHash = await getApplicantSessionHash();
+    return await getConvexClient().query(api.events.getPublicByCode, { eventCode, ...(sessionHash ? { sessionHash } : {}) });
+  } catch {
+    console.error("Failed to load registration event");
     return null;
   }
 }
@@ -36,7 +42,9 @@ export default async function EventRegisterPage({ params }: PageProps) {
   if (!event) notFound();
 
   const displayTitle = stripEventCodePrefix(event.title, event.eventCode);
-  const displayEvent = { ...event, title: displayTitle };
+  // Explicit projection: never serialize backend authorization fields to a client.
+  const displayEvent = { eventCode: event.eventCode, title: displayTitle,
+    location: event.location, startsAt: event.startsAt, endsAt: event.endsAt };
 
   return (
     <main data-admin className="min-h-screen">
@@ -85,7 +93,12 @@ export default async function EventRegisterPage({ params }: PageProps) {
           </p>
         </section>
 
-        <RegistrationForm event={displayEvent} />
+        {event.visibility === "selected" ? (
+          <section className="panel">
+            <p>This event is available through your existing applicant account.</p>
+            <Link href="/me#events" className="btn btn-primary">Register in your applicant portal</Link>
+          </section>
+        ) : <RegistrationForm event={displayEvent} />}
       </div>
     </main>
   );

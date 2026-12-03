@@ -324,6 +324,7 @@ describe("events", () => {
 
     await t.mutation(api.events.recordEventRegistrationEmailSuccess, { adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!,
       emailId: claim.emailId as Id<"eventRegistrationEmails">,
+      token: claim.attemptToken,
     });
 
     const afterSuccess = await t.run(async (ctx) => await ctx.db.get(claim.emailId as Id<"eventRegistrationEmails">));

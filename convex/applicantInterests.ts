@@ -1,3 +1,4 @@
+import { relationshipEventAccess, requireRelationshipEventAccess } from "./eventRelationshipAccess";
 import { decisionNoteArgs, saveDecisionNote, decisionAlreadyRecorded } from "./privateDecisionNotes";
 import { consumeEventWithdrawal, eventWithdrawalCount, isCountedWithdrawalEvent, EVENT_WITHDRAWAL_LIMIT } from "./eventInterestWithdrawals";
 import { pendingReciprocal, assertCanonicalAction, sharedMutual } from "./reciprocalConnection";
@@ -266,7 +267,8 @@ async function serializeInterest(
   const released = await contactsVisible(ctx, interest, flow);
   const paused = released && interest.matchId ? (await ctx.db.get(interest.matchId))?.status === "paused" : false;
   const closed = ["closed", "declined", "withdrawn"].includes(interest.status) || ["closed", "declined"].includes(internalStatus);
-  const receiptOnly = viewer._id === interest.fromRegistrationId && (!!interest.canonicalInterestId || await sharedMutual(ctx, interest));
+  const audienceAllowed = await relationshipEventAccess(ctx, interest);
+  const receiptOnly = !audienceAllowed || viewer._id === interest.fromRegistrationId && (!!interest.canonicalInterestId || await sharedMutual(ctx, interest));
   const canRespond = !receiptOnly && viewer.status === "approved" && !closed && !paused && !interest.femaleWorkflow && direction === "inbound" && interest.visibility !== "internal_only" && ["awaiting_inbound_response", "kept_open"].includes(internalStatus);
   const withdrawalCount = interest.eventId && await isCountedWithdrawalEvent(ctx, interest.eventId) ? await eventWithdrawalCount(ctx, viewer._id, interest.eventId) : null;
   const canFinalApprove = !receiptOnly && viewer.status === "approved" && !closed && !interest.femaleWorkflow && !paused && await interestBioVisible(ctx, interest) && ownFinalApproval === "pending" && !["contact_shared", "declined", "closed"].includes(internalStatus);
@@ -282,16 +284,16 @@ async function serializeInterest(
     canPause: !receiptOnly && !closed && released && Boolean(interest.matchId),
     paused: receiptOnly ? false : paused,
     direction,
-    status: closed ? "closed" : internalStatus === "contact_shared" ? "contact_shared" : "in_progress",
-    flowStatus: closed ? "closed" : internalStatus === "contact_shared" ? "contact_shared" : "in_progress",
+    status: !audienceAllowed ? "in_progress" : closed ? "closed" : internalStatus === "contact_shared" ? "contact_shared" : "in_progress",
+    flowStatus: !audienceAllowed ? "in_progress" : closed ? "closed" : internalStatus === "contact_shared" ? "contact_shared" : "in_progress",
     canRespond,
     canFinalApprove,
-    canWithdraw: !receiptOnly && !closed && !interest.matchId && viewer.status === "approved" && (!interest.femaleWorkflow || (interest.femaleWorkflow.state === "private_documented" && interest.visibility === "internal_only" && (interest.adminStatus ?? "pending") === "pending")) && (direction === "outbound" || direction === "private") && ["awaiting_inbound_response", "kept_open", "private_documented"].includes(internalStatus),
+    canWithdraw: (!receiptOnly || !audienceAllowed) && !closed && !interest.matchId && viewer.status === "approved" && (!interest.femaleWorkflow || (interest.femaleWorkflow.state === "private_documented" && interest.visibility === "internal_only" && (interest.adminStatus ?? "pending") === "pending")) && (direction === "outbound" || direction === "private") && ["awaiting_inbound_response", "kept_open", "private_documented"].includes(internalStatus),
     ownInitialDecision: direction === "inbound" ? flow?.recipientDecision ?? "pending" : null,
     ownFinalApproval: receiptOnly ? "pending" as const : ownFinalApproval,
     visibility: interest.visibility,
     createdAt: interest.createdAt,
-    keepOpenExpiresAt: direction === "inbound" ? flow?.keepOpenExpiresAt ?? null : null,
+    keepOpenExpiresAt: audienceAllowed && direction === "inbound" ? flow?.keepOpenExpiresAt ?? null : null,
     contactSharedAt: !receiptOnly && await contactsVisible(ctx, interest, flow) ? flow?.contactSharedAt ?? null : null,
     photoDecision: receiptOnly ? "pending" as const : flow?.photoDecision ?? "pending",
     senderPhotoConsent: viewer._id === interest.fromRegistrationId ? interest.senderPhotoConsent ?? null : null,
@@ -332,6 +334,7 @@ export const getDashboard = query({
     const requested = args.connectionId ? await ctx.db.get(args.connectionId) : null;
     if (args.connectionId) {
       if (!requested || !dashboardDirection(registration, requested)) throw new Error("Connection unavailable");
+      await requireRelationshipEventAccess(ctx, requested);
       const flow = await ensureFlowForQuery(ctx, requested);
       if (flow && (flow.fromRegistrationId !== requested.fromRegistrationId || flow.toRegistrationId !== requested.toRegistrationId || ["closed", "declined"].includes(flow.flowStatus))) throw new Error("Connection unavailable");
       if (requested.matchId) {
@@ -554,7 +557,7 @@ export const respondToInbound = mutation({
     requireApprovedForInterestAction(registration);
     const interest = await ctx.db.get(args.interestId);
     if (interest && args.decision === "decline" && await decisionAlreadyRecorded(ctx, args, registration._id, "decline", {interestId: interest._id})) { return (await getFlowByInterestId(ctx, interest._id))!._id; }
-    if (interest) await assertCanonicalAction(ctx, interest);
+    if (interest) { await requireRelationshipEventAccess(ctx, interest); await assertCanonicalAction(ctx, interest); }
     if (!interest || interest.testReset) throw new Error("Interest not found");
     if (interest.femaleWorkflow || (!interest.matchId && interest.source === "platform_submission" && interest.visibility === "internal_only")) throw new Error("Use female website workflow");
     if (interest.toRegistrationId !== registration._id || interest.visibility === "internal_only") {
@@ -736,7 +739,7 @@ export const giveFinalApproval = mutation({
     requireApprovedForInterestAction(registration);
     const interest = await ctx.db.get(args.interestId);
     if (interest && !args.approved && await decisionAlreadyRecorded(ctx, args, registration._id, "decline", {interestId: interest._id})) { return { flowId: null, matchId: null, finalApprovalNotification: null, alreadyRecorded: true }; }
-    if (interest) await assertCanonicalAction(ctx, interest);
+    if (interest) { await requireRelationshipEventAccess(ctx, interest); await assertCanonicalAction(ctx, interest); }
     if (!interest || interest.testReset) throw new Error("Interest not found");
     if (interest.femaleWorkflow || (!interest.matchId && interest.source === "platform_submission" && interest.visibility === "internal_only")) throw new Error("Use female website workflow");
     if (interest.fromRegistrationId !== registration._id && interest.toRegistrationId !== registration._id) {
@@ -827,7 +830,7 @@ export const getNotificationRecipient = query({
     requireAdmin(args.adminSecret);
     const person = await getRegistrationForSession(ctx, args.sessionHash);
     const interest = await ctx.db.get(args.interestId);
-    if (interest) await assertCanonicalAction(ctx, interest);
+    if (interest) { await requireRelationshipEventAccess(ctx, interest); await assertCanonicalAction(ctx, interest); }
     if (!interest || interest.testReset || ["closed", "declined", "withdrawn"].includes(interest.status)) throw new Error("Interest unavailable");
     if (![interest.fromRegistrationId, interest.toRegistrationId].includes(person._id)) throw new Error("Unauthorized");
     if (args.kind === "inbound" && (person._id !== interest.fromRegistrationId || interest.visibility === "internal_only")) throw new Error("Unauthorized");

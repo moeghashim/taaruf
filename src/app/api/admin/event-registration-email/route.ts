@@ -53,6 +53,7 @@ export async function POST(request: NextRequest) {
       eventRegistrationId: body.eventRegistrationId,
       kind: body.kind as EmailKind,
       force: body.force === true,
+      token: crypto.randomUUID(),
     });
 
     if (!claim.claimed) {
@@ -64,6 +65,7 @@ export async function POST(request: NextRequest) {
     }
 
     let applicantPortalUrl: string | undefined;
+    let payload;
     try {
       if (claim.kind === "confirmation_request" || claim.kind === "reminder") {
         const loginToken = createToken();
@@ -78,33 +80,39 @@ export async function POST(request: NextRequest) {
         }
       }
 
-      await convex.mutation(api.events.validateEventRegistrationEmail, { adminSecret: getAdminSecret(), emailId: claim.emailId });
+      payload = await convex.mutation(api.events.validateEventRegistrationEmail, { adminSecret: getAdminSecret(), emailId: claim.emailId, token: claim.attemptToken });
+      if (!payload?.name || !payload.email || !payload.eventTitle || !payload.eventStartsAt || !payload.eventLocation || !payload.kind) {
+        throw new Error("Incomplete validated event email payload");
+      }
+      if (payload.email !== claim.email || payload.kind !== claim.kind) {
+        throw new Error("Email recipient or kind changed; create a new claim");
+      }
     } catch (cause) {
       const error = cause instanceof Error ? cause.message : String(cause);
-      await convex.mutation(api.events.recordEventRegistrationEmailFailure, { adminSecret: getAdminSecret(), emailId: claim.emailId, error });
+      await convex.mutation(api.events.recordEventRegistrationEmailFailure, { adminSecret: getAdminSecret(), emailId: claim.emailId, token: claim.attemptToken, error });
       return NextResponse.json({ success: false, error }, { status: 409 });
     }
 
     const result = await sendEventRegistrationStatusEmail({
-      name: claim.name,
-      email: claim.email,
-      eventTitle: claim.eventTitle,
-      eventDate: formatDateTime(claim.eventStartsAt),
-      eventLocation: claim.eventLocation,
-      kind: claim.kind as EmailKind,
+      name: payload.name,
+      email: payload.email,
+      eventTitle: payload.eventTitle,
+      eventDate: formatDateTime(payload.eventStartsAt),
+      eventLocation: payload.eventLocation,
+      kind: payload.kind as EmailKind,
       applicantPortalUrl,
-    });
+    }).catch((cause: unknown) => ({ success: false, error: cause instanceof Error ? cause.message : String(cause), id: undefined }));
 
     if (!result.success) {
       await convex.mutation(api.events.recordEventRegistrationEmailFailure, { adminSecret: getAdminSecret(),
-        emailId: claim.emailId,
+        emailId: claim.emailId, token: claim.attemptToken, uncertain: true,
         error: result.error || "Failed to send event registration email",
       });
       return NextResponse.json({ success: false, error: result.error }, { status: 502 });
     }
 
     await convex.mutation(api.events.recordEventRegistrationEmailSuccess, { adminSecret: getAdminSecret(),
-      emailId: claim.emailId,
+      emailId: claim.emailId, token: claim.attemptToken,
     });
 
     return NextResponse.json({ success: true, providerId: result.id });

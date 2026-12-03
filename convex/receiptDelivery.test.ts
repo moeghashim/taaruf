@@ -123,12 +123,12 @@ it("revalidates stale admission and reminder claims after archive without changi
  const email = await t.mutation(api.events.claimEventRegistrationEmail, {adminSecret: secret, eventRegistrationId, kind: "reminder"});
  const receiptArgs = {...args, key: receipt.key!};
  await t.mutation(api.events.validateRegistrationReceivedEmail, receiptArgs);
- await t.mutation(api.events.validateEventRegistrationEmail, {adminSecret: secret, emailId: email.emailId!});
+ await t.mutation(api.events.validateEventRegistrationEmail, {adminSecret: secret, emailId: email.emailId!, token: email.attemptToken});
  await t.run(ctx => ctx.db.patch(registrationId, {archivedAt: 0}));
  await expect(t.mutation(api.events.validateRegistrationReceivedEmail, receiptArgs)).rejects.toThrow("archived");
- await expect(t.mutation(api.events.validateEventRegistrationEmail, {adminSecret: secret, emailId: email.emailId!})).rejects.toThrow("archived");
+ await expect(t.mutation(api.events.validateEventRegistrationEmail, {adminSecret: secret, emailId: email.emailId!, token: email.attemptToken})).rejects.toThrow("archived");
  await t.mutation(api.events.recordRegistrationReceivedEmailFailure, {...receiptArgs, error: "Participant is archived"});
- await t.mutation(api.events.recordEventRegistrationEmailFailure, {adminSecret: secret, emailId: email.emailId!, error: "Participant is archived"});
+ await t.mutation(api.events.recordEventRegistrationEmailFailure, {adminSecret: secret, emailId: email.emailId!, token: email.attemptToken, error: "Participant is archived"});
  await t.run(async ctx => {
    expect(await ctx.db.get(registrationId)).toMatchObject({paymentStatus: "paid"});
    expect(await ctx.db.get(eventRegistrationId)).toMatchObject({registrationReceivedEmailError: "Participant is archived"});

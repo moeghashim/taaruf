@@ -8,6 +8,7 @@ const { send } = vi.hoisted(() => ({ send: vi.fn() }));
 vi.mock("resend", () => ({ Resend: class { emails = { send }; } }));
 const id = "event-row" as Id<"eventRegistrations">;
 const claim = { claimed: true, key: "event-registration-received/event-row/1", name: "Amina <test>", email: "test@example.invalid", eventTitle: "Evening & friends", registrationStatus: "waitlisted" as const };
+const validated = { ...claim, referenceOnly: false, eventReference: "Event #7733" };
 beforeEach(() => { vi.stubEnv("ATTENDANCE_ADMIN_SECRET", "test-secret"); send.mockReset().mockResolvedValue({ data: { id: "mock" } }); });
 it.each(["pending", "waitlisted"] as const)("renders persisted %s in subject/text/HTML", async registrationStatus => {
   await sendEventRegistrationReceivedEmail({ ...claim, registrationStatus, eventRegistrationId: id });
@@ -23,25 +24,25 @@ it.each(["approved", "rejected", "withdrawn"] as const)("does not auto-send stat
   expect(send).not.toHaveBeenCalled();
 });
 it("duplicate signup claims send once, using claim status rather than requested capacity", async () => {
-  const mutation = vi.fn().mockResolvedValueOnce(claim).mockResolvedValueOnce(null).mockResolvedValueOnce(null).mockResolvedValueOnce({ claimed: false });
+  const mutation = vi.fn().mockResolvedValueOnce(claim).mockResolvedValueOnce(validated).mockResolvedValueOnce(null).mockResolvedValueOnce({ claimed: false });
   const convex = { mutation } as unknown as ConvexHttpClient;
   expect(await sendEventReceipt(convex, id)).toEqual({ sent: true, error: undefined });
   expect(await sendEventReceipt(convex, id)).toEqual({ sent: false });
   expect(send).toHaveBeenCalledTimes(1);
   expect(send.mock.calls[0][0].subject).toContain("waitlist");
 });
-it("failure releases claim for retry with stable provider idempotency key", async () => {
+it("provider failures request reconciliation, with stable provider idempotency key", async () => {
   send.mockResolvedValueOnce({ error: { message: "temporary" } });
-  const mutation = vi.fn().mockResolvedValueOnce(claim).mockResolvedValueOnce(null).mockResolvedValueOnce(null).mockResolvedValueOnce(claim);
+  const mutation = vi.fn().mockResolvedValueOnce(claim).mockResolvedValueOnce(validated).mockResolvedValueOnce(null).mockResolvedValueOnce(claim).mockResolvedValueOnce(validated).mockResolvedValueOnce(null);
   const convex = { mutation } as unknown as ConvexHttpClient;
   expect(await sendEventReceipt(convex, id)).toEqual({ sent: false, error: "temporary" });
-  expect(mutation.mock.calls[2][1]).toMatchObject({ eventRegistrationId: id, error: "temporary", key: claim.key });
+  expect(mutation.mock.calls[2][1]).toMatchObject({ eventRegistrationId: id, error: "temporary", key: claim.key, uncertain: true });
   expect((await sendEventReceipt(convex, id)).sent).toBe(true);
   expect(send.mock.calls[0][1]).toEqual(send.mock.calls[1][1]);
 });
 it("checkout selects immutable persisted association without event metadata", async () => {
   const query = vi.fn().mockResolvedValue({ eventRegistrationId: id, receiptAttempt: 1 });
-  const mutation = vi.fn().mockResolvedValue(claim);
+  const mutation = vi.fn().mockResolvedValueOnce(claim).mockResolvedValueOnce(validated).mockResolvedValueOnce(null);
   await sendCheckoutEventReceipt({ query, mutation } as unknown as ConvexHttpClient, "cs_old");
   expect(mutation.mock.calls[0][1]).toMatchObject({ eventRegistrationId: id, receiptAttempt: 1 });
 });
@@ -66,4 +67,48 @@ it("records suppression as failure when archive happens after receipt claim", as
  expect(result).toEqual({sent: false, error: "Participant is archived"});
  expect(send).not.toHaveBeenCalled();
  expect(mutation.mock.calls[2][1]).toMatchObject({key: claim.key, error: "Participant is archived"});
+});
+
+// Independent privacy spec: provider-visible content must contain only the fresh
+// non-capability reference after removal, even if the persisted claim has secrets.
+it.each(["pending", "waitlisted"] as const)("removed access sends numbered %s receipt, never stale snapshot", async registrationStatus => {
+  const stale = { ...claim, eventTitle: "SECRET PRIVATE DINNER https://secret.invalid/title", name: "Old name", email: "old@example.invalid" };
+  const safe = { name: "Current name", email: "current@example.invalid", registrationStatus, referenceOnly: true, eventReference: "Event #42" };
+  const mutation = vi.fn().mockResolvedValueOnce(stale).mockResolvedValueOnce(safe).mockResolvedValueOnce(null);
+  expect((await sendEventReceipt({ mutation } as unknown as ConvexHttpClient, id)).sent).toBe(true);
+  const payload = send.mock.calls[0][0];
+  expect(payload.to).toBe(safe.email);
+  for (const body of [payload.subject, payload.text, payload.html]) {
+    expect(body).toContain("Event #42");
+    expect(body).not.toMatch(/SECRET|PRIVATE|DINNER|https?:|href=|Old name|event-row/);
+  }
+  expect(send.mock.calls[0][1]).toEqual({ idempotencyKey: claim.key + "/reference-only" });
+});
+it("reference-only template ignores a stale title even when supplied", async () => {
+  await sendEventRegistrationReceivedEmail({ ...claim, eventRegistrationId: id, referenceOnly: true, eventReference: "Event #42" });
+  expect(JSON.stringify(send.mock.calls[0][0])).not.toContain("Evening");
+});
+it.each([null, {}, { ...validated, referenceOnly: undefined }, { ...validated, referenceOnly: true, eventReference: "" }])("fails closed for incomplete fresh validation %j", async fresh => {
+  const mutation = vi.fn().mockResolvedValueOnce(claim).mockResolvedValueOnce(fresh).mockResolvedValueOnce(null);
+  expect((await sendEventReceipt({ mutation } as unknown as ConvexHttpClient, id)).sent).toBe(false);
+  expect(send).not.toHaveBeenCalled();
+  expect(mutation.mock.calls[2][1].error).toContain("Incomplete validated");
+});
+it("safe retries never replay named provider payload or its key", async () => {
+  const safe = { ...validated, referenceOnly: true, eventTitle: undefined };
+  send.mockResolvedValueOnce({ error: { message: "temporary" } });
+  const mutation = vi.fn().mockResolvedValueOnce(claim).mockResolvedValueOnce(safe).mockResolvedValueOnce(null)
+    .mockResolvedValueOnce(claim).mockResolvedValueOnce(safe).mockResolvedValueOnce(null);
+  const convex = { mutation } as unknown as ConvexHttpClient;
+  await sendEventReceipt(convex, id); await sendEventReceipt(convex, id);
+  expect(send).toHaveBeenCalledTimes(2);
+  expect(send.mock.calls[0]).toEqual(send.mock.calls[1]);
+  expect(JSON.stringify(send.mock.calls)).not.toContain("Evening");
+});
+
+it("transport timeout records uncertainty instead of releasing a sensitive send", async () => {
+ send.mockRejectedValueOnce(new Error("provider timeout"));
+ const mutation=vi.fn().mockResolvedValueOnce(claim).mockResolvedValueOnce(validated).mockResolvedValueOnce(null);
+ expect(await sendEventReceipt({mutation} as unknown as ConvexHttpClient,id)).toEqual({sent:false,error:"provider timeout"});
+ expect(mutation.mock.calls[2][1]).toMatchObject({uncertain:true,error:"provider timeout"});
 });

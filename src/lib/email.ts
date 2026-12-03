@@ -196,11 +196,13 @@ export async function sendApplicantMagicLoginEmail({
 }
 
 export async function sendEventRegistrationReceivedEmail({
-  name, email, eventTitle, registrationStatus, eventRegistrationId, idempotencyKey,
+  name, email, eventTitle, registrationStatus, eventRegistrationId, idempotencyKey, referenceOnly = false, eventReference,
 }: {
   name: string;
   email: string;
-  eventTitle: string;
+  eventTitle?: string;
+  referenceOnly?: boolean;
+  eventReference?: string;
   registrationStatus: "pending" | "waitlisted" | "approved" | "rejected" | "withdrawn";
   eventRegistrationId: string;
   idempotencyKey?: string;
@@ -209,16 +211,21 @@ export async function sendEventRegistrationReceivedEmail({
   if (registrationStatus !== "pending" && registrationStatus !== "waitlisted") {
     return { success: true };
   }
+  if (referenceOnly ? !eventReference?.trim() : !eventTitle?.trim()) {
+    return { success: false, error: "Missing receipt display reference" };
+  }
+  // Explicit allowlist: no links, logistics or stale title in reference-only mode.
+  const eventLabel = referenceOnly ? `reference ${eventReference}` : eventTitle;
   const waitlisted = registrationStatus === "waitlisted";
   const statusLine = waitlisted
     ? "You are currently on the waitlist for this event. A spot is not reserved. We will follow up if a spot becomes available."
     : "Your event registration is pending admin approval. Your attendance is not yet approved. We will notify you when there is an update.";
-  const text = `Assalamu Alaikum ${name},\n\nWe received your registration for ${eventTitle}.\n\n${statusLine}\n\nWarmly,\nBader & Danielle\n1 Plus 1 Leads`;
+  const text = `Assalamu Alaikum ${name},\n\nWe received your registration for ${eventLabel}.\n\n${statusLine}\n\nWarmly,\nBader & Danielle\n1 Plus 1 Leads`;
   try {
     const result = await getResend().emails.send({
       from: defaultFrom,
       to: email,
-      subject: waitlisted ? `Event waitlist registration received: ${eventTitle}` : `Event registration received — pending approval: ${eventTitle}`,
+      subject: waitlisted ? `Event waitlist registration received: ${eventLabel}` : `Event registration received — pending approval: ${eventLabel}`,
       text,
       html: '<div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">' + text.split("\n\n").map(paragraph => '<p>' + paragraph.replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]!).replace(/\n/g, "<br />") + '</p>').join("") + '</div>',
     }, { idempotencyKey: idempotencyKey ?? `event-registration-received/${eventRegistrationId}` });

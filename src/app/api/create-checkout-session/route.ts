@@ -71,6 +71,18 @@ export async function POST(request: NextRequest) {
     const { ConvexHttpClient } = await import("convex/browser");
     const convexClient = new ConvexHttpClient(convexUrl);
 
+    // Public profile signup is not the authenticated existing-applicant flow.
+    // Reject private events before charging; body email never establishes identity.
+    if (eventCode !== undefined) {
+      if (typeof eventCode !== "string" || !eventCode.trim()) {
+        return NextResponse.json({ error: "Event unavailable" }, { status: 404 });
+      }
+      const event = await convexClient.query(api.events.getPublicByCode, { eventCode });
+      if (!event || event.visibility === "selected") {
+        return NextResponse.json({ error: "Event unavailable" }, { status: 404 });
+      }
+    }
+
     const existing = await convexClient.query(api.registrations.getByEmail, { adminSecret: getAdminSecret(),
       email: String(email).trim(),
     });
@@ -110,7 +122,9 @@ export async function POST(request: NextRequest) {
       cancel_url: `${appUrl}/register${eventCode ? `/${encodeURIComponent(eventCode)}` : ""}?canceled=true`,
     });
 
-    // Save registration to Convex
+    // Backend admission rechecks the audience atomically. Never expose a checkout
+    // URL unless admission commits; retire an unissued session if access changed.
+    try {
     await convexClient.mutation(api.registrations.create, { adminSecret: getAdminSecret(),
       signupCapabilityHash: await getSignupUploadHash(),
       backgroundMatchmakingOptIn,
@@ -139,6 +153,16 @@ export async function POST(request: NextRequest) {
       status: "pending",
       eventCode,
     });
+    } catch (admissionError) {
+      try {
+        await stripe.checkout.sessions.expire(session.id);
+      } catch {
+        // No URL has been returned. Do not expose provider details or retry a
+        // registration whose admission failed. Provider expiry may need review.
+        console.error("Unissued checkout session cleanup failed after admission denial");
+      }
+      throw admissionError;
+    }
 
     return NextResponse.json({ url: session.url });
   } catch (error) {

@@ -193,10 +193,21 @@ export default defineSchema({
     eventRegistrationId: v.optional(v.id("eventRegistrations")),
     receiptAttempt: v.optional(v.number()), createdAt: v.number(),
   }).index("by_session", ["stripeSessionId"]),
+  // Armed sends never expire: provider acceptance may outlive the claim lease.
+  eventSensitiveSends: defineTable({
+    eventId: v.id("events"), registrationId: v.id("registrations"),
+    key: v.string(), token: v.string(), armedAt: v.number(),
+    state: v.union(v.literal("sending"), v.literal("uncertain")),
+  }).index("by_eventId", ["eventId"]).index("by_key", ["key"]),
+  eventSendReconciliations: defineTable({
+    key: v.string(), token: v.string(), outcome: v.union(v.literal("accepted"), v.literal("not_accepted")),
+    evidence: v.string(), reconciledAt: v.number(),
+  }).index("by_key", ["key"]),
   receiptDeliveries: defineTable({
     key: v.string(), token: v.string(), leaseUntil: v.number(), firstAttemptAt: v.number(),
     sentAt: v.optional(v.number()), error: v.optional(v.string()),
     name: v.string(), email: v.string(), eventTitle: v.optional(v.string()),
+    eventReference: v.optional(v.string()), referenceOnly: v.optional(v.boolean()),
     registrationStatus: v.optional(v.union(v.literal("pending"), v.literal("waitlisted"))),
     profileUrl: v.optional(v.string()),
   }).index("by_key", ["key"]),
@@ -386,6 +397,9 @@ export default defineSchema({
     .index("by_matchId", ["matchId"]),
 
   events: defineTable({
+    visibility: v.optional(v.union(v.literal("default"), v.literal("selected"))),
+    selectedApplicantIds: v.optional(v.array(v.id("registrations"))),
+    publicEventNumber: v.optional(v.number()),
     title: v.string(),
     eventCode: v.string(),
     eventMonth: v.string(),
@@ -480,6 +494,8 @@ export default defineSchema({
     eventRegistrationId: v.id("eventRegistrations"),
     eventId: v.id("events"),
     registrationId: v.id("registrations"),
+    attemptToken: v.optional(v.string()),
+    claimUntil: v.optional(v.number()),
     kind: eventRegistrationEmailKind,
     sentAt: v.optional(v.number()),
     error: v.optional(v.string()),

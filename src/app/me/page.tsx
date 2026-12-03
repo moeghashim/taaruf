@@ -132,6 +132,7 @@ type ApplicantEventData = {
   history: Array<{
     _id: string;
     canWithdraw?: boolean;
+    eventReference?: string;
     registrationStatus: string;
     confirmationStatus: string;
     attendanceStatus: string;
@@ -1415,7 +1416,7 @@ export default function ApplicantDashboardPage() {
                     {eventsData?.history.map((row) => (
                       <div key={row._id} className="interest-row">
                         <div className="interest-row-main">
-                          <h4>{!data.eventLogisticsRestricted && !eventsData?.logisticsRestricted && !eligibilityError ? row.event?.title ?? "Event" : "Event registration"}</h4>
+                          <h4>{!data.eventLogisticsRestricted && !eventsData?.logisticsRestricted && !eligibilityError ? row.event?.title ?? row.eventReference ?? "Event registration" : row.eventReference ?? "Event registration"}</h4>
                           <p>{!data.eventLogisticsRestricted && !eventsData?.logisticsRestricted && !eligibilityError && row.event ? `${formatDate(row.event.startsAt)} · ${row.event.location}` : "Details unavailable"}</p>
                         </div>
                         <div className="interest-row-meta">
