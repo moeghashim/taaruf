@@ -16,7 +16,7 @@ export const issue338 = internalMutation({
     requireAdmin(args.adminSecret);
     if (!args.ownerConsentConfirmed) throw new Error("Explicit owner authorization required");
     if (!/^[a-f0-9]{64}$/.test(args.tokenHash)) throw new Error("Invalid token hash");
-    const owner = await ctx.db.query("registrations").withIndex("by_applicantNumber", q => q.eq("applicantNumber", 338)).unique();
+    const owner = await ctx.db.query("registrations").withIndex("by_publicApplicantNumber", q => q.eq("publicApplicantNumber", 338)).unique();
     const now = Date.now();
     if (!eligible(owner) || !await capabilityAllowed(ctx, now)) throw new Error("Profile unavailable");
     if (await ctx.db.query("externalProfileShares").withIndex("by_tokenHash", q => q.eq("tokenHash", args.tokenHash)).unique()) throw new Error("Fresh token required");
@@ -31,9 +31,9 @@ export const read = query({
   handler: async (ctx, args) => {
     requireAdmin(args.adminSecret);
     const share = await ctx.db.query("externalProfileShares").withIndex("by_tokenHash", q => q.eq("tokenHash", args.tokenHash)).unique();
-    if (!share || share.revokedAt !== undefined || !share.ownerConsentConfirmed || share.consentRevokedAt !== undefined || Date.now() >= share.expiresAt || share.expiresAt !== share.createdAt + WEEK || !await capabilityAllowed(ctx, share.createdAt)) return null;
+    if (!share || !share.ownerConsentConfirmed || share.consentRevokedAt !== undefined || Date.now() >= share.expiresAt || share.expiresAt !== share.createdAt + WEEK || !await capabilityAllowed(ctx, share.createdAt)) return null;
     const owner = await ctx.db.get(share.ownerRegistrationId);
-    if (!eligible(owner) || !owner || owner.applicantNumber !== 338 || (owner.lastRestoredArchivedAt !== undefined && share.createdAt <= owner.lastRestoredArchivedAt)) return null;
+    if (!eligible(owner) || !owner || owner.publicApplicantNumber !== 338 || (owner.lastRestoredArchivedAt !== undefined && share.createdAt <= owner.lastRestoredArchivedAt)) return null;
     // Deliberate minimal allowlist: no free text, names, bio, contacts or media.
     return { expiresAt: share.expiresAt, profile: { age: await currentAge(ctx, owner), gender: owner.gender, prayerCommitment: owner.prayerCommitment ?? null } };
   },

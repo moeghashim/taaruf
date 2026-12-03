@@ -9,10 +9,11 @@ beforeEach(() => { vi.stubEnv("ATTENDANCE_ADMIN_SECRET", adminSecret); vi.useFak
 afterEach(() => { vi.useRealTimers(); vi.unstubAllEnvs(); });
 async function fixture() {
  const t = convexTest(schema, modules);
- const ownerRegistrationId = await t.run(ctx => ctx.db.insert("registrations", { applicantNumber: 338, name: "Private name", email: "private@example.invalid", phone: "5550100", age: 30, gender: "male", maritalStatus: "single", education: "Private college", job: "Private employer", status: "approved", profileCompletionStatus: "completed", photoSharingPermission: "yes", adminNotes: "Private note", shareableBio: "private@example.invalid", createdAt: Date.now() }));
+ const ownerRegistrationId = await t.run(ctx => ctx.db.insert("registrations", { publicApplicantNumber: 338, applicantNumber: 340, name: "Private name", email: "private@example.invalid", phone: "5550100", age: 30, gender: "male", maritalStatus: "single", education: "Private college", job: "Private employer", status: "approved", profileCompletionStatus: "completed", photoSharingPermission: "yes", adminNotes: "Private note", shareableBio: "private@example.invalid", createdAt: Date.now() }));
+ const decoyRegistrationId = await t.run(ctx => ctx.db.insert("registrations", { publicApplicantNumber: 336, applicantNumber: 338, name: "Decoy", email: "decoy@example.invalid", phone: "5550101", age: 44, gender: "female", status: "approved", profileCompletionStatus: "completed", createdAt: Date.now() }));
  const args = { adminSecret, tokenHash, ownerConsentConfirmed: true };
  const get = () => t.query(api.externalProfileShares.read, { adminSecret, tokenHash });
- return { t, args, get, ownerRegistrationId };
+ return { t, args, get, ownerRegistrationId, decoyRegistrationId };
 }
 test("admin auth protects issuance and reads", async () => {
  const {t,args} = await fixture();
@@ -20,7 +21,7 @@ test("admin auth protects issuance and reads", async () => {
  await t.mutation(internal.externalProfileShares.issue338,args);
  await expect(t.query(api.externalProfileShares.read,{tokenHash})).rejects.toThrow("Unauthorized");
 });
-test("seven-day default, exact expiry and minimal independent privacy projection", async () => {
+test("fixed seven-day lifetime, exact expiry and minimal independent privacy projection", async () => {
  const {t,args,get} = await fixture();
  const {expiresAt} = await t.mutation(internal.externalProfileShares.issue338,args);
  expect(expiresAt).toBe(1800604800000);
@@ -31,7 +32,7 @@ test("seven-day default, exact expiry and minimal independent privacy projection
 test("requires consent and scopes issuance exclusively to applicant338", async () => {
  const {t,args,ownerRegistrationId} = await fixture();
  await expect(t.mutation(internal.externalProfileShares.issue338,{...args,ownerConsentConfirmed:false})).rejects.toThrow();
- await t.run(ctx=>ctx.db.patch(ownerRegistrationId,{applicantNumber:339}));
+ await t.run(ctx=>ctx.db.delete(ownerRegistrationId));
  await expect(t.mutation(internal.externalProfileShares.issue338,args)).rejects.toThrow("Profile unavailable");
  expect(await t.run(ctx=>ctx.db.query("externalProfileShares").collect())).toEqual([]);
 });
@@ -51,4 +52,18 @@ test("every access rechecks security retirement, approval, completion and consen
   await t.run(ctx=>ctx.db.patch(ownerRegistrationId,{securityRetiredAt:undefined,status:"approved",profileCompletionStatus:"completed"}));
  }
  await t.run(ctx=>ctx.db.patch(id,{consentRevokedAt:Date.now()})); expect(await get()).toBeNull();
+});
+test("public Applicant #338 owns the grant despite conflicting legacy numbers", async () => {
+ const {t,args,get,ownerRegistrationId,decoyRegistrationId} = await fixture();
+ const {id} = await t.mutation(internal.externalProfileShares.issue338,args);
+ expect((await t.run(ctx=>ctx.db.get(id)))?.ownerRegistrationId).toBe(ownerRegistrationId);
+ expect(await get()).toEqual({expiresAt:1800604800000,profile:{age:30,gender:"male",prayerCommitment:null}});
+ await t.run(ctx=>ctx.db.patch(id,{ownerRegistrationId:decoyRegistrationId}));
+ expect(await get()).toBeNull();
+});
+test("issuance rejects a configurable early expiry without creating a grant", async () => {
+ const {t,args} = await fixture();
+ const earlyExpiryArgs = {...args,expiresAt:1800000000001};
+ await expect(t.mutation(internal.externalProfileShares.issue338,earlyExpiryArgs)).rejects.toThrow();
+ expect(await t.run(ctx=>ctx.db.query("externalProfileShares").collect())).toEqual([]);
 });

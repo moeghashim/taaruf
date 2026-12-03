@@ -140,7 +140,7 @@ const eventWaitlistStatus = v.union(
 export default defineSchema({
   externalProfileShares: defineTable({
     ownerRegistrationId: v.id("registrations"), tokenHash: v.string(),
-    createdAt: v.number(), expiresAt: v.number(), revokedAt: v.optional(v.number()),
+    createdAt: v.number(), expiresAt: v.number(),
     // Explicit admin attestation of owner authorization for this text-only grant.
     ownerConsentConfirmed: v.boolean(), consentRevokedAt: v.optional(v.number()),
   }).index("by_tokenHash", ["tokenHash"]).index("by_owner", ["ownerRegistrationId"]),
