@@ -10,7 +10,7 @@ import type { Doc, Id } from "./_generated/dataModel";
 import { assertNotArchived } from "./archiveRules";
 import { sessionAllowed } from "./capabilitySecurity";
 import { requireAdmin } from "./adminAuthorization";
-import { assertParticipantsAvailable, releasePairContacts } from "./contactGate";
+import { assertParticipantsAvailable, releasePairContacts, type ApplicantApprovalNote, type ConnectionNotice } from "./contactGate";
 
 type ReadCtx = QueryCtx | MutationCtx;
 const activationKey = "matchmakerEmailActivationAt";
@@ -82,8 +82,16 @@ export const getMine = query({
       const accessible = owner.archivedAt === undefined && !isSecurityRetired(owner) && p?.archivedAt === undefined && !isSecurityRetired(p) && m.closedReason !== "participant_archived" &&
         ![owner, p].some(person => person?.lastRestoredArchivedAt !== undefined && m.createdAt <= person.lastRestoredArchivedAt);
       const contactShared = released(m);
+      let approvalNote: ApplicantApprovalNote = null;
+      let connectionNotice: ConnectionNotice | null = m.matchmakerWithdrawnAt !== undefined || ["closed", "declined"].includes(m.status) ? "closed" : m.status === "paused" ? "paused" : contactShared ? "released" : !accessible || !p ? "unavailable" : null;
+      if (accessible && active(m) && !contactShared && p && m.matchmakerPresentedAt !== undefined) {
+        try {
+          await assertParticipantsAvailable(ctx, m.maleRegistrationId, m.femaleRegistrationId, m._id);
+          if ((male ? m.maleMatchmakerApprovalAt : m.femaleMatchmakerApprovalAt) !== undefined) approvalNote = (male ? m.femaleMatchmakerApprovalAt : m.maleMatchmakerApprovalAt) !== undefined ? "both_approved" : male ? "awaiting_sister" : "awaiting_brother";
+        } catch { connectionNotice = "unavailable"; /* Never changes consent. */ }
+      }
       const images = accessible && (contactShared || active(m)) && p?.photoSharingPermission === "yes" ? (await Promise.all((p.imageStorageIds ?? []).map(async storageId => ({storageId, url: await ctx.storage.getUrl(storageId)})))).filter(image => image.url !== null) : [];
-      matches.push({_id: m._id, status: m.status === "declined" ? "closed" : m.status, presentedAt: m.matchmakerPresentedAt, contactShared, canWithdraw: accessible && !contactShared && m.matchmakerWithdrawnAt === undefined, canApprove: accessible && !contactShared && active(m) && p !== null && owner.status === "approved", withdrawnAt: m.matchmakerWithdrawnBy === owner._id ? m.matchmakerWithdrawnAt : undefined,
+      matches.push({connectionNotice, approvalNote, _id: m._id, status: m.status === "declined" ? "closed" : m.status, presentedAt: m.matchmakerPresentedAt, contactShared, canWithdraw: accessible && !contactShared && m.matchmakerWithdrawnAt === undefined, canApprove: !connectionNotice && accessible && !contactShared && active(m) && p !== null && owner.status === "approved", withdrawnAt: m.matchmakerWithdrawnBy === owner._id ? m.matchmakerWithdrawnAt : undefined,
         myApproval: (male ? m.maleMatchmakerApprovalAt : m.femaleMatchmakerApprovalAt) !== undefined,
         myFollowup: publicFollowup(male ? m.maleFollowup : m.femaleFollowup),
         partner: accessible && p ? {publicApplicantNumber: p.publicApplicantNumber, age: await currentAge(ctx, p), gender: p.gender, maritalStatus: p.maritalStatus, education: p.education, job: p.job, ethnicity: p.ethnicity, prayerCommitment: p.prayerCommitment, hijabResponse: p.hijabResponse, spouseRequirement1: p.spouseRequirement1, spouseRequirement2: p.spouseRequirement2, spouseRequirement3: p.spouseRequirement3, shareableBio: p.shareableBio, images, ...(contactShared ? {name: p.name, email: p.email, phone: p.phone} : {})} : null});

@@ -952,7 +952,14 @@ Append-only learning log for commits and deploys. Add new entries only at the en
 - Replaced persistent interest-withdrawal counters with a refresh-scoped yellow success receipt in the shared applicant portal; added authoritative receipt formatting, scope/race guards, behavioral browser/unit coverage and docs/withdrawal-ribbon7579.md. No backend or withdrawal enforcement changes.
 
 ## 2026-12-02
+- Audited final-approval status7590; added scoped presentation corrections, tests and docs/portal-final-status7590.md. No deployment. <!-- project: github.com/moeghashim/clawscrewskill -->
+- Follow-up7590: bounded abortable status refresh, explicit exception notices, independent-review focus/pagination/availability repairs, real isolated approval/admin/concurrency matrix and regression fixtures. No live actions. <!-- project: github.com/moeghashim/clawscrewskill -->
+- Follow-up7590: background revalidation and its current regression coverage are documented in [the status refresh reference](docs/portal-final-status7590.md#refresh-and-race-behavior).
+- Isolated7597 follow-up: reproduced and fixed superseded-loading race; replaced two new source-text checks with behavioral browser regressions. Original worktree untouched; new lineage documented. <!-- project: github.com/moeghashim/clawscrewskill -->
 - Added the external profile share implementation and tests; see [the authoritative share guide](docs/external-profile-shares.md) for the current contract and release boundary.
 
 ## 2026-12-02
 - Narrowed external share to internal applicant338-only issuance with fixed seven-day expiry; removed generic issuance/revoke API and registered the table in merge inventory.
+
+## 2026-12-03
+- Integrated certified PR234 status source with live PR236 using a normal two-parent merge; preserved both progress histories and all external-share schema/modules/routes. Sole conflict was this append-only log; no functional conflict or live action. <!-- project: github.com/moeghashim/clawscrewskill -->

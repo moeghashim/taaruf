@@ -1,5 +1,8 @@
 "use client";
+import { useStatusPoll } from "@/components/applicant/use-status-poll";
 import { usePrivateDecisionPrompt } from "@/components/applicant/private-decision-prompt";
+import { ReviewDecision } from "./review-decision";
+import type { ApplicantApprovalNote, ConnectionNotice } from "../../../convex/contactGate";
 import { ContactGuidance } from "@/components/applicant/contact-guidance";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
@@ -10,7 +13,7 @@ import { FactList } from "@/components/admin/primitives/fact-list";
 import { applicantLoginHref } from "@/lib/applicant-destination";
 export const followupLabels = { contact_made: "Contact made", getting_to_know: "Still getting to know each other", not_proceeding: "Not proceeding", engaged: "Engaged" } as const;
 type Followup = { status: keyof typeof followupLabels; updatedAt: number };
-type Match = { _id: string; status: string; presentedAt?: number; contactShared: boolean; canWithdraw: boolean; canApprove: boolean; myApproval: boolean; withdrawnAt?: number; myFollowup?: Followup; partner: { publicApplicantNumber?: number; age?: number; gender?: string; maritalStatus?: string; education?: string; job?: string; ethnicity?: string; shareableBio?: string; spouseRequirement1?: string; spouseRequirement2?: string; spouseRequirement3?: string; name?: string; email?: string; phone?: string; images: {url: string; storageId: string}[] } | null };
+type Match = { connectionNotice?: ConnectionNotice | null; approvalNote?: ApplicantApprovalNote; _id: string; status: string; presentedAt?: number; contactShared: boolean; canWithdraw: boolean; canApprove: boolean; myApproval: boolean; withdrawnAt?: number; myFollowup?: Followup; partner: { publicApplicantNumber?: number; age?: number; gender?: string; maritalStatus?: string; education?: string; job?: string; ethnicity?: string; shareableBio?: string; spouseRequirement1?: string; spouseRequirement2?: string; spouseRequirement3?: string; name?: string; email?: string; phone?: string; images: {url: string; storageId: string}[] } | null };
 type Data = { matchingEmailSuppressed?: boolean; emailEnabled?: boolean; optedIn: boolean; consentUpdatedAt?: number; matches: Match[] };
 const date = (time: number) => new Date(time).toLocaleString();
 export function MatchmakerMatching({ archived = false, viewerGender, onSessionExpired }: { archived?: boolean; viewerGender?: string; onSessionExpired?: () => void } = {}) {
@@ -24,20 +27,22 @@ export function MatchmakerMatching({ archived = false, viewerGender, onSessionEx
   const invalidateLoad = useCallback(() => { ++loadRequest.current; }, []);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
-  const load = useCallback(async () => {
+  const load = useCallback(async (background = false, signal?: AbortSignal) => {
     const requestId = ++loadRequest.current;
-    setLoading(true);
+    if (!background) setLoading(true);
     try {
-      const response = await fetch("/api/applicant/matchmaker", { cache: "no-store" });
-      if (requestId !== loadRequest.current) return;
+      const response = await fetch("/api/applicant/matchmaker", { cache: "no-store", signal });
+      if (signal?.aborted || requestId !== loadRequest.current) return;
       if (response.status === 401) { setData(null); if (onSessionExpired) onSessionExpired(); else window.location.assign(applicantLoginHref("/me#matchmaker-matching")); return; }
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.error || "Unable to load matchmaker matches.");
-      if (requestId !== loadRequest.current) return;
+      if (signal?.aborted || requestId !== loadRequest.current) return;
       if (!Array.isArray(payload.matches)) throw new Error("Unable to load matches.");
       setData({ ...payload, matches: payload.matches.filter(isVisibleMatchmakerMatch) });
-    } catch (failure) { if (requestId === loadRequest.current) { setData(null); setError(failure instanceof Error ? failure.message : "Unable to load matches."); } }
-    finally { if (requestId === loadRequest.current) setLoading(false); }
+      if (background) setError(current => current === "Unable to refresh connection status. Retrying automatically." ? "" : current);
+      return true;
+    } catch (failure) { if (!signal?.aborted && requestId === loadRequest.current) { setData(null); setError(background ? "Unable to refresh connection status. Retrying automatically." : failure instanceof Error ? failure.message : "Unable to load matches."); } }
+    finally { if (!signal?.aborted && requestId === loadRequest.current) setLoading(false); }
   }, [onSessionExpired]);
   useEffect(() => {
     void load();
@@ -45,6 +50,10 @@ export function MatchmakerMatching({ archived = false, viewerGender, onSessionEx
     window.addEventListener("focus", refresh);
     return () => { invalidateLoad(); window.removeEventListener("focus", refresh); };
   }, [load, invalidateLoad]);
+  useStatusPoll(async signal => {
+    if (guard.current || loading) return true;
+    return Boolean(await load(true, signal));
+  });
   useEffect(() => {
     const focusSelected = () => {
       const id = new URLSearchParams(window.location.search).get("matchmaker");
@@ -67,7 +76,7 @@ export function MatchmakerMatching({ archived = false, viewerGender, onSessionEx
   async function act(body: Record<string, unknown>, success: string) {
     if (guard.current) return;
     const decision = await privateDecision.request(body);
-    if (!decision) return;
+    if (!decision || guard.current) return;
     body = decision;
     invalidateLoad();
     guard.current = true; setBusy(true); setError(""); setMessage("");
@@ -98,6 +107,7 @@ export function MatchmakerMatching({ archived = false, viewerGender, onSessionEx
         {data.matches.length === 0 && <div><h3>No matchmaker introductions yet</h3><p>When the team presents a match, it will appear here.</p></div>}
         {data.matches.map(match => <article key={match._id} id={matchmakerArticleId(match._id)} tabIndex={-1} aria-label="Matchmaker introduction" style={{ borderTop: "1px solid var(--line)", paddingTop: 20, display: "grid", gap: 14, minWidth: 0 }}>
           <div><h3>{match.partner?.name || (match.partner ? "Applicant #" + (match.partner.publicApplicantNumber ?? "—") : "Matchmaker introduction")}</h3><p>{match.contactShared ? "Contact details shared" : match.withdrawnAt ? "You withdrew from this introduction." : ["closed", "declined"].includes(match.status) ? "Introduction closed" : match.status === "paused" ? "Introduction paused" : match.canApprove && !match.myApproval ? "This connection is awaiting your review." : match.myApproval ? "Your agreement has been saved." : "No action is needed from you."}</p>{match.presentedAt && <small>Presented {date(match.presentedAt)}</small>}</div>
+          <ReviewDecision decision={match.myApproval ? "approved" : undefined} approvalNote={match.approvalNote} connectionNotice={match.connectionNotice} />
           {!match.partner && <p>The other applicant’s profile is no longer available. This introduction remains in your history.</p>}
           {match.partner && <>
             <FactList facts={[{ label: "Age", value: String(match.partner.age ?? "—") }, { label: "Education", value: match.partner.education || "—" }, { label: "Occupation", value: match.partner.job || "—" }, { label: "Ethnicity", value: match.partner.ethnicity || "—" }, { label: "Marital status", value: match.partner.maritalStatus || "—" }]} />

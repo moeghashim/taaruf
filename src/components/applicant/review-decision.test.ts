@@ -12,3 +12,8 @@ for (const decision of [undefined, "pending", "accepted", "approved", "declined"
     expect(html).toContain("Your final approval has been recorded. We’re waiting for the " + (sister ? "sister’s" : "brother’s") + " final approval. If " + (sister ? "she" : "he") + " approves, our team will review the match before sharing contact details.");
   }
 });
+
+for(const connectionNotice of ['paused','closed','unavailable','unconfirmed','released'] as const) test('exception overrides a stale approval note '+connectionNotice,()=>{
+ const html=renderToStaticMarkup(ReviewDecision({decision:'approved',approvalNote:'both_approved',connectionNotice}));
+ expect(html).not.toContain('You’ve both given final approval');expect(html).not.toContain('Our team will review');expect(html).toContain('notice');
+});
