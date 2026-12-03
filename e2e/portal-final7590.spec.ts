@@ -79,3 +79,68 @@ for (const role of ['brother', 'sister']) for (const token of [false, true]) tes
     await expect(page.locator('#contact-details')).toHaveCount(0);
   }
 });
+
+for (const scenario of ['brother-initial', 'brother-final', 'sister-final']) for (const token of [false, true]) test('unavailable review retains decline dispatch ' + scenario + ' token=' + token, async ({page}) => {
+  const posts: Record<string, unknown>[] = [];
+  const [role, stage] = scenario.split('-');
+  await page.routeWebSocket('**/*', socket => socket.close());
+  await page.route('**/*', route => {
+    const request = route.request(), url = new URL(request.url());
+    if (url.hostname !== '127.0.0.1') return route.abort();
+    if (!url.pathname.startsWith('/api/')) return route.continue();
+    if (url.pathname !== '/api/applicant/female-review') return route.fulfill({json: {}});
+    if (request.method() === 'POST') {
+      posts.push(request.postDataJSON());
+      return route.fulfill({json: {success: true}});
+    }
+    const row = {interestId: 'synthetic', role, state: 'in_review', ownAction: 'review', ownActionStage: stage, ownDecision: 'pending', canView: true, connectionNotice: 'unavailable', approvalNote: null};
+    return route.fulfill({json: url.searchParams.has('interestId') ? {...row, profile: {label: 'Synthetic profile', imageUrls: []}} : {page: [row], isDone: true, continueCursor: ''}});
+  });
+  await page.goto('/dashboard?femaleReview=synthetic' + (token ? '&reviewToken=' + 'a'.repeat(64) : ''));
+  await page.reload();
+  await expect(page.getByRole('button', {name: /^(Accept|Approve)$/})).toHaveCount(0);
+  await expect(page.getByText('This connection cannot move forward right now. Contact the team if you need help.', {exact: true}).last()).toBeVisible();
+  await expect(page.getByText(/You’ve both given final approval|Your final approval has been recorded/)).toHaveCount(0);
+  await page.getByRole('button', {name: 'Decline', exact: true}).click();
+  await page.getByLabel('Reason (required)').fill('Synthetic decline');
+  await page.getByRole('button', {name: 'Continue with reason', exact: true}).click();
+  await expect.poll(() => posts.length).toBe(1);
+  expect(posts[0]).toMatchObject({interestId: 'synthetic', decisionNote: 'Synthetic decline', ...(stage === 'initial' ? {action: 'respond', decision: 'decline'} : role === 'brother' ? {action: 'brother_final', approved: false} : {action: 'confirm', confirmed: false})});
+  if (role === 'brother' && token) expect(posts[0].reviewToken).toBe('a'.repeat(64));
+  expect(posts[0].approved).not.toBe(true);
+  expect(posts[0].confirmed).not.toBe(true);
+  expect(posts[0].decision).not.toBe('accept');
+});
+
+for (const gender of ['male', 'female']) for (const action of ['Decline', 'Keep Open', 'Decline After Bio']) for (const direction of action === 'Decline After Bio' ? ['inbound', 'outbound'] : ['inbound']) test('unavailable ordinary interest retains ' + action + ' ' + gender + ' ' + direction, async ({page}) => {
+  const posts: Record<string, unknown>[] = [];
+  const initial = action !== 'Decline After Bio';
+  await page.routeWebSocket('**/*', socket => socket.close());
+  await page.route('**/*', route => {
+    const request = route.request(), url = new URL(request.url());
+    if (url.hostname !== '127.0.0.1') return route.abort();
+    if (!url.pathname.startsWith('/api/')) return route.continue();
+    if (request.method() !== 'GET') {
+      if (url.pathname !== '/api/applicant/interests') return route.abort();
+      posts.push(request.postDataJSON());
+      return route.fulfill({json: {success: true}});
+    }
+    const row = {interestId: 'synthetic', direction, status: 'active', flowStatus: initial ? 'awaiting_inbound_response' : 'bio_review', visibility: 'admin_actionable', canRespond: initial, canFinalApprove: !initial, canPause: false, canWithdraw: false, paused: false, ownFinalApproval: 'pending', connectionNotice: 'unavailable', approvalNote: null, counterparty: {label: 'Synthetic counterpart', gender: gender === 'male' ? 'female' : 'male', age: 30, imageUrls: [], fullProfileVisible: true, shareableBio: 'Synthetic bio'}};
+    if (url.pathname.endsWith('/me')) return route.fulfill({json: {applicant: {name: 'Synthetic Applicant', gender, status: 'approved', profileCompletionStatus: 'completed'}, inbound: direction === 'inbound' ? [row] : [], outbound: direction === 'outbound' ? [row] : [], privateDocumented: [], canSubmitInterest: false, interestSubmissionLimit: 3, interestSubmissions: []}});
+    return route.fulfill({json: url.pathname.endsWith('/profile') ? {registration: {name: 'Synthetic Applicant', gender, imageUrls: [], imageStorageIds: [], interestSubmissionNumbers: []}} : url.pathname.endsWith('/events') ? {upcoming: [], history: [], eligibleInterestEvents: []} : url.pathname.endsWith('/matchmaker') ? {matches: [], optedIn: true} : url.pathname.endsWith('/female-review') ? {page: [], isDone: true, continueCursor: ''} : {canSubmitInterest: false}});
+  });
+  await page.goto('/me?connection=synthetic#applicant-interests');
+  await page.reload();
+  await expect(page.getByRole('button', {name: /^(Accept|Final Approval)$/})).toHaveCount(0);
+  await expect(page.getByText('This connection cannot move forward right now. Contact the team if you need help.', {exact: true}).last()).toBeVisible();
+  await expect(page.getByText(/You’ve both given final approval|Your final approval has been recorded/)).toHaveCount(0);
+  await page.getByRole('button', {name: action, exact: true}).click();
+  if (action !== 'Keep Open') {
+    await page.getByLabel('Reason (required)').fill('Synthetic decline');
+    await page.getByRole('button', {name: 'Continue with reason', exact: true}).click();
+  }
+  await expect.poll(() => posts.length).toBe(1);
+  expect(posts[0]).toMatchObject({interestId: 'synthetic', ...(initial ? {action: 'respond', decision: action === 'Keep Open' ? 'keep_open' : 'decline'} : {action: 'final_approval', approved: false})});
+  expect(posts[0].approved).not.toBe(true);
+  expect(posts[0].decision).not.toBe('accept');
+});

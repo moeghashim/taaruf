@@ -366,9 +366,9 @@ function ProfileSideCard({
 
   const viewerFinalApproval =
     viewerFinalApprovalFor(interest);
-  const statusBlocksReview = !!interest.connectionNotice && interest.connectionNotice !== "released" && interest.connectionNotice !== "unconfirmed";
-  const canRespond = !statusBlocksReview && canRespondToInterest(interest);
-  const canFinalApprove = !statusBlocksReview && !interest.paused && canFinalApproveInterest(interest);
+  const statusBlocksApproval = !!interest.connectionNotice && interest.connectionNotice !== "released" && interest.connectionNotice !== "unconfirmed";
+  const canRespond = canRespondToInterest(interest);
+  const canFinalApprove = !interest.paused && canFinalApproveInterest(interest);
   const canWithdraw = canWithdrawInterest(interest);
   const withdrawalLimitReached = interest.withdrawalsRemaining === 0;
   const canClose = canCloseConnection(interest);
@@ -465,18 +465,18 @@ function ProfileSideCard({
         </div>
       )}
 
-      {(canRespond || canFinalApprove) && <ReviewNextSteps stage={canRespond ? "initial" : "final"} recipientGender={interest.direction === "inbound" ? viewerGender : undefined} />}
+      {!statusBlocksApproval && (canRespond || canFinalApprove) && <ReviewNextSteps stage={canRespond ? "initial" : "final"} recipientGender={interest.direction === "inbound" ? viewerGender : undefined} />}
 
       {canRespond && (
         <div className="action-row">
-          <button
+          {!statusBlocksApproval && <button
             type="button"
             className="btn btn-primary"
             disabled={busy}
             onClick={() => onAction({ action: "respond", interestId: interest.interestId, decision: "accept" })}
           >
             Accept
-          </button>
+          </button>}
           <button
             type="button"
             className="btn"
@@ -498,14 +498,14 @@ function ProfileSideCard({
 
       {canFinalApprove && (
         <div className="action-row">
-          <button
+          {!statusBlocksApproval && <button
             type="button"
             className="btn btn-primary"
             disabled={busy}
             onClick={() => onAction({ action: "final_approval", interestId: interest.interestId, approved: true })}
           >
             Final Approval
-          </button>
+          </button>}
           <button
             type="button"
             className="btn"
