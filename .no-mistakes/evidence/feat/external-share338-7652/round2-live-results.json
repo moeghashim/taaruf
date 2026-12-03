@@ -1,0 +1,124 @@
+{
+  "sourceCommit": "3a3a08f9860f0c0b033af3902516006783a732f4",
+  "checks": [
+    {
+      "name": "Internal-only issuance, explicit consent, public Applicant #338 selection and immutable seven-day hashed grant",
+      "expiresInMilliseconds": 604800000,
+      "createdGrants": 1,
+      "public338Selected": true
+    },
+    {
+      "name": "Recipient sees only age, gender, prayer and expiry with privacy headers",
+      "status": 200,
+      "headers": {
+        "cache-control": "private, no-store, max-age=0",
+        "connection": "keep-alive",
+        "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+        "content-type": "text/html; charset=utf-8",
+        "date": "Thu, 03 Dec 2026 02:49:23 GMT",
+        "keep-alive": "timeout=5",
+        "referrer-policy": "no-referrer",
+        "transfer-encoding": "chunked",
+        "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch",
+        "x-content-type-options": "nosniff",
+        "x-robots-tag": "noindex, nofollow, noarchive"
+      }
+    },
+    {
+      "name": "desktop read-only profile fits viewport without shell or asset requests",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "requestCount": 1
+    },
+    {
+      "name": "mobile read-only profile fits viewport without shell or asset requests",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "requestCount": 1
+    },
+    {
+      "name": "Malformed, unknown, hash-as-bearer and internal-profile tokens fail closed",
+      "statuses": [
+        404,
+        404,
+        404,
+        404
+      ]
+    },
+    {
+      "name": "Read guard denies wrong owner",
+      "status": 404
+    },
+    {
+      "name": "Read guard denies archive",
+      "status": 404
+    },
+    {
+      "name": "Read guard denies restored archive",
+      "status": 404
+    },
+    {
+      "name": "Read guard denies security retirement",
+      "status": 404
+    },
+    {
+      "name": "Read guard denies merged retirement",
+      "status": 404
+    },
+    {
+      "name": "Read guard denies approval removed",
+      "status": 404
+    },
+    {
+      "name": "Read guard denies completion removed",
+      "status": 404
+    },
+    {
+      "name": "Read guard denies consent absent",
+      "status": 404
+    },
+    {
+      "name": "Read guard denies consent withdrawn",
+      "status": 404
+    },
+    {
+      "name": "Global security cutoff denies historical reads and new issuance",
+      "status": 404
+    },
+    {
+      "name": "Repeated HTTP access denies grant at seven-day expiry without intervening database writes",
+      "expiresAt": 1796266171011,
+      "checkedAt": 1796266171033,
+      "status": 404
+    },
+    {
+      "name": "Tampered configurable early expiry fails closed",
+      "status": 404
+    },
+    {
+      "name": "Recipient reads do not create applicants or grants",
+      "profiles": 2,
+      "grants": 1
+    },
+    {
+      "name": "Preview without isolation attestation fails closed",
+      "status": 404
+    }
+  ],
+  "nextExit": [
+    0,
+    null
+  ],
+  "result": "pass",
+  "backendExit": [
+    null,
+    "SIGTERM"
+  ],
+  "cleanup": {
+    "childrenStopped": true
+  }
+}

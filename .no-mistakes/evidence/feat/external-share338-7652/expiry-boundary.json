@@ -1,0 +1,7 @@
+{
+  "description": "Real local backend: persisted synthetic grant with valid seven-day duration, near its expiry; no intervening database writes",
+  "expiresAt": 1796265799570,
+  "beforeStatus": 200,
+  "afterStatus": 404,
+  "observedAfter": 1796265799924
+}

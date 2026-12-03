@@ -1,0 +1,6 @@
+{
+  "environment": "Local Next server, VERCEL_ENV=preview, PREVIEW_BACKEND_ISOLATED=false; synthetic local backend",
+  "backendHasValidGrant": true,
+  "httpStatus": 404,
+  "privateProjectionAbsent": true
+}

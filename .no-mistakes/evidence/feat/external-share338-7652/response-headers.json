@@ -1,0 +1,13 @@
+{
+  "cache-control": "private, no-store, max-age=0",
+  "connection": "keep-alive",
+  "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+  "content-type": "text/html; charset=utf-8",
+  "date": "Thu, 03 Dec 2026 02:43:26 GMT",
+  "keep-alive": "timeout=5",
+  "referrer-policy": "no-referrer",
+  "transfer-encoding": "chunked",
+  "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch",
+  "x-content-type-options": "nosniff",
+  "x-robots-tag": "noindex, nofollow, noarchive"
+}

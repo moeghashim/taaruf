@@ -1,0 +1,8 @@
+{
+  "result": "untested",
+  "requestedSurface": "source-only isolated hosted synthetic functional preview",
+  "observed": "No hosted preview URL, linked preview project, or deployment environment was supplied in this checkout. No deployment credential or preview URL environment variables are present. Candidate commit records hosted verification as blocked.",
+  "workaroundExecuted": "Deployed candidate backend functions into a fresh loopback Convex runtime and ran Next with synthetic data; desktop/mobile and fail-closed preview guard passed. This proves local behavior only.",
+  "authorityBoundary": "This assigned test phase may not execute deployment/push/PR phases; those belong to the outer executor. Operator credentials and configuration were not read.",
+  "needed": "Outer executor supplies a source-only hosted preview URL backed by a verified isolated synthetic backend, with access and isolation provenance."
+}

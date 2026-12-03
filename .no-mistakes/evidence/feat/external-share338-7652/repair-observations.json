@@ -1,0 +1,11 @@
+{
+  "initialObservedFailure": {
+    "surface": "Real Next HTTP route and local Convex backend",
+    "setup": "Synthetic seven-day grant near expiry; no database writes between HTTP reads",
+    "beforeExpiryStatus": 200,
+    "afterExpiryStatus": 200
+  },
+  "repair": "Recheck expiresAt against the HTTP server request clock after the Convex query returns.",
+  "redriveEvidence": "expiry-boundary.json",
+  "testFixtureRepair": "Added schema-required maritalStatus, education and job to the synthetic legacy-number decoy so backend tests can execute."
+}

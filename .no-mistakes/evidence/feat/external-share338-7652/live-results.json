@@ -1,0 +1,101 @@
+[
+  {
+    "name": "Operator-only issuance rejects unauthorized, unconsented, public and configurable-expiry attempts",
+    "createdGrants": 0
+  },
+  {
+    "name": "Synthetic public Applicant #338 is selected over conflicting legacy #338; only allowlisted fields reach recipient",
+    "projection": {
+      "expiresAt": 1796870606431,
+      "profile": {
+        "age": 30,
+        "gender": "male",
+        "prayerCommitment": "always_five"
+      }
+    },
+    "storedGrant": {
+      "ownerMatchesPublic338": true,
+      "hashOnly": true,
+      "expiresInMilliseconds": 604800000
+    },
+    "status": 200
+  },
+  {
+    "name": "Malformed, unknown, hashed and unrelated profile credentials fail closed",
+    "statuses": [
+      404,
+      404,
+      404,
+      404
+    ]
+  },
+  {
+    "name": "desktop recipient view fits viewport and loads no app-shell or external resources",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "requestCount": 1
+  },
+  {
+    "name": "mobile recipient view fits viewport and loads no app-shell or external resources",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "requestCount": 1
+  },
+  {
+    "name": "A grant redirected to the legacy-number decoy is rejected",
+    "status": 404
+  },
+  {
+    "name": "Archive invalidates an issued link",
+    "status": 404
+  },
+  {
+    "name": "Restored archive invalidates an issued link",
+    "status": 404
+  },
+  {
+    "name": "Security retirement invalidates an issued link",
+    "status": 404
+  },
+  {
+    "name": "Merged security retirement invalidates an issued link",
+    "status": 404
+  },
+  {
+    "name": "Approval removed invalidates an issued link",
+    "status": 404
+  },
+  {
+    "name": "Incomplete profile invalidates an issued link",
+    "status": 404
+  },
+  {
+    "name": "Absent consent invalidates an issued link",
+    "status": 404
+  },
+  {
+    "name": "Consent withdrawal invalidates an issued link",
+    "status": 404
+  },
+  {
+    "name": "Global security cutoff invalidates a same-millisecond grant",
+    "status": 404
+  },
+  {
+    "name": "Tampered early expiry is rejected even before expiry",
+    "status": 404
+  },
+  {
+    "name": "Seven-day-old grant is unavailable at server read",
+    "status": 404
+  },
+  {
+    "name": "Recipient access remains read-only",
+    "grantCount": 5,
+    "profileCount": 2
+  }
+]

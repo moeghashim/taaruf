@@ -1,0 +1,10 @@
+{
+  "localBackend": true,
+  "deniedStates": [
+    "archived",
+    "securityRetired",
+    "pending",
+    "in_progress"
+  ],
+  "result": "No grant issued in any denied state"
+}
