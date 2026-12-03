@@ -194,7 +194,7 @@ See [event-only waitlists](event-only-waitlists-review.md#implemented) for capac
 
 ### Applicant Starts Event Registration
 
-Applicant chooses a scheduled event and submits event registration.
+Applicant chooses an accessible scheduled event and submits event registration. Audience setup is documented in [README](../README.md); authenticated enforcement and retained history follow the [backend access contract](selected7733-backend-contract.md).
 
 Requirements:
 
