@@ -54,6 +54,7 @@ stripe listen --forward-to localhost:3000/api/webhook
 | `/cancelled` | Payment cancelled page |
 | `/admin` | Admin dashboard (password protected) |
 | `/me` | Applicant portal with Overview, Applicant Interests, My Profile, Matchmaker Matching, and Information |
+| `/external-share/[token]` | Limited read-only profile link; see the [external share guide](docs/external-profile-shares.md) |
 
 The applicant portal opens on Overview (`/me#overview`). Use Applicant Interests (`/me#applicant-interests`) for interest activity, My Profile (`/me#profile`) for profile edits, Matchmaker Matching (`/me#matchmaker-matching`) for introductions, and Information (`/me#information`) for the matching guide tailored to brothers or sisters. Event registrations remain on Overview. Applicant Interests includes a non-blocking reminder linking to Information; the matching guide introduces event check-in before submitting an interest. These are guidance-only UI changes and do not change eligibility.
 

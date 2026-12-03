@@ -950,3 +950,9 @@ Append-only learning log for commits and deploys. Add new entries only at the en
 
 ## 2026-12-02
 - Replaced persistent interest-withdrawal counters with a refresh-scoped yellow success receipt in the shared applicant portal; added authoritative receipt formatting, scope/race guards, behavioral browser/unit coverage and docs/withdrawal-ribbon7579.md. No backend or withdrawal enforcement changes.
+
+## 2026-12-02
+- Added the external profile share implementation and tests; see [the authoritative share guide](docs/external-profile-shares.md) for the current contract and release boundary.
+
+## 2026-12-02
+- Narrowed external share to internal applicant338-only issuance with fixed seven-day expiry; removed generic issuance/revoke API and registered the table in merge inventory.
