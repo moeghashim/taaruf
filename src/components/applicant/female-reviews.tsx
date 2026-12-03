@@ -232,7 +232,8 @@ export function FemaleReviews({ inline = false, active = true, interestId, focus
     } catch (error) { if (selectedRef.current !== actionSelection) return; ++accessRequest.current; setReviewLoading(false); setAccess(null); setError(error instanceof Error ? error.message : "Unable to record your decision."); }
     finally { actionInFlight.current = false; setBusy(false); }
   }
-  const actionable = !access?.connectionNotice && access?.ownAction === "review" && !access.paused && !["closed", "revoked", "expired"].includes(access.state);
+  const canApprove = !access?.connectionNotice || access.connectionNotice === "unconfirmed";
+  const actionable = access?.ownAction === "review" && !access.paused && !["closed", "revoked", "expired"].includes(access.state);
   // Explicit stages are required: never infer final approval from legacy responses.
   const brotherInitial = actionable && access?.role === "brother" && access.ownActionStage === "initial";
   const brotherFinal = actionable && access?.role === "brother" && access.ownActionStage === "final";
@@ -341,19 +342,19 @@ export function FemaleReviews({ inline = false, active = true, interestId, focus
           {!!profile.imageUrls?.length && <div className="profile-review-photos">{profile.imageUrls.map((url, index) => <Image key={url} src={url} alt={"Profile photo " + (index + 1)} width={960} height={720} sizes="(max-width: 700px) 100vw, 680px" unoptimized />)}</div>}
           {contactsReady(access) && <section id={interestId ? "contact-details-" + interestId : "contact-details"} tabIndex={-1} aria-label="Contact details" className="contact-box"><h4>Contact details</h4><ContactGuidance viewerGender={access?.role === "brother" ? "male" : access?.role === "sister" ? "female" : undefined} />{profile.email && <p>{profile.email}</p>}{profile.phone && <p>{profile.phone}</p>}</section>}
         </div>}
-        {(brotherInitial || brotherFinal || sisterFinal) && <ReviewNextSteps stage={brotherInitial ? "workflow-initial" : "final"} recipientGender={access?.role === "brother" ? "male" : "female"} />}
+        {canApprove && (brotherInitial || brotherFinal || sisterFinal) && <ReviewNextSteps stage={brotherInitial ? "workflow-initial" : "final"} recipientGender={access?.role === "brother" ? "male" : "female"} />}
         {actionable && access?.role === "brother" && !brotherInitial && !brotherFinal && <p role="status">This review needs to be refreshed before you can respond. Return to your portal and refresh.</p>}
         {matchConflict && <p className="notice error" role="alert">{ACTIVE_MATCH_CONFLICT_MESSAGE}</p>}
         {sisterFinal && <div className="action-row">
-          <button type="button" className="btn btn-primary" disabled={busy} onClick={() => void act({ action: "confirm", interestId: selected, confirmed: true })}>Approve</button>
+          {canApprove && <button type="button" className="btn btn-primary" disabled={busy} onClick={() => void act({ action: "confirm", interestId: selected, confirmed: true })}>Approve</button>}
           <button type="button" className="btn" disabled={busy} onClick={() => void act({ action: "confirm", interestId: selected, confirmed: false })}>Decline</button>
         </div>}
-        {brotherInitial && <><p>Initial review: accept to unlock the bio. You will give your final decision separately.</p><div className="action-row">
-          <button type="button" className="btn btn-primary" disabled={busy} onClick={() => void act({ action: "respond", interestId: selected, decision: "accept", ...(token ? { reviewToken: token } : {}) })}>Accept</button>
+        {brotherInitial && <>{canApprove && <p>Initial review: accept to unlock the bio. You will give your final decision separately.</p>}<div className="action-row">
+          {canApprove && <button type="button" className="btn btn-primary" disabled={busy} onClick={() => void act({ action: "respond", interestId: selected, decision: "accept", ...(token ? { reviewToken: token } : {}) })}>Accept</button>}
           <button type="button" className="btn" disabled={busy} onClick={() => void act({ action: "respond", interestId: selected, decision: "decline", ...(token ? { reviewToken: token } : {}) })}>Decline</button>
         </div></>}
-        {brotherFinal && <><p>Final review: read the bio, then approve or decline this connection.</p><div className="action-row">
-          <button type="button" className="btn btn-primary" disabled={busy} onClick={() => void act({ action: "brother_final", interestId: selected, approved: true, ...(token ? { reviewToken: token } : {}) })}>Approve</button>
+        {brotherFinal && <>{canApprove && <p>Final review: read the bio, then approve or decline this connection.</p>}<div className="action-row">
+          {canApprove && <button type="button" className="btn btn-primary" disabled={busy} onClick={() => void act({ action: "brother_final", interestId: selected, approved: true, ...(token ? { reviewToken: token } : {}) })}>Approve</button>}
           <button type="button" className="btn" disabled={busy} onClick={() => void act({ action: "brother_final", interestId: selected, approved: false, ...(token ? { reviewToken: token } : {}) })}>Decline</button>
         </div></>}
       </section>}

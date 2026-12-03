@@ -22,6 +22,8 @@ Event connections in `/me`, female-initiated inline and standalone reviews, and 
 
 Paused, closed/declined/admin-denied/revoked, unavailable, unconfirmed and already-shared notices take precedence over approval promises. Unconfirmed status asks you to contact the team before taking another step. Unavailability does not disclose the other person's private reasons or other connections. Existing authorization failures retain unavailable/refresh recovery without restoring private profile or contact access. These status messages do not change consent enforcement or historical data.
 
+An unavailable notice suppresses acceptance and approval controls while retaining server-authorized Decline, Keep Open and Decline After Bio actions. An unconfirmed notice preserves server-authorized review controls, including fresh final review for legacy approvals without explicit consent evidence. Neither notice grants contact access.
+
 Status refreshes after actions, on reload and on focus, with visibility-aware periodic refresh while the page remains open. For polling limits, race handling and verification interfaces, see the [status refresh reference](portal-final-status7590.md#refresh-and-race-behavior).
 
 ## Delivery and operational gates

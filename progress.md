@@ -966,3 +966,6 @@ Append-only learning log for commits and deploys. Add new entries only at the en
 
 ## 2026-12-02
 - Narrowed external share to internal applicant338-only issuance with fixed seven-day expiry; removed generic issuance/revoke API and registered the table in merge inventory.
+
+## 2026-12-03
+- Integrated certified PR234 status source with live PR236 using a normal two-parent merge; preserved both progress histories and all external-share schema/modules/routes. Sole conflict was this append-only log; no functional conflict or live action. <!-- project: github.com/moeghashim/clawscrewskill -->
