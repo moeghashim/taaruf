@@ -1,0 +1,17 @@
+# Isolated local test phase
+
+Target: f41ef76b853f86a505518796ce3293e58bb2ed23; base: 2c569966805bc2a37e1e32c76d0794ffbfa2995a.
+
+Actual native Convex backend: http://127.0.0.1:48720 (site proxy 48721). Actual Next frontend: http://127.0.0.1:48722. Fresh worktree-local SQLite/storage/credentials; only synthetic applicants and blobs. No live backend queries, remote deployment, email, provisioning, push or merge. Production gate was first loaded unchanged and rejected begin. Subsequent functional checks used a disposable local-only gate replacement; it was not published. Executor/controller/schema source hashes and locally generated bundle hashes are recorded separately. No production source repairs were needed.
+
+`local-runtime.json` records seven executed backend scenarios, including 12,700 sessions plus target erased through durable scheduling with one supported destructive pause/resume. Only begin, execute and the pause/resume controls drove that large run; observational queries did not advance it. Completion took 136,743 ms including inventory and pause: a single local measurement, never an outage bound. Final target/sessions/staging absent, one ledger entry, unrelated applicant retained, fence released.
+
+Additional actual backend checks: corrupt immutable manifest blocks and cannot be bypassed by retry or unresolved reconciliation; valid already-absent storage blob completes safely; verified completion and pre-destructive cancellation cleanup work under gate reclosure; incompatible recorded schema fingerprint blocks recovery; stale epochs do nothing and foreign fence ownership remains untouched. `postcheck-relationships.json` records actual relationship patch/retained counterpart and residual postcheck failure, repeated blocked reverification, and completion only after exact residual removal. Saved checkpoints were exercised with real executor transactions at execute/photos/verify/cleanup boundaries; these are not claims of OS crash or external storage/provider failure injection.
+
+`real-ui-flow.json` and screenshots record the real server bridge and local backend at desktop/mobile widths: confirmation guards, begin, reload, pause/resume, ready, injected manifest block, absence of retry/cancel controls, reverify, completion/minimal ledger, closed-gate disabled start, and unauthenticated 401. The preliminary controller screenshots are supplementary; real-* screenshots are the functional evidence.
+
+Targeted baseline command: `node_modules/.bin/vitest run convex/deletionRunnerFaults7670.test.ts convex/deletionRunner7670.test.ts convex/writeFenceParity.test.ts convex/deletionExecutor.test.ts` (exit 0). These are supplemental unit tests, not live evidence. No full suite, lint, formatting, static analysis, push, PR or CI phases were run.
+
+All disposable browser/server processes are stopped and local test files/database/binaries removed before returning. Dependencies from npm ci are retained for subsequent phases. Evidence contains synthetic operational data only; credentials, gate override, SQLite, raw backend logs and bundle contents are not published. Local success is not activation approval; external release/legacy-drain and review gates remain.
+
+Setup corrections: an occupied initial frontend port was replaced with 48722; a screenshot-only replay missed the short running state, then successfully resumed from the persisted ready checkpoint. The original full UI flow and final recapture both completed. No unresolved product failure remains.

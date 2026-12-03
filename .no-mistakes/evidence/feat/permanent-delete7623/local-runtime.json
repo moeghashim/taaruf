@@ -1,0 +1,891 @@
+{
+  "endpoint": "http://127.0.0.1:48720",
+  "scenarios": [
+    {
+      "name": "12700-row scheduled run with destructive pause, stable fence, cancel refusal and resume",
+      "elapsedMs": 136743,
+      "ready": {
+        "scanned": 12703,
+        "steps": 448
+      },
+      "paused": {
+        "_creationTime": 1796313666340.675,
+        "_id": "qx7fkk2r9beaw49nq0j4we7y158kcd4p",
+        "applicantNumber": 2001,
+        "applied": 32,
+        "confirmation": "DELETE 2001",
+        "createdAt": 1796313666340,
+        "cursor": "0761f68109555cd271cec73242b3d13c928ea06a47caf74b4cb0d83e859af0c258e8e6959df75e1a8c6cbb945b9cfa709b2aad783352956fe82287503e1947eaeaf6b9fe954e775e0248d71c9b5c496fdfe736f77b95c5457a11b1fe4ea5e5b0e61e9a82dc60ffa94451e49f97a1bf0ac58c53f9c6c06aef2297afcedb60b60c978a2e3c88eb6da3d4edd2f19f26d7372198945e61",
+        "destructiveStarted": true,
+        "fingerprint": "a191fac33ebaaa246eb2ac005067a3b4e131620be59aefe93d1ab4f174e96f49",
+        "keyCursor": null,
+        "phase": "execute",
+        "registrationId": "q175r0pwfg4p3kt4xcncq550c58kcd80",
+        "retryCount": 0,
+        "runnerDeadlineAt": 1796315512649,
+        "runnerEpoch": 452,
+        "runnerState": "paused",
+        "runnerSteps": 1,
+        "scanned": 12703,
+        "schemaFingerprint": "bc875f18c0c5658356f066fd2d4fc25d016d03bc758d98a2bc1883e76c4d4437",
+        "tableIndex": 43
+      },
+      "final": {
+        "job": {
+          "_creationTime": 1796313666340.675,
+          "_id": "qx7fkk2r9beaw49nq0j4we7y158kcd4p",
+          "applicantNumber": 2001,
+          "applied": 12701,
+          "cleanupTarget": "done",
+          "confirmation": "DELETE 2001",
+          "createdAt": 1796313666340,
+          "cursor": null,
+          "destructiveStarted": true,
+          "fingerprint": "a191fac33ebaaa246eb2ac005067a3b4e131620be59aefe93d1ab4f174e96f49",
+          "keyCursor": null,
+          "phase": "done",
+          "registrationId": "q175r0pwfg4p3kt4xcncq550c58kcd80",
+          "retryCount": 0,
+          "runnerDeadlineAt": 1796315513364,
+          "runnerEpoch": 1294,
+          "runnerState": "idle",
+          "runnerSteps": 841,
+          "scanned": 12705,
+          "schemaFingerprint": "bc875f18c0c5658356f066fd2d4fc25d016d03bc758d98a2bc1883e76c4d4437",
+          "tableIndex": 1
+        },
+        "keys": [],
+        "ledger": [
+          {
+            "_creationTime": 1796313759569.205,
+            "_id": "k979ek878w178cxzbtm9rsjvxx8kcpzt",
+            "applicantNumber": 2001,
+            "confirmation": "DELETE 2001",
+            "feeStatus": "unknown",
+            "fingerprint": "a191fac33ebaaa246eb2ac005067a3b4e131620be59aefe93d1ab4f174e96f49",
+            "registrationId": "q175r0pwfg4p3kt4xcncq550c58kcd80"
+          }
+        ],
+        "lock": {
+          "_creationTime": 1796313666340.6753,
+          "_id": "kh71n3v5ft8pf90dc2q0219xp58kda79",
+          "key": "global"
+        },
+        "manifest": [],
+        "person": null,
+        "remainingSession": null
+      },
+      "unrelatedRetained": true
+    },
+    {
+      "name": "corrupt manifest blocks, repeat reconciliation cannot bypass, exact restoration resumes",
+      "blocked": {
+        "job": {
+          "_creationTime": 1796313801167.139,
+          "_id": "qx71znmw58jq1786egzx9t4c5h8kdbg9",
+          "applicantNumber": 2002,
+          "applied": 0,
+          "confirmation": "DELETE 2002",
+          "createdAt": 1796313801167,
+          "cursor": null,
+          "destructiveStarted": true,
+          "fingerprint": "2e308786c833df570f89212f7e99af589c6082b62f547de1063ac95b9eb1150e",
+          "keyCursor": null,
+          "phase": "execute",
+          "registrationId": "q1797c7xbq685erqmtnxq2t8px8kc023",
+          "retryCount": 1,
+          "runnerDeadlineAt": 1796315606551,
+          "runnerEpoch": 55,
+          "runnerError": "Safety check failed; reconciliation required",
+          "runnerState": "blocked",
+          "runnerSteps": 1,
+          "scanned": 4,
+          "schemaFingerprint": "bc875f18c0c5658356f066fd2d4fc25d016d03bc758d98a2bc1883e76c4d4437",
+          "tableIndex": 43
+        },
+        "keys": [
+          {
+            "_creationTime": 1796313801167.1392,
+            "_id": "kd7b9f37sp9c42xhyhthqa6vf98kd9d7",
+            "jobId": "qx71znmw58jq1786egzx9t4c5h8kdbg9",
+            "kind": "identity",
+            "value": "q1797c7xbq685erqmtnxq2t8px8kc023"
+          },
+          {
+            "_creationTime": 1796313801167.1394,
+            "_id": "kd73xrd2tgzth4b589rb2gre958kdqx6",
+            "jobId": "qx71znmw58jq1786egzx9t4c5h8kdbg9",
+            "kind": "identity",
+            "value": "synthetic-2002@example.invalid"
+          }
+        ],
+        "ledger": [
+          {
+            "_creationTime": 1796313759569.205,
+            "_id": "k979ek878w178cxzbtm9rsjvxx8kcpzt",
+            "applicantNumber": 2001,
+            "confirmation": "DELETE 2001",
+            "feeStatus": "unknown",
+            "fingerprint": "a191fac33ebaaa246eb2ac005067a3b4e131620be59aefe93d1ab4f174e96f49",
+            "registrationId": "q175r0pwfg4p3kt4xcncq550c58kcd80"
+          }
+        ],
+        "lock": {
+          "_creationTime": 1796313666340.6753,
+          "_id": "kh71n3v5ft8pf90dc2q0219xp58kda79",
+          "activeJobId": "qx71znmw58jq1786egzx9t4c5h8kdbg9",
+          "key": "global"
+        },
+        "manifest": [
+          {
+            "_creationTime": 1796313805793.926,
+            "_id": "kn7ccftvhkfkdfh64jg00y5esn8kc3np",
+            "fingerprint": "corrupt synthetic evidence",
+            "jobId": "qx71znmw58jq1786egzx9t4c5h8kdbg9",
+            "rowId": "q1797c7xbq685erqmtnxq2t8px8kc023",
+            "table": "registrations"
+          }
+        ],
+        "person": {
+          "_creationTime": 1796313801164.034,
+          "_id": "q1797c7xbq685erqmtnxq2t8px8kc023",
+          "age": 30,
+          "createdAt": 1,
+          "education": "bachelor",
+          "email": "synthetic-2002@example.invalid",
+          "gender": "male",
+          "job": "test",
+          "maritalStatus": "single",
+          "name": "Synthetic applicant",
+          "phone": "555",
+          "publicApplicantNumber": 2002,
+          "status": "pending"
+        },
+        "remainingSession": null
+      },
+      "final": {
+        "job": {
+          "_creationTime": 1796313801167.139,
+          "_id": "qx71znmw58jq1786egzx9t4c5h8kdbg9",
+          "applicantNumber": 2002,
+          "applied": 1,
+          "cleanupTarget": "done",
+          "confirmation": "DELETE 2002",
+          "createdAt": 1796313801167,
+          "cursor": null,
+          "destructiveStarted": true,
+          "fingerprint": "2e308786c833df570f89212f7e99af589c6082b62f547de1063ac95b9eb1150e",
+          "keyCursor": null,
+          "phase": "done",
+          "registrationId": "q1797c7xbq685erqmtnxq2t8px8kc023",
+          "retryCount": 0,
+          "runnerDeadlineAt": 1796315606909,
+          "runnerEpoch": 108,
+          "runnerState": "idle",
+          "runnerSteps": 50,
+          "scanned": 7,
+          "schemaFingerprint": "bc875f18c0c5658356f066fd2d4fc25d016d03bc758d98a2bc1883e76c4d4437",
+          "tableIndex": 1
+        },
+        "keys": [],
+        "ledger": [
+          {
+            "_creationTime": 1796313759569.205,
+            "_id": "k979ek878w178cxzbtm9rsjvxx8kcpzt",
+            "applicantNumber": 2001,
+            "confirmation": "DELETE 2001",
+            "feeStatus": "unknown",
+            "fingerprint": "a191fac33ebaaa246eb2ac005067a3b4e131620be59aefe93d1ab4f174e96f49",
+            "registrationId": "q175r0pwfg4p3kt4xcncq550c58kcd80"
+          },
+          {
+            "_creationTime": 1796313811617.541,
+            "_id": "k970a4xgqzf2khk5jzjxg8bx058kc6xn",
+            "applicantNumber": 2002,
+            "confirmation": "DELETE 2002",
+            "feeStatus": "unknown",
+            "fingerprint": "2e308786c833df570f89212f7e99af589c6082b62f547de1063ac95b9eb1150e",
+            "registrationId": "q1797c7xbq685erqmtnxq2t8px8kc023"
+          }
+        ],
+        "lock": {
+          "_creationTime": 1796313666340.6753,
+          "_id": "kh71n3v5ft8pf90dc2q0219xp58kda79",
+          "key": "global"
+        },
+        "manifest": [],
+        "person": null,
+        "remainingSession": null
+      }
+    },
+    {
+      "name": "actual absent valid owned storage blob replay completes",
+      "photoAbsent": null,
+      "final": {
+        "job": {
+          "_creationTime": 1796313812108.833,
+          "_id": "qx7bbnqc46wrj781as63bw6w6s8kcsb1",
+          "applicantNumber": 2003,
+          "applied": 1,
+          "cleanupTarget": "done",
+          "confirmation": "DELETE 2003",
+          "createdAt": 1796313812108,
+          "cursor": null,
+          "destructiveStarted": true,
+          "fingerprint": "4028ddd13e37b4668f53ab184099e5e0baf5dc5d3e39d15d9053574901e27d03",
+          "keyCursor": null,
+          "phase": "done",
+          "registrationId": "q175e8tfyk0a2nde68eff93epd8kde57",
+          "retryCount": 0,
+          "runnerDeadlineAt": 1796315617529,
+          "runnerEpoch": 104,
+          "runnerState": "idle",
+          "runnerSteps": 50,
+          "scanned": 9,
+          "schemaFingerprint": "bc875f18c0c5658356f066fd2d4fc25d016d03bc758d98a2bc1883e76c4d4437",
+          "tableIndex": 1
+        },
+        "keys": [],
+        "ledger": [
+          {
+            "_creationTime": 1796313759569.205,
+            "_id": "k979ek878w178cxzbtm9rsjvxx8kcpzt",
+            "applicantNumber": 2001,
+            "confirmation": "DELETE 2001",
+            "feeStatus": "unknown",
+            "fingerprint": "a191fac33ebaaa246eb2ac005067a3b4e131620be59aefe93d1ab4f174e96f49",
+            "registrationId": "q175r0pwfg4p3kt4xcncq550c58kcd80"
+          },
+          {
+            "_creationTime": 1796313811617.541,
+            "_id": "k970a4xgqzf2khk5jzjxg8bx058kc6xn",
+            "applicantNumber": 2002,
+            "confirmation": "DELETE 2002",
+            "feeStatus": "unknown",
+            "fingerprint": "2e308786c833df570f89212f7e99af589c6082b62f547de1063ac95b9eb1150e",
+            "registrationId": "q1797c7xbq685erqmtnxq2t8px8kc023"
+          },
+          {
+            "_creationTime": 1796313822279.012,
+            "_id": "k97ezxrddt2wgqmyn9axd069s98kc0a6",
+            "applicantNumber": 2003,
+            "confirmation": "DELETE 2003",
+            "feeStatus": "unknown",
+            "fingerprint": "4028ddd13e37b4668f53ab184099e5e0baf5dc5d3e39d15d9053574901e27d03",
+            "registrationId": "q175e8tfyk0a2nde68eff93epd8kde57"
+          }
+        ],
+        "lock": {
+          "_creationTime": 1796313666340.6753,
+          "_id": "kh71n3v5ft8pf90dc2q0219xp58kda79",
+          "key": "global"
+        },
+        "manifest": [],
+        "person": null,
+        "remainingSession": null
+      }
+    },
+    {
+      "name": "verified completion cleanup resumes with reclosed gate and one ledger",
+      "stages": [
+        {
+          "from": "execute",
+          "to": "photos",
+          "applied": 1,
+          "ledger": 0
+        },
+        {
+          "from": "photos",
+          "to": "verify",
+          "applied": 1,
+          "ledger": 0
+        },
+        {
+          "from": "verify",
+          "to": "cleanup",
+          "applied": 1,
+          "ledger": 1
+        },
+        {
+          "cleanupBefore": 0,
+          "keys": 2,
+          "manifest": 1
+        },
+        {
+          "cleanupBefore": 0,
+          "keys": 0,
+          "manifest": 1
+        }
+      ],
+      "final": {
+        "job": {
+          "_creationTime": 1796313822759.881,
+          "_id": "qx743yj8vf40yckzrwpf0hpsjn8kc49p",
+          "applicantNumber": 2004,
+          "applied": 1,
+          "cleanupTarget": "done",
+          "confirmation": "DELETE 2004",
+          "createdAt": 1796313822759,
+          "cursor": null,
+          "destructiveStarted": true,
+          "fingerprint": "0b65e0f6a8d843ba8113cd0066c592738fa2a95fdeba679a907fef088eba0452",
+          "keyCursor": null,
+          "phase": "done",
+          "registrationId": "q17bkycryxaw0w7w2a8ajp5m1n8kdcwn",
+          "retryCount": 0,
+          "runnerDeadlineAt": 1796315628820,
+          "runnerEpoch": 58,
+          "runnerState": "idle",
+          "runnerSteps": 2,
+          "scanned": 11,
+          "schemaFingerprint": "bc875f18c0c5658356f066fd2d4fc25d016d03bc758d98a2bc1883e76c4d4437",
+          "tableIndex": 1
+        },
+        "keys": [],
+        "ledger": [
+          {
+            "_creationTime": 1796313759569.205,
+            "_id": "k979ek878w178cxzbtm9rsjvxx8kcpzt",
+            "applicantNumber": 2001,
+            "confirmation": "DELETE 2001",
+            "feeStatus": "unknown",
+            "fingerprint": "a191fac33ebaaa246eb2ac005067a3b4e131620be59aefe93d1ab4f174e96f49",
+            "registrationId": "q175r0pwfg4p3kt4xcncq550c58kcd80"
+          },
+          {
+            "_creationTime": 1796313811617.541,
+            "_id": "k970a4xgqzf2khk5jzjxg8bx058kc6xn",
+            "applicantNumber": 2002,
+            "confirmation": "DELETE 2002",
+            "feeStatus": "unknown",
+            "fingerprint": "2e308786c833df570f89212f7e99af589c6082b62f547de1063ac95b9eb1150e",
+            "registrationId": "q1797c7xbq685erqmtnxq2t8px8kc023"
+          },
+          {
+            "_creationTime": 1796313822279.012,
+            "_id": "k97ezxrddt2wgqmyn9axd069s98kc0a6",
+            "applicantNumber": 2003,
+            "confirmation": "DELETE 2003",
+            "feeStatus": "unknown",
+            "fingerprint": "4028ddd13e37b4668f53ab184099e5e0baf5dc5d3e39d15d9053574901e27d03",
+            "registrationId": "q175e8tfyk0a2nde68eff93epd8kde57"
+          },
+          {
+            "_creationTime": 1796313828581.77,
+            "_id": "k972e1esg3fp9pm8vngpv8c25h8kd4yd",
+            "applicantNumber": 2004,
+            "confirmation": "DELETE 2004",
+            "feeStatus": "unknown",
+            "fingerprint": "0b65e0f6a8d843ba8113cd0066c592738fa2a95fdeba679a907fef088eba0452",
+            "registrationId": "q17bkycryxaw0w7w2a8ajp5m1n8kdcwn"
+          }
+        ],
+        "lock": {
+          "_creationTime": 1796313666340.6753,
+          "_id": "kh71n3v5ft8pf90dc2q0219xp58kda79",
+          "key": "global"
+        },
+        "manifest": [],
+        "person": null,
+        "remainingSession": null
+      }
+    },
+    {
+      "name": "pre-destructive cancellation cleans staging under reclosed gate",
+      "final": {
+        "job": {
+          "_creationTime": 1796313829277.876,
+          "_id": "qx7dmw7zcy5c21gyf8vv3c040n8kdkq4",
+          "applicantNumber": 2005,
+          "applied": 0,
+          "cleanupTarget": "cancelled",
+          "confirmation": "DELETE 2005",
+          "createdAt": 1796313829277,
+          "cursor": null,
+          "fingerprint": "ba871406c46cf2e85916cd79b71a414c3cb89ea3398f4e23aed1878b13eae57a",
+          "keyCursor": null,
+          "phase": "cancelled",
+          "registrationId": "q17ecbr8f71m28nbn8b44yvehs8kcv9h",
+          "retryCount": 0,
+          "runnerDeadlineAt": 1796315634950,
+          "runnerEpoch": 58,
+          "runnerState": "idle",
+          "runnerSteps": 4,
+          "scanned": 7,
+          "schemaFingerprint": "bc875f18c0c5658356f066fd2d4fc25d016d03bc758d98a2bc1883e76c4d4437",
+          "tableIndex": 1
+        },
+        "keys": [],
+        "ledger": [
+          {
+            "_creationTime": 1796313759569.205,
+            "_id": "k979ek878w178cxzbtm9rsjvxx8kcpzt",
+            "applicantNumber": 2001,
+            "confirmation": "DELETE 2001",
+            "feeStatus": "unknown",
+            "fingerprint": "a191fac33ebaaa246eb2ac005067a3b4e131620be59aefe93d1ab4f174e96f49",
+            "registrationId": "q175r0pwfg4p3kt4xcncq550c58kcd80"
+          },
+          {
+            "_creationTime": 1796313811617.541,
+            "_id": "k970a4xgqzf2khk5jzjxg8bx058kc6xn",
+            "applicantNumber": 2002,
+            "confirmation": "DELETE 2002",
+            "feeStatus": "unknown",
+            "fingerprint": "2e308786c833df570f89212f7e99af589c6082b62f547de1063ac95b9eb1150e",
+            "registrationId": "q1797c7xbq685erqmtnxq2t8px8kc023"
+          },
+          {
+            "_creationTime": 1796313822279.012,
+            "_id": "k97ezxrddt2wgqmyn9axd069s98kc0a6",
+            "applicantNumber": 2003,
+            "confirmation": "DELETE 2003",
+            "feeStatus": "unknown",
+            "fingerprint": "4028ddd13e37b4668f53ab184099e5e0baf5dc5d3e39d15d9053574901e27d03",
+            "registrationId": "q175e8tfyk0a2nde68eff93epd8kde57"
+          },
+          {
+            "_creationTime": 1796313828581.77,
+            "_id": "k972e1esg3fp9pm8vngpv8c25h8kd4yd",
+            "applicantNumber": 2004,
+            "confirmation": "DELETE 2004",
+            "feeStatus": "unknown",
+            "fingerprint": "0b65e0f6a8d843ba8113cd0066c592738fa2a95fdeba679a907fef088eba0452",
+            "registrationId": "q17bkycryxaw0w7w2a8ajp5m1n8kdcwn"
+          }
+        ],
+        "lock": {
+          "_creationTime": 1796313666340.6753,
+          "_id": "kh71n3v5ft8pf90dc2q0219xp58kda79",
+          "key": "global"
+        },
+        "manifest": [],
+        "person": {
+          "_creationTime": 1796313829274.516,
+          "_id": "q17ecbr8f71m28nbn8b44yvehs8kcv9h",
+          "age": 30,
+          "createdAt": 1,
+          "education": "bachelor",
+          "email": "synthetic-2005@example.invalid",
+          "gender": "male",
+          "job": "test",
+          "maritalStatus": "single",
+          "name": "Synthetic applicant",
+          "phone": "555",
+          "publicApplicantNumber": 2005,
+          "status": "pending"
+        },
+        "remainingSession": null
+      }
+    },
+    {
+      "name": "incompatible recorded schema blocks recovery until compatibility restored",
+      "blocked": {
+        "job": {
+          "_creationTime": 1796313835688.732,
+          "_id": "qx718vkc3gdwnr0mjzrbt7g0rd8kd73n",
+          "applicantNumber": 2006,
+          "applied": 0,
+          "confirmation": "DELETE 2006",
+          "createdAt": 1796313835688,
+          "cursor": null,
+          "destructiveStarted": true,
+          "fingerprint": "7ad9117a20405dc58ea6bacccff2f4529f7fb0be7303f2a256f71e2059ae82b7",
+          "keyCursor": null,
+          "phase": "execute",
+          "registrationId": "q1789k78vtm7306cw2pnswk3d58kdbvb",
+          "retryCount": 1,
+          "runnerDeadlineAt": 1796315641136,
+          "runnerEpoch": 57,
+          "runnerError": "Safety check failed; reconciliation required",
+          "runnerState": "blocked",
+          "runnerSteps": 1,
+          "scanned": 8,
+          "schemaFingerprint": "incompatible-recorded-schema",
+          "tableIndex": 43
+        },
+        "keys": [
+          {
+            "_creationTime": 1796313835688.7322,
+            "_id": "kd74bdnem78ajh1bv5c3nb69h18kc2k9",
+            "jobId": "qx718vkc3gdwnr0mjzrbt7g0rd8kd73n",
+            "kind": "identity",
+            "value": "q1789k78vtm7306cw2pnswk3d58kdbvb"
+          },
+          {
+            "_creationTime": 1796313835688.7324,
+            "_id": "kd7c8dskbt1w31faz5fm9x7yw58kc7h8",
+            "jobId": "qx718vkc3gdwnr0mjzrbt7g0rd8kd73n",
+            "kind": "identity",
+            "value": "synthetic-2006@example.invalid"
+          }
+        ],
+        "ledger": [
+          {
+            "_creationTime": 1796313759569.205,
+            "_id": "k979ek878w178cxzbtm9rsjvxx8kcpzt",
+            "applicantNumber": 2001,
+            "confirmation": "DELETE 2001",
+            "feeStatus": "unknown",
+            "fingerprint": "a191fac33ebaaa246eb2ac005067a3b4e131620be59aefe93d1ab4f174e96f49",
+            "registrationId": "q175r0pwfg4p3kt4xcncq550c58kcd80"
+          },
+          {
+            "_creationTime": 1796313811617.541,
+            "_id": "k970a4xgqzf2khk5jzjxg8bx058kc6xn",
+            "applicantNumber": 2002,
+            "confirmation": "DELETE 2002",
+            "feeStatus": "unknown",
+            "fingerprint": "2e308786c833df570f89212f7e99af589c6082b62f547de1063ac95b9eb1150e",
+            "registrationId": "q1797c7xbq685erqmtnxq2t8px8kc023"
+          },
+          {
+            "_creationTime": 1796313822279.012,
+            "_id": "k97ezxrddt2wgqmyn9axd069s98kc0a6",
+            "applicantNumber": 2003,
+            "confirmation": "DELETE 2003",
+            "feeStatus": "unknown",
+            "fingerprint": "4028ddd13e37b4668f53ab184099e5e0baf5dc5d3e39d15d9053574901e27d03",
+            "registrationId": "q175e8tfyk0a2nde68eff93epd8kde57"
+          },
+          {
+            "_creationTime": 1796313828581.77,
+            "_id": "k972e1esg3fp9pm8vngpv8c25h8kd4yd",
+            "applicantNumber": 2004,
+            "confirmation": "DELETE 2004",
+            "feeStatus": "unknown",
+            "fingerprint": "0b65e0f6a8d843ba8113cd0066c592738fa2a95fdeba679a907fef088eba0452",
+            "registrationId": "q17bkycryxaw0w7w2a8ajp5m1n8kdcwn"
+          }
+        ],
+        "lock": {
+          "_creationTime": 1796313666340.6753,
+          "_id": "kh71n3v5ft8pf90dc2q0219xp58kda79",
+          "activeJobId": "qx718vkc3gdwnr0mjzrbt7g0rd8kd73n",
+          "key": "global"
+        },
+        "manifest": [
+          {
+            "_creationTime": 1796313840341.524,
+            "_id": "kn7em2eyq1xgxn72bqdr6h4b9h8kc456",
+            "fingerprint": "862d5b34be3720bc58c60f32bc0bab6da4b30d3e3c800eb1f94c1a0bbc27b058",
+            "jobId": "qx718vkc3gdwnr0mjzrbt7g0rd8kd73n",
+            "rowId": "q1789k78vtm7306cw2pnswk3d58kdbvb",
+            "table": "registrations"
+          }
+        ],
+        "person": {
+          "_creationTime": 1796313835683.141,
+          "_id": "q1789k78vtm7306cw2pnswk3d58kdbvb",
+          "age": 30,
+          "createdAt": 1,
+          "education": "bachelor",
+          "email": "synthetic-2006@example.invalid",
+          "gender": "male",
+          "job": "test",
+          "maritalStatus": "single",
+          "name": "Synthetic applicant",
+          "phone": "555",
+          "publicApplicantNumber": 2006,
+          "status": "pending"
+        },
+        "remainingSession": null
+      },
+      "final": {
+        "job": {
+          "_creationTime": 1796313835688.732,
+          "_id": "qx718vkc3gdwnr0mjzrbt7g0rd8kd73n",
+          "applicantNumber": 2006,
+          "applied": 1,
+          "cleanupTarget": "done",
+          "confirmation": "DELETE 2006",
+          "createdAt": 1796313835688,
+          "cursor": null,
+          "destructiveStarted": true,
+          "fingerprint": "7ad9117a20405dc58ea6bacccff2f4529f7fb0be7303f2a256f71e2059ae82b7",
+          "keyCursor": null,
+          "phase": "done",
+          "registrationId": "q1789k78vtm7306cw2pnswk3d58kdbvb",
+          "retryCount": 0,
+          "runnerDeadlineAt": 1796315641321,
+          "runnerEpoch": 108,
+          "runnerState": "idle",
+          "runnerSteps": 50,
+          "scanned": 15,
+          "schemaFingerprint": "bc875f18c0c5658356f066fd2d4fc25d016d03bc758d98a2bc1883e76c4d4437",
+          "tableIndex": 1
+        },
+        "keys": [],
+        "ledger": [
+          {
+            "_creationTime": 1796313759569.205,
+            "_id": "k979ek878w178cxzbtm9rsjvxx8kcpzt",
+            "applicantNumber": 2001,
+            "confirmation": "DELETE 2001",
+            "feeStatus": "unknown",
+            "fingerprint": "a191fac33ebaaa246eb2ac005067a3b4e131620be59aefe93d1ab4f174e96f49",
+            "registrationId": "q175r0pwfg4p3kt4xcncq550c58kcd80"
+          },
+          {
+            "_creationTime": 1796313811617.541,
+            "_id": "k970a4xgqzf2khk5jzjxg8bx058kc6xn",
+            "applicantNumber": 2002,
+            "confirmation": "DELETE 2002",
+            "feeStatus": "unknown",
+            "fingerprint": "2e308786c833df570f89212f7e99af589c6082b62f547de1063ac95b9eb1150e",
+            "registrationId": "q1797c7xbq685erqmtnxq2t8px8kc023"
+          },
+          {
+            "_creationTime": 1796313822279.012,
+            "_id": "k97ezxrddt2wgqmyn9axd069s98kc0a6",
+            "applicantNumber": 2003,
+            "confirmation": "DELETE 2003",
+            "feeStatus": "unknown",
+            "fingerprint": "4028ddd13e37b4668f53ab184099e5e0baf5dc5d3e39d15d9053574901e27d03",
+            "registrationId": "q175e8tfyk0a2nde68eff93epd8kde57"
+          },
+          {
+            "_creationTime": 1796313828581.77,
+            "_id": "k972e1esg3fp9pm8vngpv8c25h8kd4yd",
+            "applicantNumber": 2004,
+            "confirmation": "DELETE 2004",
+            "feeStatus": "unknown",
+            "fingerprint": "0b65e0f6a8d843ba8113cd0066c592738fa2a95fdeba679a907fef088eba0452",
+            "registrationId": "q17bkycryxaw0w7w2a8ajp5m1n8kdcwn"
+          },
+          {
+            "_creationTime": 1796313846044.426,
+            "_id": "k972xqfzwbfrsc109wywxph5sh8kdey2",
+            "applicantNumber": 2006,
+            "confirmation": "DELETE 2006",
+            "feeStatus": "unknown",
+            "fingerprint": "7ad9117a20405dc58ea6bacccff2f4529f7fb0be7303f2a256f71e2059ae82b7",
+            "registrationId": "q1789k78vtm7306cw2pnswk3d58kdbvb"
+          }
+        ],
+        "lock": {
+          "_creationTime": 1796313666340.6753,
+          "_id": "kh71n3v5ft8pf90dc2q0219xp58kda79",
+          "key": "global"
+        },
+        "manifest": [],
+        "person": null,
+        "remainingSession": null
+      }
+    },
+    {
+      "name": "stale epochs do nothing and foreign ownership is never unlocked",
+      "foreign": {
+        "job": {
+          "_creationTime": 1796313846540.395,
+          "_id": "qx73n8y12fn4d1gkbwrgtpjcx58kcejh",
+          "applicantNumber": 2007,
+          "applied": 0,
+          "confirmation": "DELETE 2007",
+          "createdAt": 1796313846540,
+          "cursor": null,
+          "destructiveStarted": true,
+          "fingerprint": "220a58c0e27dad461eeba2c85845adb5c1253bbad2474c09f12be6390eb2bc21",
+          "keyCursor": null,
+          "phase": "execute",
+          "registrationId": "q177r0x5dxszy6ks30jp6awt9x8kdpbb",
+          "retryCount": 0,
+          "runnerDeadlineAt": 1796315651964,
+          "runnerEpoch": 58,
+          "runnerError": "Exclusive ownership lost; reconciliation required",
+          "runnerState": "blocked",
+          "runnerSteps": 0,
+          "scanned": 9,
+          "schemaFingerprint": "bc875f18c0c5658356f066fd2d4fc25d016d03bc758d98a2bc1883e76c4d4437",
+          "tableIndex": 43
+        },
+        "keys": [
+          {
+            "_creationTime": 1796313846540.3953,
+            "_id": "kd75zjnn1z69qkngxpnjmxwx018kc658",
+            "jobId": "qx73n8y12fn4d1gkbwrgtpjcx58kcejh",
+            "kind": "identity",
+            "value": "q177r0x5dxszy6ks30jp6awt9x8kdpbb"
+          },
+          {
+            "_creationTime": 1796313846540.3955,
+            "_id": "kd79hz7pvwjygck3ryg3fa1w698kcbya",
+            "jobId": "qx73n8y12fn4d1gkbwrgtpjcx58kcejh",
+            "kind": "identity",
+            "value": "synthetic-2007@example.invalid"
+          }
+        ],
+        "ledger": [
+          {
+            "_creationTime": 1796313759569.205,
+            "_id": "k979ek878w178cxzbtm9rsjvxx8kcpzt",
+            "applicantNumber": 2001,
+            "confirmation": "DELETE 2001",
+            "feeStatus": "unknown",
+            "fingerprint": "a191fac33ebaaa246eb2ac005067a3b4e131620be59aefe93d1ab4f174e96f49",
+            "registrationId": "q175r0pwfg4p3kt4xcncq550c58kcd80"
+          },
+          {
+            "_creationTime": 1796313811617.541,
+            "_id": "k970a4xgqzf2khk5jzjxg8bx058kc6xn",
+            "applicantNumber": 2002,
+            "confirmation": "DELETE 2002",
+            "feeStatus": "unknown",
+            "fingerprint": "2e308786c833df570f89212f7e99af589c6082b62f547de1063ac95b9eb1150e",
+            "registrationId": "q1797c7xbq685erqmtnxq2t8px8kc023"
+          },
+          {
+            "_creationTime": 1796313822279.012,
+            "_id": "k97ezxrddt2wgqmyn9axd069s98kc0a6",
+            "applicantNumber": 2003,
+            "confirmation": "DELETE 2003",
+            "feeStatus": "unknown",
+            "fingerprint": "4028ddd13e37b4668f53ab184099e5e0baf5dc5d3e39d15d9053574901e27d03",
+            "registrationId": "q175e8tfyk0a2nde68eff93epd8kde57"
+          },
+          {
+            "_creationTime": 1796313828581.77,
+            "_id": "k972e1esg3fp9pm8vngpv8c25h8kd4yd",
+            "applicantNumber": 2004,
+            "confirmation": "DELETE 2004",
+            "feeStatus": "unknown",
+            "fingerprint": "0b65e0f6a8d843ba8113cd0066c592738fa2a95fdeba679a907fef088eba0452",
+            "registrationId": "q17bkycryxaw0w7w2a8ajp5m1n8kdcwn"
+          },
+          {
+            "_creationTime": 1796313846044.426,
+            "_id": "k972xqfzwbfrsc109wywxph5sh8kdey2",
+            "applicantNumber": 2006,
+            "confirmation": "DELETE 2006",
+            "feeStatus": "unknown",
+            "fingerprint": "7ad9117a20405dc58ea6bacccff2f4529f7fb0be7303f2a256f71e2059ae82b7",
+            "registrationId": "q1789k78vtm7306cw2pnswk3d58kdbvb"
+          }
+        ],
+        "lock": {
+          "_creationTime": 1796313666340.6753,
+          "_id": "kh71n3v5ft8pf90dc2q0219xp58kda79",
+          "activeJobId": "foreign-synthetic-owner",
+          "key": "global"
+        },
+        "manifest": [
+          {
+            "_creationTime": 1796313851160.415,
+            "_id": "kn7a5rscbm0me3n4mshs4s0ccs8kdtxe",
+            "fingerprint": "b5ecbd6af92f64715dec04d683e8ae0308b0db588e5830ac581344cb8600c3fb",
+            "jobId": "qx73n8y12fn4d1gkbwrgtpjcx58kcejh",
+            "rowId": "q177r0x5dxszy6ks30jp6awt9x8kdpbb",
+            "table": "registrations"
+          }
+        ],
+        "person": {
+          "_creationTime": 1796313846537.243,
+          "_id": "q177r0x5dxszy6ks30jp6awt9x8kdpbb",
+          "age": 30,
+          "createdAt": 1,
+          "education": "bachelor",
+          "email": "synthetic-2007@example.invalid",
+          "gender": "male",
+          "job": "test",
+          "maritalStatus": "single",
+          "name": "Synthetic applicant",
+          "phone": "555",
+          "publicApplicantNumber": 2007,
+          "status": "pending"
+        },
+        "remainingSession": null
+      },
+      "final": {
+        "job": {
+          "_creationTime": 1796313846540.395,
+          "_id": "qx73n8y12fn4d1gkbwrgtpjcx58kcejh",
+          "applicantNumber": 2007,
+          "applied": 1,
+          "cleanupTarget": "done",
+          "confirmation": "DELETE 2007",
+          "createdAt": 1796313846540,
+          "cursor": null,
+          "destructiveStarted": true,
+          "fingerprint": "220a58c0e27dad461eeba2c85845adb5c1253bbad2474c09f12be6390eb2bc21",
+          "keyCursor": null,
+          "phase": "done",
+          "registrationId": "q177r0x5dxszy6ks30jp6awt9x8kdpbb",
+          "retryCount": 0,
+          "runnerDeadlineAt": 1796315652019,
+          "runnerEpoch": 109,
+          "runnerState": "idle",
+          "runnerSteps": 50,
+          "scanned": 17,
+          "schemaFingerprint": "bc875f18c0c5658356f066fd2d4fc25d016d03bc758d98a2bc1883e76c4d4437",
+          "tableIndex": 1
+        },
+        "keys": [],
+        "ledger": [
+          {
+            "_creationTime": 1796313759569.205,
+            "_id": "k979ek878w178cxzbtm9rsjvxx8kcpzt",
+            "applicantNumber": 2001,
+            "confirmation": "DELETE 2001",
+            "feeStatus": "unknown",
+            "fingerprint": "a191fac33ebaaa246eb2ac005067a3b4e131620be59aefe93d1ab4f174e96f49",
+            "registrationId": "q175r0pwfg4p3kt4xcncq550c58kcd80"
+          },
+          {
+            "_creationTime": 1796313811617.541,
+            "_id": "k970a4xgqzf2khk5jzjxg8bx058kc6xn",
+            "applicantNumber": 2002,
+            "confirmation": "DELETE 2002",
+            "feeStatus": "unknown",
+            "fingerprint": "2e308786c833df570f89212f7e99af589c6082b62f547de1063ac95b9eb1150e",
+            "registrationId": "q1797c7xbq685erqmtnxq2t8px8kc023"
+          },
+          {
+            "_creationTime": 1796313822279.012,
+            "_id": "k97ezxrddt2wgqmyn9axd069s98kc0a6",
+            "applicantNumber": 2003,
+            "confirmation": "DELETE 2003",
+            "feeStatus": "unknown",
+            "fingerprint": "4028ddd13e37b4668f53ab184099e5e0baf5dc5d3e39d15d9053574901e27d03",
+            "registrationId": "q175e8tfyk0a2nde68eff93epd8kde57"
+          },
+          {
+            "_creationTime": 1796313828581.77,
+            "_id": "k972e1esg3fp9pm8vngpv8c25h8kd4yd",
+            "applicantNumber": 2004,
+            "confirmation": "DELETE 2004",
+            "feeStatus": "unknown",
+            "fingerprint": "0b65e0f6a8d843ba8113cd0066c592738fa2a95fdeba679a907fef088eba0452",
+            "registrationId": "q17bkycryxaw0w7w2a8ajp5m1n8kdcwn"
+          },
+          {
+            "_creationTime": 1796313846044.426,
+            "_id": "k972xqfzwbfrsc109wywxph5sh8kdey2",
+            "applicantNumber": 2006,
+            "confirmation": "DELETE 2006",
+            "feeStatus": "unknown",
+            "fingerprint": "7ad9117a20405dc58ea6bacccff2f4529f7fb0be7303f2a256f71e2059ae82b7",
+            "registrationId": "q1789k78vtm7306cw2pnswk3d58kdbvb"
+          },
+          {
+            "_creationTime": 1796313856754.151,
+            "_id": "k973e88m95cdhph8qr3bxcy8y18kcgtq",
+            "applicantNumber": 2007,
+            "confirmation": "DELETE 2007",
+            "feeStatus": "unknown",
+            "fingerprint": "220a58c0e27dad461eeba2c85845adb5c1253bbad2474c09f12be6390eb2bc21",
+            "registrationId": "q177r0x5dxszy6ks30jp6awt9x8kdpbb"
+          }
+        ],
+        "lock": {
+          "_creationTime": 1796313666340.6753,
+          "_id": "kh71n3v5ft8pf90dc2q0219xp58kda79",
+          "key": "global"
+        },
+        "manifest": [],
+        "person": null,
+        "remainingSession": null
+      }
+    }
+  ],
+  "complete": true
+}

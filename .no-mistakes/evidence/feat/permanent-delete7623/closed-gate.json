@@ -1,0 +1,28 @@
+{
+  "endpoint": "http://127.0.0.1:48720",
+  "number": 1001,
+  "beginRejected": "[Request ID: 71d30654fb257a2f] Server Error\nUncaught Error: Deletion release blocked pending independent review\n    at beginJob (../../convex/deletionExecutor.ts:39:32)\n    at handler (../convex/permanentDeletion.ts:73:141)\n",
+  "unchanged": {
+    "job": null,
+    "keys": [],
+    "ledger": [],
+    "lock": null,
+    "manifest": [],
+    "person": {
+      "_creationTime": 1796313591164.6821,
+      "_id": "q17c6shyp98pwcnxbse10bw1q18kd1mr",
+      "age": 30,
+      "createdAt": 1,
+      "education": "bachelor",
+      "email": "synthetic-1001@example.invalid",
+      "gender": "male",
+      "job": "test",
+      "maritalStatus": "single",
+      "name": "Synthetic applicant",
+      "phone": "555",
+      "publicApplicantNumber": 1001,
+      "status": "pending"
+    },
+    "remainingSession": null
+  }
+}

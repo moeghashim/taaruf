@@ -1,0 +1,38 @@
+{
+  "endpoint": "http://127.0.0.1:48720",
+  "frontend": "http://127.0.0.1:48722",
+  "hashes": [
+    {
+      "file": "convex/deletionExecutor.ts",
+      "sha256": "246e0cb7fce692c35b8aa30c63f498bd7ea671f801985f2844569bbbf2f80bcc"
+    },
+    {
+      "file": "convex/permanentDeletion.ts",
+      "sha256": "7d61021f926cd666716a17ade045a68e436ad490c3edb11b0aa9746804e4bbd9"
+    },
+    {
+      "file": "convex/schema.ts",
+      "sha256": "66e09bb4c0c0bf8f1792348883bccb21af121a4ab12e9848fecdddd2ae5d5ca6"
+    },
+    {
+      "file": "convex/guardedServer.ts",
+      "sha256": "10d2b3688b311411a947edfcd244043455630f4426dac1f57260ca7f8c1bbfff"
+    },
+    {
+      "file": "convex/permanentDeletionReleaseGate.ts",
+      "sha256": "3bdfe290a2ff28b513d0da1f205cef7623c7a652295d00dca88a90863cdadcef"
+    },
+    {
+      "file": ".test-local/app/convex/deletionExecutor.ts",
+      "sha256": "246e0cb7fce692c35b8aa30c63f498bd7ea671f801985f2844569bbbf2f80bcc"
+    },
+    {
+      "file": ".test-local/app/convex/permanentDeletionReleaseGate.ts",
+      "sha256": "84a887c37138246c24471c07d5a5f410b6214bc03be83fb6400820f9ed31c3ee"
+    },
+    {
+      "file": ".test-local/bin/convex-local-backend",
+      "sha256": "090bec081a6affbebae10b13b4c3d344766fb1e3d7f16efe028f909e28d1812a"
+    }
+  ]
+}
