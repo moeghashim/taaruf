@@ -366,7 +366,7 @@ function ProfileSideCard({
 
   const viewerFinalApproval =
     viewerFinalApprovalFor(interest);
-  const statusBlocksReview = !!interest.connectionNotice && interest.connectionNotice !== "released";
+  const statusBlocksReview = !!interest.connectionNotice && interest.connectionNotice !== "released" && interest.connectionNotice !== "unconfirmed";
   const canRespond = !statusBlocksReview && canRespondToInterest(interest);
   const canFinalApprove = !statusBlocksReview && !interest.paused && canFinalApproveInterest(interest);
   const canWithdraw = canWithdrawInterest(interest);

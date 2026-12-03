@@ -88,3 +88,27 @@ test("genuine reciprocal explicit final survives; initial accept alone never joi
  await accept(f);expect(await f.t.run(ctx=>ctx.db.query("matches").take(10))).toHaveLength(0);
  await confirm(f);expect(await f.t.run(ctx=>ctx.db.query("matches").take(10))).toHaveLength(1);
 });
+
+for (const token of [false, true]) for (const approved of [false, true]) test("legacy fresh final remains authorized token=" + token + " approved=" + approved, async () => {
+  const f = await shared();
+  await accept(f);
+  await f.t.run(async ctx => {
+    const flow = (await ctx.db.query("interestFlows").first())!;
+    await ctx.db.patch(flow._id, { recipientFinalApproval: "approved" });
+  });
+  const args = { sessionHash: "brother", interestId: f.interestId, ...(token ? { reviewTokenHash: hash } : {}) };
+  const list = (await f.t.query(api.femaleInterestWorkflow.getDashboard, { sessionHash: "brother" }))[0];
+  const detail = await f.t.query(api.femaleInterestWorkflow.getReviewAccess, args);
+  for (const projection of [list, detail]) {
+    expect(projection).toMatchObject({ ownDecision: "pending", ownAction: "review", ownActionStage: "final", connectionNotice: "unconfirmed", approvalNote: null });
+  }
+  expect(detail.profile.email).toBeNull();
+  expect(detail.profile.phone).toBeNull();
+  expect(await f.t.run(ctx => ctx.db.query("matches").take(10))).toHaveLength(0);
+  await f.t.mutation(api.femaleInterestWorkflow.brotherFinal, { ...args, approved, decisionNote: "Synthetic review decision" });
+  const flow = await f.t.run(ctx => ctx.db.query("interestFlows").first());
+  expect(flow?.recipientFinalApproval).toBe(approved ? "approved" : "declined");
+  if (approved) expect(flow?.recipientExplicitFinalAt).toEqual(expect.any(Number));
+  else expect(flow?.recipientExplicitFinalAt).toBeUndefined();
+  expect(await f.t.run(ctx => ctx.db.query("matches").take(10))).toHaveLength(0);
+});

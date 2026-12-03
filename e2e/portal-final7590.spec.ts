@@ -58,3 +58,24 @@ test('history refresh failure backs off and recovers automatically',async({page}
  await page.clock.fastForward(10000);expect(reads).toBe(2);
  await page.clock.fastForward(11000);await expect(link).toBeVisible();expect(reads).toBe(3);await expect(page.getByRole('alert').filter({hasText:'Synthetic outage'})).toHaveCount(0);
 });
+
+for (const role of ['brother', 'sister']) for (const token of [false, true]) test('unconfirmed status preserves authorized final controls ' + role + ' token=' + token, async ({page}) => {
+  await page.routeWebSocket('**/*', socket => socket.close());
+  await page.route('**/*', route => {
+    const url = new URL(route.request().url());
+    if (url.hostname !== '127.0.0.1') return route.abort();
+    if (!url.pathname.startsWith('/api/')) return route.continue();
+    if (url.pathname !== '/api/applicant/female-review') return route.fulfill({json: {}});
+    const row = {interestId: 'synthetic', role, state: 'in_review', ownAction: 'review', ownActionStage: 'final', ownDecision: 'pending', canView: true, connectionNotice: 'unconfirmed', approvalNote: null};
+    return route.fulfill({json: url.searchParams.has('interestId') ? {...row, profile: {label: 'Synthetic profile', shareableBio: 'Synthetic bio', imageUrls: []}} : {page: [row], isDone: true, continueCursor: ''}});
+  });
+  await page.goto('/dashboard?femaleReview=synthetic' + (token ? '&reviewToken=' + 'a'.repeat(64) : ''));
+  for (const reload of [false, true]) {
+    if (reload) await page.reload();
+    await expect(page.getByRole('button', {name: 'Approve', exact: true})).toBeVisible();
+    await expect(page.getByRole('button', {name: 'Decline', exact: true})).toBeVisible();
+    await expect(page.getByText('The current approval status could not be confirmed. Contact the team before taking another step.', {exact: true}).last()).toBeVisible();
+    await expect(page.getByText(/You’ve both given final approval|Your final approval has been recorded/)).toHaveCount(0);
+    await expect(page.locator('#contact-details')).toHaveCount(0);
+  }
+});

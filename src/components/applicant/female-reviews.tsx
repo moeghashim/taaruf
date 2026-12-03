@@ -232,7 +232,7 @@ export function FemaleReviews({ inline = false, active = true, interestId, focus
     } catch (error) { if (selectedRef.current !== actionSelection) return; ++accessRequest.current; setReviewLoading(false); setAccess(null); setError(error instanceof Error ? error.message : "Unable to record your decision."); }
     finally { actionInFlight.current = false; setBusy(false); }
   }
-  const actionable = !access?.connectionNotice && access?.ownAction === "review" && !access.paused && !["closed", "revoked", "expired"].includes(access.state);
+  const actionable = (!access?.connectionNotice || access.connectionNotice === "unconfirmed") && access?.ownAction === "review" && !access.paused && !["closed", "revoked", "expired"].includes(access.state);
   // Explicit stages are required: never infer final approval from legacy responses.
   const brotherInitial = actionable && access?.role === "brother" && access.ownActionStage === "initial";
   const brotherFinal = actionable && access?.role === "brother" && access.ownActionStage === "final";
