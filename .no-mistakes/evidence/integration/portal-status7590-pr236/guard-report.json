@@ -1,0 +1,315 @@
+{
+  "command": "node ops/final7590-runtime.mjs",
+  "startedAt": "2026-12-03T16:51:22.555Z",
+  "sourceCommit": "f79d512c01c06557b0971cef298bb78c4807cbdc",
+  "version": "precompiled-2026-11-21-cf39368",
+  "name": "final7590-94b54c95-4948-4dac-8ac8-b886a8027952",
+  "url": "http://127.0.0.1:47590",
+  "oracle": "7590: explicit final approval first/second, focused refresh, retry/concurrency and no contacts before admin release",
+  "checks": [
+    {
+      "mode": "male",
+      "state": "closed",
+      "who": 0,
+      "failClosedError": true
+    },
+    {
+      "mode": "male",
+      "state": "closed",
+      "who": 1,
+      "failClosedError": true
+    },
+    {
+      "mode": "male",
+      "state": "unavailable",
+      "who": 0,
+      "neutral": true
+    },
+    {
+      "mode": "male",
+      "state": "unavailable",
+      "who": 1,
+      "neutral": true
+    },
+    {
+      "mode": "male",
+      "state": "missing",
+      "who": 0,
+      "failClosedError": true
+    },
+    {
+      "mode": "male",
+      "state": "missing",
+      "who": 1,
+      "failClosedError": true
+    },
+    {
+      "mode": "male",
+      "state": "legacy",
+      "who": 0,
+      "neutral": true
+    },
+    {
+      "mode": "male",
+      "state": "legacy",
+      "who": 1,
+      "neutral": true
+    },
+    {
+      "mode": "male",
+      "state": "denied",
+      "who": 0,
+      "neutral": true
+    },
+    {
+      "mode": "male",
+      "state": "denied",
+      "who": 1,
+      "neutral": true
+    },
+    {
+      "mode": "male",
+      "state": "revoked",
+      "who": 0,
+      "failClosedError": true
+    },
+    {
+      "mode": "male",
+      "state": "revoked",
+      "who": 1,
+      "failClosedError": true
+    },
+    {
+      "mode": "male",
+      "state": "declined",
+      "who": 0,
+      "neutral": true
+    },
+    {
+      "mode": "male",
+      "state": "declined",
+      "who": 1,
+      "neutral": true
+    },
+    {
+      "mode": "female",
+      "state": "closed",
+      "who": 0,
+      "failClosedError": true
+    },
+    {
+      "mode": "female",
+      "state": "closed",
+      "who": 1,
+      "failClosedError": true
+    },
+    {
+      "mode": "female",
+      "state": "unavailable",
+      "who": 0,
+      "neutral": true
+    },
+    {
+      "mode": "female",
+      "state": "unavailable",
+      "who": 1,
+      "neutral": true
+    },
+    {
+      "mode": "female",
+      "state": "missing",
+      "who": 0,
+      "failClosedError": true
+    },
+    {
+      "mode": "female",
+      "state": "missing",
+      "who": 1,
+      "failClosedError": true
+    },
+    {
+      "mode": "female",
+      "state": "legacy",
+      "who": 0,
+      "neutral": true
+    },
+    {
+      "mode": "female",
+      "state": "legacy",
+      "who": 1,
+      "neutral": true
+    },
+    {
+      "mode": "female",
+      "state": "denied",
+      "who": 0,
+      "neutral": true
+    },
+    {
+      "mode": "female",
+      "state": "denied",
+      "who": 1,
+      "neutral": true
+    },
+    {
+      "mode": "female",
+      "state": "revoked",
+      "who": 0,
+      "failClosedError": true
+    },
+    {
+      "mode": "female",
+      "state": "revoked",
+      "who": 1,
+      "failClosedError": true
+    },
+    {
+      "mode": "female",
+      "state": "declined",
+      "who": 0,
+      "neutral": true
+    },
+    {
+      "mode": "female",
+      "state": "declined",
+      "who": 1,
+      "neutral": true
+    },
+    {
+      "mode": "matchmaker",
+      "state": "closed",
+      "who": 0,
+      "neutral": true
+    },
+    {
+      "mode": "matchmaker",
+      "state": "closed",
+      "who": 1,
+      "neutral": true
+    },
+    {
+      "mode": "matchmaker",
+      "state": "unavailable",
+      "who": 0,
+      "neutral": true
+    },
+    {
+      "mode": "matchmaker",
+      "state": "unavailable",
+      "who": 1,
+      "neutral": true
+    },
+    {
+      "mode": "matchmaker",
+      "state": "missing",
+      "who": 0,
+      "neutral": true
+    },
+    {
+      "mode": "matchmaker",
+      "state": "missing",
+      "who": 1,
+      "failClosedError": true
+    },
+    {
+      "mode": "matchmaker",
+      "state": "legacy",
+      "who": 0,
+      "neutral": true
+    },
+    {
+      "mode": "matchmaker",
+      "state": "legacy",
+      "who": 1,
+      "neutral": true
+    },
+    {
+      "mode": "matchmaker",
+      "state": "revoked",
+      "who": 0,
+      "neutral": true
+    },
+    {
+      "mode": "matchmaker",
+      "state": "revoked",
+      "who": 1,
+      "neutral": true
+    },
+    {
+      "legacyRecovery": true,
+      "entry": "portal",
+      "approved": false,
+      "persisted": true
+    },
+    {
+      "legacyRecovery": true,
+      "entry": "portal",
+      "approved": true,
+      "persisted": true
+    },
+    {
+      "legacyRecovery": true,
+      "entry": "token",
+      "approved": false,
+      "persisted": true
+    },
+    {
+      "legacyRecovery": true,
+      "entry": "token",
+      "approved": true,
+      "persisted": true
+    },
+    {
+      "unavailableRecovery": true,
+      "entry": "portal",
+      "who": 0,
+      "persisted": true
+    },
+    {
+      "unavailableRecovery": true,
+      "entry": "portal",
+      "who": 1,
+      "persisted": true
+    },
+    {
+      "unavailableRecovery": true,
+      "entry": "token",
+      "who": 0,
+      "persisted": true
+    },
+    {
+      "unavailableRecovery": true,
+      "entry": "token",
+      "who": 1,
+      "persisted": true
+    },
+    {
+      "externalShare": true,
+      "synthetic338": true,
+      "minimalProjection": true,
+      "headers": true,
+      "uniform404": true
+    }
+  ],
+  "binarySha256": "c20e92b96ec806211410938c58d9321251d784984eb2a9c62e527a322b955d92",
+  "isolation": {
+    "freshDatabase": true,
+    "bind": "127.0.0.1",
+    "inheritedEnvironment": [
+      "PATH",
+      "TMPDIR",
+      "DISABLE_BEACON",
+      "SENTRY_DSN",
+      "CONVEX_OVERRIDE_ACCESS_TOKEN",
+      "CONVEX_PROVISION_HOST"
+    ],
+    "initialEnvironmentEmpty": true,
+    "onlyBackendVariable": "ATTENDANCE_ADMIN_SECRET (synthetic)",
+    "beaconDisabled": true,
+    "actionFetchProxy": "http://127.0.0.1:1 (deny outbound)",
+    "credentials": "fresh random instance secret; synthetic admin/session values only",
+    "productionConfigurationRead": false
+  },
+  "work": "{run-worktree}/ops/final-runtime7590-nSiAcK",
+  "finishedAt": "2026-12-03T16:52:14.355Z"
+}

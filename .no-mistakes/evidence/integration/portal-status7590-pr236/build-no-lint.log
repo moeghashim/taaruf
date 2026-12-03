@@ -1,0 +1,118 @@
+
+> taaruf-app@0.1.0 build
+> next build --turbopack --no-lint
+
+ ⚠ Linting is disabled.
+ ⚠ Warning: Next.js inferred your workspace root, but it may not be correct.
+ We detected multiple lockfiles and selected the directory of ~/package-lock.json as the root directory.
+ To silence this warning, set `turbopack.root` in your Next.js config, or consider removing one of the lockfiles if it's not needed.
+   See https://nextjs.org/docs/app/api-reference/config/next-config-js/turbopack#root-directory for more information.
+ Detected additional lockfiles: 
+   * {run-worktree}/package-lock.json
+
+   ▲ Next.js 15.5.14 (Turbopack)
+
+   Creating an optimized production build ...
+(node:24654) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:24677) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ ✓ Finished writing to disk in 342ms
+ ✓ Compiled successfully in 3.1s
+   Checking validity of types ...
+   Collecting page data ...
+   Generating static pages (0/55) ...
+   Generating static pages (13/55) 
+   Generating static pages (27/55) 
+   Generating static pages (41/55) 
+ ✓ Generating static pages (55/55)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                                    Size  First Load JS
+┌ ƒ /                                       3.41 kB         137 kB
+├ ○ /_not-found                                 0 B         133 kB
+├ ○ /admin                                      0 B         133 kB
+├ ƒ /admin/dashboard                        10.5 kB         174 kB
+├ ƒ /admin/event-attendees                      0 B         152 kB
+├ ƒ /admin/events                           17.4 kB         181 kB
+├ ƒ /admin/inbox                                0 B         198 kB
+├ ƒ /admin/interests                            0 B         198 kB
+├ ○ /admin/legacy                               0 B         133 kB
+├ ƒ /admin/pending                              0 B         177 kB
+├ ƒ /admin/pipeline                             0 B         198 kB
+├ ƒ /admin/profiles                             0 B         177 kB
+├ ƒ /admin/settings                         3.27 kB         155 kB
+├ ƒ /admin/workbench                            0 B         198 kB
+├ ƒ /api/admin/archive                          0 B            0 B
+├ ƒ /api/admin/auth                             0 B            0 B
+├ ƒ /api/admin/backfill-profile-completion      0 B            0 B
+├ ƒ /api/admin/bridge                           0 B            0 B
+├ ƒ /api/admin/change-email                     0 B            0 B
+├ ƒ /api/admin/create-match                     0 B            0 B
+├ ƒ /api/admin/create-profile-share             0 B            0 B
+├ ƒ /api/admin/event-attendees                  0 B            0 B
+├ ƒ /api/admin/event-check-in                   0 B            0 B
+├ ƒ /api/admin/event-interests                  0 B            0 B
+├ ƒ /api/admin/event-registration               0 B            0 B
+├ ƒ /api/admin/event-registration-email         0 B            0 B
+├ ƒ /api/admin/female-review                    0 B            0 B
+├ ƒ /api/admin/fix-payments                     0 B            0 B
+├ ƒ /api/admin/interest-test-reset              0 B            0 B
+├ ƒ /api/admin/match-candidates                 0 B            0 B
+├ ƒ /api/admin/matchmaker                       0 B            0 B
+├ ƒ /api/admin/non-responsive                   0 B            0 B
+├ ƒ /api/admin/notify-decline                   0 B            0 B
+├ ƒ /api/admin/notify-match                     0 B            0 B
+├ ƒ /api/admin/pending-information              0 B            0 B
+├ ƒ /api/admin/profile-content-copy             0 B            0 B
+├ ƒ /api/admin/reopen-test-interest             0 B            0 B
+├ ƒ /api/admin/reset-test-pair                  0 B            0 B
+├ ƒ /api/admin/restore                          0 B            0 B
+├ ƒ /api/admin/revoke-approval                  0 B            0 B
+├ ƒ /api/admin/send-profile-link                0 B            0 B
+├ ƒ /api/admin/share-contacts                   0 B            0 B
+├ ƒ /api/applicant/archive                      0 B            0 B
+├ ƒ /api/applicant/events                       0 B            0 B
+├ ƒ /api/applicant/female-review                0 B            0 B
+├ ƒ /api/applicant/interest-eligibility         0 B            0 B
+├ ƒ /api/applicant/interests                    0 B            0 B
+├ ƒ /api/applicant/login                        0 B            0 B
+├ ƒ /api/applicant/login/verify                 0 B            0 B
+├ ƒ /api/applicant/logout                       0 B            0 B
+├ ƒ /api/applicant/matchmaker                   0 B            0 B
+├ ƒ /api/applicant/me                           0 B            0 B
+├ ƒ /api/applicant/profile                      0 B            0 B
+├ ƒ /api/applicant/restore                      0 B            0 B
+├ ƒ /api/applicant/upload-url                   0 B            0 B
+├ ƒ /api/checkout-status                        0 B            0 B
+├ ƒ /api/create-checkout-session                0 B            0 B
+├ ƒ /api/photos/upload                          0 B            0 B
+├ ƒ /api/profile/[token]                        0 B            0 B
+├ ƒ /api/share/[token]                          0 B            0 B
+├ ƒ /api/webhook                                0 B            0 B
+├ ○ /apple-icon.png                             0 B            0 B
+├ ○ /dashboard                              14.1 kB         169 kB
+├ ƒ /external-share/[token]                     0 B            0 B
+├ ○ /icon.svg                                   0 B            0 B
+├ ○ /login                                  6.66 kB         140 kB
+├ ○ /me                                     38.3 kB         193 kB
+├ ƒ /profile/[token]                        9.93 kB         143 kB
+├ ƒ /register                                   0 B         162 kB
+├ ƒ /register/[eventCode]                       0 B         162 kB
+├ ƒ /share/[token]                          8.21 kB         142 kB
+└ ○ /success                                5.51 kB         139 kB
++ First Load JS shared by all                148 kB
+  ├ chunks/43ac5f7e0002e17d.js              59.1 kB
+  ├ chunks/a7ee8b464edecb04.js              18.4 kB
+  └ chunks/da2b5636700e01f5.js              13.2 kB
+  ├ chunks/df02f0960cd07f23.js              17.2 kB
+  ├ chunks/f49bc2659525c917.css             13.6 kB
+  └ other shared chunks (total)             27.1 kB
+
+
+ƒ Middleware                                39.3 kB
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+

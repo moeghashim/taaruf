@@ -1,0 +1,19 @@
+file://{run-worktree}/node_modules/convex/dist/esm/browser/http_client.js:250
+        throw new Error(respJSON.errorMessage);
+              ^
+
+Error: [Request ID: eca5295eda058cd3] Server Error
+Uncaught Error: Connection unavailable
+    at handler (../convex/applicantInterests.ts:334:58)
+
+    at ConvexHttpClient.queryInner (file://{run-worktree}/node_modules/convex/dist/esm/browser/http_client.js:250:15)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async ConvexHttpClient.query (file://{run-worktree}/node_modules/convex/dist/esm/browser/http_client.js:202:12)
+    at async file://{run-worktree}/.test-runtime/poll-runner.mjs:113:587
+    at async {run-worktree}/node_modules/playwright/lib/matchers/expect.js:12950:19
+    at async raceAgainstDeadline ({run-worktree}/node_modules/playwright-core/lib/coreBundle.js:4364:10)
+    at async pollAgainstDeadline ({run-worktree}/node_modules/playwright-core/lib/coreBundle.js:4385:22)
+    at async invokePollMatcher ({run-worktree}/node_modules/playwright/lib/matchers/expect.js:12947:18)
+    at async file://{run-worktree}/.test-runtime/poll-runner.mjs:113:551
+
+Node.js v26.13.1

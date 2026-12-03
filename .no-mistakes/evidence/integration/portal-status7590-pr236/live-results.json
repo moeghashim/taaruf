@@ -1,0 +1,802 @@
+{
+  "sourceCommit": "f79d512c01c06557b0971cef298bb78c4807cbdc",
+  "surface": "Actual Next.js app, real local Convex backend, Chromium; synthetic records and sessions only",
+  "groups": {
+    "approvalMatrix": {
+      "command": "node ops/final7590-runtime.mjs",
+      "startedAt": "2026-12-03T16:37:31.311Z",
+      "sourceCommit": "f79d512c01c06557b0971cef298bb78c4807cbdc",
+      "version": "precompiled-2026-11-21-cf39368",
+      "name": "final7590-ef736c14-4e02-409d-b79e-f2f310fed178",
+      "url": "http://127.0.0.1:47590",
+      "oracle": "7590: explicit final approval first/second, focused refresh, retry/concurrency and no contacts before admin release",
+      "checks": [
+        {
+          "mode": "male",
+          "first": 0,
+          "width": 390,
+          "entry": "portal",
+          "ownClick": true,
+          "reload": true,
+          "focusedCounterpartRefresh": true,
+          "noPrematureContacts": true
+        },
+        {
+          "mode": "male",
+          "first": 0,
+          "width": 1280,
+          "entry": "portal",
+          "ownClick": true,
+          "reload": true,
+          "focusedCounterpartRefresh": true,
+          "noPrematureContacts": true
+        },
+        {
+          "mode": "male",
+          "first": 1,
+          "width": 390,
+          "entry": "portal",
+          "ownClick": true,
+          "reload": true,
+          "focusedCounterpartRefresh": true,
+          "noPrematureContacts": true
+        },
+        {
+          "mode": "male",
+          "first": 1,
+          "width": 1280,
+          "entry": "portal",
+          "ownClick": true,
+          "reload": true,
+          "focusedCounterpartRefresh": true,
+          "noPrematureContacts": true
+        },
+        {
+          "mode": "female",
+          "first": 0,
+          "width": 390,
+          "entry": "portal",
+          "ownClick": true,
+          "reload": true,
+          "focusedCounterpartRefresh": true,
+          "noPrematureContacts": true
+        },
+        {
+          "mode": "female",
+          "first": 0,
+          "width": 390,
+          "entry": "token",
+          "ownClick": true,
+          "reload": true,
+          "focusedCounterpartRefresh": true,
+          "noPrematureContacts": true
+        },
+        {
+          "mode": "female",
+          "first": 0,
+          "width": 1280,
+          "entry": "portal",
+          "ownClick": true,
+          "reload": true,
+          "focusedCounterpartRefresh": true,
+          "noPrematureContacts": true
+        },
+        {
+          "mode": "female",
+          "first": 0,
+          "width": 1280,
+          "entry": "token",
+          "ownClick": true,
+          "reload": true,
+          "focusedCounterpartRefresh": true,
+          "noPrematureContacts": true
+        },
+        {
+          "mode": "female",
+          "first": 1,
+          "width": 390,
+          "entry": "portal",
+          "ownClick": true,
+          "reload": true,
+          "focusedCounterpartRefresh": true,
+          "noPrematureContacts": true
+        },
+        {
+          "mode": "female",
+          "first": 1,
+          "width": 390,
+          "entry": "token",
+          "ownClick": true,
+          "reload": true,
+          "focusedCounterpartRefresh": true,
+          "noPrematureContacts": true
+        },
+        {
+          "mode": "female",
+          "first": 1,
+          "width": 1280,
+          "entry": "portal",
+          "ownClick": true,
+          "reload": true,
+          "focusedCounterpartRefresh": true,
+          "noPrematureContacts": true
+        },
+        {
+          "mode": "female",
+          "first": 1,
+          "width": 1280,
+          "entry": "token",
+          "ownClick": true,
+          "reload": true,
+          "focusedCounterpartRefresh": true,
+          "noPrematureContacts": true
+        },
+        {
+          "mode": "matchmaker",
+          "first": 0,
+          "width": 390,
+          "entry": "portal",
+          "ownClick": true,
+          "reload": true,
+          "focusedCounterpartRefresh": true,
+          "noPrematureContacts": true
+        },
+        {
+          "mode": "matchmaker",
+          "first": 0,
+          "width": 1280,
+          "entry": "portal",
+          "ownClick": true,
+          "reload": true,
+          "focusedCounterpartRefresh": true,
+          "noPrematureContacts": true
+        },
+        {
+          "mode": "matchmaker",
+          "first": 1,
+          "width": 390,
+          "entry": "portal",
+          "ownClick": true,
+          "reload": true,
+          "focusedCounterpartRefresh": true,
+          "noPrematureContacts": true
+        },
+        {
+          "mode": "matchmaker",
+          "first": 1,
+          "width": 1280,
+          "entry": "portal",
+          "ownClick": true,
+          "reload": true,
+          "focusedCounterpartRefresh": true,
+          "noPrematureContacts": true
+        },
+        {
+          "mode": "male",
+          "concurrentAndRetry": true
+        },
+        {
+          "mode": "female",
+          "concurrentAndRetry": true
+        },
+        {
+          "mode": "matchmaker",
+          "concurrentAndRetry": true
+        },
+        {
+          "mode": "male",
+          "who": 0,
+          "width": 390,
+          "entry": "portal",
+          "ownSecond": true,
+          "token": false,
+          "adminReleaseRequired": true
+        },
+        {
+          "mode": "male",
+          "who": 0,
+          "width": 1280,
+          "entry": "portal",
+          "ownSecond": true,
+          "token": false,
+          "adminReleaseRequired": true
+        },
+        {
+          "mode": "male",
+          "who": 1,
+          "width": 390,
+          "entry": "portal",
+          "ownSecond": true,
+          "token": false,
+          "adminReleaseRequired": true
+        },
+        {
+          "mode": "male",
+          "who": 1,
+          "width": 1280,
+          "entry": "portal",
+          "ownSecond": true,
+          "token": false,
+          "adminReleaseRequired": true
+        },
+        {
+          "mode": "female",
+          "who": 0,
+          "width": 390,
+          "entry": "portal",
+          "ownSecond": true,
+          "token": false,
+          "adminReleaseRequired": true
+        },
+        {
+          "mode": "female",
+          "who": 0,
+          "width": 390,
+          "entry": "token",
+          "ownSecond": true,
+          "token": true,
+          "adminReleaseRequired": true
+        },
+        {
+          "mode": "female",
+          "who": 0,
+          "width": 1280,
+          "entry": "portal",
+          "ownSecond": true,
+          "token": false,
+          "adminReleaseRequired": true
+        },
+        {
+          "mode": "female",
+          "who": 0,
+          "width": 1280,
+          "entry": "token",
+          "ownSecond": true,
+          "token": true,
+          "adminReleaseRequired": true
+        },
+        {
+          "mode": "female",
+          "who": 1,
+          "width": 390,
+          "entry": "portal",
+          "ownSecond": true,
+          "token": false,
+          "adminReleaseRequired": true
+        },
+        {
+          "mode": "female",
+          "who": 1,
+          "width": 390,
+          "entry": "token",
+          "ownSecond": true,
+          "token": true,
+          "adminReleaseRequired": true
+        },
+        {
+          "mode": "female",
+          "who": 1,
+          "width": 1280,
+          "entry": "portal",
+          "ownSecond": true,
+          "token": false,
+          "adminReleaseRequired": true
+        },
+        {
+          "mode": "female",
+          "who": 1,
+          "width": 1280,
+          "entry": "token",
+          "ownSecond": true,
+          "token": true,
+          "adminReleaseRequired": true
+        },
+        {
+          "mode": "matchmaker",
+          "who": 0,
+          "width": 390,
+          "entry": "portal",
+          "ownSecond": true,
+          "token": false,
+          "adminReleaseRequired": true
+        },
+        {
+          "mode": "matchmaker",
+          "who": 0,
+          "width": 1280,
+          "entry": "portal",
+          "ownSecond": true,
+          "token": false,
+          "adminReleaseRequired": true
+        },
+        {
+          "mode": "matchmaker",
+          "who": 1,
+          "width": 390,
+          "entry": "portal",
+          "ownSecond": true,
+          "token": false,
+          "adminReleaseRequired": true
+        },
+        {
+          "mode": "matchmaker",
+          "who": 1,
+          "width": 1280,
+          "entry": "portal",
+          "ownSecond": true,
+          "token": false,
+          "adminReleaseRequired": true
+        },
+        {
+          "mode": "male",
+          "pausedLive": true
+        },
+        {
+          "mode": "female",
+          "pausedLive": true
+        },
+        {
+          "mode": "matchmaker",
+          "pausedLive": true
+        }
+      ],
+      "binarySha256": "c20e92b96ec806211410938c58d9321251d784984eb2a9c62e527a322b955d92",
+      "isolation": {
+        "freshDatabase": true,
+        "bind": "127.0.0.1",
+        "inheritedEnvironment": [
+          "PATH",
+          "TMPDIR",
+          "DISABLE_BEACON",
+          "SENTRY_DSN",
+          "CONVEX_OVERRIDE_ACCESS_TOKEN",
+          "CONVEX_PROVISION_HOST"
+        ],
+        "initialEnvironmentEmpty": true,
+        "onlyBackendVariable": "ATTENDANCE_ADMIN_SECRET (synthetic)",
+        "beaconDisabled": true,
+        "actionFetchProxy": "http://127.0.0.1:1 (deny outbound)",
+        "credentials": "fresh random instance secret; synthetic admin/session values only",
+        "productionConfigurationRead": false
+      },
+      "work": "{run-worktree}/ops/final-runtime7590-gFDNj2",
+      "finishedAt": "2026-12-03T16:44:42.332Z"
+    },
+    "exceptionsRecoveryShare": {
+      "command": "node ops/final7590-runtime.mjs",
+      "startedAt": "2026-12-03T16:51:22.555Z",
+      "sourceCommit": "f79d512c01c06557b0971cef298bb78c4807cbdc",
+      "version": "precompiled-2026-11-21-cf39368",
+      "name": "final7590-94b54c95-4948-4dac-8ac8-b886a8027952",
+      "url": "http://127.0.0.1:47590",
+      "oracle": "7590: explicit final approval first/second, focused refresh, retry/concurrency and no contacts before admin release",
+      "checks": [
+        {
+          "mode": "male",
+          "state": "closed",
+          "who": 0,
+          "failClosedError": true
+        },
+        {
+          "mode": "male",
+          "state": "closed",
+          "who": 1,
+          "failClosedError": true
+        },
+        {
+          "mode": "male",
+          "state": "unavailable",
+          "who": 0,
+          "neutral": true
+        },
+        {
+          "mode": "male",
+          "state": "unavailable",
+          "who": 1,
+          "neutral": true
+        },
+        {
+          "mode": "male",
+          "state": "missing",
+          "who": 0,
+          "failClosedError": true
+        },
+        {
+          "mode": "male",
+          "state": "missing",
+          "who": 1,
+          "failClosedError": true
+        },
+        {
+          "mode": "male",
+          "state": "legacy",
+          "who": 0,
+          "neutral": true
+        },
+        {
+          "mode": "male",
+          "state": "legacy",
+          "who": 1,
+          "neutral": true
+        },
+        {
+          "mode": "male",
+          "state": "denied",
+          "who": 0,
+          "neutral": true
+        },
+        {
+          "mode": "male",
+          "state": "denied",
+          "who": 1,
+          "neutral": true
+        },
+        {
+          "mode": "male",
+          "state": "revoked",
+          "who": 0,
+          "failClosedError": true
+        },
+        {
+          "mode": "male",
+          "state": "revoked",
+          "who": 1,
+          "failClosedError": true
+        },
+        {
+          "mode": "male",
+          "state": "declined",
+          "who": 0,
+          "neutral": true
+        },
+        {
+          "mode": "male",
+          "state": "declined",
+          "who": 1,
+          "neutral": true
+        },
+        {
+          "mode": "female",
+          "state": "closed",
+          "who": 0,
+          "failClosedError": true
+        },
+        {
+          "mode": "female",
+          "state": "closed",
+          "who": 1,
+          "failClosedError": true
+        },
+        {
+          "mode": "female",
+          "state": "unavailable",
+          "who": 0,
+          "neutral": true
+        },
+        {
+          "mode": "female",
+          "state": "unavailable",
+          "who": 1,
+          "neutral": true
+        },
+        {
+          "mode": "female",
+          "state": "missing",
+          "who": 0,
+          "failClosedError": true
+        },
+        {
+          "mode": "female",
+          "state": "missing",
+          "who": 1,
+          "failClosedError": true
+        },
+        {
+          "mode": "female",
+          "state": "legacy",
+          "who": 0,
+          "neutral": true
+        },
+        {
+          "mode": "female",
+          "state": "legacy",
+          "who": 1,
+          "neutral": true
+        },
+        {
+          "mode": "female",
+          "state": "denied",
+          "who": 0,
+          "neutral": true
+        },
+        {
+          "mode": "female",
+          "state": "denied",
+          "who": 1,
+          "neutral": true
+        },
+        {
+          "mode": "female",
+          "state": "revoked",
+          "who": 0,
+          "failClosedError": true
+        },
+        {
+          "mode": "female",
+          "state": "revoked",
+          "who": 1,
+          "failClosedError": true
+        },
+        {
+          "mode": "female",
+          "state": "declined",
+          "who": 0,
+          "neutral": true
+        },
+        {
+          "mode": "female",
+          "state": "declined",
+          "who": 1,
+          "neutral": true
+        },
+        {
+          "mode": "matchmaker",
+          "state": "closed",
+          "who": 0,
+          "neutral": true
+        },
+        {
+          "mode": "matchmaker",
+          "state": "closed",
+          "who": 1,
+          "neutral": true
+        },
+        {
+          "mode": "matchmaker",
+          "state": "unavailable",
+          "who": 0,
+          "neutral": true
+        },
+        {
+          "mode": "matchmaker",
+          "state": "unavailable",
+          "who": 1,
+          "neutral": true
+        },
+        {
+          "mode": "matchmaker",
+          "state": "missing",
+          "who": 0,
+          "neutral": true
+        },
+        {
+          "mode": "matchmaker",
+          "state": "missing",
+          "who": 1,
+          "failClosedError": true
+        },
+        {
+          "mode": "matchmaker",
+          "state": "legacy",
+          "who": 0,
+          "neutral": true
+        },
+        {
+          "mode": "matchmaker",
+          "state": "legacy",
+          "who": 1,
+          "neutral": true
+        },
+        {
+          "mode": "matchmaker",
+          "state": "revoked",
+          "who": 0,
+          "neutral": true
+        },
+        {
+          "mode": "matchmaker",
+          "state": "revoked",
+          "who": 1,
+          "neutral": true
+        },
+        {
+          "legacyRecovery": true,
+          "entry": "portal",
+          "approved": false,
+          "persisted": true
+        },
+        {
+          "legacyRecovery": true,
+          "entry": "portal",
+          "approved": true,
+          "persisted": true
+        },
+        {
+          "legacyRecovery": true,
+          "entry": "token",
+          "approved": false,
+          "persisted": true
+        },
+        {
+          "legacyRecovery": true,
+          "entry": "token",
+          "approved": true,
+          "persisted": true
+        },
+        {
+          "unavailableRecovery": true,
+          "entry": "portal",
+          "who": 0,
+          "persisted": true
+        },
+        {
+          "unavailableRecovery": true,
+          "entry": "portal",
+          "who": 1,
+          "persisted": true
+        },
+        {
+          "unavailableRecovery": true,
+          "entry": "token",
+          "who": 0,
+          "persisted": true
+        },
+        {
+          "unavailableRecovery": true,
+          "entry": "token",
+          "who": 1,
+          "persisted": true
+        },
+        {
+          "externalShare": true,
+          "synthetic338": true,
+          "minimalProjection": true,
+          "headers": true,
+          "uniform404": true
+        }
+      ],
+      "binarySha256": "c20e92b96ec806211410938c58d9321251d784984eb2a9c62e527a322b955d92",
+      "isolation": {
+        "freshDatabase": true,
+        "bind": "127.0.0.1",
+        "inheritedEnvironment": [
+          "PATH",
+          "TMPDIR",
+          "DISABLE_BEACON",
+          "SENTRY_DSN",
+          "CONVEX_OVERRIDE_ACCESS_TOKEN",
+          "CONVEX_PROVISION_HOST"
+        ],
+        "initialEnvironmentEmpty": true,
+        "onlyBackendVariable": "ATTENDANCE_ADMIN_SECRET (synthetic)",
+        "beaconDisabled": true,
+        "actionFetchProxy": "http://127.0.0.1:1 (deny outbound)",
+        "credentials": "fresh random instance secret; synthetic admin/session values only",
+        "productionConfigurationRead": false
+      },
+      "work": "{run-worktree}/ops/final-runtime7590-nSiAcK",
+      "finishedAt": "2026-12-03T16:52:14.355Z"
+    },
+    "pollingControlsFocus": {
+      "command": "node ops/final7590-runtime.mjs",
+      "startedAt": "2026-12-03T16:52:44.904Z",
+      "sourceCommit": "f79d512c01c06557b0971cef298bb78c4807cbdc",
+      "version": "precompiled-2026-11-21-cf39368",
+      "name": "final7590-3b288e34-7dd4-44b2-8a7f-6454378ec09f",
+      "url": "http://127.0.0.1:47590",
+      "oracle": "7590: explicit final approval first/second, focused refresh, retry/concurrency and no contacts before admin release",
+      "checks": [
+        {
+          "polling": true,
+          "hiddenPaused": true,
+          "nonOverlap": true,
+          "backoff": true,
+          "recovery": true,
+          "focusRefresh": true,
+          "cleanup": true,
+          "realLocalReads": true
+        },
+        {
+          "ordinaryUnavailable": true,
+          "action": "Decline",
+          "who": 0,
+          "persisted": true
+        },
+        {
+          "ordinaryUnavailable": true,
+          "action": "Decline",
+          "who": 1,
+          "persisted": true
+        },
+        {
+          "ordinaryUnavailable": true,
+          "action": "Keep Open",
+          "who": 0,
+          "persisted": true
+        },
+        {
+          "ordinaryUnavailable": true,
+          "action": "Keep Open",
+          "who": 1,
+          "persisted": true
+        },
+        {
+          "ordinaryUnavailable": true,
+          "action": "Decline After Bio",
+          "who": 0,
+          "persisted": true
+        },
+        {
+          "ordinaryUnavailable": true,
+          "action": "Decline After Bio",
+          "who": 1,
+          "persisted": true
+        },
+        {
+          "focusHistoryRace": true,
+          "realLocalReads": true,
+          "loadingCompletes": true
+        },
+        {
+          "unavailableInitialDecline": true,
+          "entry": "portal",
+          "persisted": true
+        },
+        {
+          "unavailableInitialDecline": true,
+          "entry": "token",
+          "persisted": true
+        }
+      ],
+      "binarySha256": "c20e92b96ec806211410938c58d9321251d784984eb2a9c62e527a322b955d92",
+      "isolation": {
+        "freshDatabase": true,
+        "bind": "127.0.0.1",
+        "inheritedEnvironment": [
+          "PATH",
+          "TMPDIR",
+          "DISABLE_BEACON",
+          "SENTRY_DSN",
+          "CONVEX_OVERRIDE_ACCESS_TOKEN",
+          "CONVEX_PROVISION_HOST"
+        ],
+        "initialEnvironmentEmpty": true,
+        "onlyBackendVariable": "ATTENDANCE_ADMIN_SECRET (synthetic)",
+        "beaconDisabled": true,
+        "actionFetchProxy": "http://127.0.0.1:1 (deny outbound)",
+        "credentials": "fresh random instance secret; synthetic admin/session values only",
+        "productionConfigurationRead": false
+      },
+      "work": "{run-worktree}/ops/final-runtime7590-tu56lT",
+      "finishedAt": "2026-12-03T16:53:01.464Z"
+    }
+  },
+  "requiredChecks": {
+    "productionBuildNoLint": 0,
+    "targetedVitest": 0,
+    "supportingMockApiPlaywright": 0,
+    "finalExceptionsRecoveryShareHarness": 0,
+    "finalPollingControlsFocusHarness": 0
+  },
+  "setupNotes": [
+    "Initial default Next build automatically invoked bundled lint; stopped and reran with --no-lint, exit 0. No standalone lint or static analysis was run.",
+    "Approval matrix completed all 38 checks before extension harness assumed closed connections returned DTOs. Corrected extension to accept only existing neutral unavailable errors, and verify declined decisions from persisted synthetic state. Corrected full extension exited 0.",
+    "Installed browser clock before navigation so polling timers were registered. Corrected full polling/control harness exited 0. Supporting Playwright checks use mocked APIs and are not counted as live backend proof."
+  ],
+  "parentsRetained": [
+    "963557dc5c44a6f48d56f400f26bbf584cc1c177",
+    "ff56437ddfe115cd6cceb75f24f111e9ebebeaf0"
+  ],
+  "unchangedPR236ContractsSha256": {
+    "convex/schema.ts": "e58f456a30fc863b70a4fb993fe1404944deb828a1f61de44d121f34d9b021d6",
+    "convex/externalProfileShares.ts": "34cc528b0044b1be2b44ea060598f3d0e518a52e1a14b3d6ef16570c2f9f0657",
+    "convex/_generated/api.d.ts": "e40ec8b0292368a6eebdb60ff5dcae9187a9ad494554edb22c12e8f40c56e8f8",
+    "src/app/external-share/[token]/route.ts": "47ba7bf1d8db0b9b4fefb8dddbbf142301b9bb968bb8e8cab362063a39f3b466"
+  },
+  "servicesStopped": {
+    "3759": true,
+    "47590": true,
+    "47591": true
+  },
+  "productionOrParticipantActions": false
+}
