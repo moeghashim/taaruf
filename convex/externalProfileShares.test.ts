@@ -10,7 +10,7 @@ afterEach(() => { vi.useRealTimers(); vi.unstubAllEnvs(); });
 async function fixture() {
  const t = convexTest(schema, modules);
  const ownerRegistrationId = await t.run(ctx => ctx.db.insert("registrations", { publicApplicantNumber: 338, applicantNumber: 340, name: "Private name", email: "private@example.invalid", phone: "5550100", age: 30, gender: "male", maritalStatus: "single", education: "Private college", job: "Private employer", status: "approved", profileCompletionStatus: "completed", photoSharingPermission: "yes", adminNotes: "Private note", shareableBio: "private@example.invalid", createdAt: Date.now() }));
- const decoyRegistrationId = await t.run(ctx => ctx.db.insert("registrations", { publicApplicantNumber: 336, applicantNumber: 338, name: "Decoy", email: "decoy@example.invalid", phone: "5550101", age: 44, gender: "female", status: "approved", profileCompletionStatus: "completed", createdAt: Date.now() }));
+ const decoyRegistrationId = await t.run(ctx => ctx.db.insert("registrations", { publicApplicantNumber: 336, applicantNumber: 338, name: "Decoy", email: "decoy@example.invalid", phone: "5550101", age: 44, gender: "female", maritalStatus: "single", education: "Private college", job: "Private employer", status: "approved", profileCompletionStatus: "completed", createdAt: Date.now() }));
  const args = { adminSecret, tokenHash, ownerConsentConfirmed: true };
  const get = () => t.query(api.externalProfileShares.read, { adminSecret, tokenHash });
  return { t, args, get, ownerRegistrationId, decoyRegistrationId };

@@ -3,7 +3,7 @@ import { afterEach, expect, test, vi } from "vitest";
 const query = vi.fn();
 vi.mock("convex/browser", () => ({ ConvexHttpClient: class { query = query; } }));
 import { GET } from "./route";
-afterEach(()=>{vi.unstubAllEnvs();query.mockReset();});
+afterEach(()=>{vi.unstubAllEnvs();vi.restoreAllMocks();query.mockReset();});
 test("HTML response forbids indexing, caching, framing, referrers and active content", async()=>{
  vi.stubEnv("ATTENDANCE_ADMIN_SECRET","synthetic"); vi.stubEnv("VERCEL_ENV","development");
  query.mockResolvedValue({expiresAt:1800604800000,profile:{age:30,gender:"male",prayerCommitment:null}});
@@ -18,4 +18,18 @@ test("invalid tokens and unisolated preview never reach backend",async()=>{
  vi.stubEnv("VERCEL_ENV","preview");vi.stubEnv("PREVIEW_BACKEND_ISOLATED","false");
  for(const token of ["invalid","a".repeat(64)]){const r=await GET(new Request("https://example.invalid"),{params:Promise.resolve({token})});expect(r.status).toBe(404);expect(r.headers.get("cache-control")).toContain("no-store");}
  expect(query).not.toHaveBeenCalled();
+});
+test("a cached backend projection is denied at the exact seven-day server expiry",async()=>{
+ vi.stubEnv("ATTENDANCE_ADMIN_SECRET","synthetic"); vi.stubEnv("VERCEL_ENV","development");
+ const expiresAt=1800604800000;
+ query.mockResolvedValue({expiresAt,profile:{age:30,gender:"male",prayerCommitment:null}});
+ const clock=vi.spyOn(Date,"now").mockReturnValue(expiresAt-1);
+ const get=()=>GET(new Request("https://example.invalid"),{params:Promise.resolve({token:"b".repeat(64)})});
+ expect((await get()).status).toBe(200);
+ for(const now of [expiresAt,expiresAt+1]){
+  clock.mockReturnValue(now);
+  const response=await get();
+  expect(response.status).toBe(404);
+  expect(await response.text()).not.toContain("<dt>Age</dt>");
+ }
 });

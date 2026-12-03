@@ -16,7 +16,8 @@ export async function GET(_request: Request, { params }: { params: Promise<{ tok
       result = await client.query(api.externalProfileShares.read, { adminSecret: getAdminSecret(), tokenHash: crypto.createHash("sha256").update(token).digest("hex") });
     }
   } catch { /* Fail closed without exposing backend details or bearer values. */ }
-  if (!result) return new Response(document('<h1>This profile is unavailable</h1><p>The link may have expired or been withdrawn. Ask the person who shared it for help.</p>'), { status: 404, headers });
+  // Convex may reuse a query result across requests; enforce expiry on this request's clock too.
+  if (!result || Date.now() >= result.expiresAt) return new Response(document('<h1>This profile is unavailable</h1><p>The link may have expired or been withdrawn. Ask the person who shared it for help.</p>'), { status: 404, headers });
   const prayers = { sometimes: "Sometimes", strive_five: "Striving for five daily prayers", always_five: "Five daily prayers", five_and_sunnah: "Five daily prayers and Sunnah" };
   return new Response(document('<h1>Shared profile</h1><p>A limited, read-only introduction.</p><dl><dt>Age</dt><dd>' + Number(result.profile.age) + '</dd><dt>Gender</dt><dd>' + (result.profile.gender === 'male' ? 'Man' : 'Woman') + '</dd>' + (result.profile.prayerCommitment ? '<dt>Prayer</dt><dd>' + prayers[result.profile.prayerCommitment] + '</dd>' : '') + '</dl><footer><p>Photos and contact details are not included. This link expires ' + new Date(result.expiresAt).toISOString().replace('T', ' ').replace('.000Z', ' UTC') + '.</p><p>Please respect this person’s privacy and do not forward or copy their information. Information already viewed cannot be recalled.</p></footer>'), { headers });
 }
