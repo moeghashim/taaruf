@@ -1,0 +1,808 @@
+2026-12-04T00:46:06.269060Z  INFO convex_local_backend: Starting a Convex backend
+2026-12-04T00:46:06.269421Z  INFO convex_local_backend: Sentry is not enabled.
+2026-12-04T00:46:06.271629Z  INFO db_connection: Connected to SQLite at .test-runtime/db2.sqlite3
+2026-12-04T00:46:06.271724Z  INFO search::searcher::searcher: Searchlight starting, local_storage_path: /var/folders/28/jpf5lgdn0635bdx2yw0kljnc0000gn/T/.tmpgdk30K max_size: 500.0 MiB
+2026-12-04T00:46:06.271860Z  INFO database::database: Initializing database with system tables...
+2026-12-04T00:46:06.274045Z  INFO database::database: Bootstrapping indexes...
+2026-12-04T00:46:06.274422Z  INFO indexing::in_memory_indexes: Loading 10 tables with 26 indexes...
+2026-12-04T00:46:06.274571Z  INFO database::database: Bootstrapping table metadata...
+2026-12-04T00:46:06.274862Z  INFO database::retention: No tablets left to delete
+2026-12-04T00:46:06.274879Z  INFO database::subscription: Starting subscriptions worker
+2026-12-04T00:46:06.274983Z  INFO database::transaction: Created system table: _db
+2026-12-04T00:46:06.275040Z  INFO database::transaction: Created system table: _deployment_audit_log
+2026-12-04T00:46:06.275087Z  INFO database::transaction: Created system table: _environment_variables
+2026-12-04T00:46:06.275125Z  INFO database::transaction: Created system table: _auth
+2026-12-04T00:46:06.275156Z  INFO database::transaction: Created system table: _external_deps_packages
+2026-12-04T00:46:06.275183Z  INFO database::transaction: Created system table: _session_requests
+2026-12-04T00:46:06.275226Z  INFO database::transaction: Created system table: _backend_state
+2026-12-04T00:46:06.275273Z  INFO database::transaction: Created system table: _exports
+2026-12-04T00:46:06.275329Z  INFO database::transaction: Created system table: _backup_schedule
+2026-12-04T00:46:06.275358Z  INFO database::transaction: Created system table: _snapshot_imports
+2026-12-04T00:46:06.275384Z  INFO database::transaction: Created system table: _function_handles
+2026-12-04T00:46:06.275420Z  INFO database::transaction: Created system table: _canonical_urls
+2026-12-04T00:46:06.275449Z  INFO database::transaction: Created system table: _log_sinks
+2026-12-04T00:46:06.275479Z  INFO database::transaction: Created system table: _s3_export_state
+2026-12-04T00:46:06.275520Z  INFO database::transaction: Created system table: _audit_log_config
+2026-12-04T00:46:06.275545Z  INFO database::transaction: Created system table: _aws_lambda_versions
+2026-12-04T00:46:06.275573Z  INFO database::transaction: Created system table: _backend_info
+2026-12-04T00:46:06.275602Z  INFO database::transaction: Created system table: _usage_limits
+2026-12-04T00:46:06.275647Z  INFO database::transaction: Created system table: _data_sync_progress
+2026-12-04T00:46:06.275694Z  INFO database::transaction: Created system table: _file_storage
+2026-12-04T00:46:06.275728Z  INFO database::transaction: Created system table: _scheduled_jobs
+2026-12-04T00:46:06.275783Z  INFO database::transaction: Created system table: _scheduled_job_args
+2026-12-04T00:46:06.275807Z  INFO database::transaction: Created system table: _cron_jobs
+2026-12-04T00:46:06.275844Z  INFO database::transaction: Created system table: _cron_job_logs
+2026-12-04T00:46:06.275879Z  INFO database::transaction: Created system table: _cron_next_run
+2026-12-04T00:46:06.275923Z  INFO database::transaction: Created system table: _modules
+2026-12-04T00:46:06.275958Z  INFO database::transaction: Created system table: _udf_config
+2026-12-04T00:46:06.275983Z  INFO database::transaction: Created system table: _source_packages
+2026-12-04T00:46:06.279899Z  INFO indexing::in_memory_indexes: Loading 14 tables with 34 indexes...
+2026-12-04T00:46:06.280146Z  INFO database::committer: Loaded indexes into memory
+2026-12-04T00:46:06.280675Z  INFO application: files storage path: "{run-worktree}/.test-runtime/storage2/files"
+2026-12-04T00:46:06.280717Z  INFO application: modules storage path: "{run-worktree}/.test-runtime/storage2/modules"
+2026-12-04T00:46:06.280758Z  INFO application: search storage path: "{run-worktree}/.test-runtime/storage2/search"
+2026-12-04T00:46:06.280793Z  INFO application: exports storage path: "{run-worktree}/.test-runtime/storage2/exports"
+2026-12-04T00:46:06.280829Z  INFO application: snapshot_imports storage path: "{run-worktree}/.test-runtime/storage2/snapshot_imports"
+2026-12-04T00:46:06.280833Z  INFO database::database: Set search storage to LocalDirStorage { dir: "{run-worktree}/.test-runtime/storage2/search" }
+2026-12-04T00:46:06.280838Z  INFO application: Local { dir: ".test-runtime/storage2" } storage is configured.
+2026-12-04T00:46:06.280845Z  WARN local_backend: Running without a proxy in release mode -- UDF `fetch` requests are unrestricted!
+2026-12-04T00:46:06.299977Z  INFO database::database_index_workers: Starting IndexWorker
+2026-12-04T00:46:06.300015Z  INFO search_index_workers::retriable_worker: Starting FastForwardWorker
+2026-12-04T00:46:06.300034Z  INFO search_index_workers::retriable_worker: Starting VectorBackfillFlusher
+2026-12-04T00:46:06.300040Z  INFO search_index_workers::retriable_worker: Starting TextLiveFlusher
+2026-12-04T00:46:06.300045Z  INFO search_index_workers::retriable_worker: Starting TextBackfillFlusher
+2026-12-04T00:46:06.300039Z  INFO search_index_workers::retriable_worker: Starting VectorLiveFlusher
+2026-12-04T00:46:06.300085Z  INFO application::system_table_cleanup: Starting SystemTableCleanupWorker
+2026-12-04T00:46:06.300041Z  INFO search_index_workers::retriable_worker: Starting VectorCompactor
+2026-12-04T00:46:06.300112Z  INFO application::system_table_cleanup: Deleted tablet channel closed, exiting cleanup_deleted_tablets
+2026-12-04T00:46:06.300063Z  INFO application::table_summary_worker: Starting background table summary worker
+2026-12-04T00:46:06.300066Z  INFO database::search_index_bootstrap: Starting search index bootstrap at 1796345166280226000 with upper bound 1796345166280226000
+2026-12-04T00:46:06.300089Z  INFO integrations: Starting LogManager
+2026-12-04T00:46:06.300051Z  INFO search_index_workers::retriable_worker: Starting TextCompactor
+2026-12-04T00:46:06.300062Z  INFO application::schema_worker: Starting SchemaWorker
+2026-12-04T00:46:06.300179Z  INFO integrations: Starting listening for logs
+2026-12-04T00:46:06.300298Z  INFO usage_limits::worker: Starting UsageLimitWorker
+2026-12-04T00:46:06.300314Z  INFO integrations: Found 0 integration(s) in `Tombstoned` state
+2026-12-04T00:46:06.300319Z  INFO integrations: Found 0 integration(s) in Pending state.
+2026-12-04T00:46:06.300323Z  INFO integrations: Found 0 inactive integration(s).
+2026-12-04T00:46:06.300349Z  INFO application::scheduled_jobs: Starting scheduled job executor
+2026-12-04T00:46:06.300356Z  INFO application::cron_jobs: Starting cron job executor
+2026-12-04T00:46:06.300389Z  INFO model::migrations: Attempting migration
+2026-12-04T00:46:06.300402Z  INFO usage_gauges_tracking_worker: Starting UsageGaugesTrackingWorker
+2026-12-04T00:46:06.300455Z  INFO model::migrations: db metadata version up to date at 135
+2026-12-04T00:46:06.300462Z  INFO model::migrations: Migration complete
+2026-12-04T00:46:06.300497Z  INFO database::search_index_bootstrap: Loaded 0 revisions (0 bytes) in 430.958µs.
+2026-12-04T00:46:06.300512Z  INFO database::committer: Committed backfilled vector indexes
+2026-12-04T00:46:06.300522Z  INFO database::search_index_bootstrap: SearchIndexBoostrapWorker finished!
+2026-12-04T00:46:06.300687Z  INFO application::exports::worker: No exports requested or in progress.
+2026-12-04T00:46:06.302347Z  INFO common::http: backend listening on 127.0.0.1:38114
+2026-12-04T00:46:06.302365Z  INFO local_backend::proxy: Starting dev site proxy at 127.0.0.1:38115...
+2026-12-04T00:46:06.302392Z  INFO common::http: backend_http_proxy listening on 127.0.0.1:38115
+2026-12-04T00:46:06.302881Z  INFO database::table_summary: Writing table summary checkpoint at ts 1796345166280226000
+2026-12-04T00:46:06.303441Z  INFO application::table_summary_worker: Finishing table summary bootstrap
+2026-12-04T00:46:06.303882Z  INFO database::committer: Bootstrapped table summaries at ts 1796345166280226000
+2026-12-04T00:46:06.303891Z  INFO application::table_summary_worker: Table summary bootstrap finished
+2026-12-04T00:46:14.265031Z  INFO convex-cloud-http: [] 127.0.0.1:54426 "GET /api/1.34.1/sync HTTP/1.1" 101 "-" "-" - - 0.090ms
+2026-12-04T00:46:14.267424Z  INFO keybroker::broker: Admin key accepted from MemberId(0) at Some(2026-12-04T00:44:22Z) for synthetic8014
+2026-12-04T00:46:14.268935Z  INFO isolate::client: Created funrun isolate worker 0
+2026-12-04T00:46:14.287771Z  INFO keybroker::broker: Admin key accepted from MemberId(0) at Some(2026-12-04T00:44:22Z) for synthetic8014
+2026-12-04T00:46:14.395059Z  INFO keybroker::broker: Admin key accepted from MemberId(0) at Some(2026-12-04T00:44:22Z) for synthetic8014
+2026-12-04T00:46:14.395170Z  INFO convex-cloud-http: [] 127.0.0.1:54428 "POST /api/get_config_hashes HTTP/1.1" 200 "-" "node" application/json - 0.165ms
+2026-12-04T00:46:14.415430Z  INFO keybroker::broker: Admin key accepted from MemberId(0) at Some(2026-12-04T00:44:22Z) for synthetic8014
+2026-12-04T00:46:14.415564Z  INFO application: Uploading package with 126 modules to Storage
+2026-12-04T00:46:14.438056Z  INFO application: Upload of ObjectKey("dea1e572-7eca-47d9-af4a-82e73abbc351") successful
+2026-12-04T00:46:14.438072Z  INFO application: Source package size: (Zipped: 461191, Unzipped, 1530833)
+2026-12-04T00:46:14.438408Z  INFO isolate::client: Created funrun isolate worker 1
+2026-12-04T00:46:14.438432Z  INFO isolate::client: Created funrun isolate worker 2
+2026-12-04T00:46:14.438451Z  INFO isolate::client: Created funrun isolate worker 3
+2026-12-04T00:46:14.438970Z  INFO isolate::client: Created funrun isolate worker 4
+2026-12-04T00:46:14.441802Z  INFO isolate::client: Created funrun isolate worker 5
+2026-12-04T00:46:14.441868Z  INFO isolate::client: Created funrun isolate worker 6
+2026-12-04T00:46:14.449613Z  INFO isolate::client: Created funrun isolate worker 7
+2026-12-04T00:46:14.472633Z  INFO model::components::config: No-op initializing component tables in global namespace, because they already exist.
+2026-12-04T00:46:14.472746Z  INFO database::bootstrap_model::index: Preparing new and mutated indexes. Adding 115. Dropping 0.
+2026-12-04T00:46:14.489373Z  INFO indexing::in_memory_indexes: Loading 1 tables with 3 indexes...
+2026-12-04T00:46:14.489389Z  INFO database::committer: Loaded indexes into memory
+2026-12-04T00:46:14.489503Z  INFO integrations: Found 0 integration(s) in `Tombstoned` state
+2026-12-04T00:46:14.489510Z  INFO integrations: Found 0 integration(s) in Pending state.
+2026-12-04T00:46:14.489513Z  INFO integrations: Found 0 inactive integration(s).
+2026-12-04T00:46:14.489793Z  INFO application::exports::worker: No exports requested or in progress.
+2026-12-04T00:46:14.489872Z  INFO database::database: Catching up table shapes from published ts 1796345166280226000 to 1796345174484547000
+2026-12-04T00:46:14.490209Z  INFO convex-cloud-http: [] 127.0.0.1:54428 "POST /api/deploy2/start_push HTTP/1.1" 200 "-" "node" application/json - 78.430ms
+2026-12-04T00:46:14.492188Z  INFO database::database_index_workers: Queuing index backfill for index ID AFLFp7nFtaVJkm9QLrlRNw and tablet ID 1vtVrokJ8lVX0quMSelRNw
+2026-12-04T00:46:14.492247Z  INFO database::database_index_workers: Queuing index backfill for index ID A8PECsRIip-yyMS6yRRRNw and tablet ID DhJcg408zxIp7D1nfF9RNw
+2026-12-04T00:46:14.492271Z  INFO database::database_index_workers: Queuing index backfill for index ID BDXDn3FdZeK4qCSv6rhRNw and tablet ID kRh_5RW6-9jeQM8ap6JRNw
+2026-12-04T00:46:14.492292Z  INFO database::database_index_workers: Queuing index backfill for index ID BDnwaY5w-k-3uyJvb3dRNw and tablet ID k18V1EKrxItaCCsrY_ZRNw
+2026-12-04T00:46:14.492314Z  INFO database::database_index_workers: Queuing index backfill for index ID B1-bm1fgH-aKNwL5pBZRNw and tablet ID o4NHwE_CANHiTuG5BZJRNw
+2026-12-04T00:46:14.492339Z  INFO database::database_index_workers: Queuing index backfill for index ID B-lWu4PSIjQvxALWm0xRNw and tablet ID quibgTKpHb_VN4zzKSBRNw
+2026-12-04T00:46:14.492353Z  INFO database::database_index_workers: Queuing index backfill for index ID DqFoOekk5w5Qbnc2-GxRNw and tablet ID GHSAxlj9cUMwxiRbMQtRNw
+2026-12-04T00:46:14.492350Z  INFO database::database_index_workers: Starting backfill of 2 indexes for applicantSessions: {IndexId(InternalId(A8PECsRIip-yyMS6yRRRNw)): DhJcg408zxIp7D1nfF9RNw.by_registrationId, IndexId(InternalId(2h5U6pLXLIbGJ-RrO0pRNw)): DhJcg408zxIp7D1nfF9RNw.by_sessionHash}
+2026-12-04T00:46:14.492367Z  INFO database::database_index_workers: Starting backfill of 2 indexes for approvalWelcomeNotices: {IndexId(InternalId(BDXDn3FdZeK4qCSv6rhRNw)): kRh_5RW6-9jeQM8ap6JRNw.by_registrationId, IndexId(InternalId(izM95SMqFrpO2yuYjvFRNw)): kRh_5RW6-9jeQM8ap6JRNw.by_state_and_nextAttemptAt}
+2026-12-04T00:46:14.492395Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g8208de3kxrntsf2q2m29bzaq18kf4zk
+2026-12-04T00:46:14.492414Z  INFO database::database_index_workers: Starting backfill of 1 indexes for adminEmailChangeAudits: {IndexId(InternalId(B-lWu4PSIjQvxALWm0xRNw)): quibgTKpHb_VN4zzKSBRNw.by_registrationId}
+2026-12-04T00:46:14.492368Z  INFO database::database_index_workers: Queuing index backfill for index ID FlUnlAM4APo9SiWgCi5RNw and tablet ID NHwGJVYm5QBfHDMh8QtRNw
+2026-12-04T00:46:14.492383Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g8207gy41b24h2mzpb4c9ep92h8kfb7x
+2026-12-04T00:46:14.492444Z  INFO database::database_index_workers: Starting backfill of 2 indexes for externalProfileShares: {IndexId(InternalId(DqFoOekk5w5Qbnc2-GxRNw)): GHSAxlj9cUMwxiRbMQtRNw.by_tokenHash, IndexId(InternalId(sIlNoX9L3rEXtb0gQgNRNw)): GHSAxlj9cUMwxiRbMQtRNw.by_owner}
+2026-12-04T00:46:14.492471Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g820x8b877mj9srea1q7edqrdh8kebwz
+2026-12-04T00:46:14.492422Z  INFO database::database_index_workers: Starting backfill of 4 indexes for eventRegistrationEmails: {IndexId(InternalId(BDnwaY5w-k-3uyJvb3dRNw)): k18V1EKrxItaCCsrY_ZRNw.by_eventRegistrationId_and_kind, IndexId(InternalId(KgBc9y_FcbcYzA-vYVZRNw)): k18V1EKrxItaCCsrY_ZRNw.by_eventId_and_kind, IndexId(InternalId(YrbeHX2aZp5jGmT2BiZRNw)): k18V1EKrxItaCCsrY_ZRNw.by_registrationId, IndexId(InternalId(4E5CI2w1jUrWBokYtldRNw)): k18V1EKrxItaCCsrY_ZRNw.by_eventRegistrationId}
+2026-12-04T00:46:14.492493Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g82dm7jmxa9deb46rrky8tsv998ke80t
+2026-12-04T00:46:14.492499Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g8208efgd6771yjfpyxj4vvfex8kfn1x
+2026-12-04T00:46:14.492513Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g82b12adm5zmqqnh2ytvt8220d8kez47
+2026-12-04T00:46:14.492518Z  INFO database::database_index_workers: Starting backfill of 2 indexes for suggestionDeliveries: {IndexId(InternalId(FlUnlAM4APo9SiWgCi5RNw)): NHwGJVYm5QBfHDMh8QtRNw.by_key, IndexId(InternalId(R_tIwixr_WM6oaqR5A5RNw)): NHwGJVYm5QBfHDMh8QtRNw.by_state_and_nextAt}
+2026-12-04T00:46:14.492536Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g821cn97jg1kg07t7n52b80a5s8kfv9p
+2026-12-04T00:46:14.492541Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g822m02wywqwawdq3360zbv1as8ke04q
+2026-12-04T00:46:14.492438Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g820ftapqe1x48hm5z205nmv9h8kev1v
+2026-12-04T00:46:14.492570Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g824fyt8r8p6qzb37agtn4f41s8kepfr
+2026-12-04T00:46:14.492586Z  INFO database::database_index_workers: Starting backfill of 10 indexes for registrations: {IndexId(InternalId(B1-bm1fgH-aKNwL5pBZRNw)): o4NHwE_CANHiTuG5BZJRNw.by_status, IndexId(InternalId(TkfoK0vSZmRWCqEXCMNRNw)): o4NHwE_CANHiTuG5BZJRNw.by_stripeSessionId, IndexId(InternalId(XeY4DA1eFVQXpWgo-7ZRNw)): o4NHwE_CANHiTuG5BZJRNw.by_gender, IndexId(InternalId(ZCMoXxoQ1zL5vFVvmeFRNw)): o4NHwE_CANHiTuG5BZJRNw.by_applicantNumber, IndexId(InternalId(gzTeDNYniBoy9wbBoahRNw)): o4NHwE_CANHiTuG5BZJRNw.by_email, IndexId(InternalId(oujyXeb-RWLWD-_cmRNRNw)): o4NHwE_CANHiTuG5BZJRNw.by_nameCanonical, IndexId(InternalId(t6XFn6XAg9MjODZsphdRNw)): o4NHwE_CANHiTuG5BZJRNw.by_phoneCanonical, IndexId(InternalId(wPffox9XsoukTSK6AORRNw)): o4NHwE_CANHiTuG5BZJRNw.by_publicApplicantNumber, IndexId(InternalId(03Z4KkYYzioXXMN2wD5RNw)): o4NHwE_CANHiTuG5BZJRNw.by_profileAccessToken, IndexId(InternalId(6kdBVIH6fkTB7hX-rINRNw)): o4NHwE_CANHiTuG5BZJRNw.by_emailCanonical}
+2026-12-04T00:46:14.492506Z  INFO application::schema_worker: SchemaWorker: table validation outcomes for Global: [("adminApplicantLabels", SupersetOfShape), ("adminEmailChangeAudits", SupersetOfShape), ("adminNameChangeAudits", SupersetOfShape), ("adminPairRemovalAudits", SupersetOfShape), ("applicantLoginTokens", SupersetOfShape), ("applicantSessions", SupersetOfShape), ("approvalWelcomeNotices", SupersetOfShape), ("checkoutLinks", SupersetOfShape), ("contactReleaseEmails", SupersetOfShape), ("deliveryCancellationAudits", SupersetOfShape), ("eventAttendees", SupersetOfShape), ("eventInterestWithdrawals", SupersetOfShape), ("eventRegistrationEmails", SupersetOfShape), ("eventRegistrations", SupersetOfShape), ("eventSendReconciliations", SupersetOfShape), ("eventSensitiveSends", SupersetOfShape), ("eventWaitlistEntries", SupersetOfShape), ("events", SupersetOfShape), ("externalProfileShares", SupersetOfShape), ("femaleWorkflowDeliveries", SupersetOfShape), ("interestFlowEvents", SupersetOfShape), ("interestFlows", SupersetOfShape), ("interestLookups", SupersetOfShape), ("interestReopenAudits", SupersetOfShape), ("interests", SupersetOfShape), ("matches", SupersetOfShape), ("matchmakerNotifications", SupersetOfShape), ("pairTestResetAudits", SupersetOfShape), ("photoUploads", SupersetOfShape), ("privateDecisionNotes", SupersetOfShape), ("profileContentCopyAudits", SupersetOfShape), ("profileRejectionNotices", SupersetOfShape), ("profileShares", SupersetOfShape), ("receiptDeliveries", SupersetOfShape), ("registrationBirthdays", SupersetOfShape), ("registrationMergeAudits", SupersetOfShape), ("registrations", SupersetOfShape), ("retiredDeliveryResults", SupersetOfShape), ("settings", SupersetOfShape), ("suggestionDeliveries", SupersetOfShape), ("suggestionInvitations", SupersetOfShape), ("suggestionOptins", SupersetOfShape)]
+2026-12-04T00:46:14.492450Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g828pcsxwmhjm5nt9vdjq64ey58kexhf
+2026-12-04T00:46:14.492575Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g8265dpy3nysmsmyccd69xg64s8kefsa
+2026-12-04T00:46:14.492596Z  INFO database::database_index_workers: Starting backfill of 15 indexes for interests: {IndexId(InternalId(AFLFp7nFtaVJkm9QLrlRNw)): 1vtVrokJ8lVX0quMSelRNw.by_submission_quota, IndexId(InternalId(CDzVerx4ys_l5cgBXrZRNw)): 1vtVrokJ8lVX0quMSelRNw.by_toRegistrationId_and_testReset, IndexId(InternalId(DmZyTmFadNr9WnZYSL5RNw)): 1vtVrokJ8lVX0quMSelRNw.by_fromRegistrationId_and_toRegistrationId_and_eventId, IndexId(InternalId(HMgvwaTZ4Cp5ixWtpCpRNw)): 1vtVrokJ8lVX0quMSelRNw.by_fromRegistrationId_and_status, IndexId(InternalId(NDeeRkKRv6vOYIynqcJRNw)): 1vtVrokJ8lVX0quMSelRNw.by_fromRegistrationId_and_toRegistrationId, IndexId(InternalId(TJBpsEkP4aJeMTkLV8RRNw)): 1vtVrokJ8lVX0quMSelRNw.by_fromRegistrationId_and_eventId_and_source, IndexId(InternalId(X8dV_9G48I4z7uoqn-9RNw)): 1vtVrokJ8lVX0quMSelRNw.by_toRegistrationId, IndexId(InternalId(dtbG2fKRV9qwoYlEks1RNw)): 1vtVrokJ8lVX0quMSelRNw.by_canonicalInterestId, IndexId(InternalId(gywCmGxfUqVtS208euxRNw)): 1vtVrokJ8lVX0quMSelRNw.by_pair_event_and_testReset, IndexId(InternalId(jxT8JOnUd_yLE8PAuWNRNw)): 1vtVrokJ8lVX0quMSelRNw.by_fromRegistrationId_and_testReset, IndexId(InternalId(nfPHv3Lc7fyjv2U1RdpRNw)): 1vtVrokJ8lVX0quMSelRNw.by_status, IndexId(InternalId(r6r0fB9nVV381qIIippRNw)): 1vtVrokJ8lVX0quMSelRNw.by_matchId, IndexId(InternalId(ug-OlQbtjERn3f1a8_RRNw)): 1vtVrokJ8lVX0quMSelRNw.by_toRegistrationId_and_status, IndexId(InternalId(x9krMjS15UqadC9m8V5RNw)): 1vtVrokJ8lVX0quMSelRNw.by_fromRegistrationId, IndexId(InternalId(91KAPwRdolpoXaVe4pxRNw)): 1vtVrokJ8lVX0quMSelRNw.by_eventId}
+2026-12-04T00:46:14.492611Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g820eqwvkdby07z6h8vg5yd42s8keq17
+2026-12-04T00:46:14.492673Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g8200mp5mywwbdd59696ym1eq58ke9d5
+2026-12-04T00:46:14.492678Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g82e0kj24dp3b3aatr38j65pax8kf8re
+2026-12-04T00:46:14.492708Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g824whz85d5x4sk4ar5a25r8rd8kf06b
+2026-12-04T00:46:14.492719Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g820gf6nfay7hjpfwqjwg0ayps8ke5ft
+2026-12-04T00:46:14.492739Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g825vshr1g6nw5am2yjpga7vps8kesh4
+2026-12-04T00:46:14.492749Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g820wskj9sgnmx6tznd7cp28qs8kexgx
+2026-12-04T00:46:14.492768Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g82688s8bwd11nsjz6y5avwsw58kegnx
+2026-12-04T00:46:14.492778Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g821sj1fr6jdkr1af65hbbd4598kfzeq
+2026-12-04T00:46:14.492788Z  INFO database::bootstrap_model::schema: Marked pending schema as validated
+2026-12-04T00:46:14.492794Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g8286d6y1kb2f20t6bvgdgd1n18kf1z2
+2026-12-04T00:46:14.492806Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g8238dwy8s193fxbssg8s9x9r98keshx
+2026-12-04T00:46:14.492834Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g82a5t7jbqkfwhb2tr7yzq4s2d8kfkk0
+2026-12-04T00:46:14.492835Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g824s439p14gzrd2brrkj2tqrh8kfk18
+2026-12-04T00:46:14.492873Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g82bf9e5kyjw10yk4cw3cv562x8kegwq
+2026-12-04T00:46:14.492884Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g825zhtnzz8vhw4e6fqemamzxx8kemhp
+2026-12-04T00:46:14.492903Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g82c1xyzmcfnfcmbmh6j5eg0wh8kfawg
+2026-12-04T00:46:14.492912Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g827dnp6v7s92nytp2grjh4jsn8keap7
+2026-12-04T00:46:14.492931Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g82d6xkr5931hkha2xec6xp07s8kfyds
+2026-12-04T00:46:14.492938Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g8286b02k1p5ymn5dn5ptf3txh8kfr6t
+2026-12-04T00:46:14.492957Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g82emht1aj0zmzj4r7q1bzncgd8ke0hd
+2026-12-04T00:46:14.492966Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g828y57w4kmx8xzwhc9w7g5scd8kefnz
+2026-12-04T00:46:14.493009Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g829vwy7qxsdsvfwmezpada5v98kexh7
+2026-12-04T00:46:14.493037Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g82azaqmfgfpenaxzkba424ak98kfbz7
+2026-12-04T00:46:14.493066Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g82bm3wejm3ev324czeztpqkyh8kefr5
+2026-12-04T00:46:14.493091Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g82cfp9b68tbbsaak9t2ysqhbs8ke581
+2026-12-04T00:46:14.493114Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g82femm07w25v8jtd1etaqq2kh8kfe9t
+2026-12-04T00:46:14.496031Z  INFO application::schema_worker: Schema is valid
+2026-12-04T00:46:14.496084Z  INFO application::schema_worker: SchemaWorker validated 1 pending schema(s), walking 0 table(s)
+2026-12-04T00:46:14.496203Z  INFO database::database_index_workers::index_writer: Done backfilling 0 docs into indexes: ManyIndexes(DhJcg408zxIp7D1nfF9RNw.by_registrationId, DhJcg408zxIp7D1nfF9RNw.by_sessionHash) for table DhJcg408zxIp7D1nfF9RNw at snapshot 1796345174484547000
+2026-12-04T00:46:14.497594Z  INFO database::database_index_workers::index_writer: Done backfilling 0 docs into indexes: ManyIndexes(GHSAxlj9cUMwxiRbMQtRNw.by_tokenHash, GHSAxlj9cUMwxiRbMQtRNw.by_owner) for table GHSAxlj9cUMwxiRbMQtRNw at snapshot 1796345174484547000
+2026-12-04T00:46:14.497671Z  INFO database::database_index_workers::index_writer: Done backfilling 0 docs into indexes: ManyIndexes(quibgTKpHb_VN4zzKSBRNw.by_registrationId) for table quibgTKpHb_VN4zzKSBRNw at snapshot 1796345174484547000
+2026-12-04T00:46:14.497693Z  INFO database::database_index_workers::index_writer: Done backfilling 0 docs into indexes: ManyIndexes(k18V1EKrxItaCCsrY_ZRNw.by_eventRegistrationId_and_kind, k18V1EKrxItaCCsrY_ZRNw.by_eventId_and_kind, k18V1EKrxItaCCsrY_ZRNw.by_registrationId, k18V1EKrxItaCCsrY_ZRNw.by_eventRegistrationId) for table k18V1EKrxItaCCsrY_ZRNw at snapshot 1796345174484547000
+2026-12-04T00:46:14.498715Z  INFO database::database_index_workers: Started running retention for 2 indexes
+2026-12-04T00:46:14.498802Z  INFO database::database_index_workers::index_writer: Done backfilling 0 docs into indexes: ManyIndexes(kRh_5RW6-9jeQM8ap6JRNw.by_registrationId, kRh_5RW6-9jeQM8ap6JRNw.by_state_and_nextAttemptAt) for table kRh_5RW6-9jeQM8ap6JRNw at snapshot 1796345174484547000
+2026-12-04T00:46:14.498971Z  INFO database::database_index_workers::index_writer: Done backfilling 0 docs into indexes: ManyIndexes(1vtVrokJ8lVX0quMSelRNw.by_submission_quota, 1vtVrokJ8lVX0quMSelRNw.by_toRegistrationId_and_testReset, 1vtVrokJ8lVX0quMSelRNw.by_fromRegistrationId_and_toRegistrationId_and_eventId, 1vtVrokJ8lVX0quMSelRNw.by_fromRegistrationId_and_status, 1vtVrokJ8lVX0quMSelRNw.by_fromRegistrationId_and_toRegistrationId, 1vtVrokJ8lVX0quMSelRNw.by_fromRegistrationId_and_eventId_and_source, 1vtVrokJ8lVX0quMSelRNw.by_toRegistrationId, 1vtVrokJ8lVX0quMSelRNw.by_canonicalInterestId, 1vtVrokJ8lVX0quMSelRNw.by_pair_event_and_testReset, 1vtVrokJ8lVX0quMSelRNw.by_fromRegistrationId_and_testReset, 1vtVrokJ8lVX0quMSelRNw.by_status, 1vtVrokJ8lVX0quMSelRNw.by_matchId, 1vtVrokJ8lVX0quMSelRNw.by_toRegistrationId_and_status, 1vtVrokJ8lVX0quMSelRNw.by_fromRegistrationId, 1vtVrokJ8lVX0quMSelRNw.by_eventId) for table 1vtVrokJ8lVX0quMSelRNw at snapshot 1796345174484547000
+2026-12-04T00:46:14.499009Z  INFO database::database_index_workers::index_writer: Done backfilling 0 docs into indexes: ManyIndexes(NHwGJVYm5QBfHDMh8QtRNw.by_key, NHwGJVYm5QBfHDMh8QtRNw.by_state_and_nextAt) for table NHwGJVYm5QBfHDMh8QtRNw at snapshot 1796345174484547000
+2026-12-04T00:46:14.499091Z  INFO database::database_index_workers::index_writer: Done backfilling 0 docs into indexes: ManyIndexes(o4NHwE_CANHiTuG5BZJRNw.by_status, o4NHwE_CANHiTuG5BZJRNw.by_stripeSessionId, o4NHwE_CANHiTuG5BZJRNw.by_gender, o4NHwE_CANHiTuG5BZJRNw.by_applicantNumber, o4NHwE_CANHiTuG5BZJRNw.by_email, o4NHwE_CANHiTuG5BZJRNw.by_nameCanonical, o4NHwE_CANHiTuG5BZJRNw.by_phoneCanonical, o4NHwE_CANHiTuG5BZJRNw.by_publicApplicantNumber, o4NHwE_CANHiTuG5BZJRNw.by_profileAccessToken, o4NHwE_CANHiTuG5BZJRNw.by_emailCanonical) for table o4NHwE_CANHiTuG5BZJRNw at snapshot 1796345174484547000
+2026-12-04T00:46:14.499707Z  INFO database::database_index_workers: Started running retention for 2 indexes
+2026-12-04T00:46:14.500462Z  INFO database::database_index_workers: Started running retention for 1 indexes
+2026-12-04T00:46:14.501205Z  INFO keybroker::broker: Admin key accepted from MemberId(0) at Some(2026-12-04T00:44:22Z) for synthetic8014
+2026-12-04T00:46:14.501452Z  INFO database::database_index_workers: Started running retention for 4 indexes
+2026-12-04T00:46:14.501498Z  INFO database::database_index_workers: Finished backfill of index DhJcg408zxIp7D1nfF9RNw.by_registrationId
+2026-12-04T00:46:14.501546Z  INFO database::database_index_workers: Finished backfill of index DhJcg408zxIp7D1nfF9RNw.by_sessionHash
+2026-12-04T00:46:14.502163Z  INFO database::database_index_workers: Finished backfilling [IndexId(InternalId(A8PECsRIip-yyMS6yRRRNw)), IndexId(InternalId(2h5U6pLXLIbGJ-RrO0pRNw))]
+2026-12-04T00:46:14.502222Z  INFO database::database_index_workers: Queuing index backfill for index ID Fp1mFwV0WssjA0XXM0tRNw and tablet ID V4Xee_CdUmEBaO7RP8lRNw
+2026-12-04T00:46:14.502311Z  INFO database::database_index_workers: Starting backfill of 6 indexes for events: {IndexId(InternalId(Fp1mFwV0WssjA0XXM0tRNw)): V4Xee_CdUmEBaO7RP8lRNw.by_interestSubmissionsEnabled, IndexId(InternalId(SXTlKsBHWfSLAfb9dTdRNw)): V4Xee_CdUmEBaO7RP8lRNw.by_series_and_eventMonth, IndexId(InternalId(a4pM_trhIM5_sTUgBt1RNw)): V4Xee_CdUmEBaO7RP8lRNw.by_eventCode, IndexId(InternalId(eFmpdBtfOyOvX9zBgWdRNw)): V4Xee_CdUmEBaO7RP8lRNw.by_status, IndexId(InternalId(vnW4uj-ipv6st7gTo1ZRNw)): V4Xee_CdUmEBaO7RP8lRNw.by_series_and_startsAt, IndexId(InternalId(2Fx4zgkihMGf6qDvuF9RNw)): V4Xee_CdUmEBaO7RP8lRNw.by_startsAt}
+2026-12-04T00:46:14.502320Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g821d7b62w2q8ppb4c1mbnsk9d8kf70x
+2026-12-04T00:46:14.502341Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g824jx755b04epfmhc0zdzbn6x8kepfd
+2026-12-04T00:46:14.502389Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g826q2jczvde286efyrka806vn8keqpj
+2026-12-04T00:46:14.502438Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g827gpd9egdnyes3nxfxsgc1cx8kessk
+2026-12-04T00:46:14.502452Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g82bwxdrq8zt59qynjvvg4x3as8keqvg
+2026-12-04T00:46:14.502464Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g82dgq3rsr4j5161kzna1vxrbx8ke9y4
+2026-12-04T00:46:14.502862Z  INFO database::database_index_workers: Started running retention for 2 indexes
+2026-12-04T00:46:14.504631Z  INFO database::database_index_workers: Started running retention for 15 indexes
+2026-12-04T00:46:14.504672Z  INFO database::database_index_workers::index_writer: Done backfilling 0 docs into indexes: ManyIndexes(V4Xee_CdUmEBaO7RP8lRNw.by_interestSubmissionsEnabled, V4Xee_CdUmEBaO7RP8lRNw.by_series_and_eventMonth, V4Xee_CdUmEBaO7RP8lRNw.by_eventCode, V4Xee_CdUmEBaO7RP8lRNw.by_status, V4Xee_CdUmEBaO7RP8lRNw.by_series_and_startsAt, V4Xee_CdUmEBaO7RP8lRNw.by_startsAt) for table V4Xee_CdUmEBaO7RP8lRNw at snapshot 1796345174501579000
+2026-12-04T00:46:14.505364Z  INFO database::database_index_workers: Started running retention for 2 indexes
+2026-12-04T00:46:14.506815Z  INFO database::database_index_workers: Started running retention for 10 indexes
+2026-12-04T00:46:14.506872Z  INFO database::database_index_workers: Finished backfill of index GHSAxlj9cUMwxiRbMQtRNw.by_tokenHash
+2026-12-04T00:46:14.506925Z  INFO database::database_index_workers: Finished backfill of index GHSAxlj9cUMwxiRbMQtRNw.by_owner
+2026-12-04T00:46:14.507594Z  INFO database::database_index_workers: Finished backfilling [IndexId(InternalId(DqFoOekk5w5Qbnc2-GxRNw)), IndexId(InternalId(sIlNoX9L3rEXtb0gQgNRNw))]
+2026-12-04T00:46:14.507627Z  INFO database::database_index_workers: Finished backfill of index quibgTKpHb_VN4zzKSBRNw.by_registrationId
+2026-12-04T00:46:14.507667Z  INFO database::database_index_workers: Queuing index backfill for index ID HSstSwSL9sGgFqpnQIhRNw and tablet ID J1PNBpEQYeMEs2Li-uJRNw
+2026-12-04T00:46:14.507738Z  INFO database::database_index_workers: Starting backfill of 7 indexes for eventWaitlistEntries: {IndexId(InternalId(HSstSwSL9sGgFqpnQIhRNw)): J1PNBpEQYeMEs2Li-uJRNw.by_status, IndexId(InternalId(XzLa13j8-P_mg51rRk9RNw)): J1PNBpEQYeMEs2Li-uJRNw.by_registrationId, IndexId(InternalId(urcuxdleYFGcRgpU4ctRNw)): J1PNBpEQYeMEs2Li-uJRNw.by_eventId_and_gender_and_status, IndexId(InternalId(vWdbK9fS9Is78X8BA_1RNw)): J1PNBpEQYeMEs2Li-uJRNw.by_eventId_and_registrationId, IndexId(InternalId(1swJEzT89ZA9-RJARENRNw)): J1PNBpEQYeMEs2Li-uJRNw.by_registrationId_and_status, IndexId(InternalId(3fwkWRPf4pApqCuXWchRNw)): J1PNBpEQYeMEs2Li-uJRNw.by_eventId, IndexId(InternalId(4ZRrpHDiVeAcXiYllWFRNw)): J1PNBpEQYeMEs2Li-uJRNw.by_eventId_and_status}
+2026-12-04T00:46:14.507748Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g821tasd9c28qxp1m0bamst0h18kf8wt
+2026-12-04T00:46:14.507765Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g825ycpttxwfsy7zwt1sttt69x8kfgd0
+2026-12-04T00:46:14.507779Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g82bndserqcnwr2hkh30mn71sd8kehkx
+2026-12-04T00:46:14.507791Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g82btstv5fbx5x4b7frqy083zn8kf31s
+2026-12-04T00:46:14.507802Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g82ddk092ctfsxcg7qwh4g248d8kf41c
+2026-12-04T00:46:14.507812Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g82dvz14b49xzrmg56m2q5tss18kez20
+2026-12-04T00:46:14.507822Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g82e353bmhre4nf03hf2c9cnc58kfn6s
+2026-12-04T00:46:14.508240Z  INFO database::database_index_workers: Finished backfilling [IndexId(InternalId(B-lWu4PSIjQvxALWm0xRNw))]
+2026-12-04T00:46:14.508264Z  INFO database::database_index_workers: Finished backfill of index k18V1EKrxItaCCsrY_ZRNw.by_eventRegistrationId_and_kind
+2026-12-04T00:46:14.508306Z  INFO database::database_index_workers: Finished backfill of index k18V1EKrxItaCCsrY_ZRNw.by_eventId_and_kind
+2026-12-04T00:46:14.508342Z  INFO database::database_index_workers: Finished backfill of index k18V1EKrxItaCCsrY_ZRNw.by_registrationId
+2026-12-04T00:46:14.508353Z  INFO database::database_index_workers: Queuing index backfill for index ID Hyuxs3RT_ZkUuCF80_5RNw and tablet ID tMHzRglOWjeKui-C5JdRNw
+2026-12-04T00:46:14.508376Z  INFO database::database_index_workers: Finished backfill of index k18V1EKrxItaCCsrY_ZRNw.by_eventRegistrationId
+2026-12-04T00:46:14.508384Z  INFO database::database_index_workers: Starting backfill of 1 indexes for adminNameChangeAudits: {IndexId(InternalId(Hyuxs3RT_ZkUuCF80_5RNw)): tMHzRglOWjeKui-C5JdRNw.by_registrationId}
+2026-12-04T00:46:14.508391Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g821yaxhpdt57zcs2jw22z6kzs8kemyz
+2026-12-04T00:46:14.509630Z  INFO database::database_index_workers: Finished backfill of index kRh_5RW6-9jeQM8ap6JRNw.by_registrationId
+2026-12-04T00:46:14.509636Z  INFO database::database_index_workers: Finished backfilling [IndexId(InternalId(BDnwaY5w-k-3uyJvb3dRNw)), IndexId(InternalId(YrbeHX2aZp5jGmT2BiZRNw)), IndexId(InternalId(KgBc9y_FcbcYzA-vYVZRNw)), IndexId(InternalId(4E5CI2w1jUrWBokYtldRNw))]
+2026-12-04T00:46:14.509651Z  INFO database::database_index_workers::index_writer: Done backfilling 0 docs into indexes: ManyIndexes(J1PNBpEQYeMEs2Li-uJRNw.by_status, J1PNBpEQYeMEs2Li-uJRNw.by_registrationId, J1PNBpEQYeMEs2Li-uJRNw.by_eventId_and_gender_and_status, J1PNBpEQYeMEs2Li-uJRNw.by_eventId_and_registrationId, J1PNBpEQYeMEs2Li-uJRNw.by_registrationId_and_status, J1PNBpEQYeMEs2Li-uJRNw.by_eventId, J1PNBpEQYeMEs2Li-uJRNw.by_eventId_and_status) for table J1PNBpEQYeMEs2Li-uJRNw at snapshot 1796345174506946000
+2026-12-04T00:46:14.509672Z  INFO database::database_index_workers: Finished backfill of index kRh_5RW6-9jeQM8ap6JRNw.by_state_and_nextAttemptAt
+2026-12-04T00:46:14.509733Z  INFO database::database_index_workers: Queuing index backfill for index ID IT7De4obcACeHyka6KBRNw and tablet ID qr5zKspgc4KSERGU7mJRNw
+2026-12-04T00:46:14.509785Z  INFO database::database_index_workers: Starting backfill of 4 indexes for profileShares: {IndexId(InternalId(IT7De4obcACeHyka6KBRNw)): qr5zKspgc4KSERGU7mJRNw.by_status, IndexId(InternalId(TaIyXSfThEtMtGYzUNxRNw)): qr5zKspgc4KSERGU7mJRNw.by_ownerRegistrationId, IndexId(InternalId(2j81F7eJKoxeh23XHdZRNw)): qr5zKspgc4KSERGU7mJRNw.by_shareToken, IndexId(InternalId(4RzxkpPvW7XkXm7W6dZRNw)): qr5zKspgc4KSERGU7mJRNw.by_recipientRegistrationId}
+2026-12-04T00:46:14.509793Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g8222fp3fe51pw00krfjj6q8m18kej4y
+2026-12-04T00:46:14.509807Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g824v8hjbmkx712b9jt6cctgvh8ke6hq
+2026-12-04T00:46:14.509819Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g82dmfsn2yvrjamcbt3pvnrxts8kf182
+2026-12-04T00:46:14.509830Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g82e277hja9yypxnwhf6xnq9ts8kes9v
+2026-12-04T00:46:14.511626Z  INFO database::database_index_workers: Finished backfilling [IndexId(InternalId(BDXDn3FdZeK4qCSv6rhRNw)), IndexId(InternalId(izM95SMqFrpO2yuYjvFRNw))]
+2026-12-04T00:46:14.511695Z  INFO database::database_index_workers::index_writer: Done backfilling 0 docs into indexes: ManyIndexes(tMHzRglOWjeKui-C5JdRNw.by_registrationId) for table tMHzRglOWjeKui-C5JdRNw at snapshot 1796345174507666000
+2026-12-04T00:46:14.511696Z  INFO database::database_index_workers: Finished backfill of index 1vtVrokJ8lVX0quMSelRNw.by_submission_quota
+2026-12-04T00:46:14.511762Z  INFO database::database_index_workers::index_writer: Done backfilling 0 docs into indexes: ManyIndexes(qr5zKspgc4KSERGU7mJRNw.by_status, qr5zKspgc4KSERGU7mJRNw.by_ownerRegistrationId, qr5zKspgc4KSERGU7mJRNw.by_shareToken, qr5zKspgc4KSERGU7mJRNw.by_recipientRegistrationId) for table qr5zKspgc4KSERGU7mJRNw at snapshot 1796345174508393000
+2026-12-04T00:46:14.511807Z  INFO database::database_index_workers: Finished backfill of index 1vtVrokJ8lVX0quMSelRNw.by_toRegistrationId_and_testReset
+2026-12-04T00:46:14.511844Z  INFO database::database_index_workers: Finished backfill of index 1vtVrokJ8lVX0quMSelRNw.by_fromRegistrationId_and_toRegistrationId_and_eventId
+2026-12-04T00:46:14.511879Z  INFO database::database_index_workers: Finished backfill of index 1vtVrokJ8lVX0quMSelRNw.by_fromRegistrationId_and_status
+2026-12-04T00:46:14.511911Z  INFO database::database_index_workers: Finished backfill of index 1vtVrokJ8lVX0quMSelRNw.by_fromRegistrationId_and_toRegistrationId
+2026-12-04T00:46:14.511943Z  INFO database::database_index_workers: Finished backfill of index 1vtVrokJ8lVX0quMSelRNw.by_fromRegistrationId_and_eventId_and_source
+2026-12-04T00:46:14.511973Z  INFO database::database_index_workers: Finished backfill of index 1vtVrokJ8lVX0quMSelRNw.by_toRegistrationId
+2026-12-04T00:46:14.512005Z  INFO database::database_index_workers: Finished backfill of index 1vtVrokJ8lVX0quMSelRNw.by_canonicalInterestId
+2026-12-04T00:46:14.512042Z  INFO database::database_index_workers: Finished backfill of index 1vtVrokJ8lVX0quMSelRNw.by_pair_event_and_testReset
+2026-12-04T00:46:14.512077Z  INFO database::database_index_workers: Finished backfill of index 1vtVrokJ8lVX0quMSelRNw.by_fromRegistrationId_and_testReset
+2026-12-04T00:46:14.512106Z  INFO database::database_index_workers: Finished backfill of index 1vtVrokJ8lVX0quMSelRNw.by_status
+2026-12-04T00:46:14.512135Z  INFO database::database_index_workers: Finished backfill of index 1vtVrokJ8lVX0quMSelRNw.by_matchId
+2026-12-04T00:46:14.512166Z  INFO database::database_index_workers: Finished backfill of index 1vtVrokJ8lVX0quMSelRNw.by_toRegistrationId_and_status
+2026-12-04T00:46:14.512202Z  INFO database::database_index_workers: Finished backfill of index 1vtVrokJ8lVX0quMSelRNw.by_fromRegistrationId
+2026-12-04T00:46:14.512237Z  INFO database::database_index_workers: Finished backfill of index 1vtVrokJ8lVX0quMSelRNw.by_eventId
+2026-12-04T00:46:14.512291Z  INFO database::database_index_workers: Queuing index backfill for index ID IWbJsfKujJBE9H_-JkBRNw and tablet ID -ErZR3bpeQ2nNJiICgpRNw
+2026-12-04T00:46:14.512325Z  INFO database::database_index_workers: Starting backfill of 2 indexes for profileRejectionNotices: {IndexId(InternalId(IWbJsfKujJBE9H_-JkBRNw)): -ErZR3bpeQ2nNJiICgpRNw.by_registrationId, IndexId(InternalId(KVfM_YAmuo9DB08gtjhRNw)): -ErZR3bpeQ2nNJiICgpRNw.by_state_and_nextAttemptAt}
+2026-12-04T00:46:14.512331Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g8222sp9p7sax34g8kt7zzh6818kfsnm
+2026-12-04T00:46:14.512344Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g822jnyczp02demf8c3my85p718kfv8v
+2026-12-04T00:46:14.513406Z  INFO database::database_index_workers: Finished backfilling [IndexId(InternalId(AFLFp7nFtaVJkm9QLrlRNw)), IndexId(InternalId(x9krMjS15UqadC9m8V5RNw)), IndexId(InternalId(r6r0fB9nVV381qIIippRNw)), IndexId(InternalId(gywCmGxfUqVtS208euxRNw)), IndexId(InternalId(91KAPwRdolpoXaVe4pxRNw)), IndexId(InternalId(ug-OlQbtjERn3f1a8_RRNw)), IndexId(InternalId(HMgvwaTZ4Cp5ixWtpCpRNw)), IndexId(InternalId(CDzVerx4ys_l5cgBXrZRNw)), IndexId(InternalId(X8dV_9G48I4z7uoqn-9RNw)), IndexId(InternalId(dtbG2fKRV9qwoYlEks1RNw)), IndexId(InternalId(DmZyTmFadNr9WnZYSL5RNw)), IndexId(InternalId(TJBpsEkP4aJeMTkLV8RRNw)), IndexId(InternalId(NDeeRkKRv6vOYIynqcJRNw)), IndexId(InternalId(jxT8JOnUd_yLE8PAuWNRNw)), IndexId(InternalId(nfPHv3Lc7fyjv2U1RdpRNw))]
+2026-12-04T00:46:14.513698Z  INFO database::database_index_workers: Queuing index backfill for index ID K717PaTUBSKkoVMqpQJRNw and tablet ID e-p3l9T4GiI20dcF-qhRNw
+2026-12-04T00:46:14.513722Z  INFO database::database_index_workers: Starting backfill of 1 indexes for interestReopenAudits: {IndexId(InternalId(K717PaTUBSKkoVMqpQJRNw)): e-p3l9T4GiI20dcF-qhRNw.by_operationKey}
+2026-12-04T00:46:14.513728Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g822qfbv7pjd8192mjgn6an5098kfdqc
+2026-12-04T00:46:14.513951Z  INFO database::database_index_workers::index_writer: Done backfilling 0 docs into indexes: ManyIndexes(-ErZR3bpeQ2nNJiICgpRNw.by_registrationId, -ErZR3bpeQ2nNJiICgpRNw.by_state_and_nextAttemptAt) for table -ErZR3bpeQ2nNJiICgpRNw at snapshot 1796345174509895000
+2026-12-04T00:46:14.517224Z  INFO database::database_index_workers: Started running retention for 6 indexes
+2026-12-04T00:46:14.517281Z  INFO database::database_index_workers: Finished backfill of index NHwGJVYm5QBfHDMh8QtRNw.by_key
+2026-12-04T00:46:14.517281Z  INFO database::database_index_workers::index_writer: Done backfilling 0 docs into indexes: ManyIndexes(e-p3l9T4GiI20dcF-qhRNw.by_operationKey) for table e-p3l9T4GiI20dcF-qhRNw at snapshot 1796345174512252000
+2026-12-04T00:46:14.517322Z  INFO database::database_index_workers: Finished backfill of index NHwGJVYm5QBfHDMh8QtRNw.by_state_and_nextAt
+2026-12-04T00:46:14.517818Z  INFO database::database_index_workers: Finished backfilling [IndexId(InternalId(FlUnlAM4APo9SiWgCi5RNw)), IndexId(InternalId(R_tIwixr_WM6oaqR5A5RNw))]
+2026-12-04T00:46:14.517848Z  INFO database::database_index_workers: Finished backfill of index o4NHwE_CANHiTuG5BZJRNw.by_status
+2026-12-04T00:46:14.517891Z  INFO database::database_index_workers: Finished backfill of index o4NHwE_CANHiTuG5BZJRNw.by_stripeSessionId
+2026-12-04T00:46:14.517923Z  INFO database::database_index_workers: Finished backfill of index o4NHwE_CANHiTuG5BZJRNw.by_gender
+2026-12-04T00:46:14.517943Z  INFO database::database_index_workers: Queuing index backfill for index ID LejeP-gmOINYUaeMhVxRNw and tablet ID v5L-ohbGt7G5HSPx-lBRNw
+2026-12-04T00:46:14.517954Z  INFO database::database_index_workers: Finished backfill of index o4NHwE_CANHiTuG5BZJRNw.by_applicantNumber
+2026-12-04T00:46:14.517968Z  INFO database::database_index_workers: Starting backfill of 1 indexes for checkoutLinks: {IndexId(InternalId(LejeP-gmOINYUaeMhVxRNw)): v5L-ohbGt7G5HSPx-lBRNw.by_session}
+2026-12-04T00:46:14.517974Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g822vt6y7zm2ce43b18tf345bh8kfhgj
+2026-12-04T00:46:14.517989Z  INFO database::database_index_workers: Finished backfill of index o4NHwE_CANHiTuG5BZJRNw.by_email
+2026-12-04T00:46:14.518021Z  INFO database::database_index_workers: Finished backfill of index o4NHwE_CANHiTuG5BZJRNw.by_nameCanonical
+2026-12-04T00:46:14.518051Z  INFO database::database_index_workers: Finished backfill of index o4NHwE_CANHiTuG5BZJRNw.by_phoneCanonical
+2026-12-04T00:46:14.518081Z  INFO database::database_index_workers: Finished backfill of index o4NHwE_CANHiTuG5BZJRNw.by_publicApplicantNumber
+2026-12-04T00:46:14.518110Z  INFO database::database_index_workers: Finished backfill of index o4NHwE_CANHiTuG5BZJRNw.by_profileAccessToken
+2026-12-04T00:46:14.518139Z  INFO database::database_index_workers: Finished backfill of index o4NHwE_CANHiTuG5BZJRNw.by_emailCanonical
+2026-12-04T00:46:14.519079Z  INFO database::database_index_workers::index_writer: Done backfilling 0 docs into indexes: ManyIndexes(v5L-ohbGt7G5HSPx-lBRNw.by_session) for table v5L-ohbGt7G5HSPx-lBRNw at snapshot 1796345174517343000
+2026-12-04T00:46:14.519090Z  INFO database::database_index_workers: Finished backfilling [IndexId(InternalId(B1-bm1fgH-aKNwL5pBZRNw)), IndexId(InternalId(03Z4KkYYzioXXMN2wD5RNw)), IndexId(InternalId(XeY4DA1eFVQXpWgo-7ZRNw)), IndexId(InternalId(TkfoK0vSZmRWCqEXCMNRNw)), IndexId(InternalId(oujyXeb-RWLWD-_cmRNRNw)), IndexId(InternalId(gzTeDNYniBoy9wbBoahRNw)), IndexId(InternalId(6kdBVIH6fkTB7hX-rINRNw)), IndexId(InternalId(wPffox9XsoukTSK6AORRNw)), IndexId(InternalId(t6XFn6XAg9MjODZsphdRNw)), IndexId(InternalId(ZCMoXxoQ1zL5vFVvmeFRNw))]
+2026-12-04T00:46:14.519183Z  INFO database::database_index_workers: Queuing index backfill for index ID MF60byc4GZqdU4X4HbVRNw and tablet ID kq8aKqz40MsbXoaf-0FRNw
+2026-12-04T00:46:14.519230Z  INFO database::database_index_workers: Starting backfill of 4 indexes for interestFlows: {IndexId(InternalId(MF60byc4GZqdU4X4HbVRNw)): kq8aKqz40MsbXoaf-0FRNw.by_toRegistrationId_and_flowStatus, IndexId(InternalId(fgqfY0M784UZihDZoAVRNw)): kq8aKqz40MsbXoaf-0FRNw.by_keepOpenExpiresAt, IndexId(InternalId(rLbcvmogDv5tOjWLW1JRNw)): kq8aKqz40MsbXoaf-0FRNw.by_fromRegistrationId_and_flowStatus, IndexId(InternalId(8cz4mNnq2drMC-Q16dRRNw)): kq8aKqz40MsbXoaf-0FRNw.by_interestId}
+2026-12-04T00:46:14.519237Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g8230qnmdwkkg6ctkn9rby0xpn8ke44m
+2026-12-04T00:46:14.519250Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g827w2mzcd1kqww536511pd00n8kffr2
+2026-12-04T00:46:14.519262Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g82asdpwqsn203qydmx3b2tva98kfd40
+2026-12-04T00:46:14.519274Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g82f3k7rk3cynpetsg5y8df9th8kezgs
+2026-12-04T00:46:14.522895Z  INFO database::database_index_workers: Started running retention for 7 indexes
+2026-12-04T00:46:14.522976Z  INFO database::database_index_workers::index_writer: Done backfilling 0 docs into indexes: ManyIndexes(kq8aKqz40MsbXoaf-0FRNw.by_toRegistrationId_and_flowStatus, kq8aKqz40MsbXoaf-0FRNw.by_keepOpenExpiresAt, kq8aKqz40MsbXoaf-0FRNw.by_fromRegistrationId_and_flowStatus, kq8aKqz40MsbXoaf-0FRNw.by_interestId) for table kq8aKqz40MsbXoaf-0FRNw at snapshot 1796345174518153000
+2026-12-04T00:46:14.523511Z  INFO database::database_index_workers: Started running retention for 1 indexes
+2026-12-04T00:46:14.524385Z  INFO database::database_index_workers: Started running retention for 4 indexes
+2026-12-04T00:46:14.524932Z  INFO database::database_index_workers: Started running retention for 2 indexes
+2026-12-04T00:46:14.524976Z  INFO database::database_index_workers: Finished backfill of index V4Xee_CdUmEBaO7RP8lRNw.by_interestSubmissionsEnabled
+2026-12-04T00:46:14.525015Z  INFO database::database_index_workers: Finished backfill of index V4Xee_CdUmEBaO7RP8lRNw.by_series_and_eventMonth
+2026-12-04T00:46:14.525047Z  INFO database::database_index_workers: Finished backfill of index V4Xee_CdUmEBaO7RP8lRNw.by_eventCode
+2026-12-04T00:46:14.525077Z  INFO database::database_index_workers: Finished backfill of index V4Xee_CdUmEBaO7RP8lRNw.by_status
+2026-12-04T00:46:14.525111Z  INFO database::database_index_workers: Finished backfill of index V4Xee_CdUmEBaO7RP8lRNw.by_series_and_startsAt
+2026-12-04T00:46:14.525140Z  INFO database::database_index_workers: Finished backfill of index V4Xee_CdUmEBaO7RP8lRNw.by_startsAt
+2026-12-04T00:46:14.525878Z  INFO database::database_index_workers: Finished backfilling [IndexId(InternalId(Fp1mFwV0WssjA0XXM0tRNw)), IndexId(InternalId(a4pM_trhIM5_sTUgBt1RNw)), IndexId(InternalId(SXTlKsBHWfSLAfb9dTdRNw)), IndexId(InternalId(2Fx4zgkihMGf6qDvuF9RNw)), IndexId(InternalId(eFmpdBtfOyOvX9zBgWdRNw)), IndexId(InternalId(vnW4uj-ipv6st7gTo1ZRNw))]
+2026-12-04T00:46:14.525951Z  INFO database::database_index_workers: Queuing index backfill for index ID Mbql3GIUS25BinRWZvhRNw and tablet ID zgs6DURwX0nP-4EkNytRNw
+2026-12-04T00:46:14.526016Z  INFO database::database_index_workers: Starting backfill of 3 indexes for privateDecisionNotes: {IndexId(InternalId(Mbql3GIUS25BinRWZvhRNw)): zgs6DURwX0nP-4EkNytRNw.by_match, IndexId(InternalId(4r64dgVjQvzm2dIXXQ1RNw)): zgs6DURwX0nP-4EkNytRNw.by_actor_request, IndexId(InternalId(_WlDHhic__6MxkhbLF1RNw)): zgs6DURwX0nP-4EkNytRNw.by_interest}
+2026-12-04T00:46:14.526022Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g8233en5vhh18jve86578nk6z18kf72x
+2026-12-04T00:46:14.526034Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g82e5fnrer2p6gqwwvcx45tx1n8kf54q
+2026-12-04T00:46:14.526046Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g82ftta33rc9szzyhk34gpscbn8ke118
+2026-12-04T00:46:14.526349Z  INFO database::database_index_workers: Started running retention for 1 indexes
+2026-12-04T00:46:14.527439Z  INFO database::database_index_workers: Started running retention for 1 indexes
+2026-12-04T00:46:14.527479Z  INFO database::database_index_workers::index_writer: Done backfilling 0 docs into indexes: ManyIndexes(zgs6DURwX0nP-4EkNytRNw.by_match, zgs6DURwX0nP-4EkNytRNw.by_actor_request, zgs6DURwX0nP-4EkNytRNw.by_interest) for table zgs6DURwX0nP-4EkNytRNw at snapshot 1796345174525156000
+2026-12-04T00:46:14.527485Z  INFO database::database_index_workers: Finished backfill of index J1PNBpEQYeMEs2Li-uJRNw.by_status
+2026-12-04T00:46:14.527529Z  INFO database::database_index_workers: Finished backfill of index J1PNBpEQYeMEs2Li-uJRNw.by_registrationId
+2026-12-04T00:46:14.527567Z  INFO database::database_index_workers: Finished backfill of index J1PNBpEQYeMEs2Li-uJRNw.by_eventId_and_gender_and_status
+2026-12-04T00:46:14.527600Z  INFO database::database_index_workers: Finished backfill of index J1PNBpEQYeMEs2Li-uJRNw.by_eventId_and_registrationId
+2026-12-04T00:46:14.527632Z  INFO database::database_index_workers: Finished backfill of index J1PNBpEQYeMEs2Li-uJRNw.by_registrationId_and_status
+2026-12-04T00:46:14.527665Z  INFO database::database_index_workers: Finished backfill of index J1PNBpEQYeMEs2Li-uJRNw.by_eventId
+2026-12-04T00:46:14.527696Z  INFO database::database_index_workers: Finished backfill of index J1PNBpEQYeMEs2Li-uJRNw.by_eventId_and_status
+2026-12-04T00:46:14.531146Z  INFO database::database_index_workers: Finished backfilling [IndexId(InternalId(HSstSwSL9sGgFqpnQIhRNw)), IndexId(InternalId(vWdbK9fS9Is78X8BA_1RNw)), IndexId(InternalId(4ZRrpHDiVeAcXiYllWFRNw)), IndexId(InternalId(XzLa13j8-P_mg51rRk9RNw)), IndexId(InternalId(3fwkWRPf4pApqCuXWchRNw)), IndexId(InternalId(urcuxdleYFGcRgpU4ctRNw)), IndexId(InternalId(1swJEzT89ZA9-RJARENRNw))]
+2026-12-04T00:46:14.531228Z  INFO database::database_index_workers: Queuing index backfill for index ID M7AYg4yH2tWaOJXfQ8VRNw and tablet ID I1DLYXnBVXR1Cs3RZh5RNw
+2026-12-04T00:46:14.531257Z  INFO database::database_index_workers: Starting backfill of 1 indexes for registrationBirthdays: {IndexId(InternalId(M7AYg4yH2tWaOJXfQ8VRNw)): I1DLYXnBVXR1Cs3RZh5RNw.by_registrationId}
+2026-12-04T00:46:14.531262Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g8237c0rge68fppnk8w9bqt3rn8kf752
+2026-12-04T00:46:14.531975Z  INFO database::database_index_workers: Started running retention for 4 indexes
+2026-12-04T00:46:14.532027Z  INFO database::database_index_workers: Finished backfill of index tMHzRglOWjeKui-C5JdRNw.by_registrationId
+2026-12-04T00:46:14.532516Z  INFO database::database_index_workers::index_writer: Done backfilling 0 docs into indexes: ManyIndexes(I1DLYXnBVXR1Cs3RZh5RNw.by_registrationId) for table I1DLYXnBVXR1Cs3RZh5RNw at snapshot 1796345174527714000
+2026-12-04T00:46:14.535109Z  INFO database::database_index_workers: Finished backfilling [IndexId(InternalId(Hyuxs3RT_ZkUuCF80_5RNw))]
+2026-12-04T00:46:14.535144Z  INFO database::database_index_workers: Finished backfill of index qr5zKspgc4KSERGU7mJRNw.by_status
+2026-12-04T00:46:14.535184Z  INFO database::database_index_workers: Finished backfill of index qr5zKspgc4KSERGU7mJRNw.by_ownerRegistrationId
+2026-12-04T00:46:14.535218Z  INFO database::database_index_workers: Finished backfill of index qr5zKspgc4KSERGU7mJRNw.by_shareToken
+2026-12-04T00:46:14.535223Z  INFO database::database_index_workers: Queuing index backfill for index ID NYYEb_bLPtI47CI3-6lRNw and tablet ID U0YSXPM_gkZW1SR4na5RNw
+2026-12-04T00:46:14.535249Z  INFO database::database_index_workers: Starting backfill of 1 indexes for matchmakerNotifications: {IndexId(InternalId(NYYEb_bLPtI47CI3-6lRNw)): U0YSXPM_gkZW1SR4na5RNw.by_key}
+2026-12-04T00:46:14.535252Z  INFO database::database_index_workers: Finished backfill of index qr5zKspgc4KSERGU7mJRNw.by_recipientRegistrationId
+2026-12-04T00:46:14.535254Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g823b1g4dzvcpfpj73p24dzvn58kebjf
+2026-12-04T00:46:14.535955Z  INFO database::database_index_workers: Finished backfill of index -ErZR3bpeQ2nNJiICgpRNw.by_registrationId
+2026-12-04T00:46:14.535950Z  INFO database::database_index_workers: Finished backfilling [IndexId(InternalId(IT7De4obcACeHyka6KBRNw)), IndexId(InternalId(2j81F7eJKoxeh23XHdZRNw)), IndexId(InternalId(4RzxkpPvW7XkXm7W6dZRNw)), IndexId(InternalId(TaIyXSfThEtMtGYzUNxRNw))]
+2026-12-04T00:46:14.535994Z  INFO database::database_index_workers: Finished backfill of index -ErZR3bpeQ2nNJiICgpRNw.by_state_and_nextAttemptAt
+2026-12-04T00:46:14.536138Z  INFO database::database_index_workers: Queuing index backfill for index ID NijSXlS8Spd6Dy5f5mBRNw and tablet ID GIinELBEmvKkWzPI9zdRNw
+2026-12-04T00:46:14.536179Z  INFO database::database_index_workers: Starting backfill of 4 indexes for contactReleaseEmails: {IndexId(InternalId(NijSXlS8Spd6Dy5f5mBRNw)): GIinELBEmvKkWzPI9zdRNw.by_cooldown, IndexId(InternalId(TX91WZbWb6UO3YV03RRRNw)): GIinELBEmvKkWzPI9zdRNw.by_status_due, IndexId(InternalId(erWDCvCtH6q5m7bY7UhRNw)): GIinELBEmvKkWzPI9zdRNw.by_key, IndexId(InternalId(2ZkjELWba1m19svm1ttRNw)): GIinELBEmvKkWzPI9zdRNw.by_matchId}
+2026-12-04T00:46:14.536189Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g823ca6jbsabrjmqf87jwqz6c18kftaj
+2026-12-04T00:46:14.536201Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g824tzvnb6bdcvx51verax6x2h8kfzaq
+2026-12-04T00:46:14.536214Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g827ndc31brat7xaq6dvdp7d918kehrm
+2026-12-04T00:46:14.536228Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g82dk69322tspttspqvcqsppvd8kfn41
+2026-12-04T00:46:14.536465Z  INFO database::database_index_workers::index_writer: Done backfilling 0 docs into indexes: ManyIndexes(U0YSXPM_gkZW1SR4na5RNw.by_key) for table U0YSXPM_gkZW1SR4na5RNw at snapshot 1796345174532075000
+2026-12-04T00:46:14.539439Z  INFO database::database_index_workers: Finished backfilling [IndexId(InternalId(IWbJsfKujJBE9H_-JkBRNw)), IndexId(InternalId(KVfM_YAmuo9DB08gtjhRNw))]
+2026-12-04T00:46:14.539472Z  INFO database::database_index_workers: Finished backfill of index e-p3l9T4GiI20dcF-qhRNw.by_operationKey
+2026-12-04T00:46:14.539505Z  INFO database::database_index_workers::index_writer: Done backfilling 0 docs into indexes: ManyIndexes(GIinELBEmvKkWzPI9zdRNw.by_cooldown, GIinELBEmvKkWzPI9zdRNw.by_status_due, GIinELBEmvKkWzPI9zdRNw.by_key, GIinELBEmvKkWzPI9zdRNw.by_matchId) for table GIinELBEmvKkWzPI9zdRNw at snapshot 1796345174535269000
+2026-12-04T00:46:14.539550Z  INFO database::database_index_workers: Queuing index backfill for index ID N4Azfv3XLnc5s_fyqwpRNw and tablet ID HrFQgtPQOLfFD1SB6eBRNw
+2026-12-04T00:46:14.539572Z  INFO database::database_index_workers: Starting backfill of 1 indexes for interestLookups: {IndexId(InternalId(N4Azfv3XLnc5s_fyqwpRNw)): HrFQgtPQOLfFD1SB6eBRNw.by_registrationId}
+2026-12-04T00:46:14.539577Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g823f01kfvyxebkq76szfwnb198keybg
+2026-12-04T00:46:14.540027Z  INFO database::database_index_workers: Finished backfilling [IndexId(InternalId(K717PaTUBSKkoVMqpQJRNw))]
+2026-12-04T00:46:14.540057Z  INFO database::database_index_workers: Finished backfill of index v5L-ohbGt7G5HSPx-lBRNw.by_session
+2026-12-04T00:46:14.540096Z  INFO database::database_index_workers: Queuing index backfill for index ID OVxopbqc8v3fa3TZyHZRNw and tablet ID Q-aCxn3SNPzGaYL3-TRRNw
+2026-12-04T00:46:14.540129Z  INFO database::database_index_workers: Starting backfill of 2 indexes for interestFlowEvents: {IndexId(InternalId(OVxopbqc8v3fa3TZyHZRNw)): Q-aCxn3SNPzGaYL3-TRRNw.by_interestFlowId_and_createdAt, IndexId(InternalId(YQEnI96xg3p9tQ0Mcz9RNw)): Q-aCxn3SNPzGaYL3-TRRNw.by_interestId}
+2026-12-04T00:46:14.540135Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g823jq38mpx9swqxvxnq9pe8es8kfjk7
+2026-12-04T00:46:14.540149Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g82620974ffb30vtfptgt33k7x8kegx2
+2026-12-04T00:46:14.540964Z  INFO database::database_index_workers: Finished backfilling [IndexId(InternalId(LejeP-gmOINYUaeMhVxRNw))]
+2026-12-04T00:46:14.541011Z  INFO database::database_index_workers: Queuing index backfill for index ID Oulc6gK8wygLkFUBqvJRNw and tablet ID zB_SW6ySFfXXNuOaw6RRNw
+2026-12-04T00:46:14.541081Z  INFO database::database_index_workers::index_writer: Done backfilling 0 docs into indexes: ManyIndexes(HrFQgtPQOLfFD1SB6eBRNw.by_registrationId) for table HrFQgtPQOLfFD1SB6eBRNw at snapshot 1796345174536412000
+2026-12-04T00:46:14.541105Z  INFO database::database_index_workers: Starting backfill of 10 indexes for eventRegistrations: {IndexId(InternalId(Oulc6gK8wygLkFUBqvJRNw)): zB_SW6ySFfXXNuOaw6RRNw.by_eventId, IndexId(InternalId(TvuMOo0JbglM4WTN6ktRNw)): zB_SW6ySFfXXNuOaw6RRNw.by_eventId_and_gender_and_registrationStatus, IndexId(InternalId(VAvKMEtAiQaAwa12fNhRNw)): zB_SW6ySFfXXNuOaw6RRNw.by_registrationId, IndexId(InternalId(pAFapatZjoCXaL7dahpRNw)): zB_SW6ySFfXXNuOaw6RRNw.by_mergedIntoRegistrationId, IndexId(InternalId(uN6bOpCnDZSkBEOGy-RRNw)): zB_SW6ySFfXXNuOaw6RRNw.by_registrationStatus, IndexId(InternalId(ywp6a9fE214Q9gwzRPlRNw)): zB_SW6ySFfXXNuOaw6RRNw.by_eventId_and_gender, IndexId(InternalId(0I1dlC-iGiRhECwLO2FRNw)): zB_SW6ySFfXXNuOaw6RRNw.by_registrationId_and_attendanceStatus, IndexId(InternalId(0gMrjANfnw3FnXoRZ-tRNw)): zB_SW6ySFfXXNuOaw6RRNw.by_eventId_and_registrationId, IndexId(InternalId(1KzOAsDz8E_tF0WSSRRRNw)): zB_SW6ySFfXXNuOaw6RRNw.by_eventId_and_mergedIntoRegistrationId, IndexId(InternalId(8DA0xfR-7nWCi5jM5clRNw)): zB_SW6ySFfXXNuOaw6RRNw.by_eventId_and_registrationStatus}
+2026-12-04T00:46:14.541117Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g823ntawx81bsgs81e85a0day98kfbbd
+2026-12-04T00:46:14.541128Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g824xywc7a6gjvg99kgp9kfa9d8kffbn
+2026-12-04T00:46:14.541138Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g82582ya615m1286g30ttxkwv18keech
+2026-12-04T00:46:14.541148Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g82a80atmpnnk3m0jxmbxqba398kfrgb
+2026-12-04T00:46:14.541157Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g82bhqmv7a8ae3cmmg2471pbwh8kew8p
+2026-12-04T00:46:14.541167Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g82cp2ktdfbw9pty23v0rct4z58ke7kt
+2026-12-04T00:46:14.541176Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g82d13axjgqt46h4c482r2svc58kfbtp
+2026-12-04T00:46:14.541186Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g82d40sbhg1nz7rdrpeqm4b7xd8kfsz9
+2026-12-04T00:46:14.541195Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g82d9b6e0b0f7w2fxmbmb4j92h8kf23c
+2026-12-04T00:46:14.541205Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g82f0c1mrqt7xvknga5shk75s58ke6w5
+2026-12-04T00:46:14.544394Z  INFO database::database_index_workers: Started running retention for 3 indexes
+2026-12-04T00:46:14.544488Z  INFO database::database_index_workers: Finished backfill of index kq8aKqz40MsbXoaf-0FRNw.by_toRegistrationId_and_flowStatus
+2026-12-04T00:46:14.544523Z  INFO database::database_index_workers: Finished backfill of index kq8aKqz40MsbXoaf-0FRNw.by_keepOpenExpiresAt
+2026-12-04T00:46:14.544523Z  INFO database::database_index_workers::index_writer: Done backfilling 0 docs into indexes: ManyIndexes(Q-aCxn3SNPzGaYL3-TRRNw.by_interestFlowId_and_createdAt, Q-aCxn3SNPzGaYL3-TRRNw.by_interestId) for table Q-aCxn3SNPzGaYL3-TRRNw at snapshot 1796345174539502000
+2026-12-04T00:46:14.544559Z  INFO database::database_index_workers: Finished backfill of index kq8aKqz40MsbXoaf-0FRNw.by_fromRegistrationId_and_flowStatus
+2026-12-04T00:46:14.544577Z  INFO database::database_index_workers::index_writer: Done backfilling 0 docs into indexes: ManyIndexes(zB_SW6ySFfXXNuOaw6RRNw.by_eventId, zB_SW6ySFfXXNuOaw6RRNw.by_eventId_and_gender_and_registrationStatus, zB_SW6ySFfXXNuOaw6RRNw.by_registrationId, zB_SW6ySFfXXNuOaw6RRNw.by_mergedIntoRegistrationId, zB_SW6ySFfXXNuOaw6RRNw.by_registrationStatus, zB_SW6ySFfXXNuOaw6RRNw.by_eventId_and_gender, zB_SW6ySFfXXNuOaw6RRNw.by_registrationId_and_attendanceStatus, zB_SW6ySFfXXNuOaw6RRNw.by_eventId_and_registrationId, zB_SW6ySFfXXNuOaw6RRNw.by_eventId_and_mergedIntoRegistrationId, zB_SW6ySFfXXNuOaw6RRNw.by_eventId_and_registrationStatus) for table zB_SW6ySFfXXNuOaw6RRNw at snapshot 1796345174540091000
+2026-12-04T00:46:14.544592Z  INFO database::database_index_workers: Finished backfill of index kq8aKqz40MsbXoaf-0FRNw.by_interestId
+2026-12-04T00:46:14.545249Z  INFO database::database_index_workers: Finished backfilling [IndexId(InternalId(MF60byc4GZqdU4X4HbVRNw)), IndexId(InternalId(rLbcvmogDv5tOjWLW1JRNw)), IndexId(InternalId(fgqfY0M784UZihDZoAVRNw)), IndexId(InternalId(8cz4mNnq2drMC-Q16dRRNw))]
+2026-12-04T00:46:14.545373Z  INFO database::database_index_workers: Queuing index backfill for index ID Ow-bpm1ZS48j8clIN1tRNw and tablet ID 9lAYzrme1oBKMTa-CphRNw
+2026-12-04T00:46:14.545391Z  INFO database::database_index_workers: Starting backfill of 1 indexes for receiptDeliveries: {IndexId(InternalId(Ow-bpm1ZS48j8clIN1tRNw)): 9lAYzrme1oBKMTa-CphRNw.by_key}
+2026-12-04T00:46:14.545396Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g823p3wvmspnjjwf4frwjj1qbd8kfw2r
+2026-12-04T00:46:14.545728Z  INFO database::database_index_workers: Started running retention for 1 indexes
+2026-12-04T00:46:14.546632Z  INFO database::database_index_workers: Started running retention for 1 indexes
+2026-12-04T00:46:14.546674Z  INFO database::database_index_workers::index_writer: Done backfilling 0 docs into indexes: ManyIndexes(9lAYzrme1oBKMTa-CphRNw.by_key) for table 9lAYzrme1oBKMTa-CphRNw at snapshot 1796345174544605000
+2026-12-04T00:46:14.550060Z  INFO database::database_index_workers: Started running retention for 4 indexes
+2026-12-04T00:46:14.550527Z  INFO database::database_index_workers: Started running retention for 1 indexes
+2026-12-04T00:46:14.550569Z  INFO database::database_index_workers: Finished backfill of index zgs6DURwX0nP-4EkNytRNw.by_match
+2026-12-04T00:46:14.550607Z  INFO database::database_index_workers: Finished backfill of index zgs6DURwX0nP-4EkNytRNw.by_actor_request
+2026-12-04T00:46:14.550641Z  INFO database::database_index_workers: Finished backfill of index zgs6DURwX0nP-4EkNytRNw.by_interest
+2026-12-04T00:46:14.551261Z  INFO database::database_index_workers: Finished backfilling [IndexId(InternalId(Mbql3GIUS25BinRWZvhRNw)), IndexId(InternalId(4r64dgVjQvzm2dIXXQ1RNw)), IndexId(InternalId(_WlDHhic__6MxkhbLF1RNw))]
+2026-12-04T00:46:14.551370Z  INFO database::database_index_workers: Queuing index backfill for index ID Q6arPtA4c5GO90eNNARRNw and tablet ID pQiG27yQhYuuC2ue5mpRNw
+2026-12-04T00:46:14.551393Z  INFO database::database_index_workers: Starting backfill of 1 indexes for adminPairRemovalAudits: {IndexId(InternalId(Q6arPtA4c5GO90eNNARRNw)): pQiG27yQhYuuC2ue5mpRNw.by_operationKey}
+2026-12-04T00:46:14.551398Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g82479nb7v83gwwhhvvmf39m0h8kezf2
+2026-12-04T00:46:14.551968Z  INFO database::database_index_workers: Started running retention for 2 indexes
+2026-12-04T00:46:14.552641Z  INFO database::database_index_workers::index_writer: Done backfilling 0 docs into indexes: ManyIndexes(pQiG27yQhYuuC2ue5mpRNw.by_operationKey) for table pQiG27yQhYuuC2ue5mpRNw at snapshot 1796345174550658000
+2026-12-04T00:46:14.555810Z  INFO database::database_index_workers: Started running retention for 10 indexes
+2026-12-04T00:46:14.555847Z  INFO database::database_index_workers: Finished backfill of index I1DLYXnBVXR1Cs3RZh5RNw.by_registrationId
+2026-12-04T00:46:14.556327Z  INFO database::database_index_workers: Finished backfill of index U0YSXPM_gkZW1SR4na5RNw.by_key
+2026-12-04T00:46:14.556343Z  INFO database::database_index_workers: Finished backfilling [IndexId(InternalId(M7AYg4yH2tWaOJXfQ8VRNw))]
+2026-12-04T00:46:14.556764Z  INFO database::database_index_workers: Queuing index backfill for index ID S7TIdZjVTzJau5V7FC5RNw and tablet ID 4OAWqGT_5MXP4aV6SKNRNw
+2026-12-04T00:46:14.556771Z  INFO database::database_index_workers: Finished backfilling [IndexId(InternalId(NYYEb_bLPtI47CI3-6lRNw))]
+2026-12-04T00:46:14.556803Z  INFO database::database_index_workers: Starting backfill of 1 indexes for profileContentCopyAudits: {IndexId(InternalId(S7TIdZjVTzJau5V7FC5RNw)): 4OAWqGT_5MXP4aV6SKNRNw.by_operationKey}
+2026-12-04T00:46:14.556808Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g824qd68epcdaksjbaxsayrm5s8kf7s9
+2026-12-04T00:46:14.556862Z  INFO database::database_index_workers: Queuing index backfill for index ID U75dUiCukQRPAjgfjZVRNw and tablet ID GzYpLaNJ5WgyEs_PFF9RNw
+2026-12-04T00:46:14.556886Z  INFO database::database_index_workers: Starting backfill of 1 indexes for eventAttendees: {IndexId(InternalId(U75dUiCukQRPAjgfjZVRNw)): GzYpLaNJ5WgyEs_PFF9RNw.by_eventId_and_registrationId}
+2026-12-04T00:46:14.556891Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g8257fjxa8gax4849w13g7wdjn8kfyzz
+2026-12-04T00:46:14.557310Z  INFO database::database_index_workers: Started running retention for 1 indexes
+2026-12-04T00:46:14.557432Z  INFO database::database_index_workers: Finished backfill of index GIinELBEmvKkWzPI9zdRNw.by_cooldown
+2026-12-04T00:46:14.557468Z  INFO database::database_index_workers: Finished backfill of index GIinELBEmvKkWzPI9zdRNw.by_status_due
+2026-12-04T00:46:14.557499Z  INFO database::database_index_workers: Finished backfill of index GIinELBEmvKkWzPI9zdRNw.by_key
+2026-12-04T00:46:14.557536Z  INFO database::database_index_workers: Finished backfill of index GIinELBEmvKkWzPI9zdRNw.by_matchId
+2026-12-04T00:46:14.557936Z  INFO database::database_index_workers::index_writer: Done backfilling 0 docs into indexes: ManyIndexes(4OAWqGT_5MXP4aV6SKNRNw.by_operationKey) for table 4OAWqGT_5MXP4aV6SKNRNw at snapshot 1796345174556341000
+2026-12-04T00:46:14.560921Z  INFO database::database_index_workers: Finished backfilling [IndexId(InternalId(NijSXlS8Spd6Dy5f5mBRNw)), IndexId(InternalId(TX91WZbWb6UO3YV03RRRNw)), IndexId(InternalId(2ZkjELWba1m19svm1ttRNw)), IndexId(InternalId(erWDCvCtH6q5m7bY7UhRNw))]
+2026-12-04T00:46:14.560943Z  INFO database::database_index_workers: Finished backfill of index HrFQgtPQOLfFD1SB6eBRNw.by_registrationId
+2026-12-04T00:46:14.560977Z  INFO database::database_index_workers::index_writer: Done backfilling 0 docs into indexes: ManyIndexes(GzYpLaNJ5WgyEs_PFF9RNw.by_eventId_and_registrationId) for table GzYpLaNJ5WgyEs_PFF9RNw at snapshot 1796345174556341000
+2026-12-04T00:46:14.561407Z  INFO database::database_index_workers: Finished backfill of index Q-aCxn3SNPzGaYL3-TRRNw.by_interestFlowId_and_createdAt
+2026-12-04T00:46:14.561411Z  INFO database::database_index_workers: Queuing index backfill for index ID YXR1gauHoNzs1C881fRRNw and tablet ID -aIBAjpotBW61JdRuQ1RNw
+2026-12-04T00:46:14.561422Z  INFO database::database_index_workers: Finished backfilling [IndexId(InternalId(N4Azfv3XLnc5s_fyqwpRNw))]
+2026-12-04T00:46:14.561447Z  INFO database::database_index_workers: Finished backfill of index Q-aCxn3SNPzGaYL3-TRRNw.by_interestId
+2026-12-04T00:46:14.561455Z  INFO database::database_index_workers: Starting backfill of 3 indexes for matches: {IndexId(InternalId(YXR1gauHoNzs1C881fRRNw)): -aIBAjpotBW61JdRuQ1RNw.by_maleRegistrationId, IndexId(InternalId(ZJfGtAOiJsZPTPfVcDFRNw)): -aIBAjpotBW61JdRuQ1RNw.by_femaleRegistrationId, IndexId(InternalId(luqEmM2vBUVg6Tq1SbdRNw)): -aIBAjpotBW61JdRuQ1RNw.by_status}
+2026-12-04T00:46:14.561461Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g8262x3ng6nrf86wxka2yf6nyh8keyvz
+2026-12-04T00:46:14.561469Z  INFO database::database_index_workers: Queuing index backfill for index ID Z5R5HnZF6pT-Xgssn9xRNw and tablet ID _b32m0t6Vx4bHjIdD7hRNw
+2026-12-04T00:46:14.561475Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g82695y6pg1t49p69x6ffnbg658ke75g
+2026-12-04T00:46:14.561489Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g829dtm4k36ty1a5c3mknda9px8kfa4m
+2026-12-04T00:46:14.561492Z  INFO database::database_index_workers: Starting backfill of 1 indexes for photoUploads: {IndexId(InternalId(Z5R5HnZF6pT-Xgssn9xRNw)): _b32m0t6Vx4bHjIdD7hRNw.by_storageId}
+2026-12-04T00:46:14.561498Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g826f53s3sv4btmmzsf0pb4zvh8kfsr8
+2026-12-04T00:46:14.561999Z  INFO database::database_index_workers: Finished backfilling [IndexId(InternalId(OVxopbqc8v3fa3TZyHZRNw)), IndexId(InternalId(YQEnI96xg3p9tQ0Mcz9RNw))]
+2026-12-04T00:46:14.562129Z  INFO database::database_index_workers: Queuing index backfill for index ID cEQoLkfJ4xmQbNEERQRRNw and tablet ID Atv5H-BClUV2YFeBL6FRNw
+2026-12-04T00:46:14.562151Z  INFO database::database_index_workers: Starting backfill of 1 indexes for eventSendReconciliations: {IndexId(InternalId(cEQoLkfJ4xmQbNEERQRRNw)): Atv5H-BClUV2YFeBL6FRNw.by_key}
+2026-12-04T00:46:14.562156Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g8270h185s3wkrrsj1pd21250h8kefg7
+2026-12-04T00:46:14.562601Z  INFO database::database_index_workers::index_writer: Done backfilling 0 docs into indexes: ManyIndexes(-aIBAjpotBW61JdRuQ1RNw.by_maleRegistrationId, -aIBAjpotBW61JdRuQ1RNw.by_femaleRegistrationId, -aIBAjpotBW61JdRuQ1RNw.by_status) for table -aIBAjpotBW61JdRuQ1RNw at snapshot 1796345174560956000
+2026-12-04T00:46:14.564516Z  INFO database::database_index_workers: Started running retention for 1 indexes
+2026-12-04T00:46:14.564541Z  INFO database::database_index_workers::index_writer: Done backfilling 0 docs into indexes: ManyIndexes(_b32m0t6Vx4bHjIdD7hRNw.by_storageId) for table _b32m0t6Vx4bHjIdD7hRNw at snapshot 1796345174560956000
+2026-12-04T00:46:14.564616Z  INFO database::database_index_workers: Finished backfill of index zB_SW6ySFfXXNuOaw6RRNw.by_eventId
+2026-12-04T00:46:14.564619Z  INFO database::database_index_workers::index_writer: Done backfilling 0 docs into indexes: ManyIndexes(Atv5H-BClUV2YFeBL6FRNw.by_key) for table Atv5H-BClUV2YFeBL6FRNw at snapshot 1796345174561463000
+2026-12-04T00:46:14.564656Z  INFO database::database_index_workers: Finished backfill of index zB_SW6ySFfXXNuOaw6RRNw.by_eventId_and_gender_and_registrationStatus
+2026-12-04T00:46:14.564689Z  INFO database::database_index_workers: Finished backfill of index zB_SW6ySFfXXNuOaw6RRNw.by_registrationId
+2026-12-04T00:46:14.564720Z  INFO database::database_index_workers: Finished backfill of index zB_SW6ySFfXXNuOaw6RRNw.by_mergedIntoRegistrationId
+2026-12-04T00:46:14.564750Z  INFO database::database_index_workers: Finished backfill of index zB_SW6ySFfXXNuOaw6RRNw.by_registrationStatus
+2026-12-04T00:46:14.564781Z  INFO database::database_index_workers: Finished backfill of index zB_SW6ySFfXXNuOaw6RRNw.by_eventId_and_gender
+2026-12-04T00:46:14.564814Z  INFO database::database_index_workers: Finished backfill of index zB_SW6ySFfXXNuOaw6RRNw.by_registrationId_and_attendanceStatus
+2026-12-04T00:46:14.564846Z  INFO database::database_index_workers: Finished backfill of index zB_SW6ySFfXXNuOaw6RRNw.by_eventId_and_registrationId
+2026-12-04T00:46:14.564877Z  INFO database::database_index_workers: Finished backfill of index zB_SW6ySFfXXNuOaw6RRNw.by_eventId_and_mergedIntoRegistrationId
+2026-12-04T00:46:14.564909Z  INFO database::database_index_workers: Finished backfill of index zB_SW6ySFfXXNuOaw6RRNw.by_eventId_and_registrationStatus
+2026-12-04T00:46:14.565836Z  INFO database::database_index_workers: Finished backfilling [IndexId(InternalId(Oulc6gK8wygLkFUBqvJRNw)), IndexId(InternalId(0I1dlC-iGiRhECwLO2FRNw)), IndexId(InternalId(1KzOAsDz8E_tF0WSSRRRNw)), IndexId(InternalId(VAvKMEtAiQaAwa12fNhRNw)), IndexId(InternalId(pAFapatZjoCXaL7dahpRNw)), IndexId(InternalId(TvuMOo0JbglM4WTN6ktRNw)), IndexId(InternalId(uN6bOpCnDZSkBEOGy-RRNw)), IndexId(InternalId(ywp6a9fE214Q9gwzRPlRNw)), IndexId(InternalId(0gMrjANfnw3FnXoRZ-tRNw)), IndexId(InternalId(8DA0xfR-7nWCi5jM5clRNw))]
+2026-12-04T00:46:14.565866Z  INFO database::database_index_workers: Finished backfill of index 9lAYzrme1oBKMTa-CphRNw.by_key
+2026-12-04T00:46:14.565925Z  INFO database::database_index_workers: Queuing index backfill for index ID e60R1UvgXbXUPTQQ1RJRNw and tablet ID NqPEUYLpVdQs7fsofoxRNw
+2026-12-04T00:46:14.565978Z  INFO database::database_index_workers: Starting backfill of 6 indexes for femaleWorkflowDeliveries: {IndexId(InternalId(e60R1UvgXbXUPTQQ1RJRNw)): NqPEUYLpVdQs7fsofoxRNw.by_key, IndexId(InternalId(k0wm-eyaxPaWJusm3HpRNw)): NqPEUYLpVdQs7fsofoxRNw.by_interestId, IndexId(InternalId(q_aFycMJJHMtHGU31M9RNw)): NqPEUYLpVdQs7fsofoxRNw.by_interestId_and_status, IndexId(InternalId(wbUhpHRvtMa1UCadmptRNw)): NqPEUYLpVdQs7fsofoxRNw.by_kind_and_status_and_nextAttemptAt, IndexId(InternalId(xeLC57C18KLMAn_bO9BRNw)): NqPEUYLpVdQs7fsofoxRNw.by_status_and_nextAttemptAt, IndexId(InternalId(5o6U6gNJoajHlpowCONRNw)): NqPEUYLpVdQs7fsofoxRNw.by_providerCooldownUntil}
+2026-12-04T00:46:14.565986Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g827qb8htn5y0qdntgyk846n298kf5ak
+2026-12-04T00:46:14.565997Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g8296k16z7p9nh7pjrkep9pwf98kevvj
+2026-12-04T00:46:14.566008Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g82aqxm5s71gj93k5me6adymsx8kft1a
+2026-12-04T00:46:14.566019Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g82c3d91mht6zd66pn82d7ctkd8kf8t7
+2026-12-04T00:46:14.566030Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g82cbrp2wyrbbw52sg17zpsvt18kf22a
+2026-12-04T00:46:14.566040Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g82ed3mmx81mk8d8ryb9mc08wd8kf9rd
+2026-12-04T00:46:14.566382Z  INFO database::database_index_workers: Finished backfilling [IndexId(InternalId(Ow-bpm1ZS48j8clIN1tRNw))]
+2026-12-04T00:46:14.566467Z  INFO database::database_index_workers: Queuing index backfill for index ID fk-HwOfi0h1VQIt5qS9RNw and tablet ID x6hJBlB4p6bx_Ia2tL1RNw
+2026-12-04T00:46:14.566488Z  INFO database::database_index_workers: Starting backfill of 1 indexes for adminApplicantLabels: {IndexId(InternalId(fk-HwOfi0h1VQIt5qS9RNw)): x6hJBlB4p6bx_Ia2tL1RNw.by_registrationId}
+2026-12-04T00:46:14.566493Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g827wkw7r3ky5mgxan08pyd95x8kejyz
+2026-12-04T00:46:14.567469Z  INFO database::database_index_workers: Started running retention for 1 indexes
+2026-12-04T00:46:14.567510Z  INFO database::database_index_workers::index_writer: Done backfilling 0 docs into indexes: ManyIndexes(NqPEUYLpVdQs7fsofoxRNw.by_key, NqPEUYLpVdQs7fsofoxRNw.by_interestId, NqPEUYLpVdQs7fsofoxRNw.by_interestId_and_status, NqPEUYLpVdQs7fsofoxRNw.by_kind_and_status_and_nextAttemptAt, NqPEUYLpVdQs7fsofoxRNw.by_status_and_nextAttemptAt, NqPEUYLpVdQs7fsofoxRNw.by_providerCooldownUntil) for table NqPEUYLpVdQs7fsofoxRNw at snapshot 1796345174564926000
+2026-12-04T00:46:14.569528Z  INFO database::database_index_workers: Started running retention for 1 indexes
+2026-12-04T00:46:14.569571Z  INFO database::database_index_workers::index_writer: Done backfilling 0 docs into indexes: ManyIndexes(x6hJBlB4p6bx_Ia2tL1RNw.by_registrationId) for table x6hJBlB4p6bx_Ia2tL1RNw at snapshot 1796345174565888000
+2026-12-04T00:46:14.570149Z  INFO database::database_index_workers: Started running retention for 3 indexes
+2026-12-04T00:46:14.570191Z  INFO database::database_index_workers: Finished backfill of index pQiG27yQhYuuC2ue5mpRNw.by_operationKey
+2026-12-04T00:46:14.570680Z  INFO database::database_index_workers: Finished backfilling [IndexId(InternalId(Q6arPtA4c5GO90eNNARRNw))]
+2026-12-04T00:46:14.570750Z  INFO database::database_index_workers: Queuing index backfill for index ID imhcYAo2_YcvY_QZPchRNw and tablet ID 3TNyfN0VyD2c0cf_cWJRNw
+2026-12-04T00:46:14.570778Z  INFO database::database_index_workers: Starting backfill of 2 indexes for eventSensitiveSends: {IndexId(InternalId(imhcYAo2_YcvY_QZPchRNw)): 3TNyfN0VyD2c0cf_cWJRNw.by_eventId, IndexId(InternalId(vCRfjclzofZ7aMu1Z1VRNw)): 3TNyfN0VyD2c0cf_cWJRNw.by_key}
+2026-12-04T00:46:14.570783Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g828mt2wc053dzc75xhz869xs18ke97t
+2026-12-04T00:46:14.570795Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g82br92zhq4q78fpfdmcqdb7an8kfk2v
+2026-12-04T00:46:14.571127Z  INFO database::database_index_workers: Started running retention for 1 indexes
+2026-12-04T00:46:14.572194Z  INFO database::database_index_workers: Started running retention for 1 indexes
+2026-12-04T00:46:14.572234Z  INFO database::database_index_workers::index_writer: Done backfilling 0 docs into indexes: ManyIndexes(3TNyfN0VyD2c0cf_cWJRNw.by_eventId, 3TNyfN0VyD2c0cf_cWJRNw.by_key) for table 3TNyfN0VyD2c0cf_cWJRNw at snapshot 1796345174570206000
+2026-12-04T00:46:14.572235Z  INFO database::database_index_workers: Finished backfill of index 4OAWqGT_5MXP4aV6SKNRNw.by_operationKey
+2026-12-04T00:46:14.575362Z  INFO database::database_index_workers: Finished backfilling [IndexId(InternalId(S7TIdZjVTzJau5V7FC5RNw))]
+2026-12-04T00:46:14.575460Z  INFO database::database_index_workers: Queuing index backfill for index ID kdGsbnVZ_NkMUSOMFUZRNw and tablet ID Uo49R7rFDyIbyhcFIWFRNw
+2026-12-04T00:46:14.575481Z  INFO database::database_index_workers: Starting backfill of 1 indexes for suggestionInvitations: {IndexId(InternalId(kdGsbnVZ_NkMUSOMFUZRNw)): Uo49R7rFDyIbyhcFIWFRNw.by_suggestionId}
+2026-12-04T00:46:14.575486Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g8293mdcdstnkz6s1h8j730n8s8kf551
+2026-12-04T00:46:14.576539Z  INFO database::database_index_workers: Started running retention for 6 indexes
+2026-12-04T00:46:14.576575Z  INFO database::database_index_workers::index_writer: Done backfilling 0 docs into indexes: ManyIndexes(Uo49R7rFDyIbyhcFIWFRNw.by_suggestionId) for table Uo49R7rFDyIbyhcFIWFRNw at snapshot 1796345174572309000
+2026-12-04T00:46:14.576612Z  INFO database::database_index_workers: Finished backfill of index GzYpLaNJ5WgyEs_PFF9RNw.by_eventId_and_registrationId
+2026-12-04T00:46:14.579687Z  INFO database::database_index_workers: Finished backfilling [IndexId(InternalId(U75dUiCukQRPAjgfjZVRNw))]
+2026-12-04T00:46:14.579751Z  INFO database::database_index_workers: Queuing index backfill for index ID pnGWx8lz5acu5kqVIxlRNw and tablet ID dvMVavXvrgtFD1gAchJRNw
+2026-12-04T00:46:14.579797Z  INFO database::database_index_workers: Starting backfill of 1 indexes for pairTestResetAudits: {IndexId(InternalId(pnGWx8lz5acu5kqVIxlRNw)): dvMVavXvrgtFD1gAchJRNw.by_operationKey}
+2026-12-04T00:46:14.579802Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g82acwcprz4q7sd75vk4n593358keyfk
+2026-12-04T00:46:14.580140Z  INFO database::database_index_workers: Started running retention for 1 indexes
+2026-12-04T00:46:14.580255Z  INFO database::database_index_workers: Finished backfill of index -aIBAjpotBW61JdRuQ1RNw.by_maleRegistrationId
+2026-12-04T00:46:14.580287Z  INFO database::database_index_workers: Finished backfill of index -aIBAjpotBW61JdRuQ1RNw.by_femaleRegistrationId
+2026-12-04T00:46:14.580320Z  INFO database::database_index_workers: Finished backfill of index -aIBAjpotBW61JdRuQ1RNw.by_status
+2026-12-04T00:46:14.581245Z  INFO database::database_index_workers::index_writer: Done backfilling 0 docs into indexes: ManyIndexes(dvMVavXvrgtFD1gAchJRNw.by_operationKey) for table dvMVavXvrgtFD1gAchJRNw at snapshot 1796345174576632000
+2026-12-04T00:46:14.581297Z  INFO database::database_index_workers: Finished backfilling [IndexId(InternalId(YXR1gauHoNzs1C881fRRNw)), IndexId(InternalId(luqEmM2vBUVg6Tq1SbdRNw)), IndexId(InternalId(ZJfGtAOiJsZPTPfVcDFRNw))]
+2026-12-04T00:46:14.581315Z  INFO database::database_index_workers: Finished backfill of index _b32m0t6Vx4bHjIdD7hRNw.by_storageId
+2026-12-04T00:46:14.581342Z  INFO database::database_index_workers: Queuing index backfill for index ID psSGl5TLErzuEISWv-lRNw and tablet ID DjugAmWX6yeazDD-qOlRNw
+2026-12-04T00:46:14.581361Z  INFO database::database_index_workers: Starting backfill of 1 indexes for eventInterestWithdrawals: {IndexId(InternalId(psSGl5TLErzuEISWv-lRNw)): DjugAmWX6yeazDD-qOlRNw.by_registrationId_and_eventId}
+2026-12-04T00:46:14.581365Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g82adh46jyacp4nwxr8895nzx58kf0nj
+2026-12-04T00:46:14.584510Z  INFO database::database_index_workers: Finished backfill of index Atv5H-BClUV2YFeBL6FRNw.by_key
+2026-12-04T00:46:14.584518Z  INFO database::database_index_workers: Finished backfilling [IndexId(InternalId(Z5R5HnZF6pT-Xgssn9xRNw))]
+2026-12-04T00:46:14.584523Z  INFO database::database_index_workers::index_writer: Done backfilling 0 docs into indexes: ManyIndexes(DjugAmWX6yeazDD-qOlRNw.by_registrationId_and_eventId) for table DjugAmWX6yeazDD-qOlRNw at snapshot 1796345174580334000
+2026-12-04T00:46:14.584589Z  INFO database::database_index_workers: Queuing index backfill for index ID qYBqvCybECIxay_-Hn9RNw and tablet ID InNBcz34eeYgdvfsVxJRNw
+2026-12-04T00:46:14.584617Z  INFO database::database_index_workers: Starting backfill of 2 indexes for applicantLoginTokens: {IndexId(InternalId(qYBqvCybECIxay_-Hn9RNw)): InNBcz34eeYgdvfsVxJRNw.by_registrationId, IndexId(InternalId(zsX-6uXxrTZYD_94CpZRNw)): InNBcz34eeYgdvfsVxJRNw.by_tokenHash}
+2026-12-04T00:46:14.584622Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g82ak03aqgp9p41265njzzgyfx8kff5e
+2026-12-04T00:46:14.584634Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g82cxhfyxbjz3b9pb07zyy0ajs8kfg4p
+2026-12-04T00:46:14.584986Z  INFO database::database_index_workers: Finished backfilling [IndexId(InternalId(cEQoLkfJ4xmQbNEERQRRNw))]
+2026-12-04T00:46:14.585049Z  INFO database::database_index_workers: Queuing index backfill for index ID rDe-JejWoAFW4civOs1RNw and tablet ID i7Wy_XQIp1J7Pcm5VcdRNw
+2026-12-04T00:46:14.585072Z  INFO database::database_index_workers: Starting backfill of 1 indexes for registrationMergeAudits: {IndexId(InternalId(rDe-JejWoAFW4civOs1RNw)): i7Wy_XQIp1J7Pcm5VcdRNw.by_operationKey}
+2026-12-04T00:46:14.585077Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g82ardxy4qmdd801avgwhbstsn8kft0v
+2026-12-04T00:46:14.586127Z  INFO database::database_index_workers: Started running retention for 2 indexes
+2026-12-04T00:46:14.586157Z  INFO database::database_index_workers::index_writer: Done backfilling 0 docs into indexes: ManyIndexes(InNBcz34eeYgdvfsVxJRNw.by_registrationId, InNBcz34eeYgdvfsVxJRNw.by_tokenHash) for table InNBcz34eeYgdvfsVxJRNw at snapshot 1796345174581397000
+2026-12-04T00:46:14.586170Z  INFO database::database_index_workers: Finished backfill of index NqPEUYLpVdQs7fsofoxRNw.by_key
+2026-12-04T00:46:14.586210Z  INFO database::database_index_workers: Finished backfill of index NqPEUYLpVdQs7fsofoxRNw.by_interestId
+2026-12-04T00:46:14.586245Z  INFO database::database_index_workers: Finished backfill of index NqPEUYLpVdQs7fsofoxRNw.by_interestId_and_status
+2026-12-04T00:46:14.586280Z  INFO database::database_index_workers: Finished backfill of index NqPEUYLpVdQs7fsofoxRNw.by_kind_and_status_and_nextAttemptAt
+2026-12-04T00:46:14.586316Z  INFO database::database_index_workers: Finished backfill of index NqPEUYLpVdQs7fsofoxRNw.by_status_and_nextAttemptAt
+2026-12-04T00:46:14.586346Z  INFO database::database_index_workers: Finished backfill of index NqPEUYLpVdQs7fsofoxRNw.by_providerCooldownUntil
+2026-12-04T00:46:14.588331Z  INFO database::database_index_workers: Finished backfilling [IndexId(InternalId(e60R1UvgXbXUPTQQ1RJRNw)), IndexId(InternalId(xeLC57C18KLMAn_bO9BRNw)), IndexId(InternalId(k0wm-eyaxPaWJusm3HpRNw)), IndexId(InternalId(q_aFycMJJHMtHGU31M9RNw)), IndexId(InternalId(5o6U6gNJoajHlpowCONRNw)), IndexId(InternalId(wbUhpHRvtMa1UCadmptRNw))]
+2026-12-04T00:46:14.588379Z  INFO database::database_index_workers::index_writer: Done backfilling 0 docs into indexes: ManyIndexes(i7Wy_XQIp1J7Pcm5VcdRNw.by_operationKey) for table i7Wy_XQIp1J7Pcm5VcdRNw at snapshot 1796345174584551000
+2026-12-04T00:46:14.588479Z  INFO database::database_index_workers: Queuing index backfill for index ID rhg7-ye1XBBHFpWcylZRNw and tablet ID E7N49rc5Bg4m-DFONZdRNw
+2026-12-04T00:46:14.588496Z  INFO database::database_index_workers: Starting backfill of 1 indexes for deliveryCancellationAudits: {IndexId(InternalId(rhg7-ye1XBBHFpWcylZRNw)): E7N49rc5Bg4m-DFONZdRNw.by_operationKey}
+2026-12-04T00:46:14.588501Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g82aw61vzckvaq0g8wb9b76aas8ke06b
+2026-12-04T00:46:14.588825Z  INFO database::database_index_workers: Started running retention for 1 indexes
+2026-12-04T00:46:14.588885Z  INFO database::database_index_workers: Finished backfill of index x6hJBlB4p6bx_Ia2tL1RNw.by_registrationId
+2026-12-04T00:46:14.589667Z  INFO database::database_index_workers: Finished backfilling [IndexId(InternalId(fk-HwOfi0h1VQIt5qS9RNw))]
+2026-12-04T00:46:14.589694Z  INFO database::database_index_workers::index_writer: Done backfilling 0 docs into indexes: ManyIndexes(E7N49rc5Bg4m-DFONZdRNw.by_operationKey) for table E7N49rc5Bg4m-DFONZdRNw at snapshot 1796345174586359000
+2026-12-04T00:46:14.589847Z  INFO database::database_index_workers: Queuing index backfill for index ID vH3l7FE1J8HDzisnfVNRNw and tablet ID R5SgTh6Unu2acIE-EHJRNw
+2026-12-04T00:46:14.589879Z  INFO database::database_index_workers: Starting backfill of 2 indexes for suggestionOptins: {IndexId(InternalId(vH3l7FE1J8HDzisnfVNRNw)): R5SgTh6Unu2acIE-EHJRNw.by_state, IndexId(InternalId(4A6p1tNFQ4yOJIwlaFZRNw)): R5SgTh6Unu2acIE-EHJRNw.by_matchId}
+2026-12-04T00:46:14.589885Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g82brzf5xh8ka9y1rf72p9vxad8keed4
+2026-12-04T00:46:14.589897Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g82e03n9tv9magwchrj8r9b8as8kf0x3
+2026-12-04T00:46:14.593005Z  INFO database::database_index_workers: Started running retention for 1 indexes
+2026-12-04T00:46:14.593056Z  INFO database::database_index_workers::index_writer: Done backfilling 0 docs into indexes: ManyIndexes(R5SgTh6Unu2acIE-EHJRNw.by_state, R5SgTh6Unu2acIE-EHJRNw.by_matchId) for table R5SgTh6Unu2acIE-EHJRNw at snapshot 1796345174588908000
+2026-12-04T00:46:14.593495Z  INFO database::database_index_workers: Started running retention for 1 indexes
+2026-12-04T00:46:14.593538Z  INFO database::database_index_workers: Finished backfill of index 3TNyfN0VyD2c0cf_cWJRNw.by_eventId
+2026-12-04T00:46:14.593574Z  INFO database::database_index_workers: Finished backfill of index 3TNyfN0VyD2c0cf_cWJRNw.by_key
+2026-12-04T00:46:14.594162Z  INFO database::database_index_workers: Finished backfilling [IndexId(InternalId(imhcYAo2_YcvY_QZPchRNw)), IndexId(InternalId(vCRfjclzofZ7aMu1Z1VRNw))]
+2026-12-04T00:46:14.594239Z  INFO database::database_index_workers: Queuing index backfill for index ID xah2004jpjalNcLubIFRNw and tablet ID y2Hr_zsueCaCSknl7pNRNw
+2026-12-04T00:46:14.594283Z  INFO database::database_index_workers: Starting backfill of 1 indexes for retiredDeliveryResults: {IndexId(InternalId(xah2004jpjalNcLubIFRNw)): y2Hr_zsueCaCSknl7pNRNw.by_deliveryId}
+2026-12-04T00:46:14.594288Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g82cba3ptd7279hpmmtw5vkcg58kf20z
+2026-12-04T00:46:14.594778Z  INFO database::database_index_workers: Started running retention for 2 indexes
+2026-12-04T00:46:14.595281Z  INFO database::database_index_workers::index_writer: Done backfilling 0 docs into indexes: ManyIndexes(y2Hr_zsueCaCSknl7pNRNw.by_deliveryId) for table y2Hr_zsueCaCSknl7pNRNw at snapshot 1796345174593592000
+2026-12-04T00:46:14.598315Z  INFO database::database_index_workers: Started running retention for 1 indexes
+2026-12-04T00:46:14.598355Z  INFO database::database_index_workers: Finished backfill of index Uo49R7rFDyIbyhcFIWFRNw.by_suggestionId
+2026-12-04T00:46:14.598798Z  INFO database::database_index_workers: Finished backfilling [IndexId(InternalId(kdGsbnVZ_NkMUSOMFUZRNw))]
+2026-12-04T00:46:14.598866Z  INFO database::database_index_workers: Queuing index backfill for index ID _w2FriwcyCfGp8WtwcJRNw and tablet ID KvuzQAyU56q-2Enp1WtRNw
+2026-12-04T00:46:14.598885Z  INFO database::database_index_workers: Starting backfill of 1 indexes for settings: {IndexId(InternalId(_w2FriwcyCfGp8WtwcJRNw)): KvuzQAyU56q-2Enp1WtRNw.by_key}
+2026-12-04T00:46:14.598891Z  INFO database::bootstrap_model::index_backfills: Initializing index backfill for index developer id g82fy3c5nrp1sj17rtkwbbe1r98kfsmd
+2026-12-04T00:46:14.599278Z  INFO database::database_index_workers: Started running retention for 1 indexes
+2026-12-04T00:46:14.599320Z  INFO database::database_index_workers: Finished backfill of index dvMVavXvrgtFD1gAchJRNw.by_operationKey
+2026-12-04T00:46:14.600151Z  INFO database::database_index_workers::index_writer: Done backfilling 0 docs into indexes: ManyIndexes(KvuzQAyU56q-2Enp1WtRNw.by_key) for table KvuzQAyU56q-2Enp1WtRNw at snapshot 1796345174598376000
+2026-12-04T00:46:14.600202Z  INFO database::database_index_workers: Finished backfilling [IndexId(InternalId(pnGWx8lz5acu5kqVIxlRNw))]
+2026-12-04T00:46:14.603308Z  INFO database::database_index_workers: Started running retention for 2 indexes
+2026-12-04T00:46:14.603356Z  INFO database::database_index_workers: Finished backfill of index DjugAmWX6yeazDD-qOlRNw.by_registrationId_and_eventId
+2026-12-04T00:46:14.603805Z  INFO database::database_index_workers: Finished backfilling [IndexId(InternalId(psSGl5TLErzuEISWv-lRNw))]
+2026-12-04T00:46:14.603842Z  INFO database::database_index_workers: Finished backfill of index InNBcz34eeYgdvfsVxJRNw.by_registrationId
+2026-12-04T00:46:14.603881Z  INFO database::database_index_workers: Finished backfill of index InNBcz34eeYgdvfsVxJRNw.by_tokenHash
+2026-12-04T00:46:14.604402Z  INFO database::database_index_workers: Finished backfilling [IndexId(InternalId(qYBqvCybECIxay_-Hn9RNw)), IndexId(InternalId(zsX-6uXxrTZYD_94CpZRNw))]
+2026-12-04T00:46:14.605210Z  INFO database::database_index_workers: Started running retention for 1 indexes
+2026-12-04T00:46:14.605251Z  INFO database::database_index_workers: Finished backfill of index i7Wy_XQIp1J7Pcm5VcdRNw.by_operationKey
+2026-12-04T00:46:14.605728Z  INFO database::database_index_workers: Finished backfill of index E7N49rc5Bg4m-DFONZdRNw.by_operationKey
+2026-12-04T00:46:14.605738Z  INFO database::database_index_workers: Finished backfilling [IndexId(InternalId(rDe-JejWoAFW4civOs1RNw))]
+2026-12-04T00:46:14.606156Z  INFO database::database_index_workers: Finished backfilling [IndexId(InternalId(rhg7-ye1XBBHFpWcylZRNw))]
+2026-12-04T00:46:14.606609Z  INFO database::database_index_workers: Started running retention for 1 indexes
+2026-12-04T00:46:14.606644Z  INFO database::database_index_workers: Finished backfill of index R5SgTh6Unu2acIE-EHJRNw.by_state
+2026-12-04T00:46:14.606684Z  INFO database::database_index_workers: Finished backfill of index R5SgTh6Unu2acIE-EHJRNw.by_matchId
+2026-12-04T00:46:14.607227Z  INFO database::database_index_workers: Finished backfilling [IndexId(InternalId(vH3l7FE1J8HDzisnfVNRNw)), IndexId(InternalId(4A6p1tNFQ4yOJIwlaFZRNw))]
+2026-12-04T00:46:14.607260Z  INFO database::database_index_workers: Finished backfill of index y2Hr_zsueCaCSknl7pNRNw.by_deliveryId
+2026-12-04T00:46:14.607683Z  INFO database::database_index_workers: Finished backfilling [IndexId(InternalId(xah2004jpjalNcLubIFRNw))]
+2026-12-04T00:46:14.607719Z  INFO database::database_index_workers: Finished backfill of index KvuzQAyU56q-2Enp1WtRNw.by_key
+2026-12-04T00:46:14.608207Z  INFO database::database_index_workers: Finished backfilling [IndexId(InternalId(_w2FriwcyCfGp8WtwcJRNw))]
+2026-12-04T00:46:14.608293Z  INFO convex-cloud-http: [] 127.0.0.1:54429 "POST /api/deploy2/wait_for_schema HTTP/1.1" 200 "-" "node" application/json - 107.232ms
+2026-12-04T00:46:14.612212Z  INFO keybroker::broker: Admin key accepted from MemberId(0) at Some(2026-12-04T00:44:22Z) for synthetic8014
+2026-12-04T00:46:14.616093Z  WARN model::components::config: Module not in functions: convex.config.js
+2026-12-04T00:46:14.616123Z  WARN model::components::config: Module not in functions: schema.js
+2026-12-04T00:46:14.618545Z  INFO model::cron_jobs: Crons Added: [CronIdentifier("advance birthday calendar"), CronIdentifier("check suggestion opt-in deadlines"), CronIdentifier("deliver approval welcome notices"), CronIdentifier("deliver contact release emails"), CronIdentifier("deliver female workflow outbox"), CronIdentifier("deliver profile rejection notices"), CronIdentifier("deliver suggestion opt-in notices"), CronIdentifier("expire unconfirmed event carryovers")], Updated: [], Deleted: []
+2026-12-04T00:46:14.623765Z  INFO database::bootstrap_model::index: Committed indexes for Global: (added 0. dropped 0)
+2026-12-04T00:46:14.637229Z  INFO convex-cloud-http: [] 127.0.0.1:54428 "POST /api/deploy2/finish_push HTTP/1.1" 200 "-" "node" application/json - 26.422ms
+2026-12-04T00:46:14.643503Z  INFO keybroker::broker: Admin key accepted from MemberId(0) at Some(2026-12-04T00:44:22Z) for synthetic8014
+2026-12-04T00:46:14.643533Z  INFO convex-cloud-http: [] 127.0.0.1:54429 "POST /api/deploy2/report_push_completed HTTP/1.1" 200 "-" "node" application/json - 0.085ms
+2026-12-04T00:46:14.651839Z  INFO isolate::client: Created funrun isolate worker 8
+2026-12-04T00:46:14.651952Z  INFO isolate::client: Created funrun isolate worker 9
+2026-12-04T00:46:14.652009Z  INFO isolate::client: Created funrun isolate worker 10
+2026-12-04T00:46:14.990366Z  INFO keybroker::broker: Admin key accepted from MemberId(0) at Some(2026-12-04T00:44:22Z) for synthetic8014
+2026-12-04T00:46:14.991506Z  INFO convex-cloud-http: [] 127.0.0.1:54430 "POST /api/update_environment_variables HTTP/1.1" 200 "-" "node" - - 1.183ms
+2026-12-04T00:46:15.092037Z  INFO convex-cloud-http: [] 127.0.0.1:54431 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 5.417ms
+2026-12-04T00:46:15.100318Z  INFO convex-cloud-http: [] 127.0.0.1:54432 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 4.040ms
+2026-12-04T00:46:15.105656Z  INFO convex-cloud-http: [] 127.0.0.1:54431 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 4.261ms
+2026-12-04T00:46:15.113253Z  INFO convex-cloud-http: [] 127.0.0.1:54432 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 6.520ms
+2026-12-04T00:46:15.119181Z  INFO convex-cloud-http: [] 127.0.0.1:54431 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 3.545ms
+2026-12-04T00:46:15.123533Z  INFO convex-cloud-http: [] 127.0.0.1:54432 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 3.262ms
+2026-12-04T00:46:15.127292Z  INFO convex-cloud-http: [] 127.0.0.1:54431 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 2.645ms
+2026-12-04T00:46:15.130913Z  INFO convex-cloud-http: [] 127.0.0.1:54432 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 2.755ms
+2026-12-04T00:46:15.134279Z  INFO convex-cloud-http: [] 127.0.0.1:54431 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 2.424ms
+2026-12-04T00:46:15.138251Z  INFO convex-cloud-http: [] 127.0.0.1:54432 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 2.813ms
+2026-12-04T00:46:15.142002Z  INFO convex-cloud-http: [] 127.0.0.1:54431 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 2.642ms
+2026-12-04T00:46:15.145656Z  INFO convex-cloud-http: [] 127.0.0.1:54432 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 3.013ms
+2026-12-04T00:46:15.150478Z  INFO convex-cloud-http: [] 127.0.0.1:54431 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 4.143ms
+2026-12-04T00:46:15.153642Z  INFO convex-cloud-http: [] 127.0.0.1:54432 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 2.260ms
+2026-12-04T00:46:15.155326Z  INFO convex-cloud-http: [] 127.0.0.1:54431 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 1.033ms
+2026-12-04T00:46:15.156565Z  INFO convex-cloud-http: [] 127.0.0.1:54432 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 0.856ms
+2026-12-04T00:46:15.161716Z  INFO convex-cloud-http: [] 127.0.0.1:54431 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 4.731ms
+2026-12-04T00:46:15.165065Z  INFO convex-cloud-http: [] 127.0.0.1:54432 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 2.900ms
+2026-12-04T00:46:15.168426Z  INFO convex-cloud-http: [] 127.0.0.1:54431 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 2.381ms
+2026-12-04T00:46:15.171822Z  INFO convex-cloud-http: [] 127.0.0.1:54432 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 2.539ms
+2026-12-04T00:46:15.173378Z  INFO convex-cloud-http: [] 127.0.0.1:54431 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 1.059ms
+2026-12-04T00:46:15.177022Z  INFO convex-cloud-http: [] 127.0.0.1:54432 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 3.149ms
+2026-12-04T00:46:15.182077Z  INFO convex-cloud-http: [] 127.0.0.1:54431 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 3.892ms
+2026-12-04T00:46:15.186753Z  INFO convex-cloud-http: [] 127.0.0.1:54432 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 3.554ms
+2026-12-04T00:46:15.191220Z  INFO convex-cloud-http: [] 127.0.0.1:54431 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 3.552ms
+2026-12-04T00:46:15.192936Z  INFO convex-cloud-http: [] 127.0.0.1:54432 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 1.061ms
+2026-12-04T00:46:15.194907Z  INFO convex-cloud-http: [] 127.0.0.1:54431 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 1.598ms
+2026-12-04T00:46:15.196068Z  INFO convex-cloud-http: [] 127.0.0.1:54432 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 0.745ms
+2026-12-04T00:46:15.216900Z  INFO convex-cloud-http: [] 127.0.0.1:54431 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 20.459ms
+2026-12-04T00:46:15.219663Z  INFO convex-cloud-http: [] 127.0.0.1:54432 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 2.208ms
+2026-12-04T00:46:15.221731Z  INFO convex-cloud-http: [] 127.0.0.1:54431 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 1.636ms
+2026-12-04T00:46:15.223211Z  INFO convex-cloud-http: [] 127.0.0.1:54432 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 0.996ms
+2026-12-04T00:46:15.224399Z  INFO convex-cloud-http: [] 127.0.0.1:54431 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 0.703ms
+2026-12-04T00:46:15.226582Z  INFO convex-cloud-http: [] 127.0.0.1:54432 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 1.849ms
+2026-12-04T00:46:15.228707Z  INFO convex-cloud-http: [] 127.0.0.1:54431 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 1.755ms
+2026-12-04T00:46:15.231195Z  INFO convex-cloud-http: [] 127.0.0.1:54432 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 2.189ms
+2026-12-04T00:46:15.233067Z  INFO convex-cloud-http: [] 127.0.0.1:54431 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 1.508ms
+2026-12-04T00:46:15.234987Z  INFO convex-cloud-http: [] 127.0.0.1:54432 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 1.589ms
+2026-12-04T00:46:15.236140Z  INFO convex-cloud-http: [] 127.0.0.1:54431 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 0.827ms
+2026-12-04T00:46:15.237088Z  INFO convex-cloud-http: [] 127.0.0.1:54432 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 0.626ms
+2026-12-04T00:46:15.238881Z  INFO convex-cloud-http: [] 127.0.0.1:54431 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 1.484ms
+2026-12-04T00:46:15.241244Z  INFO convex-cloud-http: [] 127.0.0.1:54432 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 2.058ms
+2026-12-04T00:46:15.243050Z  INFO convex-cloud-http: [] 127.0.0.1:54431 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 1.450ms
+2026-12-04T00:46:15.244097Z  INFO convex-cloud-http: [] 127.0.0.1:54432 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 0.671ms
+2026-12-04T00:46:15.245812Z  INFO convex-cloud-http: [] 127.0.0.1:54431 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 1.431ms
+2026-12-04T00:46:15.247031Z  INFO convex-cloud-http: [] 127.0.0.1:54432 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 0.907ms
+2026-12-04T00:46:15.248900Z  INFO convex-cloud-http: [] 127.0.0.1:54431 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 1.535ms
+2026-12-04T00:46:15.251409Z  INFO convex-cloud-http: [] 127.0.0.1:54432 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 2.199ms
+2026-12-04T00:46:15.253757Z  INFO convex-cloud-http: [] 127.0.0.1:54431 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 1.857ms
+2026-12-04T00:46:15.255931Z  INFO convex-cloud-http: [] 127.0.0.1:54432 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 1.775ms
+2026-12-04T00:46:15.256978Z  INFO convex-cloud-http: [] 127.0.0.1:54431 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 0.699ms
+2026-12-04T00:46:15.259070Z  INFO convex-cloud-http: [] 127.0.0.1:54432 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 1.828ms
+2026-12-04T00:46:15.261139Z  INFO convex-cloud-http: [] 127.0.0.1:54431 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 1.673ms
+2026-12-04T00:46:15.263251Z  INFO convex-cloud-http: [] 127.0.0.1:54432 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 1.778ms
+2026-12-04T00:46:15.265162Z  INFO convex-cloud-http: [] 127.0.0.1:54431 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 1.552ms
+2026-12-04T00:46:15.266306Z  INFO convex-cloud-http: [] 127.0.0.1:54432 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 0.709ms
+2026-12-04T00:46:15.267280Z  INFO convex-cloud-http: [] 127.0.0.1:54431 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 0.636ms
+2026-12-04T00:46:15.269149Z  INFO convex-cloud-http: [] 127.0.0.1:54432 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 1.549ms
+2026-12-04T00:46:15.270530Z  INFO convex-cloud-http: [] 127.0.0.1:54431 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 0.952ms
+2026-12-04T00:46:15.271751Z  WARN isolate_worker_handle_request: isolate::request_scope: Promise handler added after reject instance_name="synthetic8014"
+2026-12-04T00:46:15.273089Z  INFO convex-cloud-http: [] 127.0.0.1:54432 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 2.244ms
+2026-12-04T00:46:15.276034Z ERROR common::errors: Caught occ error (RUST_BACKTRACE=1 RUST_LOG=info,common::errors=debug for full trace): Documents read from or written to the "events" table changed while this mutation was being run and on every subsequent retry. Another call to this mutation changed the document with ID "m973wbrqd7t40qp64yy6qb97zh8kfpt4". See https://docs.convex.dev/error#1
+2026-12-04T00:46:15.276055Z  WARN application::application_function_runner: Optimistic concurrency control failed (Documents read from or written to the "events" table changed while this mutation was being run and on every subsequent retry. Another call to this mutation changed the document with ID "m973wbrqd7t40qp64yy6qb97zh8kfpt4". See https://docs.convex.dev/error#1), retrying Udf(events.js:confirmAudience) after 32.465494ms
+2026-12-04T00:46:15.294697Z  INFO convex-cloud-http: [] 127.0.0.1:54433 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 20.904ms
+2026-12-04T00:46:15.314573Z  INFO convex-cloud-http: [] 127.0.0.1:54431 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 40.837ms
+2026-12-04T00:46:15.315250Z  INFO convex-cloud-http: [] 127.0.0.1:54432 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 0.086ms
+2026-12-04T00:46:15.317597Z  INFO convex-cloud-http: [] 127.0.0.1:54431 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 1.922ms
+2026-12-04T00:46:15.320246Z  INFO convex-cloud-http: [] 127.0.0.1:54432 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 2.230ms
+2026-12-04T00:46:15.323136Z  INFO convex-cloud-http: [] 127.0.0.1:54431 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 2.464ms
+2026-12-04T00:46:15.325091Z  INFO convex-cloud-http: [] 127.0.0.1:54432 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 1.604ms
+2026-12-04T00:46:15.327329Z  INFO convex-cloud-http: [] 127.0.0.1:54431 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 1.891ms
+2026-12-04T00:46:15.328829Z  WARN isolate_worker_handle_request: isolate::request_scope: Promise handler added after reject instance_name="synthetic8014"
+2026-12-04T00:46:15.330204Z  INFO convex-cloud-http: [] 127.0.0.1:54432 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 2.525ms
+2026-12-04T00:46:15.331849Z  INFO convex-cloud-http: [] 127.0.0.1:54431 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 1.335ms
+2026-12-04T00:46:15.335709Z  INFO convex-cloud-http: [] 127.0.0.1:54432 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 3.530ms
+2026-12-04T00:46:15.336203Z  INFO convex-cloud-http: [] 127.0.0.1:54431 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 0.060ms
+2026-12-04T00:46:15.338178Z  INFO convex-cloud-http: [] 127.0.0.1:54432 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 1.649ms
+2026-12-04T00:46:15.341079Z  INFO convex-cloud-http: [] 127.0.0.1:54431 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 2.550ms
+2026-12-04T00:46:15.344301Z  INFO convex-cloud-http: [] 127.0.0.1:54432 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 2.894ms
+2026-12-04T00:46:15.345358Z  INFO convex-cloud-http: [] 127.0.0.1:54431 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 0.687ms
+2026-12-04T00:46:15.347618Z  INFO convex-cloud-http: [] 127.0.0.1:54432 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 1.960ms
+2026-12-04T00:46:15.349943Z  INFO convex-cloud-http: [] 127.0.0.1:54431 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 1.952ms
+2026-12-04T00:46:15.351803Z  INFO convex-cloud-http: [] 127.0.0.1:54432 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 1.497ms
+2026-12-04T00:46:15.353666Z  INFO convex-cloud-http: [] 127.0.0.1:54431 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 1.580ms
+2026-12-04T00:46:15.356795Z  INFO convex-cloud-http: [] 127.0.0.1:54432 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 2.820ms
+2026-12-04T00:46:15.358788Z  INFO convex-cloud-http: [] 127.0.0.1:54431 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 1.581ms
+2026-12-04T00:46:15.360757Z  INFO convex-cloud-http: [] 127.0.0.1:54432 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 1.657ms
+2026-12-04T00:46:15.362906Z  INFO convex-cloud-http: [] 127.0.0.1:54431 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 1.741ms
+2026-12-04T00:46:15.364846Z  INFO convex-cloud-http: [] 127.0.0.1:54432 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 1.554ms
+2026-12-04T00:46:15.366941Z  INFO convex-cloud-http: [] 127.0.0.1:54431 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 1.689ms
+2026-12-04T00:46:15.369406Z  INFO convex-cloud-http: [] 127.0.0.1:54432 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 1.981ms
+2026-12-04T00:46:15.371727Z  INFO convex-cloud-http: [] 127.0.0.1:54431 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 1.868ms
+2026-12-04T00:46:15.373960Z  INFO convex-cloud-http: [] 127.0.0.1:54432 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 1.866ms
+2026-12-04T00:46:15.377210Z  INFO convex-cloud-http: [] 127.0.0.1:54431 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 2.890ms
+2026-12-04T00:46:15.380753Z  INFO convex-cloud-http: [] 127.0.0.1:54432 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 2.970ms
+2026-12-04T00:46:15.395850Z  INFO convex-cloud-http: [] 127.0.0.1:54431 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 14.678ms
+2026-12-04T00:46:15.398162Z  INFO convex-cloud-http: [] 127.0.0.1:54432 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 1.876ms
+2026-12-04T00:46:15.401154Z  INFO convex-cloud-http: [] 127.0.0.1:54431 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 2.616ms
+2026-12-04T00:46:15.403807Z  INFO convex-cloud-http: [] 127.0.0.1:54432 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 2.211ms
+2026-12-04T00:46:15.405997Z  INFO convex-cloud-http: [] 127.0.0.1:54431 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 1.775ms
+2026-12-04T00:47:42.528976Z  INFO convex-cloud-http: [] 127.0.0.1:54533 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 6.485ms
+2026-12-04T00:47:42.535116Z  INFO convex-cloud-http: [] 127.0.0.1:54534 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 1.955ms
+2026-12-04T00:47:42.538500Z  INFO convex-cloud-http: [] 127.0.0.1:54533 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 2.585ms
+2026-12-04T00:47:42.541454Z  INFO convex-cloud-http: [] 127.0.0.1:54534 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 2.276ms
+2026-12-04T00:47:42.546065Z  INFO convex-cloud-http: [] 127.0.0.1:54533 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 3.909ms
+2026-12-04T00:47:43.467108Z  INFO convex-cloud-http: [] 127.0.0.1:54542 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 1.933ms
+2026-12-04T00:47:43.469297Z  INFO convex-cloud-http: [] 127.0.0.1:54543 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 3.876ms
+2026-12-04T00:47:44.222072Z  INFO convex-cloud-http: [] 127.0.0.1:54542 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 7.427ms
+2026-12-04T00:47:44.493033Z  INFO convex-cloud-http: [] 127.0.0.1:54542 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 9.327ms
+2026-12-04T00:47:44.779580Z  INFO convex-cloud-http: [] 127.0.0.1:54533 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 0.124ms
+2026-12-04T00:47:45.004053Z  INFO convex-cloud-http: [] 127.0.0.1:54533 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 1.878ms
+2026-12-04T00:47:45.279229Z  INFO convex-cloud-http: [] 127.0.0.1:54542 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 4.519ms
+2026-12-04T00:47:45.311574Z  INFO convex-cloud-http: [] 127.0.0.1:54533 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 0.120ms
+2026-12-04T00:47:45.314540Z  INFO convex-cloud-http: [] 127.0.0.1:54534 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 2.297ms
+2026-12-04T00:47:45.320834Z  INFO convex-cloud-http: [] 127.0.0.1:54543 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 0.073ms
+2026-12-04T00:47:45.324108Z  INFO convex-cloud-http: [] 127.0.0.1:54542 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 3.595ms
+2026-12-04T00:47:45.792498Z  INFO convex-cloud-http: [] 127.0.0.1:54542 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 3.989ms
+2026-12-04T00:47:45.792727Z  INFO convex-cloud-http: [] 127.0.0.1:54543 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 2.668ms
+2026-12-04T00:47:45.798478Z  INFO convex-cloud-http: [] 127.0.0.1:54549 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 3.468ms
+2026-12-04T00:47:45.801851Z  INFO convex-cloud-http: [] 127.0.0.1:54542 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 2.242ms
+2026-12-04T00:47:45.847495Z  INFO convex-cloud-http: [] 127.0.0.1:54542 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 3.815ms
+2026-12-04T00:47:46.144079Z  INFO convex-cloud-http: [] 127.0.0.1:54542 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 2.367ms
+2026-12-04T00:47:46.145704Z  INFO convex-cloud-http: [] 127.0.0.1:54549 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 2.352ms
+2026-12-04T00:47:46.166075Z  INFO convex-cloud-http: [] 127.0.0.1:54543 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 22.795ms
+2026-12-04T00:47:46.761523Z  INFO convex-cloud-http: [] 127.0.0.1:54542 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 12.124ms
+2026-12-04T00:47:46.767882Z  INFO convex-cloud-http: [] 127.0.0.1:54543 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 4.569ms
+2026-12-04T00:47:46.771148Z  INFO convex-cloud-http: [] 127.0.0.1:54542 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 2.396ms
+2026-12-04T00:47:46.776421Z  INFO convex-cloud-http: [] 127.0.0.1:54543 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 4.338ms
+2026-12-04T00:47:47.014229Z  INFO convex-cloud-http: [] 127.0.0.1:54542 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 8.679ms
+2026-12-04T00:47:47.254899Z  INFO convex-cloud-http: [] 127.0.0.1:54542 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 0.417ms
+2026-12-04T00:47:47.315387Z  INFO convex-cloud-http: [] 127.0.0.1:54533 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 2.091ms
+2026-12-04T00:48:36.254053Z  INFO convex-cloud-http: [] 127.0.0.1:54581 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 2.306ms
+2026-12-04T00:48:36.254552Z  INFO convex-cloud-http: [] 127.0.0.1:54580 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 2.800ms
+2026-12-04T00:48:36.254929Z  INFO convex-cloud-http: [] 127.0.0.1:54579 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 3.416ms
+2026-12-04T00:48:36.259446Z  INFO convex-cloud-http: [] 127.0.0.1:54581 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 3.403ms
+2026-12-04T00:48:36.262964Z  INFO convex-cloud-http: [] 127.0.0.1:54579 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 2.517ms
+2026-12-04T00:48:36.559386Z  INFO convex-cloud-http: [] 127.0.0.1:54589 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 2.584ms
+2026-12-04T00:48:36.559428Z  INFO convex-cloud-http: [] 127.0.0.1:54590 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 2.338ms
+2026-12-04T00:48:36.559413Z  INFO convex-cloud-http: [] 127.0.0.1:54581 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 2.383ms
+2026-12-04T00:48:36.559422Z  INFO convex-cloud-http: [] 127.0.0.1:54580 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 2.337ms
+2026-12-04T00:48:36.559383Z  INFO convex-cloud-http: [] 127.0.0.1:54579 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 2.347ms
+2026-12-04T00:48:36.671765Z  INFO convex-cloud-http: [] 127.0.0.1:54581 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 1.765ms
+2026-12-04T00:48:36.672125Z  INFO convex-cloud-http: [] 127.0.0.1:54579 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 3.614ms
+2026-12-04T00:48:36.672130Z  INFO convex-cloud-http: [] 127.0.0.1:54580 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 3.370ms
+2026-12-04T00:48:36.675953Z  INFO convex-cloud-http: [] 127.0.0.1:54581 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 2.599ms
+2026-12-04T00:48:36.678948Z  INFO convex-cloud-http: [] 127.0.0.1:54579 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 2.040ms
+2026-12-04T00:48:36.727596Z  INFO convex-cloud-http: [] 127.0.0.1:54593 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 4.300ms
+2026-12-04T00:48:36.948581Z  INFO convex-cloud-http: [] 127.0.0.1:54579 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 2.411ms
+2026-12-04T00:48:36.948679Z  INFO convex-cloud-http: [] 127.0.0.1:54581 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 2.252ms
+2026-12-04T00:48:36.948876Z  INFO convex-cloud-http: [] 127.0.0.1:54580 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 2.444ms
+2026-12-04T00:48:37.086792Z  INFO convex-cloud-http: [] 127.0.0.1:54580 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 2.678ms
+2026-12-04T00:48:37.087214Z  INFO convex-cloud-http: [] 127.0.0.1:54579 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 3.663ms
+2026-12-04T00:48:37.087530Z  INFO convex-cloud-http: [] 127.0.0.1:54581 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 3.419ms
+2026-12-04T00:48:37.091741Z  INFO convex-cloud-http: [] 127.0.0.1:54580 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 2.733ms
+2026-12-04T00:48:37.095184Z  INFO convex-cloud-http: [] 127.0.0.1:54579 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 2.486ms
+2026-12-04T00:48:37.370271Z  INFO convex-cloud-http: [] 127.0.0.1:54580 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 1.996ms
+2026-12-04T00:48:37.370382Z  INFO convex-cloud-http: [] 127.0.0.1:54579 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 2.368ms
+2026-12-04T00:48:37.370788Z  INFO convex-cloud-http: [] 127.0.0.1:54581 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 2.518ms
+2026-12-04T00:48:37.479548Z  INFO convex-cloud-http: [] 127.0.0.1:54581 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 2.416ms
+2026-12-04T00:48:37.479905Z  INFO convex-cloud-http: [] 127.0.0.1:54580 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 2.774ms
+2026-12-04T00:48:37.480352Z  INFO convex-cloud-http: [] 127.0.0.1:54579 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 3.439ms
+2026-12-04T00:48:37.484505Z  INFO convex-cloud-http: [] 127.0.0.1:54581 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 3.408ms
+2026-12-04T00:48:37.487759Z  INFO convex-cloud-http: [] 127.0.0.1:54579 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 2.262ms
+2026-12-04T00:48:37.752212Z  INFO convex-cloud-http: [] 127.0.0.1:54579 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 2.758ms
+2026-12-04T00:48:37.752967Z  INFO convex-cloud-http: [] 127.0.0.1:54581 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 1.965ms
+2026-12-04T00:48:37.752986Z  INFO convex-cloud-http: [] 127.0.0.1:54580 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 3.319ms
+2026-12-04T00:48:38.342107Z  INFO convex-cloud-http: [] 127.0.0.1:54580 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 0.144ms
+2026-12-04T00:48:38.348693Z  INFO convex-cloud-http: [] 127.0.0.1:54579 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 7.149ms
+2026-12-04T00:48:38.527602Z  INFO convex-cloud-http: [] 127.0.0.1:54593 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 0.280ms
+2026-12-04T00:48:38.533616Z  INFO convex-cloud-http: [] 127.0.0.1:54609 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 4.261ms
+2026-12-04T00:48:38.754464Z  INFO convex-cloud-http: [] 127.0.0.1:54579 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 0.372ms
+2026-12-04T00:48:39.015367Z  INFO convex-cloud-http: [] 127.0.0.1:54579 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 0.378ms
+2026-12-04T00:48:39.446462Z  INFO convex-cloud-http: [] 127.0.0.1:54593 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 0.117ms
+2026-12-04T00:48:39.483599Z  INFO convex-cloud-http: [] 127.0.0.1:54593 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 3.262ms
+2026-12-04T00:48:39.722694Z  INFO convex-cloud-http: [] 127.0.0.1:54580 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 0.159ms
+2026-12-04T00:48:39.727014Z  INFO convex-cloud-http: [] 127.0.0.1:54589 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 0.178ms
+2026-12-04T00:48:39.729928Z  INFO convex-cloud-http: [] 127.0.0.1:54579 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 7.822ms
+2026-12-04T00:48:39.732416Z  INFO convex-cloud-http: [] 127.0.0.1:54581 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 9.875ms
+2026-12-04T00:48:40.396784Z  INFO convex-cloud-http: [] 127.0.0.1:54593 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 3.817ms
+2026-12-04T00:48:40.862267Z  INFO convex-cloud-http: [] 127.0.0.1:54581 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 4.250ms
+2026-12-04T00:48:40.862892Z  INFO convex-cloud-http: [] 127.0.0.1:54579 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 5.460ms
+2026-12-04T00:48:40.863176Z  INFO convex-cloud-http: [] 127.0.0.1:54580 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 5.195ms
+2026-12-04T00:48:40.867195Z  INFO convex-cloud-http: [] 127.0.0.1:54579 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 2.879ms
+2026-12-04T00:48:40.870704Z  INFO convex-cloud-http: [] 127.0.0.1:54580 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 2.494ms
+2026-12-04T00:48:41.158243Z  INFO convex-cloud-http: [] 127.0.0.1:54579 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 2.904ms
+2026-12-04T00:48:41.159730Z  INFO convex-cloud-http: [] 127.0.0.1:54589 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 0.049ms
+2026-12-04T00:48:41.160966Z  INFO convex-cloud-http: [] 127.0.0.1:54580 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 1.717ms
+2026-12-04T00:48:41.160995Z  INFO convex-cloud-http: [] 127.0.0.1:54581 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 1.607ms
+2026-12-04T00:48:41.161272Z  INFO convex-cloud-http: [] 127.0.0.1:54579 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 1.675ms
+2026-12-04T00:48:41.261137Z  INFO convex-cloud-http: [] 127.0.0.1:54580 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 2.280ms
+2026-12-04T00:48:41.261979Z  INFO convex-cloud-http: [] 127.0.0.1:54579 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 3.425ms
+2026-12-04T00:48:41.262175Z  INFO convex-cloud-http: [] 127.0.0.1:54581 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 3.325ms
+2026-12-04T00:48:41.266419Z  INFO convex-cloud-http: [] 127.0.0.1:54579 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 3.276ms
+2026-12-04T00:48:41.269341Z  INFO convex-cloud-http: [] 127.0.0.1:54580 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 1.961ms
+2026-12-04T00:48:41.314075Z  INFO convex-cloud-http: [] 127.0.0.1:54593 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 3.998ms
+2026-12-04T00:48:41.539791Z  INFO convex-cloud-http: [] 127.0.0.1:54579 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 2.534ms
+2026-12-04T00:48:41.539920Z  INFO convex-cloud-http: [] 127.0.0.1:54581 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 2.353ms
+2026-12-04T00:48:41.539928Z  INFO convex-cloud-http: [] 127.0.0.1:54580 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 2.361ms
+2026-12-04T00:48:41.650390Z  INFO convex-cloud-http: [] 127.0.0.1:54581 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 2.326ms
+2026-12-04T00:48:41.650525Z  INFO convex-cloud-http: [] 127.0.0.1:54579 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 3.279ms
+2026-12-04T00:48:41.650775Z  INFO convex-cloud-http: [] 127.0.0.1:54580 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 2.886ms
+2026-12-04T00:48:41.654600Z  INFO convex-cloud-http: [] 127.0.0.1:54581 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 2.312ms
+2026-12-04T00:48:41.657420Z  INFO convex-cloud-http: [] 127.0.0.1:54579 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 1.953ms
+2026-12-04T00:48:41.934495Z  INFO convex-cloud-http: [] 127.0.0.1:54581 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 2.701ms
+2026-12-04T00:48:41.935172Z  INFO convex-cloud-http: [] 127.0.0.1:54580 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 3.385ms
+2026-12-04T00:48:41.935180Z  INFO convex-cloud-http: [] 127.0.0.1:54579 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 3.673ms
+2026-12-04T00:48:42.033302Z  INFO convex-cloud-http: [] 127.0.0.1:54580 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 2.487ms
+2026-12-04T00:48:42.033411Z  INFO convex-cloud-http: [] 127.0.0.1:54579 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 2.898ms
+2026-12-04T00:48:42.033925Z  INFO convex-cloud-http: [] 127.0.0.1:54581 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 1.721ms
+2026-12-04T00:48:42.037761Z  INFO convex-cloud-http: [] 127.0.0.1:54580 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 2.891ms
+2026-12-04T00:48:42.041600Z  INFO convex-cloud-http: [] 127.0.0.1:54579 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 2.733ms
+2026-12-04T00:48:42.295791Z  INFO convex-cloud-http: [] 127.0.0.1:54580 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 2.009ms
+2026-12-04T00:48:42.295888Z  INFO convex-cloud-http: [] 127.0.0.1:54579 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 2.380ms
+2026-12-04T00:48:42.296721Z  INFO convex-cloud-http: [] 127.0.0.1:54581 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 1.648ms
+2026-12-04T00:48:42.793113Z  INFO convex-cloud-http: [] 127.0.0.1:54580 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 0.133ms
+2026-12-04T00:48:42.799390Z  INFO convex-cloud-http: [] 127.0.0.1:54579 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 6.799ms
+2026-12-04T00:48:42.864418Z  INFO convex-cloud-http: [] 127.0.0.1:54593 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 0.130ms
+2026-12-04T00:48:42.868237Z  INFO convex-cloud-http: [] 127.0.0.1:54636 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 2.949ms
+2026-12-04T00:48:43.087702Z  INFO convex-cloud-http: [] 127.0.0.1:54579 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 0.380ms
+2026-12-04T00:48:43.345329Z  INFO convex-cloud-http: [] 127.0.0.1:54579 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 0.246ms
+2026-12-04T00:48:44.091181Z  INFO convex-cloud-http: [] 127.0.0.1:54593 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 0.243ms
+2026-12-04T00:48:44.247281Z  INFO convex-cloud-http: [] 127.0.0.1:54593 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 7.025ms
+2026-12-04T00:48:44.511285Z  INFO convex-cloud-http: [] 127.0.0.1:54579 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 10.638ms
+2026-12-04T00:48:44.514225Z  INFO convex-cloud-http: [] 127.0.0.1:54580 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 0.222ms
+2026-12-04T00:48:44.514412Z  INFO convex-cloud-http: [] 127.0.0.1:54589 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 0.076ms
+2026-12-04T00:48:44.518126Z  INFO convex-cloud-http: [] 127.0.0.1:54581 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 3.788ms
+2026-12-04T00:48:44.781439Z  INFO convex-cloud-http: [] 127.0.0.1:54579 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 0.120ms
+2026-12-04T00:48:44.781543Z  INFO convex-cloud-http: [] 127.0.0.1:54580 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 0.039ms
+2026-12-04T00:48:44.919216Z  INFO convex-cloud-http: [] 127.0.0.1:54593 "POST /api/mutation HTTP/1.1" 200 "-" "node" application/json - 4.217ms
+2026-12-04T00:48:59.972693Z  INFO convex_local_backend: Received Ctrl-C signal!
+2026-12-04T00:48:59.972717Z  INFO convex_local_backend: Shutdown initiated, draining existing requests...
+2026-12-04T00:48:59.972744Z  INFO local_backend::proxy: Shut down proxy
+2026-12-04T00:48:59.972956Z  INFO convex_local_backend: Shutting down application...
+2026-12-04T00:48:59.972992Z  INFO application::table_summary_worker: Shutting down table summary worker...
+2026-12-04T00:48:59.973397Z  INFO database::database: Database shutdown
+2026-12-04T00:48:59.973410Z  INFO application: Application shut down
+2026-12-04T00:48:59.974820Z  INFO convex_local_backend: Server successfully shut down.
+2026-12-04T00:48:59.974830Z  INFO convex_local_backend: Done

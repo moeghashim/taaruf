@@ -1,0 +1,9 @@
+Tested target worktree using Next dev at 127.0.0.1:38024 and a downloaded real Convex local backend at 127.0.0.1:38114. Backend code was copied into a disposable workspace-local app with synthetic fixture insert/patch/read helpers. No production credentials, production deployment, provider records, or real recipient data were used. No provider API keys were configured. Existing registration receipt behavior returned missing-key without delivery.
+
+Targeted Vitest: eventBanner8017, selectedEventAccess, mixedVersionCompatibility, eventLogisticsPrivacy: 78 passed. Initial attempt lacked dependencies; npm ci resolved setup. No full suite, lint, typecheck, or static analysis ran.
+
+Browser harness: four desktop/mobile cases passed at dedicated port 38024 (browser-own.log). These mock API boundaries; they are supplemental only. Initial browser.log/browser artifacts hit an existing server on 38014 and are superseded, not used as evidence for this target.
+
+Actual product execution: local-product-driver.mjs used real ConvexHttpClient against local backend; integrated-driver.mjs and scoped-ui-driver.mjs drove actual Chrome -> this worktree Next -> local Convex, no API mocks. All passed. Initial local driver attempts corrected unsupported logger method and a zero-capacity fixture; final run used a full one-seat event and independent concurrent HTTP clients. Final local-product.jsonl retains responses, rejected stale writes and persisted side-effect state.
+
+All screenshots referenced by final result are from the dedicated worktree server. Drivers and fixture helper retained with evidence. Disposable backend databases, downloaded binary, copy of app, and build output removed after children stopped. Source unchanged.

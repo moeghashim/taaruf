@@ -1,0 +1,182 @@
+
+> taaruf-app@0.1.0 dev
+> next dev --turbopack --hostname 127.0.0.1 --port 38024
+
+ ⚠ Warning: Next.js inferred your workspace root, but it may not be correct.
+ We detected multiple lockfiles and selected the directory of ~/package-lock.json as the root directory.
+ To silence this warning, set `turbopack.root` in your Next.js config, or consider removing one of the lockfiles if it's not needed.
+   See https://nextjs.org/docs/app/api-reference/config/next-config-js/turbopack#root-directory for more information.
+ Detected additional lockfiles: 
+   * {run-worktree}/package-lock.json
+
+   ▲ Next.js 15.5.14 (Turbopack)
+   - Local:        http://127.0.0.1:38024
+   - Network:      http://127.0.0.1:38024
+
+ ✓ Starting...
+ ✓ Compiled middleware in 80ms
+ ✓ Ready in 842ms
+ ○ Compiling /me ...
+(node:96860) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:96861) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ ✓ Compiled /me in 2.5s
+ GET /me 200 in 2663ms
+ ✓ Compiled /icon.svg in 113ms
+ GET /icon.svg?icon.36af436d.svg 200 in 133ms
+ GET /me 200 in 35ms
+ ✓ Compiled /favicon.ico in 71ms
+ GET /icon.svg?icon.36af436d.svg 200 in 61ms
+ GET /favicon.ico?favicon.4fd0dbc2.ico 200 in 125ms
+ GET /me 200 in 28ms
+ GET /icon.svg?icon.36af436d.svg 200 in 66ms
+ GET /favicon.ico?favicon.4fd0dbc2.ico 200 in 137ms
+ GET /me 200 in 25ms
+ GET /favicon.ico?favicon.4fd0dbc2.ico 200 in 254ms
+ GET /icon.svg?icon.36af436d.svg 200 in 216ms
+ GET /icon.svg?icon.36af436d.svg 200 in 11ms
+ GET /me 200 in 24ms
+ GET /icon.svg?icon.36af436d.svg 200 in 101ms
+ GET /me 200 in 25ms
+ GET /me 200 in 24ms
+ GET /favicon.ico?favicon.4fd0dbc2.ico 200 in 131ms
+ GET /icon.svg?icon.36af436d.svg 200 in 77ms
+ GET /icon.svg?icon.36af436d.svg 200 in 85ms
+ GET /favicon.ico?favicon.4fd0dbc2.ico 200 in 142ms
+ GET /me 200 in 25ms
+ GET /favicon.ico?favicon.4fd0dbc2.ico 200 in 242ms
+ GET /icon.svg?icon.36af436d.svg 200 in 218ms
+ GET /icon.svg?icon.36af436d.svg 200 in 9ms
+ ✓ Compiled /admin/events in 253ms
+ GET /admin/events 200 in 306ms
+ GET /icon.svg?icon.36af436d.svg 200 in 223ms
+ GET /admin/events 200 in 34ms
+ GET /icon.svg?icon.36af436d.svg 200 in 221ms
+ GET /admin/events 200 in 39ms
+ ✓ Compiled /api/admin/bridge in 110ms
+ GET /icon.svg?icon.36af436d.svg 200 in 219ms
+ POST /api/admin/bridge 200 in 350ms
+ POST /api/admin/bridge 200 in 352ms
+ POST /api/admin/bridge 200 in 245ms
+[Error: aborted] { code: 'ECONNRESET' }
+ ⨯ uncaughtException: [Error: aborted] { code: 'ECONNRESET' }
+ ⨯ uncaughtException:  [Error: aborted] { code: 'ECONNRESET' }
+ POST /api/admin/bridge 200 in 235ms
+ ✓ Compiled /api/admin/event-registration in 45ms
+ POST /api/admin/event-registration 200 in 269ms
+ POST /api/admin/bridge 200 in 221ms
+ POST /api/admin/bridge 200 in 225ms
+ POST /api/admin/bridge 200 in 82ms
+ POST /api/admin/bridge 200 in 82ms
+ GET /me 200 in 41ms
+ ✓ Compiled /api/applicant/me in 179ms
+ GET /icon.svg?icon.36af436d.svg 200 in 233ms
+ GET /api/applicant/me 200 in 367ms
+ GET /api/applicant/profile 200 in 370ms
+ GET /api/applicant/events 200 in 416ms
+ ✓ Compiled /api/applicant/interest-eligibility in 80ms
+ GET /api/applicant/interest-eligibility 200 in 326ms
+ GET /api/applicant/matchmaker 200 in 328ms
+ GET /api/applicant/female-review 200 in 348ms
+ POST /api/applicant/events 200 in 257ms
+ GET /api/applicant/events 200 in 237ms
+ GET /api/applicant/interest-eligibility 200 in 225ms
+ GET /me 200 in 36ms
+ GET /icon.svg?icon.36af436d.svg 200 in 245ms
+ GET /api/applicant/events 200 in 252ms
+ GET /api/applicant/profile 200 in 257ms
+ GET /api/applicant/me 200 in 260ms
+ GET /api/applicant/interest-eligibility 200 in 55ms
+ GET /api/applicant/matchmaker 200 in 56ms
+ GET /api/applicant/female-review 200 in 56ms
+ GET /me 200 in 43ms
+ GET /icon.svg?icon.36af436d.svg 200 in 239ms
+ GET /api/applicant/events 200 in 243ms
+ GET /api/applicant/profile 200 in 246ms
+ GET /api/applicant/me 200 in 250ms
+ GET /api/applicant/interest-eligibility 200 in 46ms
+ GET /api/applicant/matchmaker 200 in 46ms
+ GET /api/applicant/female-review 200 in 46ms
+ GET /me 200 in 30ms
+ GET /icon.svg?icon.36af436d.svg 200 in 253ms
+ GET /api/applicant/events 200 in 260ms
+ GET /api/applicant/profile 200 in 264ms
+ GET /api/applicant/me 200 in 268ms
+ GET /api/applicant/interest-eligibility 200 in 45ms
+ GET /api/applicant/matchmaker 200 in 44ms
+ GET /api/applicant/female-review 200 in 44ms
+ GET /me 200 in 42ms
+ GET /icon.svg?icon.36af436d.svg 200 in 238ms
+ GET /api/applicant/events 200 in 239ms
+ GET /api/applicant/profile 200 in 244ms
+ GET /api/applicant/me 200 in 247ms
+ GET /api/applicant/interest-eligibility 200 in 231ms
+ GET /api/applicant/female-review 200 in 231ms
+ GET /api/applicant/matchmaker 200 in 232ms
+ GET /icon.svg?icon.36af436d.svg 200 in 221ms
+ GET /admin/events 200 in 31ms
+ GET /icon.svg?icon.36af436d.svg 200 in 229ms
+ POST /api/admin/bridge 200 in 230ms
+ POST /api/admin/bridge 200 in 237ms
+ POST /api/admin/bridge 200 in 228ms
+[Error: aborted] { code: 'ECONNRESET' }
+ ⨯ uncaughtException: [Error: aborted] { code: 'ECONNRESET' }
+ ⨯ uncaughtException:  [Error: aborted] { code: 'ECONNRESET' }
+ POST /api/admin/bridge 200 in 228ms
+ POST /api/admin/bridge 200 in 237ms
+ POST /api/admin/bridge 200 in 239ms
+ POST /api/admin/bridge 200 in 242ms
+ POST /api/admin/bridge 200 in 244ms
+ POST /api/admin/bridge 200 in 223ms
+ POST /api/admin/bridge 200 in 222ms
+ GET /me 200 in 25ms
+ GET /icon.svg?icon.36af436d.svg 200 in 241ms
+ GET /api/applicant/events 200 in 246ms
+ GET /api/applicant/profile 200 in 249ms
+ GET /api/applicant/me 200 in 253ms
+ GET /api/applicant/female-review 200 in 54ms
+ GET /api/applicant/matchmaker 200 in 54ms
+ GET /api/applicant/interest-eligibility 200 in 54ms
+ GET /me 200 in 48ms
+ GET /icon.svg?icon.36af436d.svg 200 in 233ms
+ GET /api/applicant/events 200 in 235ms
+ GET /api/applicant/profile 200 in 240ms
+ GET /api/applicant/me 200 in 243ms
+ GET /api/applicant/female-review 200 in 44ms
+ GET /api/applicant/interest-eligibility 200 in 44ms
+ GET /api/applicant/matchmaker 200 in 44ms
+ GET /me 200 in 33ms
+ GET /icon.svg?icon.36af436d.svg 200 in 236ms
+ GET /api/applicant/events 200 in 242ms
+ GET /api/applicant/profile 200 in 245ms
+ GET /api/applicant/me 200 in 247ms
+ GET /api/applicant/interest-eligibility 200 in 43ms
+ GET /api/applicant/female-review 200 in 43ms
+ GET /api/applicant/matchmaker 200 in 43ms
+ GET /me 200 in 36ms
+ GET /icon.svg?icon.36af436d.svg 200 in 235ms
+ GET /api/applicant/events 200 in 239ms
+ GET /api/applicant/me 200 in 243ms
+ GET /api/applicant/profile 200 in 247ms
+ GET /api/applicant/matchmaker 200 in 231ms
+ GET /api/applicant/interest-eligibility 200 in 232ms
+ GET /api/applicant/female-review 200 in 232ms
+ GET /icon.svg?icon.36af436d.svg 200 in 221ms
+ GET /admin/events 200 in 33ms
+ GET /icon.svg?icon.36af436d.svg 200 in 226ms
+ POST /api/admin/bridge 200 in 232ms
+ POST /api/admin/bridge 200 in 238ms
+ POST /api/admin/bridge 200 in 225ms
+[Error: aborted] { code: 'ECONNRESET' }
+ ⨯ uncaughtException: [Error: aborted] { code: 'ECONNRESET' }
+ ⨯ uncaughtException:  [Error: aborted] { code: 'ECONNRESET' }
+ POST /api/admin/bridge 200 in 224ms
+ POST /api/admin/bridge 200 in 261ms
+ POST /api/admin/bridge 200 in 262ms
+ POST /api/admin/bridge 200 in 262ms
+ POST /api/admin/bridge 200 in 265ms
+ POST /api/admin/bridge 200 in 221ms
+ POST /api/admin/bridge 200 in 221ms
+ POST /api/admin/bridge 200 in 23ms
+[?25h

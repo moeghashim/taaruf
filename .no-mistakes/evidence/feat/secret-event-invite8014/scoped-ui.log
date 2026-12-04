@@ -1,0 +1,4 @@
+{"width":390,"scenario":"Real local backend: keyboard dismissal persisted, Events remained, new event appeared, other account unaffected, View event anchor and no modal"}
+{"width":390,"scenario":"Real local backend: keyboard pending Add, Undo and Cancel preserved audience, concurrent server change disabled confirmation"}
+{"width":1440,"scenario":"Real local backend: keyboard dismissal persisted, Events remained, new event appeared, other account unaffected, View event anchor and no modal"}
+{"width":1440,"scenario":"Real local backend: keyboard pending Add, Undo and Cancel preserved audience, concurrent server change disabled confirmation"}

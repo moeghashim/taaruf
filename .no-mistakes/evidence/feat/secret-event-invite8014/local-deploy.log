@@ -1,0 +1,121 @@
+(node:96594) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+- Preparing Convex functions...
+
+✔ Added table indexes:
+  [+] adminApplicantLabels.by_registrationId   registrationId, _creationTime
+  [+] adminEmailChangeAudits.by_registrationId   registrationId, _creationTime
+  [+] adminNameChangeAudits.by_registrationId   registrationId, _creationTime
+  [+] adminPairRemovalAudits.by_operationKey   operationKey, _creationTime
+  [+] applicantLoginTokens.by_registrationId   registrationId, _creationTime
+  [+] applicantLoginTokens.by_tokenHash   tokenHash, _creationTime
+  [+] applicantSessions.by_registrationId   registrationId, _creationTime
+  [+] applicantSessions.by_sessionHash   sessionHash, _creationTime
+  [+] approvalWelcomeNotices.by_registrationId   registrationId, _creationTime
+  [+] approvalWelcomeNotices.by_state_and_nextAttemptAt   state, nextAttemptAt, _creationTime
+  [+] checkoutLinks.by_session   stripeSessionId, _creationTime
+  [+] contactReleaseEmails.by_cooldown   cooldownUntil, _creationTime
+  [+] contactReleaseEmails.by_key   key, _creationTime
+  [+] contactReleaseEmails.by_matchId   matchId, _creationTime
+  [+] contactReleaseEmails.by_status_due   status, nextAttemptAt, _creationTime
+  [+] deliveryCancellationAudits.by_operationKey   operationKey, _creationTime
+  [+] eventAttendees.by_eventId_and_registrationId   eventId, registrationId, _creationTime
+  [+] eventInterestWithdrawals.by_registrationId_and_eventId   registrationId, eventId, _creationTime
+  [+] eventRegistrationEmails.by_eventId_and_kind   eventId, kind, _creationTime
+  [+] eventRegistrationEmails.by_eventRegistrationId   eventRegistrationId, _creationTime
+  [+] eventRegistrationEmails.by_eventRegistrationId_and_kind   eventRegistrationId, kind, _creationTime
+  [+] eventRegistrationEmails.by_registrationId   registrationId, _creationTime
+  [+] eventRegistrations.by_eventId   eventId, _creationTime
+  [+] eventRegistrations.by_eventId_and_gender   eventId, gender, _creationTime
+  [+] eventRegistrations.by_eventId_and_gender_and_registrationStatus   eventId, gender, registrationStatus, _creationTime
+  [+] eventRegistrations.by_eventId_and_mergedIntoRegistrationId   eventId, mergedIntoRegistrationId, _creationTime
+  [+] eventRegistrations.by_eventId_and_registrationId   eventId, registrationId, _creationTime
+  [+] eventRegistrations.by_eventId_and_registrationStatus   eventId, registrationStatus, _creationTime
+  [+] eventRegistrations.by_mergedIntoRegistrationId   mergedIntoRegistrationId, _creationTime
+  [+] eventRegistrations.by_registrationId   registrationId, _creationTime
+  [+] eventRegistrations.by_registrationId_and_attendanceStatus   registrationId, attendanceStatus, _creationTime
+  [+] eventRegistrations.by_registrationStatus   registrationStatus, _creationTime
+  [+] eventSendReconciliations.by_key   key, _creationTime
+  [+] eventSensitiveSends.by_eventId   eventId, _creationTime
+  [+] eventSensitiveSends.by_key   key, _creationTime
+  [+] eventWaitlistEntries.by_eventId   eventId, _creationTime
+  [+] eventWaitlistEntries.by_eventId_and_gender_and_status   eventId, gender, status, _creationTime
+  [+] eventWaitlistEntries.by_eventId_and_registrationId   eventId, registrationId, _creationTime
+  [+] eventWaitlistEntries.by_eventId_and_status   eventId, status, _creationTime
+  [+] eventWaitlistEntries.by_registrationId   registrationId, _creationTime
+  [+] eventWaitlistEntries.by_registrationId_and_status   registrationId, status, _creationTime
+  [+] eventWaitlistEntries.by_status   status, _creationTime
+  [+] events.by_eventCode   eventCode, _creationTime
+  [+] events.by_interestSubmissionsEnabled   interestSubmissionsEnabled, _creationTime
+  [+] events.by_series_and_eventMonth   series, eventMonth, _creationTime
+  [+] events.by_series_and_startsAt   series, startsAt, _creationTime
+  [+] events.by_startsAt   startsAt, _creationTime
+  [+] events.by_status   status, _creationTime
+  [+] externalProfileShares.by_owner   ownerRegistrationId, _creationTime
+  [+] externalProfileShares.by_tokenHash   tokenHash, _creationTime
+  [+] femaleWorkflowDeliveries.by_interestId   interestId, _creationTime
+  [+] femaleWorkflowDeliveries.by_interestId_and_status   interestId, status, _creationTime
+  [+] femaleWorkflowDeliveries.by_key   key, _creationTime
+  [+] femaleWorkflowDeliveries.by_kind_and_status_and_nextAttemptAt   kind, status, nextAttemptAt, _creationTime
+  [+] femaleWorkflowDeliveries.by_providerCooldownUntil   providerCooldownUntil, _creationTime
+  [+] femaleWorkflowDeliveries.by_status_and_nextAttemptAt   status, nextAttemptAt, _creationTime
+  [+] interestFlowEvents.by_interestFlowId_and_createdAt   interestFlowId, createdAt, _creationTime
+  [+] interestFlowEvents.by_interestId   interestId, _creationTime
+  [+] interestFlows.by_fromRegistrationId_and_flowStatus   fromRegistrationId, flowStatus, _creationTime
+  [+] interestFlows.by_interestId   interestId, _creationTime
+  [+] interestFlows.by_keepOpenExpiresAt   keepOpenExpiresAt, _creationTime
+  [+] interestFlows.by_toRegistrationId_and_flowStatus   toRegistrationId, flowStatus, _creationTime
+  [+] interestLookups.by_registrationId   registrationId, _creationTime
+  [+] interestReopenAudits.by_operationKey   operationKey, _creationTime
+  [+] interests.by_canonicalInterestId   canonicalInterestId, _creationTime
+  [+] interests.by_eventId   eventId, _creationTime
+  [+] interests.by_fromRegistrationId   fromRegistrationId, _creationTime
+  [+] interests.by_fromRegistrationId_and_eventId_and_source   fromRegistrationId, eventId, source, _creationTime
+  [+] interests.by_fromRegistrationId_and_status   fromRegistrationId, status, _creationTime
+  [+] interests.by_fromRegistrationId_and_testReset   fromRegistrationId, testReset, _creationTime
+  [+] interests.by_fromRegistrationId_and_toRegistrationId   fromRegistrationId, toRegistrationId, _creationTime
+  [+] interests.by_fromRegistrationId_and_toRegistrationId_and_eventId   fromRegistrationId, toRegistrationId, eventId, _creationTime
+  [+] interests.by_matchId   matchId, _creationTime
+  [+] interests.by_pair_event_and_testReset   fromRegistrationId, toRegistrationId, eventId, testReset, _creationTime
+  [+] interests.by_status   status, _creationTime
+  [+] interests.by_submission_quota   fromRegistrationId, eventId, source, testReset, slotReturnedAt, _creationTime
+  [+] interests.by_toRegistrationId   toRegistrationId, _creationTime
+  [+] interests.by_toRegistrationId_and_status   toRegistrationId, status, _creationTime
+  [+] interests.by_toRegistrationId_and_testReset   toRegistrationId, testReset, _creationTime
+  [+] matches.by_femaleRegistrationId   femaleRegistrationId, _creationTime
+  [+] matches.by_maleRegistrationId   maleRegistrationId, _creationTime
+  [+] matches.by_status   status, _creationTime
+  [+] matchmakerNotifications.by_key   key, _creationTime
+  [+] pairTestResetAudits.by_operationKey   operationKey, _creationTime
+  [+] photoUploads.by_storageId   storageId, _creationTime
+  [+] privateDecisionNotes.by_actor_request   authorRegistrationId, requestId, _creationTime
+  [+] privateDecisionNotes.by_interest   interestId, _creationTime
+  [+] privateDecisionNotes.by_match   matchId, _creationTime
+  [+] profileContentCopyAudits.by_operationKey   operationKey, _creationTime
+  [+] profileRejectionNotices.by_registrationId   registrationId, _creationTime
+  [+] profileRejectionNotices.by_state_and_nextAttemptAt   state, nextAttemptAt, _creationTime
+  [+] profileShares.by_ownerRegistrationId   ownerRegistrationId, _creationTime
+  [+] profileShares.by_recipientRegistrationId   recipientRegistrationId, _creationTime
+  [+] profileShares.by_shareToken   shareToken, _creationTime
+  [+] profileShares.by_status   status, _creationTime
+  [+] receiptDeliveries.by_key   key, _creationTime
+  [+] registrationBirthdays.by_registrationId   registrationId, _creationTime
+  [+] registrationMergeAudits.by_operationKey   operationKey, _creationTime
+  [+] registrations.by_applicantNumber   applicantNumber, _creationTime
+  [+] registrations.by_email   email, _creationTime
+  [+] registrations.by_emailCanonical   emailCanonical, _creationTime
+  [+] registrations.by_gender   gender, _creationTime
+  [+] registrations.by_nameCanonical   nameCanonical, _creationTime
+  [+] registrations.by_phoneCanonical   phoneCanonical, _creationTime
+  [+] registrations.by_profileAccessToken   profileAccessToken, _creationTime
+  [+] registrations.by_publicApplicantNumber   publicApplicantNumber, _creationTime
+  [+] registrations.by_status   status, _creationTime
+  [+] registrations.by_stripeSessionId   stripeSessionId, _creationTime
+  [+] retiredDeliveryResults.by_deliveryId   deliveryId, _creationTime
+  [+] settings.by_key   key, _creationTime
+  [+] suggestionDeliveries.by_key   key, _creationTime
+  [+] suggestionDeliveries.by_state_and_nextAt   state, nextAt, _creationTime
+  [+] suggestionInvitations.by_suggestionId   suggestionId, _creationTime
+  [+] suggestionOptins.by_matchId   matchId, _creationTime
+  [+] suggestionOptins.by_state   state, _creationTime
+✔ 18:46:14 Convex functions ready! (360.87ms)
