@@ -1,0 +1,54 @@
+{
+  "surface": "Real EventAudienceFields in local Next.js; synthetic in-memory records only",
+  "results": [
+    {
+      "scenario": "1 synthetic applicants",
+      "status": "1 applicant available",
+      "displayed": 1,
+      "result": "pass"
+    },
+    {
+      "scenario": "2 synthetic applicants",
+      "status": "2 applicants available",
+      "displayed": 2,
+      "result": "pass"
+    },
+    {
+      "scenario": "30 synthetic applicants",
+      "status": "30 applicants available",
+      "displayed": 30,
+      "result": "pass"
+    },
+    {
+      "scenario": "31 synthetic applicants",
+      "status": "Showing 30 of 31 applicants. Refine your search to find an applicant.",
+      "displayed": 30,
+      "result": "pass"
+    },
+    {
+      "scenario": "382 synthetic applicants",
+      "status": "Showing 30 of 382 applicants. Refine your search to find an applicant.",
+      "displayed": 30,
+      "result": "pass"
+    },
+    {
+      "scenario": "Search Amina among 382 then select one result",
+      "status": "1 applicant available",
+      "displayed": 1,
+      "result": "pass"
+    },
+    {
+      "scenario": "Search by applicant number and profile ID",
+      "numberStatus": "1 applicant available",
+      "profileStatus": "Showing 30 of 111 applicants. Refine your search to find an applicant.",
+      "result": "pass"
+    },
+    {
+      "scenario": "Unmatched search and zero synthetic applicants",
+      "status": "No unselected applicants match. Try another name or number.",
+      "displayed": 0,
+      "result": "pass"
+    }
+  ],
+  "blockedExternalRequests": []
+}
