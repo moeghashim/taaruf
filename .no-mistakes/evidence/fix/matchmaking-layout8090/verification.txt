@@ -1,0 +1,6 @@
+Local UI validation at target be5ed037613fdbca31e88bdf17a76102e530c419.
+Next dev on 127.0.0.1:3809, installed Chrome through Playwright; no credentials or backend deployment. All API responses intercepted with synthetic data; external HTTP and websockets blocked. This proves UI behavior only, not backend persistence.
+Existing responsive suite: 320/390/768/1200 x empty/populated; full-width preferences, aligned 18px checkboxes, >=44px rows, no overflow, Space/Tab focus, exact consent/email payloads and synthetic reload persistence. Exit 0, 8 passed. All eight panel screenshots visually inspected.
+Disposable boundary driver: archived opt-out-only and independent emails; pending save disables controls and blocks duplicate input; real 10-second polling refresh; match-detail prose width retained; approve/withdraw UI and exact synthetic payloads. Exit 0, 2 passed. Archived and pending screenshots inspected.
+Driver setup was corrected before successful run: async route callback and click plus eventual assertions for asynchronously saved controlled checkboxes. No product or permanent test changes.
+Server exited 0 after interrupt; browser children completed. Generated Next output and disposable driver removed. Dependencies retained for subsequent phases. No lint/static analysis/full test suite run. Physical devices and other browser engines were not tested.
