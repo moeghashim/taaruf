@@ -1,0 +1,137 @@
+{
+  "surface": "Real localhost Next app; synthetic intercepted Convex HTTP boundary, not a running Convex backend",
+  "checks": [
+    {
+      "name": "Rendered recipient at 390px",
+      "status": 200,
+      "headers": {
+        "connection": "keep-alive",
+        "date": "Fri, 04 Dec 2026 04:25:44 GMT",
+        "keep-alive": "timeout=5",
+        "transfer-encoding": "chunked",
+        "cache-control": "private, no-store, max-age=0",
+        "content-security-policy": "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+        "content-type": "text/html; charset=utf-8",
+        "referrer-policy": "no-referrer",
+        "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch",
+        "x-content-type-options": "nosniff",
+        "x-robots-tag": "noindex, nofollow, noarchive"
+      },
+      "escapedScript": true,
+      "privateFieldsOmitted": true,
+      "storageUrlOmitted": true
+    },
+    {
+      "name": "Rendered recipient at 1440px",
+      "status": 200,
+      "headers": {
+        "connection": "keep-alive",
+        "date": "Fri, 04 Dec 2026 04:25:45 GMT",
+        "keep-alive": "timeout=5",
+        "transfer-encoding": "chunked",
+        "cache-control": "private, no-store, max-age=0",
+        "content-security-policy": "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+        "content-type": "text/html; charset=utf-8",
+        "referrer-policy": "no-referrer",
+        "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch",
+        "x-content-type-options": "nosniff",
+        "x-robots-tag": "noindex, nofollow, noarchive"
+      },
+      "escapedScript": true,
+      "privateFieldsOmitted": true,
+      "storageUrlOmitted": true
+    },
+    {
+      "name": "GPS JPEG delivered as metadata-free PNG",
+      "inputGpsExif": true,
+      "output": {
+        "format": "png",
+        "width": 3,
+        "height": 2,
+        "exif": false,
+        "xmp": false,
+        "icc": false
+      },
+      "authorizationReads": 2,
+      "headers": {
+        "cache-control": "private, no-store, max-age=0",
+        "connection": "keep-alive",
+        "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+        "content-type": "image/png",
+        "date": "Fri, 04 Dec 2026 04:25:45 GMT",
+        "keep-alive": "timeout=5",
+        "referrer-policy": "no-referrer",
+        "transfer-encoding": "chunked",
+        "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch",
+        "x-content-type-options": "nosniff",
+        "x-robots-tag": "noindex, nofollow, noarchive"
+      }
+    },
+    {
+      "name": "Media guard with intercepted backend state denied",
+      "status": 404,
+      "authorizationReads": 1
+    },
+    {
+      "name": "Recipient guard denied",
+      "status": 404
+    },
+    {
+      "name": "Media guard with intercepted backend state expired",
+      "status": 404,
+      "authorizationReads": 1
+    },
+    {
+      "name": "Recipient guard expired",
+      "status": 404
+    },
+    {
+      "name": "Media guard with intercepted backend state withdrawDuringIO",
+      "status": 404,
+      "authorizationReads": 2
+    },
+    {
+      "name": "Malformed token and media indices rejected before backend",
+      "backendCalls": 0,
+      "status": 404
+    },
+    {
+      "name": "Every admin HTTP action rejects missing session and foreign origin",
+      "actions": [
+        "search",
+        "preview",
+        "previewPhoto",
+        "issue",
+        "list",
+        "revoke"
+      ],
+      "unauthenticated": 401,
+      "foreignOrigin": 403,
+      "backendCalls": 0
+    },
+    {
+      "name": "Authenticated photo preview uses real sanitizer",
+      "status": 200,
+      "format": "png",
+      "exif": false,
+      "headers": {
+        "cache-control": "private, no-store",
+        "connection": "keep-alive",
+        "content-type": "image/png",
+        "date": "Fri, 04 Dec 2026 04:25:50 GMT",
+        "keep-alive": "timeout=5",
+        "referrer-policy": "no-referrer",
+        "transfer-encoding": "chunked",
+        "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch",
+        "x-content-type-options": "nosniff",
+        "x-robots-tag": "noindex, nofollow, noarchive"
+      }
+    },
+    {
+      "name": "Explicit Generate HTTP requests mint distinct random URLs and forward hashes",
+      "distinctTokens": true,
+      "tokenBytes": 32,
+      "backendReceivesHashOnly": true
+    }
+  ]
+}

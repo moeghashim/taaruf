@@ -1,0 +1,68 @@
+{
+  "surface": "Actual Next.js on localhost:38074 and Convex native backend on 127.0.0.1:38174; synthetic records only",
+  "checks": [
+    {
+      "name": "Field selection matrix",
+      "details": {
+        "validSelections": 31,
+        "emptySelection": "rejected",
+        "persistedVersion": 2,
+        "uncheckedFields": "omitted",
+        "media": "only photos-authorized grants"
+      }
+    },
+    {
+      "name": "Backend authentication and grant guards",
+      "details": {
+        "operationsRequiringAuth": 6,
+        "missingAndInvalidAuth": "rejected",
+        "duration": "only 1, 3, 7 days",
+        "separatePhotoConsent": "enforced",
+        "duplicateToken": "rejected"
+      }
+    },
+    {
+      "name": "Actual HTTP recipient and admin privacy",
+      "details": {
+        "recipient": 200,
+        "media": 200,
+        "sourceImage": "JPEG with EXIF GPS",
+        "deliveredImage": "PNG, 3x2, no EXIF/XMP/ICC",
+        "previewImage": "metadata removed",
+        "unauthenticated": 401,
+        "crossOrigin": 403,
+        "invalidMedia": 404,
+        "headers": {
+          "cache-control": "private, no-store, max-age=0",
+          "x-robots-tag": "noindex, nofollow, noarchive",
+          "referrer-policy": "no-referrer",
+          "content-security-policy": "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+        },
+        "storageUrl": "not disclosed"
+      }
+    },
+    {
+      "name": "Immediate withdrawal and expiry",
+      "details": {
+        "photoWithdrawal": "existing media and preview denied; text survives",
+        "ownerAvailability": "archive, security retirement, status, completion and restoration deny text and media",
+        "confirmedRevoke": "text and media 404",
+        "expiry": "accessible before deadline, denied after deadline"
+      }
+    },
+    {
+      "name": "Legacy compatibility and persisted register",
+      "details": {
+        "legacy": "fixed seven days; exact-grant photo consent; photo withdrawal retains text; confirmed revoke withdraws all",
+        "pagination": "both versions, unique rows",
+        "search": "public number and no match",
+        "history": "server-computed revoked and expired",
+        "credentials": "omitted"
+      }
+    }
+  ],
+  "cleanup": {
+    "fakeRegistrationsAndGrants": "deleted; authenticated search and both register versions verified empty",
+    "uploadedImages": "deleted with synthetic owner"
+  }
+}

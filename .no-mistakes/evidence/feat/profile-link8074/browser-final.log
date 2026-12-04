@@ -1,0 +1,18 @@
+(node:42619) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+
+Running 6 tests using 1 worker
+
+(node:42620) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42620) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:42620) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 e2e/profile8074.spec.ts:3:35 › make link synthetic UI 390 (2.1s)
+  ✓  2 e2e/profile8074.spec.ts:3:35 › make link synthetic UI 1440 (2.0s)
+  ✓  3 e2e/profile8074.spec.ts:9:35 › selected photo preview and applicant switch 390 (2.0s)
+  ✓  4 e2e/profile8074.spec.ts:9:35 › selected photo preview and applicant switch 1440 (2.3s)
+  ✓  5 e2e/profile8074.spec.ts:27:35 › global register search pagination history and confirmed revoke 390 (1.3s)
+  ✓  6 e2e/profile8074.spec.ts:27:35 › global register search pagination history and confirmed revoke 1440 (1.4s)
+
+  6 passed (11.6s)
