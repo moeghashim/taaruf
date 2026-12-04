@@ -975,3 +975,6 @@ Append-only learning log for commits and deploys. Add new entries only at the en
 
 ## 2026-12-03
 - Added audited grant-specific external photo consent and same-bearer no-store image proxy with fresh per-access restrictions; preserved text mapping and original expiry.
+
+## 2026-12-03
+- Refined Matchmaker Matching preference copy to use panel width with wrapping, consistent checkbox alignment and 44px labels; preserved copy/handlers and match-detail measure. Added eight synthetic viewport/keyboard/persistence tests. <!-- project: github.com/moeghashim/clawscrewskill -->
