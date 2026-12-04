@@ -1,0 +1,275 @@
+
+> taaruf-app@0.1.0 test
+> vitest run
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.6 [39m[90m/Users/moeghashim/taaruf/.worktrees/permanent-delete7451[39m
+
+ [31m❯[39m convex/registrationMerge163144.test.ts [2m([22m[2m8 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[32m 51[2mms[22m[39m
+   [32m✓[39m dry run fails closed, is deterministic and never changes data[32m 20[2mms[22m[39m
+   [32m✓[39m retain_target preserves source history/payments and rolls back without credentials revival[32m 12[2mms[22m[39m
+   [32m✓[39m dependency membership drift blocks apply and rollback atomically[32m 7[2mms[22m[39m
+   [32m✓[39m fingerprint covers nested credentials and sorted keys[32m 0[2mms[22m[39m
+   [32m✓[39m unsettled outbound delivery blocks merge before any writes[32m 2[2mms[22m[39m
+   [32m✓[39m conflicting eligibility fails closed even with retain-target policy[32m 2[2mms[22m[39m
+   [32m✓[39m wrong pair and inactive identities fail closed[32m 3[2mms[22m[39m
+[31m   [31m×[31m bounded scan inventory covers every schema table[39m[32m 3[2mms[22m[39m
+ [32m✓[39m convex/birthdays.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 307[2mms[22m[39m
+ [32m✓[39m convex/registrations.test.ts [2m([22m[2m17 tests[22m[2m)[22m[33m 374[2mms[22m[39m
+ [32m✓[39m convex/eventInterestWithdrawals.test.ts [2m([22m[2m28 tests[22m[2m)[22m[33m 421[2mms[22m[39m
+ [32m✓[39m convex/allOriginWorkflow.test.ts [2m([22m[2m55 tests[22m[2m)[22m[33m 760[2mms[22m[39m
+ [32m✓[39m convex/deletionInventory.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 1490[2mms[22m[39m
+   [33m[2m✓[22m[39m bounded pages enumerate 12,461 rows without treating a page as erasure authority [33m 1490[2mms[22m[39m
+ [32m✓[39m convex/workbenchPagination.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 1274[2mms[22m[39m
+   [33m[2m✓[22m[39m workbench scans every page beyond 1000 and enforces admin auth [33m 1273[2mms[22m[39m
+ [32m✓[39m convex/waitlistExpiration.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 497[2mms[22m[39m
+ [32m✓[39m convex/singleInterestTestReset.test.ts [2m([22m[2m79 tests[22m[2m)[22m[33m 1927[2mms[22m[39m
+   [33m[2m✓[22m[39m exactly one quota slot restored and stale actions cannot revive target or orphan [33m 329[2mms[22m[39m
+   [33m[2m✓[22m[39m large opaque legacy audits stay intact; repeated resets grow linearly, not recursively [33m 849[2mms[22m[39m
+ [32m✓[39m convex/reciprocalConnection.test.ts [2m([22m[2m44 tests[22m[2m)[22m[33m 431[2mms[22m[39m
+ [32m✓[39m convex/femaleInterestWorkflow.test.ts [2m([22m[2m28 tests[22m[2m)[22m[33m 341[2mms[22m[39m
+ [32m✓[39m convex/applicantAttendance.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 273[2mms[22m[39m
+ [32m✓[39m convex/suggestionOptin.test.ts [2m([22m[2m26 tests[22m[2m)[22m[32m 115[2mms[22m[39m
+ [32m✓[39m src/app/api/applicant/me/route.test.ts [2m([22m[2m71 tests[22m[2m)[22m[33m 1903[2mms[22m[39m
+ [32m✓[39m convex/interestTestReset.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 2253[2mms[22m[39m
+   [33m[2m✓[22m[39m exactly one slot restored, idempotent, audit retained, duplicate resubmission only after reset [33m 399[2mms[22m[39m
+   [33m[2m✓[22m[39m more than 100 retained reset rows cannot hide a fresh submission or defeat cap [33m 1803[2mms[22m[39m
+ [32m✓[39m convex/adminRemovePausedPair.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 113[2mms[22m[39m
+ [32m✓[39m convex/eventLifecycleVisibility.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 296[2mms[22m[39m
+ [32m✓[39m convex/terminalMatchAvailability.test.ts [2m([22m[2m68 tests[22m[2m)[22m[33m 302[2mms[22m[39m
+ [32m✓[39m convex/submissionPhotoConsent.test.ts [2m([22m[2m38 tests[22m[2m)[22m[33m 374[2mms[22m[39m
+ [32m✓[39m convex/pairTestReset.test.ts [2m([22m[2m23 tests[22m[2m)[22m[33m 408[2mms[22m[39m
+ [32m✓[39m convex/outboundDeclineNotice.test.ts [2m([22m[2m33 tests[22m[2m)[22m[33m 388[2mms[22m[39m
+ [32m✓[39m convex/eventMessagingEligibility.test.ts [2m([22m[2m20 tests[22m[2m)[22m[32m 181[2mms[22m[39m
+ [32m✓[39m convex/receiptDelivery.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 151[2mms[22m[39m
+ [32m✓[39m convex/femaleDeliveryRegression.test.ts [2m([22m[2m26 tests[22m[2m)[22m[33m 367[2mms[22m[39m
+ [32m✓[39m convex/removeTestMatches5910.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 103[2mms[22m[39m
+ [32m✓[39m convex/initialInterestBioPrivacy.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 172[2mms[22m[39m
+ [32m✓[39m convex/force337338.test.ts [2m([22m[2m19 tests[22m[2m)[22m[33m 428[2mms[22m[39m
+ [32m✓[39m convex/rename271.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 236[2mms[22m[39m
+ [32m✓[39m convex/finalRequest.test.ts [2m([22m[2m56 tests[22m[2m)[22m[33m 552[2mms[22m[39m
+ [32m✓[39m convex/events.test.ts [2m([22m[2m27 tests[22m[2m)[22m[33m 548[2mms[22m[39m
+ [32m✓[39m convex/sisterConfirmationInvitation.test.ts [2m([22m[2m30 tests[22m[2m)[22m[33m 508[2mms[22m[39m
+ [32m✓[39m convex/adminAuthorization.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 228[2mms[22m[39m
+ [32m✓[39m convex/finalConsentProjection.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 106[2mms[22m[39m
+ [32m✓[39m convex/lateAdminEnrollment.test.ts [2m([22m[2m14 tests[22m[2m)[22m[33m 347[2mms[22m[39m
+ [32m✓[39m convex/brotherReviewInvitation.test.ts [2m([22m[2m46 tests[22m[2m)[22m[32m 282[2mms[22m[39m
+ [32m✓[39m convex/matchmakerArchive.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 110[2mms[22m[39m
+ [32m✓[39m convex/profileRejectionNotice.test.ts [2m([22m[2m32 tests[22m[2m)[22m[32m 237[2mms[22m[39m
+ [32m✓[39m convex/issue97IndependentReview.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 80[2mms[22m[39m
+ [32m✓[39m convex/rename329.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 99[2mms[22m[39m
+ [32m✓[39m convex/workbenchReviewPerformance.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 196[2mms[22m[39m
+ [32m✓[39m convex/lateApplicant159.test.ts [2m([22m[2m20 tests[22m[2m)[22m[32m 207[2mms[22m[39m
+ [32m✓[39m convex/newMatch.test.ts [2m([22m[2m29 tests[22m[2m)[22m[32m 200[2mms[22m[39m
+ [32m✓[39m convex/forceEventApproval48.test.ts [2m([22m[2m19 tests[22m[2m)[22m[32m 186[2mms[22m[39m
+ [32m✓[39m convex/adminPostclosure.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 102[2mms[22m[39m
+ [32m✓[39m convex/interests.test.ts [2m([22m[2m21 tests[22m[2m)[22m[32m 167[2mms[22m[39m
+ [32m✓[39m convex/workbenchReview.test.ts [2m([22m[2m29 tests[22m[2m)[22m[32m 139[2mms[22m[39m
+ [32m✓[39m convex/education.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 238[2mms[22m[39m
+ [32m✓[39m convex/nonResponsive.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 107[2mms[22m[39m
+ [32m✓[39m convex/existingInboundReview.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 122[2mms[22m[39m
+ [32m✓[39m convex/combinedReviewEmail.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 83[2mms[22m[39m
+ [32m✓[39m convex/matchingWorkflow.test.ts [2m([22m[2m22 tests[22m[2m)[22m[32m 162[2mms[22m[39m
+ [32m✓[39m convex/eventLogisticsPrivacy.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 119[2mms[22m[39m
+ [32m✓[39m convex/profileEventFilter.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 204[2mms[22m[39m
+ [32m✓[39m convex/femaleReviewDecisionPrivacy.test.ts [2m([22m[2m9 tests[22m[2m)[22m[33m 325[2mms[22m[39m
+ [32m✓[39m convex/brotherFinal.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 234[2mms[22m[39m
+ [32m✓[39m convex/adminRefund6336.test.ts [2m([22m[2m19 tests[22m[2m)[22m[32m 131[2mms[22m[39m
+ [32m✓[39m convex/interestSelection.test.ts [2m([22m[2m29 tests[22m[2m)[22m[32m 161[2mms[22m[39m
+ [32m✓[39m convex/pendingInformation.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 72[2mms[22m[39m
+ [32m✓[39m convex/hijab.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 122[2mms[22m[39m
+ [32m✓[39m convex/matchmakerMatching.test.ts [2m([22m[2m22 tests[22m[2m)[22m[32m 195[2mms[22m[39m
+ [32m✓[39m convex/profileContentCopy.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 163[2mms[22m[39m
+ [32m✓[39m convex/contactReleaseEmail.test.ts [2m([22m[2m31 tests[22m[2m)[22m[32m 231[2mms[22m[39m
+ [32m✓[39m convex/workbenchAdminClose.test.ts [2m([22m[2m19 tests[22m[2m)[22m[32m 123[2mms[22m[39m
+ [32m✓[39m convex/birthdayIdentity.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 48[2mms[22m[39m
+ [32m✓[39m convex/birthdayReleasePrivacy.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 158[2mms[22m[39m
+ [32m✓[39m convex/capabilitySecurity.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 169[2mms[22m[39m
+ [32m✓[39m convex/profileSharesArchive.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 148[2mms[22m[39m
+ [32m✓[39m convex/photoUploads.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 55[2mms[22m[39m
+ [32m✓[39m convex/reciprocalHistory4897.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 127[2mms[22m[39m
+ [32m✓[39m convex/sentHeadingLifecycle.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 212[2mms[22m[39m
+ [32m✓[39m convex/registrationSecurity.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 100[2mms[22m[39m
+ [32m✓[39m convex/archive.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 98[2mms[22m[39m
+ [32m✓[39m src/app/api/admin/create-match/route.test.ts [2m([22m[2m29 tests[22m[2m)[22m[32m 57[2mms[22m[39m
+ [32m✓[39m convex/clearAprilLegacy.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 108[2mms[22m[39m
+ [32m✓[39m src/app/api/admin/match-candidates/route.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 31[2mms[22m[39m
+ [32m✓[39m src/app/api/admin/change-email/route.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 28[2mms[22m[39m
+ [32m✓[39m convex/eventRegistrationDeadline.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 109[2mms[22m[39m
+ [32m✓[39m convex/linkedShareBioPrivacy.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 54[2mms[22m[39m
+ [32m✓[39m convex/applicantApprovalNote.test.ts [2m([22m[2m29 tests[22m[2m)[22m[32m 146[2mms[22m[39m
+ [32m✓[39m convex/permanentDeletion.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 136[2mms[22m[39m
+ [32m✓[39m convex/contactGateProvenance.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 121[2mms[22m[39m
+ [32m✓[39m convex/matchingArchive.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 108[2mms[22m[39m
+ [32m✓[39m convex/registrationMergeReview.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 50[2mms[22m[39m
+ [32m✓[39m convex/manualEventInterests.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 98[2mms[22m[39m
+ [32m✓[39m convex/migrationsAuthorization.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 82[2mms[22m[39m
+ [32m✓[39m src/components/applicant/review-next-steps.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m convex/adminEmailChange.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 72[2mms[22m[39m
+ [32m✓[39m src/components/date-of-birth-field.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 26[2mms[22m[39m
+ [32m✓[39m convex/approvalWelcomeNotice.test.ts [2m([22m[2m21 tests[22m[2m)[22m[33m 344[2mms[22m[39m
+ [32m✓[39m convex/eventCheckInBridge.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m convex/registrationMerge.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 86[2mms[22m[39m
+ [32m✓[39m convex/withdrawal.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 135[2mms[22m[39m
+ [32m✓[39m convex/eventProfileScope.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 72[2mms[22m[39m
+[90mstderr[2m | src/app/api/birthday.test.ts[2m > [22m[2mprovider failure never persists signup consent
+[22m[39mCheckout session failed
+
+ [32m✓[39m src/app/api/birthday.test.ts [2m([22m[2m35 tests[22m[2m)[22m[32m 67[2mms[22m[39m
+ [32m✓[39m convex/profileArchiveList.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 69[2mms[22m[39m
+ [32m✓[39m src/app/api/share/[token]/route.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m convex/waitlistConfirmation.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 67[2mms[22m[39m
+ [32m✓[39m src/app/api/checkout-status/route.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m src/components/admin/matching/comparison-profile-details.test.ts [2m([22m[2m22 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m convex/eventDate.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32m✓[39m convex/eventEnrollmentIdentity.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 49[2mms[22m[39m
+ [32m✓[39m convex/eventLifecycleBridge.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m convex/registrationMerge163144Review.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 30[2mms[22m[39m
+[90mstderr[2m | src/app/api/applicant/interests/route.test.ts[2m > [22m[2mshare retires saved alias before recipient check: receipt succeeds, no mail, immutable audit
+[22m[39mSaved interest notification failure could not be recorded
+
+[90mstderr[2m | src/app/api/applicant/interests/route.test.ts[2m > [22m[2mshare retires saved alias before eligibility check: receipt succeeds, no mail, immutable audit
+[22m[39mSaved interest notification failure could not be recorded
+
+[90mstderr[2m | src/app/api/applicant/interests/route.test.ts[2m > [22m[2mgenuinely failed submission remains HTTP500 with no notification follow-up
+[22m[39mApplicant interest action failed
+
+ [32m✓[39m src/app/api/applicant/interests/route.test.ts [2m([22m[2m23 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m convex/nonResponsiveRoute.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m src/lib/matchmaker-delivery.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m src/app/api/admin/profile-content-copy/route.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m convex/cancelFive3257.test.ts [2m([22m[2m26 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+ [32m✓[39m convex/adminPairTestReset.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32m✓[39m src/app/me/decline-reassurance.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+ [32m✓[39m convex/adminPairTestResetRepeat.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+ [32m✓[39m src/app/api/checkout-receipts.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 23[2mms[22m[39m
+ [32m✓[39m convex/eventEmailBridge.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 37[2mms[22m[39m
+ [32m✓[39m src/components/admin/matching/separation-presentation.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 30[2mms[22m[39m
+ [32m✓[39m src/app/api/admin/event-registration-email/route.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+ [32m✓[39m convex/repairClosedMatch6469.test.ts [2m([22m[2m30 tests[22m[2m)[22m[32m 29[2mms[22m[39m
+ [32m✓[39m src/app/api/admin/bridge/route.test.ts [2m([22m[2m33 tests[22m[2m)[22m[32m 37[2mms[22m[39m
+ [32m✓[39m src/app/api/applicant/female-review/route.test.ts [2m([22m[2m32 tests[22m[2m)[22m[32m 41[2mms[22m[39m
+ [32m✓[39m src/app/public-event-availability.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 52[2mms[22m[39m
+ [32m✓[39m convex/reopen315Bridge.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 64[2mms[22m[39m
+ [32m✓[39m convex/outboundSendReservations.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 95[2mms[22m[39m
+ [32m✓[39m src/lib/applicant-destination.test.ts [2m([22m[2m23 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m src/app/api/archive.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m convex/eventRegistrationBridge.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m convex/ownClosedConnection.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 41[2mms[22m[39m
+ [32m✓[39m src/app/api/profile/[token]/route.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m convex/reopen315.test.ts [2m([22m[2m26 tests[22m[2m)[22m[32m 33[2mms[22m[39m
+ [32m✓[39m convex/profileCompletion.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 27[2mms[22m[39m
+ [32m✓[39m src/app/api/admin/notify-match/route.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m convex/deletionRelationships.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m src/app/api/matching-notification-bookkeeping.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 29[2mms[22m[39m
+ [32m✓[39m src/components/admin/matching/workbench-action.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m convex/eventInterestsBridge.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m src/app/api/admin/female-review/route.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 22[2mms[22m[39m
+ [32m✓[39m src/lib/email.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m src/lib/workbench-event-label.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m convex/educationApi.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m src/app/api/photos/upload/route.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m src/app/api/admin/matchmaker/route.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m src/app/api/restore.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m src/app/api/applicant/auth-recovery.test.ts [2m([22m[2m26 tests[22m[2m)[22m[32m 32[2mms[22m[39m
+ [32m✓[39m convex/repair127.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m src/app/api/applicant/interest-eligibility/route.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m src/components/admin/matching/matching-actions.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 28[2mms[22m[39m
+ [32m✓[39m src/lib/admin-label-filters.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m convex/pendingInformationRoute.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m src/components/hardship-waiver-notice.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m src/app/api/applicant/matchmaker/route.test.ts [2m([22m[2m23 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m src/lib/admin-mutual-interest.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m convex/mutualInterest.test.ts [2m([22m[2m18 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m src/lib/applicant-portal-view.test.ts [2m([22m[2m18 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m convex/previewIsolation.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m src/components/applicant/contact-guidance.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m src/components/applicant/female-reviews.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m src/components/admin/events/registration-closed-indicator.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m src/app/api/admin/profile-link-recovery.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m src/lib/workbench-interest-label.test.ts [2m([22m[2m18 tests[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m src/app/api/admin/interest-test-reset/route.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m src/app/api/applicant/login/route.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 27[2mms[22m[39m
+ [32m✓[39m src/app/api/admin/bridge/upstream.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m src/components/applicant/review-decision.test.ts [2m([22m[2m30 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m src/lib/event-registration-receipt.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m src/lib/workbench-match-actions.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m src/lib/interest-categories.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m src/lib/profile-archive-filter.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m src/lib/interest-lifecycle.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m src/lib/homepage-events.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m src/app/api/archive-notifications.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 38[2mms[22m[39m
+ [32m✓[39m src/lib/received-interest-updates.test.ts [2m([22m[2m26 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m src/lib/manual-match-draft.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m src/components/admin/profiles/archive-placement.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m src/components/applicant/support-ribbon.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m src/components/applicant/archive-removal.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m src/lib/workbench-event-filter.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m src/lib/resolved-interest.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m convex/interestIdentity.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m src/lib/connection-refresh.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [31m❯[39m convex/registrationMerge163144Performance.test.ts [2m([22m[2m4 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 9848[2mms[22m[39m
+   [32m✓[39m frontier matcher exactly preserves serialized, nested, regex-special and multi-hop references[32m 11[2mms[22m[39m
+[31m   [31m×[31m 13215+ synthetic documents: one completeness scan, exact after audit, idempotence and rollback[39m[33m 9755[2mms[22m[39m
+   [32m✓[39m new frontier selection retains legacy canonical fingerprint[32m 53[2mms[22m[39m
+   [32m✓[39m nine-row retain-target merge keeps current enrollment, old statuses, payments and six history events byte-identical[32m 27[2mms[22m[39m
+ [32m✓[39m src/lib/applicant-match-conflict.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m convex/adminSearch.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m convex/permanentDeletionReleaseGate.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m src/lib/overview-events.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m src/lib/own-closed-history.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 2[2mms[22m[39m
+[90mstdout[2m | convex/registrationMergePerformance.test.ts[2m > [22m[2m13215+ synthetic documents: one completeness scan, exact after audit, idempotence and rollback
+[22m[39m{"syntheticDocuments":13217,"oldClosureMs":8182.5660419999995,"newClosureMs":153.57920899999954,"applyDocumentReads":13219,"completenessScans":39,"applyMs":434.88129200000003,"idempotentRescanCount":0,"exactAfterFingerprint":"6eba0938f67d6f765965eef09328c80352e88b5696e61f157fc87a13a40be045","rollbackVerified":true}
+
+ [32m✓[39m convex/registrationMergePerformance.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 10313[2mms[22m[39m
+   [33m[2m✓[22m[39m 13215+ synthetic documents: one completeness scan, exact after audit, idempotence and rollback [33m 10267[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m convex/registrationMerge163144.test.ts[2m > [22mbounded scan inventory covers every schema table
+[31m[1mAssertionError[22m: expected [ 'adminApplicantLabels', …(38) ] to deeply equal [ 'adminApplicantLabels', …(39) ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[33m@@ -22,11 +22,10 @@[39m
+[2m    "interestLookups",[22m
+[2m    "interestReopenAudits",[22m
+[2m    "interests",[22m
+[2m    "matches",[22m
+[2m    "matchmakerNotifications",[22m
+[32m-   "outboundSendReservations",[39m
+[2m    "pairTestResetAudits",[22m
+[2m    "photoUploads",[22m
+[2m    "profileContentCopyAudits",[22m
+[2m    "profileRejectionNotices",[22m
+[2m    "profileShares",[22m
+
+[36m [2m❯[22m convex/registrationMerge163144.test.ts:[2m68:82[22m[39m
+    [90m 66|[39m
+    [90m 67|[39m [35mimport[39m { [33mMERGE_TABLES[39m } [35mfrom[39m [32m"./registrationMerge163144"[39m[33m;[39m
+    [90m 68|[39m test("bounded scan inventory covers every schema table",()=>expect(MER…
+    [90m   |[39m                                                                                  [31m^[39m
+    [90m 69|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m convex/registrationMerge163144Performance.test.ts[2m > [22m13215+ synthetic documents: one completeness scan, exact after audit, idempotence and rollback
+[31m[1mAssertionError[22m: expected 38 to be 39 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 39[39m
+[31m+ 38[39m
+
+[36m [2m❯[22m convex/registrationMerge163144Performance.test.ts:[2m59:29[22m[39m
+
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m182 passed[39m[22m[90m (184)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m2367 passed[39m[22m[90m (2369)[39m
+[2m   Start at [22m 15:09:24
+[2m   Duration [22m 10.64s[2m (transform 6.16s, setup 0ms, import 14.04s, tests 47.73s, environment 6.21s)[22m

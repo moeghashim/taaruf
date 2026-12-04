@@ -14,7 +14,7 @@ async function exercise(options: { drift?: boolean; prior?: boolean; wrongPair?:
   const staged: unknown[] = [], committed: unknown[] = [];
   let patches = 0;
   const db = {
-    query: (table: string) => ({withIndex: () => table === "deliveryCancellationAudits" ? {unique:async()=>options.prior?{}:null} : {take:async()=>options.drift?rows.slice(1):options.extra?[...rows,rows[0]]:structuredClone(rows)}}),
+    query: (table: string) => ({withIndex: () => table === "deletionMaintenance" ? {unique:async()=>null} : table === "deliveryCancellationAudits" ? {unique:async()=>options.prior?{}:null} : {take:async()=>options.drift?rows.slice(1):options.extra?[...rows,rows[0]]:structuredClone(rows)}}),
     get: async (id: string) => id === "jn7exypvtxvsag6pagdgamhqkd8hz9wq" ? {fromRegistrationId:options.wrongInterest?"foreign":"j572w0f7mwazj4ke8snn0k99hn8g508t",toRegistrationId:"j57fqgmbmh3am42geabkq852zx8g5wxy"} : {publicApplicantNumber:options.wrongPair?999:id === "j572w0f7mwazj4ke8snn0k99hn8g508t"?220:219},
     insert:async(table:string,value:unknown)=>{staged.push({table,value});return "audit";},
     patch:async(id:string,patch:unknown)=>{if(++patches===options.failPatch)throw Error("injected failure");staged.push({id,patch});},

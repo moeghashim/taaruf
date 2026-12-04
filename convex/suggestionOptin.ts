@@ -1,10 +1,11 @@
+import { providerPayloadHash } from "./providerPayloadHash";
 import { v } from "convex/values";
 import {
   mutation,
   internalMutation,
   internalAction,
   type MutationCtx,
-} from "./_generated/server";
+} from "./guardedServer";
 import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { requireAdmin } from "./adminAuthorization";
@@ -415,7 +416,7 @@ export const drain = internalAction({
     );
     if (!d) return;
     try {
-      const response = await fetch("https://api.resend.com/emails", {
+      const response = (await ctx.runMutation(internal.providerSendFence.reserveInternal, { payloadHash: providerPayloadHash({from: "1Plus1 Match <contact@1plus1match.com>", to: [d.email], ...emailCopy(d.kind, "https://www.1plus1match.com/me#matchmaker-matching")}), replaySafe: true, family: "suggestionOptin", key: d.key }), await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: {
           Authorization: "Bearer " + process.env.SUGGESTION_OPTIN_RESEND_KEY,
@@ -430,7 +431,7 @@ export const drain = internalAction({
             "https://www.1plus1match.com/me#matchmaker-matching",
           ),
         }),
-      });
+      }));
       const retry = response.headers.get("retry-after");
       const body = await response.json().catch(() => ({}));
       await ctx.runMutation(internal.suggestionOptin.finish, {

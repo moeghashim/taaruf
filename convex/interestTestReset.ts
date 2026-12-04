@@ -1,4 +1,4 @@
-import { mutation } from "./_generated/server";
+import { mutation } from "./guardedServer";
 import { v } from "convex/values";
 
 // Explicit per-record designation, never inferred from an applicant's name.

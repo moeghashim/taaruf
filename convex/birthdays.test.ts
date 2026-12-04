@@ -1,3 +1,6 @@
+// Synthetic transaction tests only; the deployable gate is hard-coded closed.
+vi.mock("./permanentDeletionReleaseGate", () => ({ permanentDeletionReleaseBlockers: () => [] }));
+
 import { convexTest } from "convex-test";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { api, internal } from "./_generated/api";
@@ -90,7 +93,14 @@ test("admin age rolls over without profile writes; clock changes only on a new l
   expect((await t.query(api.registrations.getByEmail, { ...admin, email: base.email }))?.age).toBe(26);
   expect((await t.run(ctx => ctx.db.get(id)))?.age).toBe(25);
   expect(await t.run(ctx => ctx.db.query("settings").withIndex("by_key", q => q.eq("key", "birthdayCalendarDay")).unique())).toMatchObject({ value: "2026-11-11" });
-  await t.mutation(api.registrations.deleteRegistration, { ...admin, id });
+  const deletion = await t.query(api.permanentDeletion.preview, { ...admin, id });
+  const jobId=await t.mutation(api.permanentDeletion.begin,{...admin,id,confirmation:deletion.confirmation});
+  await t.finishAllScheduledFunctions(()=>vi.runAllTimers());
+  const job=await t.query(api.permanentDeletion.status,{...admin,jobId});
+  expect(job.phase).toBe("ready");
+  await t.mutation(api.permanentDeletion.execute,{...admin,jobId,fingerprint:job.fingerprint!,confirmation:job.confirmation});
+  await t.finishAllScheduledFunctions(()=>vi.runAllTimers());
+  expect((await t.query(api.permanentDeletion.status,{...admin,jobId})).phase).toBe("done");
   expect(await t.run(ctx => ctx.db.query("registrationBirthdays").collect())).toEqual([]);
 });
 

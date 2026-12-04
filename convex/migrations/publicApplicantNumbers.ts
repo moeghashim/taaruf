@@ -1,7 +1,7 @@
 import { requireAdmin } from "../adminAuthorization";
 import { v } from "convex/values";
 import { internal } from "../_generated/api";
-import { action, internalMutation, query } from "../_generated/server";
+import { action, internalMutation, query } from "../guardedServer";
 import type { Doc } from "../_generated/dataModel";
 
 const PUBLIC_APPLICANT_NUMBER_HWM_KEY = "publicApplicantNumberHighWaterMark";

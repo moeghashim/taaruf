@@ -2,6 +2,10 @@ import { api } from '../../convex/_generated/api';
 // Creation/reset/contact sharing retain their dedicated guarded routes.
 export const adminQueries = {
  'privateDecisionNotes.forSelection': api.privateDecisionNotes.forSelection,
+ 'permanentDeletion.status': api.permanentDeletion.status,
+ 'permanentDeletion.preview': api.permanentDeletion.preview,
+ 'permanentDeletion.registerPage': api.permanentDeletion.registerPage,
+ 'permanentDeletion.currentJob': api.permanentDeletion.currentJob,
  'profileRejectionNotice.status': api.profileRejectionNotice.status,
  'registrations.getAll': api.registrations.getAll,
  'interests.getAll': api.interests.getAll,
@@ -18,8 +22,14 @@ export const adminQueries = {
  'interests.getByRegistration': api.interests.getByRegistration,
 } as const;
 export const adminMutations = {
+ 'permanentDeletion.begin': api.permanentDeletion.begin,
+ 'permanentDeletion.resume': api.permanentDeletion.resume,
+ 'permanentDeletion.pause': api.permanentDeletion.pause,
+ 'permanentDeletion.retry': api.permanentDeletion.retry,
+ 'permanentDeletion.reconcile': api.permanentDeletion.reconcile,
+ 'permanentDeletion.execute': api.permanentDeletion.execute,
+ 'permanentDeletion.cancel': api.permanentDeletion.cancel,
  'registrations.updateStatus': api.registrations.updateStatus,
- 'registrations.deleteRegistration': api.registrations.deleteRegistration,
  'registrations.updateAdminNotes': api.registrations.updateAdminNotes,
  'interests.updateStatus': api.interests.updateStatus,
  'interests.updateAdminStatus': api.interests.updateAdminStatus,

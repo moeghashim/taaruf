@@ -78,3 +78,6 @@ next-env.d.ts
 /exports/
 /.worktrees/
 /.cleanup-quarantine-*/
+
+# Isolated synthetic deletion validation state
+/.local-delete7623/

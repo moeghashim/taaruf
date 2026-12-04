@@ -1,0 +1,73 @@
+[
+  {
+    "ms": 256,
+    "case": "manifest drift blocks real scheduled page",
+    "status": {
+      "applied": 0,
+      "blocker": null,
+      "canCancel": false,
+      "canReconcile": true,
+      "confirmation": "DELETE 90002",
+      "fingerprint": null,
+      "jobId": "qx70wb9v996advqpknyh77trsd8kc69r",
+      "phase": "execute",
+      "retryCount": 1,
+      "runnerDeadlineAt": 1796265585723,
+      "runnerEpoch": 56,
+      "runnerError": "Safety check failed; reconciliation required",
+      "runnerNextAt": null,
+      "runnerState": "blocked",
+      "runnerSteps": 1,
+      "scanned": 7
+    }
+  },
+  {
+    "ms": 8746,
+    "case": "evidence missing reverify blocks again no ledger",
+    "status": {
+      "applied": 1,
+      "blocker": "settings: linked/shared identity or photo requires reconciliation",
+      "canCancel": false,
+      "canReconcile": true,
+      "confirmation": "DELETE 90002",
+      "fingerprint": null,
+      "jobId": "qx70wb9v996advqpknyh77trsd8kc69r",
+      "phase": "blocked",
+      "retryCount": 0,
+      "runnerDeadlineAt": 1796265590230,
+      "runnerEpoch": 141,
+      "runnerError": null,
+      "runnerNextAt": null,
+      "runnerState": "blocked",
+      "runnerSteps": 40,
+      "scanned": 17
+    }
+  },
+  {
+    "ms": 13844,
+    "case": "evidence repaired full reverify completes",
+    "status": {
+      "applied": 1,
+      "blocker": null,
+      "canCancel": false,
+      "canReconcile": false,
+      "confirmation": "DELETE 90002",
+      "fingerprint": null,
+      "jobId": "qx70wb9v996advqpknyh77trsd8kc69r",
+      "phase": "done",
+      "retryCount": 0,
+      "runnerDeadlineAt": 1796265594409,
+      "runnerEpoch": 191,
+      "runnerError": null,
+      "runnerNextAt": null,
+      "runnerState": "idle",
+      "runnerSteps": 49,
+      "scanned": 23
+    }
+  },
+  {
+    "ms": 19723,
+    "case": "pre-destructive cancel automated cleanup",
+    "passed": true
+  }
+]

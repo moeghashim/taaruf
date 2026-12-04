@@ -1,4 +1,4 @@
-import { internalQuery, internalMutation, type QueryCtx, type MutationCtx } from "./_generated/server";
+import { internalQuery, internalMutation, type QueryCtx, type MutationCtx } from "./guardedServer";
 import { v } from "convex/values";
 import { hash } from "fast-sha256";
 import schema from "./schema";
@@ -83,6 +83,7 @@ export async function plan(ctx: QueryCtx,pair:Pair,policy:Policy="unresolved") {
   const sourceRows=enrollments.filter(e=>e.registrationId===source._id);
   const conflicts=sourceRows.flatMap(e=>{const t=enrollments.find(t=>t.registrationId===target._id&&t.eventId===e.eventId);return t&&t.eligibilityStatus!==e.eligibilityStatus?[{source:e._id,target:t._id,sourceEligibility:e.eligibilityStatus,targetEligibility:t.eligibilityStatus}]:[];});
   const blockers:string[]=[];
+  if (["deletedApplicants", "deletionJobs", "deletionKeys", "deletionMaintenance", "deletionManifest", "outboundExecutions", "outboundSendReservations", "webhookReceipts"].some(table => s.state[table]?.length)) blockers.push("Erasure/provider identity provenance requires reconciliation before merge");
   if(enrollments.some(e=>e.supersededBy || e.mergedIntoRegistrationId)) blockers.push("Preexisting enrollment supersession requires review");
   const enrollmentKeys=enrollments.map(e=>e.eventId+"/"+e.registrationId);
   if(new Set(enrollmentKeys).size!==enrollmentKeys.length) blockers.push("Ambiguous enrollment topology");

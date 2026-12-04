@@ -1,3 +1,4 @@
+import { providerPayloadHash } from "./providerPayloadHash";
 import { transition as approvalWelcomeTransition } from "./approvalWelcomeNotice";
 import { enrollmentForEvent } from "./eventEnrollmentIdentity";
 import { assertNotSecurityRetired, assertContactsNotRetired } from "./registrationSecurity";
@@ -16,7 +17,7 @@ import { isEducation, validateEducationUpdate } from "../src/lib/education";
 // one-time backfill are the only production code paths that write the field.
 
 import { hijabResponse } from "./hijab";
-import { mutation, query } from "./_generated/server";
+import { mutation, query } from "./guardedServer";
 import { v } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
 import type { MutationCtx } from "./_generated/server";
@@ -381,6 +382,7 @@ function legacyLookingForText(args: {
 
 export const create = mutation({
   args: { adminSecret: v.optional(v.string()),
+    checkoutIntentId: v.optional(v.id("outboundExecutions")),
     signupCapabilityHash: v.optional(v.string()),
     backgroundMatchmakingOptIn: v.optional(v.boolean()),
     name: v.string(),
@@ -416,6 +418,36 @@ export const create = mutation({
   },
   handler: async (ctx, args) => {
     requireAdmin(args.adminSecret);
+    // A consumed intent cannot be reused after erasure, even when contact PII is gone.
+    const { adminSecret: _secret, checkoutIntentId, stripeSessionId, ...checkoutPayload } = args;
+    void _secret;
+    const checkoutHash = providerPayloadHash(Object.fromEntries(Object.entries(checkoutPayload).filter(([,v])=>v!==undefined).sort(([a],[b])=>a.localeCompare(b))));
+    if (stripeSessionId) {
+      if (!checkoutIntentId) throw Error("Checkout intent proof required");
+      const prior = await ctx.db.query("checkoutLinks").withIndex("by_session",q=>q.eq("stripeSessionId",stripeSessionId)).unique();
+      if (prior) {
+        if(prior.checkoutIntentId!==checkoutIntentId || prior.checkoutPayloadHash!==checkoutHash) throw Error("Checkout replay mismatch");
+        const owner=await ctx.db.get(prior.registrationId);
+        if(!owner || await ctx.db.query("deletedApplicants").withIndex("by_registrationId",q=>q.eq("registrationId",prior.registrationId)).first()) throw Error("Checkout target unavailable");
+        assertNotSecurityRetired(owner);
+        return owner._id;
+      }
+      const intent=await ctx.db.get(checkoutIntentId);
+      if(!intent || intent.family!=="stripe-checkout" || intent.payloadHash!==checkoutHash) throw Error("Checkout intent unavailable or payload mismatch");
+      for(const id of intent.registrationIds??[]) {
+        const owner=await ctx.db.get(id);
+        if(!owner || await ctx.db.query("deletedApplicants").withIndex("by_registrationId",q=>q.eq("registrationId",id)).first()) throw Error("Checkout target unavailable");
+        assertNotSecurityRetired(owner);
+      }
+    } else if(checkoutIntentId) throw Error("Checkout session proof required");
+    const completeCheckout = async () => {
+      if(!checkoutIntentId || !stripeSessionId) return;
+      const link=await ctx.db.query("checkoutLinks").withIndex("by_session",q=>q.eq("stripeSessionId",stripeSessionId)).unique();
+      if(!link) throw Error("Checkout link required");
+      await ctx.db.patch(link._id,{checkoutIntentId,checkoutPayloadHash:checkoutHash});
+      // Only the atomic successful create/link transaction resolves this reservation.
+      await ctx.db.delete(checkoutIntentId);
+    };
     const now = Date.now();
     await assertImageOwnership(ctx, undefined, args.imageStorageIds ?? [], args.signupCapabilityHash);
     // "College" was accepted by older clients/imports; retain that legacy input.
@@ -447,6 +479,7 @@ export const create = mutation({
       });
       const eventRegistrationId = await createOrRestoreEventRegistration(ctx, { event, registration: existingProfile, now });
       await linkCheckout(ctx, args.stripeSessionId, existingProfile._id, eventRegistrationId);
+      await completeCheckout();
       return existingProfile._id;
     }
 
@@ -505,6 +538,7 @@ export const create = mutation({
     }
 
     if (!event) await linkCheckout(ctx, args.stripeSessionId, registrationId);
+    await completeCheckout();
     return registrationId;
   },
 });
@@ -660,7 +694,8 @@ export const generateImageUploadUrl = mutation({
   args: { adminSecret: v.optional(v.string()) },
   handler: async (ctx, args) => {
     requireAdmin(args.adminSecret);
-    return await ctx.storage.generateUploadUrl();
+    void ctx;
+    throw new Error("Direct upload URLs retired; use /api/photos/upload");
   },
 });
 
@@ -787,9 +822,22 @@ export const updatePaymentStatus = mutation({
     stripeSessionId: v.string(),
     paymentStatus: v.union(v.literal("paid"), v.literal("failed")),
     amountPaid: v.optional(v.number()),
+    webhookEventId: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     requireAdmin(args.adminSecret);
+    const webhookHash=providerPayloadHash([args.stripeSessionId,args.paymentStatus,args.amountPaid ?? null]);
+    if (args.webhookEventId) {
+      const prior = await ctx.db.query("webhookReceipts").withIndex("by_key", q => q.eq("key", args.webhookEventId!)).unique();
+      if (prior) {
+        if(prior.payloadHash!==webhookHash) throw Error("Webhook replay payload mismatch or legacy proof unavailable");
+        const owner=await ctx.db.get(prior.registrationId);
+        const deleted=await ctx.db.query("deletedApplicants").withIndex("by_registrationId",q=>q.eq("registrationId",prior.registrationId)).first();
+        if(!owner||deleted) throw Error("Post-erasure webhook target unavailable");
+        assertNotSecurityRetired(owner);
+        return prior.registrationId;
+      }
+    }
     const link = await ctx.db.query("checkoutLinks").withIndex("by_session", q => q.eq("stripeSessionId", args.stripeSessionId)).unique();
     const registration = link ? await ctx.db.get(link.registrationId) : await ctx.db
       .query("registrations")
@@ -800,6 +848,9 @@ export const updatePaymentStatus = mutation({
       throw new Error(`Registration not found for session: ${args.stripeSessionId}`);
     }
 
+    if (await ctx.db.query("deletedApplicants").withIndex("by_registrationId",q=>q.eq("registrationId",registration._id)).first()) throw Error("Post-erasure webhook target unavailable");
+    if (registration.securityRetiredAt !== undefined || registration.mergedIntoRegistrationId !== undefined) throw new Error("Retired checkout identity");
+    if (args.webhookEventId) await ctx.db.insert("webhookReceipts", {key: args.webhookEventId, payloadHash:webhookHash, registrationId: registration._id, createdAt: Date.now()});
     if (args.paymentStatus === "failed" && registration.paymentStatus === "paid") {
       return registration._id;
     }
@@ -893,13 +944,8 @@ export const deleteRegistration = mutation({
   // so the deleted applicant number can never be re-issued to a new registration.
   handler: async (ctx, args) => {
     requireAdmin(args.adminSecret);
-    const registration = await ctx.db.get(args.id);
-    assertNotSecurityRetired(registration);
-    if (registration?.archivedAt != null) throw new Error("Archived profile history cannot be deleted through this action");
-    const birthday = await ctx.db.query("registrationBirthdays").withIndex("by_registrationId", q => q.eq("registrationId", args.id)).unique();
-    if (birthday) await ctx.db.delete(birthday._id);
-    await ctx.db.delete(args.id);
-    return args.id;
+    assertNotSecurityRetired(await ctx.db.get(args.id));
+    throw new Error("Use the permanent deletion preview and typed confirmation flow");
   },
 });
 

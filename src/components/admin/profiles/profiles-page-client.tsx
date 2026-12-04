@@ -166,6 +166,7 @@ function ProfilesContent({
         subtitle={subtitle ?? `${data.counts.total} total · ${data.counts.approved} approved · ${data.labels.error || data.labels.loading ? "—" : data.counts.pending} pending review`}
         actions={
           <>
+            <a className="btn" href="/admin/deleted">Deleted applicants</a>
             <button className="btn" disabled={isLoading} onClick={exportCsv}>Export CSV</button>
           </>
         }

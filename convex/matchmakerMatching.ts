@@ -2,9 +2,10 @@ import { decisionNoteArgs, saveDecisionNote, decisionAlreadyRecorded } from "./p
 import { reconcileForPerson } from "./suggestionOptin";
 import { clearMatchParticipantPointers } from "./matchAvailability";
 import { isSecurityRetired } from "./registrationSecurity";
+import { deletedApplicantProjection } from "./deletionRelationships";
 import { currentAge } from "./birthdays";
 import { v } from "convex/values";
-import { internalMutation, mutation, query } from "./_generated/server";
+import { internalMutation, mutation, query } from "./guardedServer";
 import type { QueryCtx, MutationCtx } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
 import { assertNotArchived } from "./archiveRules";
@@ -46,6 +47,10 @@ async function ownMatch(ctx: ReadCtx, hash: string, id: Id<"matches">) {
   const owner = await person(ctx, hash);
   const match = await ctx.db.get(id);
   if (!match || !manual(match) || match.testResetAt !== undefined || ![match.maleRegistrationId, match.femaleRegistrationId].includes(owner._id) || (match.matchmakerPresentedAt === undefined && !released(match))) throw new Error("Match unavailable");
+  const counterpartId = owner._id === match.maleRegistrationId ? match.femaleRegistrationId : match.maleRegistrationId;
+  const counterpart = await ctx.db.get(counterpartId);
+  const tombstone = await ctx.db.query("deletedApplicants").withIndex("by_registrationId", q => q.eq("registrationId", counterpartId)).unique();
+  if (!counterpart || tombstone || isSecurityRetired(counterpart) || ["participant_deleted", "applicant_deleted"].includes(match.closedReason ?? "")) throw new Error("Match unavailable");
   return {owner, match};
 }
 export const setConsent = mutation({
@@ -78,12 +83,20 @@ export const getMine = query({
     for (const m of rows) {
       if (!manual(m) || m.testResetAt !== undefined || (m.matchmakerPresentedAt === undefined && !released(m))) continue;
       const male = m.maleRegistrationId === owner._id;
-      const p = await ctx.db.get(male ? m.femaleRegistrationId : m.maleRegistrationId);
-      const accessible = owner.archivedAt === undefined && !isSecurityRetired(owner) && p?.archivedAt === undefined && !isSecurityRetired(p) && m.closedReason !== "participant_archived" &&
+      const counterpartId = male ? m.femaleRegistrationId : m.maleRegistrationId;
+      const p = await ctx.db.get(counterpartId);
+      const tombstone = await ctx.db.query("deletedApplicants").withIndex("by_registrationId", q => q.eq("registrationId", counterpartId)).unique();
+      const counterpart = deletedApplicantProjection(counterpartId, tombstone);
+      if (counterpart) {
+        matches.push({_id: m._id, status: "closed", presentedAt: m.matchmakerPresentedAt, counterpart,
+          contactShared: false, canWithdraw: false, canApprove: false, canFollowup: false, myApproval: false, partner: null});
+        continue;
+      }
+      const accessible = p !== null && !["participant_deleted", "applicant_deleted"].includes(m.closedReason ?? "") && owner.archivedAt === undefined && !isSecurityRetired(owner) && p?.archivedAt === undefined && !isSecurityRetired(p) && m.closedReason !== "participant_archived" &&
         ![owner, p].some(person => person?.lastRestoredArchivedAt !== undefined && m.createdAt <= person.lastRestoredArchivedAt);
-      const contactShared = released(m);
+      const contactShared = p !== null && !["participant_deleted", "applicant_deleted"].includes(m.closedReason ?? "") && released(m);
       const images = accessible && (contactShared || active(m)) && p?.photoSharingPermission === "yes" ? (await Promise.all((p.imageStorageIds ?? []).map(async storageId => ({storageId, url: await ctx.storage.getUrl(storageId)})))).filter(image => image.url !== null) : [];
-      matches.push({_id: m._id, status: m.status === "declined" ? "closed" : m.status, presentedAt: m.matchmakerPresentedAt, contactShared, canWithdraw: accessible && !contactShared && m.matchmakerWithdrawnAt === undefined, canApprove: accessible && !contactShared && active(m) && p !== null && owner.status === "approved", withdrawnAt: m.matchmakerWithdrawnBy === owner._id ? m.matchmakerWithdrawnAt : undefined,
+      matches.push({_id: m._id, status: m.status === "declined" ? "closed" : m.status, presentedAt: m.matchmakerPresentedAt, contactShared, canFollowup: accessible && contactShared, canWithdraw: accessible && !contactShared && m.matchmakerWithdrawnAt === undefined, canApprove: accessible && !contactShared && active(m) && p !== null && owner.status === "approved", withdrawnAt: m.matchmakerWithdrawnBy === owner._id ? m.matchmakerWithdrawnAt : undefined,
         myApproval: (male ? m.maleMatchmakerApprovalAt : m.femaleMatchmakerApprovalAt) !== undefined,
         myFollowup: publicFollowup(male ? m.maleFollowup : m.femaleFollowup),
         partner: accessible && p ? {publicApplicantNumber: p.publicApplicantNumber, age: await currentAge(ctx, p), gender: p.gender, maritalStatus: p.maritalStatus, education: p.education, job: p.job, ethnicity: p.ethnicity, prayerCommitment: p.prayerCommitment, hijabResponse: p.hijabResponse, spouseRequirement1: p.spouseRequirement1, spouseRequirement2: p.spouseRequirement2, spouseRequirement3: p.spouseRequirement3, shareableBio: p.shareableBio, images, ...(contactShared ? {name: p.name, email: p.email, phone: p.phone} : {})} : null});

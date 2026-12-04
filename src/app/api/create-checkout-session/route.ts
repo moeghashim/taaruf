@@ -1,3 +1,4 @@
+import { createHash, randomUUID } from "node:crypto";
 import { dateOfBirthError, ageForDateOfBirth } from "@/lib/date-of-birth";
 import { getSignupUploadHash } from "@/lib/photo-upload-server";
 import { getAdminSecret } from "@/lib/admin-server";
@@ -87,32 +88,9 @@ export async function POST(request: NextRequest) {
 
     // Create Stripe Checkout session
     const stripe = getStripe();
-    const session = await stripe.checkout.sessions.create({
-      mode: "payment",
-      payment_method_types: ["card"],
-      allow_promotion_codes: true,
-      customer_email: email,
-      metadata: eventCode ? { eventCode: String(eventCode).trim() } : {},
-      line_items: [
-        {
-          price_data: {
-            currency: "usd",
-            product_data: {
-              name: "1Plus1 Matching Registration",
-              description: "Registration & background check for the 1Plus1 matching program",
-            },
-            unit_amount: 1000, // $10.00 in cents
-          },
-          quantity: 1,
-        },
-      ],
-      success_url: `${appUrl}/success?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${appUrl}/register${eventCode ? `/${encodeURIComponent(eventCode)}` : ""}?canceled=true`,
-    });
-
-    // Save registration to Convex
-    await convexClient.mutation(api.registrations.create, { adminSecret: getAdminSecret(),
-      signupCapabilityHash: await getSignupUploadHash(),
+    const signupCapabilityHash = await getSignupUploadHash();
+    const registrationPayload = {
+      signupCapabilityHash,
       backgroundMatchmakingOptIn,
       name,
       age,
@@ -134,10 +112,41 @@ export async function POST(request: NextRequest) {
       photoSharingPermission,
       describeYourself: shareableBio,
       lookingFor: [spouseRequirement1, spouseRequirement2, spouseRequirement3].join(", "),
-      stripeSessionId: session.id,
       paymentStatus: "pending",
       status: "pending",
       eventCode,
+    } as const;
+    const payloadHash = createHash("sha256").update(JSON.stringify(Object.fromEntries(Object.entries(registrationPayload).filter(([,v])=>v!==undefined).sort(([a],[b])=>a.localeCompare(b))))).digest("hex");
+    const attemptKey = randomUUID();
+    const checkoutIntentId = await convexClient.mutation(api.providerSendFence.reserveExternal, {adminSecret:getAdminSecret(), family:"stripe-checkout", key:attemptKey, payloadHash, recipientEmails:[email]});
+    const session = await stripe.checkout.sessions.create({
+      mode: "payment",
+      payment_method_types: ["card"],
+      allow_promotion_codes: true,
+      customer_email: email,
+      metadata: eventCode ? { eventCode: String(eventCode).trim() } : {},
+      line_items: [
+        {
+          price_data: {
+            currency: "usd",
+            product_data: {
+              name: "1Plus1 Matching Registration",
+              description: "Registration & background check for the 1Plus1 matching program",
+            },
+            unit_amount: 1000, // $10.00 in cents
+          },
+          quantity: 1,
+        },
+      ],
+      success_url: `${appUrl}/success?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${appUrl}/register${eventCode ? `/${encodeURIComponent(eventCode)}` : ""}?canceled=true`,
+    }, { idempotencyKey: attemptKey });
+
+    // Save registration to Convex
+    await convexClient.mutation(api.registrations.create, { adminSecret: getAdminSecret(),
+      ...registrationPayload,
+      checkoutIntentId,
+      stripeSessionId: session.id,
     });
 
     return NextResponse.json({ url: session.url });

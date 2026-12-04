@@ -1,0 +1,22 @@
+exit=0
+[
+  {
+    "_creationTime": 1796261725715,
+    "_id": "ps72cfv59nd18jg3x6djjqy21d8kcdq4",
+    "age": 30,
+    "createdAt": 1,
+    "education": "bachelors",
+    "email": "delete7623@example.invalid",
+    "gender": "male",
+    "imageUrls": [],
+    "images": [],
+    "job": "Synthetic",
+    "maritalStatus": "single",
+    "name": "Synthetic deletion fixture",
+    "phone": "0000000000",
+    "publicApplicantNumber": 7623,
+    "status": "pending"
+  }
+]
+(node:12078) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)

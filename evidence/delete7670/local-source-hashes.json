@@ -1,0 +1,17 @@
+{
+  "at": "2026-12-03T02:39:14.511Z",
+  "endpoint": "http://127.0.0.1:47670",
+  "endpointSha256": "799ec263bd4c699623a45b4ba90b9b229751ef78a42592c2cdd73586e50d9e89",
+  "production": {
+    "deletionExecutor.ts": "4b29046cbd03de87b9dca66b2713c05def6fe945f0c7895586fe5c4258009817",
+    "permanentDeletion.ts": "d4ca3ddf5b0e7a31bce42cd103cfbb509cdc72a99014412ecff0d81ab494439a",
+    "schema.ts": "66e09bb4c0c0bf8f1792348883bccb21af121a4ab12e9848fecdddd2ae5d5ca6",
+    "permanentDeletionReleaseGate.ts": "3bdfe290a2ff28b513d0da1f205cef7623c7a652295d00dca88a90863cdadcef"
+  },
+  "local": {
+    "deletionExecutor.ts": "4b29046cbd03de87b9dca66b2713c05def6fe945f0c7895586fe5c4258009817",
+    "permanentDeletion.ts": "d4ca3ddf5b0e7a31bce42cd103cfbb509cdc72a99014412ecff0d81ab494439a",
+    "schema.ts": "66e09bb4c0c0bf8f1792348883bccb21af121a4ab12e9848fecdddd2ae5d5ca6",
+    "permanentDeletionReleaseGate.ts": "4f9114c5007e65362333980b4ac556c6ffd226e11796e477c6dc7144e09da346"
+  }
+}

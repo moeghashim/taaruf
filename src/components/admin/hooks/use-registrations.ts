@@ -31,7 +31,7 @@ export function useRegistrations() {
 
 
   const updateStatusMutation = useMutation("registrations.updateStatus");
-  const deleteMutation = useMutation("registrations.deleteRegistration");
+
   const updateNotesMutation = useMutation("registrations.updateAdminNotes");
 
   const registrations = useMemo(() => registrationsRaw ?? [], [registrationsRaw]);
@@ -107,8 +107,10 @@ export function useRegistrations() {
   const updateStatus = (id: string, status: "approved" | "rejected") =>
     updateStatusMutation({ id: id as Id<"registrations">, status });
 
-  const deleteRegistration = (id: string) =>
-    deleteMutation({ id: id as Id<"registrations"> });
+  const deleteRegistration = async (id: string) => {
+    // Continue in the recoverable controller; opening it does not mutate data.
+    window.location.assign("/admin/deleted?profile=" + encodeURIComponent(id));
+  };
 
   const updateAdminNotes = (id: string, adminNotes: string) =>
     updateNotesMutation({ id: id as Id<"registrations">, adminNotes });

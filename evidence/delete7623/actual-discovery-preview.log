@@ -1,0 +1,12 @@
+exit=0
+{
+  "applicantNumber": 7623,
+  "blockers": [
+    "Release blocked: legacy email send fencing is incomplete"
+  ],
+  "confirmation": "DELETE 7623",
+  "feeStatus": "unknown",
+  "photos": 0
+}
+(node:12076) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)

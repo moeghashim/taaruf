@@ -11,7 +11,7 @@ import { sessionAllowed } from "./capabilitySecurity";
 import { applicantApprovalNote, type ApplicantApprovalNote, contactsVisible, enqueueContactDelivery, deliveryParticipants, linkedFlows, recordPairApproval, releasePairContacts } from "./contactGate";
 import { paginationOptsValidator } from "convex/server";
 import { v } from "convex/values";
-import { mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
+import { mutation, query, type MutationCtx, type QueryCtx } from "./guardedServer";
 import type { Doc, Id } from "./_generated/dataModel";
 import { requireAdmin } from "./adminAuthorization";
 import { demoteOpenInterestsInvolvingRegistration, createInitialInterestFlow } from "./interestRules";

@@ -1,0 +1,39 @@
+{
+  "before": {
+    "applied": 0,
+    "blocker": null,
+    "canCancel": true,
+    "canReconcile": false,
+    "confirmation": "DELETE 90007",
+    "fingerprint": null,
+    "jobId": "qx7887r20jy000px2e8e6hvq8h8kcr33",
+    "phase": "scan",
+    "retryCount": 0,
+    "runnerDeadlineAt": 1796267357800,
+    "runnerEpoch": 195,
+    "runnerError": null,
+    "runnerNextAt": 1796265577929,
+    "runnerState": "running",
+    "runnerSteps": 194,
+    "scanned": 5792
+  },
+  "after": {
+    "applied": 0,
+    "blocker": null,
+    "canCancel": true,
+    "canReconcile": false,
+    "confirmation": "DELETE 90007",
+    "fingerprint": null,
+    "jobId": "qx7887r20jy000px2e8e6hvq8h8kcr33",
+    "phase": "scan",
+    "retryCount": 0,
+    "runnerDeadlineAt": 1796267357800,
+    "runnerEpoch": 292,
+    "runnerError": null,
+    "runnerNextAt": 1796265587932,
+    "runnerState": "running",
+    "runnerSteps": 291,
+    "scanned": 8896
+  },
+  "noRequestsForMs": 10000
+}

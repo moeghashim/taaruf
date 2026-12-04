@@ -2,7 +2,7 @@ import { isSecurityRetired, assertContactsNotRetired } from "./registrationSecur
 import { withCurrentAge } from "./birthdays";
 import { sessionAllowed, capabilityAllowed } from "./capabilitySecurity";
 import { requireAdmin } from "./adminAuthorization";
-import { mutation, query } from "./_generated/server";
+import { mutation, query } from "./guardedServer";
 import { v } from "convex/values";
 
 const DAY_MS = 24 * 60 * 60 * 1000;

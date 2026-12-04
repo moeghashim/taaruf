@@ -66,11 +66,23 @@ export async function POST(request: NextRequest) {
           token: crypto.randomBytes(24).toString("hex"),
         });
 
+        const reservationId = await convexClient.mutation(api.outboundSendReservations.reserve, {
+          adminSecret: getAdminSecret(), registrationId: registration._id,
+          expectedEmail: registration.email, capability: { kind: "profile_link", token },
+        });
+        if (!reservationId) throw new Error("Send reservation unavailable");
+
         const emailResult = await sendProfileCompletionEmail({
           name: registration.name,
           email: registration.email,
           profileUrl: `${appUrl}/profile/${token}`,
         });
+
+        if (emailResult.success) {
+          await convexClient.mutation(api.outboundSendReservations.recordAccepted, {
+            adminSecret: getAdminSecret(), reservationId,
+          });
+        }
 
         await convexClient.mutation(api.registrations.markProfileUpdateEmailSent, { adminSecret: getAdminSecret(),
           id: registration._id,

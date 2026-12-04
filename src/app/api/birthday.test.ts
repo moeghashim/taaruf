@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { beforeEach, afterEach, expect, test, vi } from "vitest";
+import { getFunctionName } from "convex/server";
 import { NextRequest } from "next/server";
 import { changedDateOfBirth } from "@/lib/date-of-birth";
 const mocks = vi.hoisted(() => ({ query: vi.fn(), mutation: vi.fn(), create: vi.fn(), session: vi.fn() }));
@@ -12,6 +13,7 @@ vi.mock("@/lib/photo-upload-server", () => ({ getSignupUploadHash: async () => "
 import { POST as checkout } from "./create-checkout-session/route";
 import { POST as owner } from "./applicant/profile/route";
 import { POST as legacy, GET as legacyRead } from "./profile/[token]/route";
+const registrationCreates = () => mocks.mutation.mock.calls.filter(([ref]) => getFunctionName(ref) === "registrations:create");
 const context = { params: Promise.resolve({ token: "synthetic-token" }) };
 const request = (body: object) => new NextRequest("https://example.invalid/api/test", { method: "POST", body: JSON.stringify(body) });
 const signup = { name: "Synthetic", gender: "male", maritalStatus: "single", education: "College", job: "Test", email: "test@example.invalid", phone: "test", ethnicity: "test", prayerCommitment: "always_five", hijabResponse: "no", spouseRequirement1: "one", spouseRequirement2: "two", spouseRequirement3: "three", shareableBio: "test", photoSharingPermission: "no", imageStorageIds: ["synthetic"] };
@@ -31,7 +33,8 @@ for (const dateOfBirth of [undefined, "", null, 1990, "2000-02-30", "2000-1-01",
 }
 test("checkout calculates age using Chicago date, ignores submitted age, keeps birthday out of Stripe", async () => {
   expect((await checkout(request({ ...signup, dateOfBirth: "2000-11-11", age: 80 }))).status).toBe(200);
-  expect(mocks.mutation.mock.calls[0][1]).toMatchObject({ dateOfBirth: "2000-11-11", age: 25 });
+  expect(registrationCreates()).toHaveLength(1);
+  expect(registrationCreates()[0][1]).toMatchObject({ dateOfBirth: "2000-11-11", age: 25 });
   expect(JSON.stringify(mocks.create.mock.calls)).not.toContain("2000-11-11");
 });
 for (const [name, post] of [["owner", (body: object) => owner(request(body))], ["legacy", (body: object) => legacy(request(body), context)]] as const) {
@@ -75,7 +78,8 @@ test("legacy owner read returns known birthday without inventing a legacy birthd
 
 for (const backgroundMatchmakingOptIn of [true,false,undefined]) test('checkout forwards consent '+backgroundMatchmakingOptIn,async()=>{
   expect((await checkout(request({...signup,dateOfBirth:'1990-01-01',backgroundMatchmakingOptIn}))).status).toBe(200);
-  expect(mocks.mutation.mock.calls[0][1].backgroundMatchmakingOptIn).toBe(backgroundMatchmakingOptIn);
+  expect(registrationCreates()).toHaveLength(1);
+  expect(registrationCreates()[0][1].backgroundMatchmakingOptIn).toBe(backgroundMatchmakingOptIn);
   expect(JSON.stringify(mocks.create.mock.calls)).not.toContain('backgroundMatchmaking');
 });
 for (const backgroundMatchmakingOptIn of ['true',1,null,[],{}]) test('checkout rejects malformed consent '+JSON.stringify(backgroundMatchmakingOptIn),async()=>{
@@ -85,5 +89,6 @@ for (const backgroundMatchmakingOptIn of ['true',1,null,[],{}]) test('checkout r
 test('provider failure never persists signup consent',async()=>{
   mocks.create.mockRejectedValue(new Error('synthetic provider failure'));
   expect((await checkout(request({...signup,dateOfBirth:'1990-01-01',backgroundMatchmakingOptIn:true}))).status).toBe(500);
-  expect(mocks.mutation).not.toHaveBeenCalled();
+  expect(registrationCreates()).toEqual([]);
+  expect(mocks.mutation.mock.calls.map(([ref]) => getFunctionName(ref))).toEqual(["providerSendFence:reserveExternal"]);
 });

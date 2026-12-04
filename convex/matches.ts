@@ -7,7 +7,7 @@ import { sessionAllowed } from "./capabilitySecurity";
 import { contactsVisible, assertMatchInterest, releasePairContacts, setPairPaused, assertParticipantsAvailable } from "./contactGate";
 import { requireAdmin, withoutCapabilities } from "./adminAuthorization";
 import { assertNotArchived, assertMatchingParticipants } from "./interestRules";
-import { mutation, query } from "./_generated/server";
+import { mutation, query } from "./guardedServer";
 import { ConvexError, v } from "convex/values";
 import type { Doc } from "./_generated/dataModel";
 import {

@@ -1,3 +1,4 @@
+import { reserveProviderSend } from "./provider-send-fence";
 import { ConvexHttpClient } from "convex/browser";
 import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
@@ -37,7 +38,9 @@ export async function deliverMatchmakerPresentation(client: ConvexHttpClient, ad
     let retryAfterMs: number | undefined;
     try {
       if (config.mode === "production" || config.allowed.includes(delivery.email.trim().toLowerCase())) {
-        const response = await fetch("https://api.resend.com/emails", {method: "POST", headers: {Authorization: "Bearer " + config.key, "Content-Type": "application/json", "Idempotency-Key": delivery.key}, body: JSON.stringify({from: config.from, to: [delivery.email], subject: "A matchmaker match is ready for your review", text: "Assalamu Alaikum,\n\nA matchmaker has presented a potential match for you. Sign in and open Matchmaker Matching to review the profile and decide whether to proceed: " + config.portal + "\n\nContact details are not shared without both applicants' approval and admin release."}), signal: AbortSignal.timeout(15000)});
+        const payload = {from: config.from, to: [delivery.email], subject: "A matchmaker match is ready for your review", text: "Assalamu Alaikum,\n\nA matchmaker has presented a potential match for you. Sign in and open Matchmaker Matching to review the profile and decide whether to proceed: " + config.portal + "\n\nContact details are not shared without both applicants' approval and admin release."};
+        await reserveProviderSend("matchmaker", payload, delivery.key, [match.maleRegistrationId, match.femaleRegistrationId]);
+        const response = await fetch("https://api.resend.com/emails", {method: "POST", headers: {Authorization: "Bearer " + config.key, "Content-Type": "application/json", "Idempotency-Key": delivery.key}, body: JSON.stringify(payload), signal: AbortSignal.timeout(15000)});
         success = response.ok; rateLimited = response.status === 429;
         if (rateLimited) {
           const header = response.headers.get("retry-after");

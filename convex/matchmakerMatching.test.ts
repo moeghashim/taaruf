@@ -145,7 +145,7 @@ test.each([false,true])("missing partner retains introduction history (shared=%s
  await t.run(ctx=>ctx.db.delete(female));
  const result=await t.query(mm.getMine,{sessionHash:"male"});
  expect(result.matches).toHaveLength(1);
- expect(result.matches[0]).toMatchObject({_id:matchId,partner:null,contactShared:shared,canWithdraw:!shared,canApprove:false,presentedAt:before?.matchmakerPresentedAt});
+ expect(result.matches[0]).toMatchObject({_id:matchId,partner:null,contactShared:false,canWithdraw:false,canApprove:false,presentedAt:before?.matchmakerPresentedAt});
  expect(result.matches[0]).not.toHaveProperty("partnerFollowup");
  expect(await t.run(ctx=>ctx.db.get(matchId))).toEqual(before);
  expect(JSON.stringify(result)).not.toContain("woman@example.invalid");
@@ -199,4 +199,28 @@ test("both roles see only their own matchmaker decision; admin retains counterpa
  const admin=await t.query(api.matches.getById,{adminSecret:secret,id:matchId});
  expect(admin?.maleMatchmakerApprovalAt).toEqual(expect.any(Number));
  expect(admin?.femaleMatchmakerApprovalAt).toEqual(expect.any(Number));
+});
+
+for (const tombstone of [false, true]) test("missing manual-match counterpart fails closed; verified deletion=" + tombstone, async () => {
+ const {t,optin,present,matchId,female}=await fixture(); await optin(); await present();
+ await t.run(async ctx=>{
+   await ctx.db.patch(matchId,{adminReleasedAt:1, maleMatchmakerApprovalAt:1});
+   await ctx.db.delete(female);
+   if(tombstone) await ctx.db.insert("deletedApplicants",{registrationId:female,feeStatus:"unknown",fingerprint:"private-fingerprint",confirmation:"DELETE 102"});
+ });
+ const result=await t.query(mm.getMine,{sessionHash:"male"});
+ expect(result.matches[0]).toMatchObject({partner:null,contactShared:false,canApprove:false,canWithdraw:false,canFollowup:false});
+ if(tombstone) expect(result.matches[0]).toMatchObject({status:"closed",counterpart:{kind:"deleted",name:"Deleted applicant",canViewProfile:false,canViewPhotos:false,canContact:false,canMatch:false}});
+ else expect(result.matches[0]).not.toHaveProperty("counterpart");
+ for(const forbidden of ["Private Woman","woman@example.invalid","private-fingerprint","DELETE 102","5550100"]) expect(JSON.stringify(result)).not.toContain(forbidden);
+ for(const fn of [mm.approve,mm.withdraw]) await expect(t.mutation(fn,{sessionHash:"male",matchId})).rejects.toThrow("unavailable");
+ await expect(t.mutation(mm.followup,{sessionHash:"male",matchId,status:"not_proceeding",decisionNote:"Must never be saved"})).rejects.toThrow("unavailable");
+ expect(await t.run(ctx=>ctx.db.query("privateDecisionNotes").collect())).toEqual([]);
+});
+test("closed-deleted manual relation rejects late writes even with stale live counterpart",async()=>{
+ const {t,optin,present,matchId}=await fixture(); await optin();await present();
+ await t.run(ctx=>ctx.db.patch(matchId,{status:"closed",closedReason:"participant_deleted",adminReleasedAt:1}));
+ await expect(t.mutation(mm.followup,{sessionHash:"male",matchId,status:"engaged"})).rejects.toThrow("unavailable");
+ await expect(t.mutation(mm.withdraw,{sessionHash:"male",matchId})).rejects.toThrow("unavailable");
+ expect((await t.query(mm.getMine,{sessionHash:"male"})).matches[0]).toMatchObject({partner:null,contactShared:false,canWithdraw:false,canApprove:false});
 });

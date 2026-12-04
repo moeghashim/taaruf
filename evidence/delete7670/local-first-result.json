@@ -1,0 +1,32 @@
+{
+  "job": {
+    "_creationTime": 1796265293948.303,
+    "_id": "qx7cc58st2qjx1cm0gwyb28at58kdn76",
+    "applicantNumber": 90001,
+    "applied": 0,
+    "cleanupTarget": "cancelled",
+    "confirmation": "DELETE 90001",
+    "createdAt": 1796265293948,
+    "cursor": null,
+    "fingerprint": "5239db53e9fc6de556eb40cc0da9a35a77666a9fd5439809b0f7680aed7e41e8",
+    "keyCursor": null,
+    "phase": "cancelled",
+    "registrationId": "q174af3rkt3zm57dr9s8xzarhs8kcjrc",
+    "retryCount": 0,
+    "runnerDeadlineAt": 1796265380963,
+    "runnerEpoch": 504,
+    "runnerState": "idle",
+    "runnerSteps": 246,
+    "scanned": 7776,
+    "schemaFingerprint": "bc875f18c0c5658356f066fd2d4fc25d016d03bc758d98a2bc1883e76c4d4437",
+    "tableIndex": 1
+  },
+  "keys": null,
+  "lock": {
+    "_creationTime": 1796265293948.3032,
+    "_id": "kh7ffqsb53zgsfjaxpsy5d02cs8kcjxp",
+    "key": "global"
+  },
+  "manifest": null,
+  "person": true
+}

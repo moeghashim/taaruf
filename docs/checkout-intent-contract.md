@@ -1,0 +1,9 @@
+# Checkout intent / webhook replay contract
+
+- Only stripe-checkout permits a new email with no existing registration. Existing matching identities still undergo retirement/deletion checks; other provider families retain strict provenance rules.
+- Before Stripe, the route reserves an outbound execution containing an opaque attempt-key digest, sorted registration-payload digest, technical IDs, family and timestamp; no contact or profile body is persisted in that reservation. Stripe receives the opaque attempt key as its idempotency key.
+- An unresolved new-signup intent has no registration IDs and remains a global erasure blocker, indefinitely. It does not disable unrelated new signups. Provider exceptions and failed database transactions never resolve it. No TTL cleanup or speculative cancellation exists.
+- registrations.create requires the intent for any Stripe session, checks the full canonical payload digest, and atomically links session/intent/payload to the owner and deletes the completed reservation. An exact create retry returns that owner; changed session/payload, missing proof and retired/deleted owner fail closed. After erasure removes the checkout link, the consumed intent is still absent, so a delayed old create cannot recreate the identity.
+- Legacy Stripe-session creates without an intent must be reconciled, not silently admitted. Non-checkout administrative creates remain unchanged.
+- Webhook receipts bind event ID to the digest of session/status/amount, including absent amount. Same-event changed payload and legacy receipts lacking proof fail closed. Exact retries check the owner remains available and non-retired.
+- The permanent deletion hard gate and feeStatus unknown ledger were not changed. No provider calls, emails, live mutations or deployment were used in validation.

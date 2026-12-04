@@ -1,0 +1,110 @@
+[
+  {
+    "ms": 20700,
+    "operatorBudgetRenewal": 1,
+    "phase": "scan",
+    "steps": 200
+  },
+  {
+    "ms": 41375,
+    "operatorBudgetRenewal": 2,
+    "phase": "scan",
+    "steps": 400
+  },
+  {
+    "ms": 46341,
+    "ready": {
+      "applied": 0,
+      "blocker": null,
+      "canCancel": true,
+      "canReconcile": false,
+      "confirmation": "DELETE 90001",
+      "fingerprint": "5add86f09e19fafdf5c46570175d9a8da7f20334bc840b03cd09f7a884bc056b",
+      "jobId": "qx7bs0x8wks5v57e9av08nra298kd9wn",
+      "phase": "ready",
+      "retryCount": 0,
+      "runnerDeadlineAt": 1796265449329,
+      "runnerEpoch": 451,
+      "runnerError": null,
+      "runnerNextAt": null,
+      "runnerState": "idle",
+      "runnerSteps": 48,
+      "scanned": 12707
+    },
+    "totalSteps": 448
+  },
+  {
+    "ms": 47710,
+    "destructiveInterrupted": 160
+  },
+  {
+    "ms": 68472,
+    "operatorBudgetRenewal": 3,
+    "phase": "execute",
+    "steps": 653
+  },
+  {
+    "ms": 89383,
+    "operatorBudgetRenewal": 4,
+    "phase": "verify",
+    "steps": 854
+  },
+  {
+    "ms": 110087,
+    "operatorBudgetRenewal": 5,
+    "phase": "cleanup",
+    "steps": 1055
+  },
+  {
+    "ms": 131063,
+    "operatorBudgetRenewal": 6,
+    "phase": "cleanup",
+    "steps": 1256
+  },
+  {
+    "ms": 134474,
+    "done": {
+      "applied": 12701,
+      "blocker": null,
+      "canCancel": false,
+      "canReconcile": false,
+      "confirmation": "DELETE 90001",
+      "fingerprint": null,
+      "jobId": "qx7bs0x8wks5v57e9av08nra298kd9wn",
+      "phase": "done",
+      "retryCount": 0,
+      "runnerDeadlineAt": 1796265538998,
+      "runnerEpoch": 1300,
+      "runnerError": null,
+      "runnerNextAt": null,
+      "runnerState": "idle",
+      "runnerSteps": 32,
+      "scanned": 12713
+    },
+    "totalSteps": 1288,
+    "renewals": 6,
+    "elapsedMs": 134474,
+    "proof": {
+      "keys": null,
+      "ledger": [
+        {
+          "_creationTime": 1796265440938.811,
+          "_id": "k97a6ad5t5yv334brjmqph1hdd8kdfq0",
+          "applicantNumber": 90001,
+          "confirmation": "DELETE 90001",
+          "feeStatus": "unknown",
+          "fingerprint": "5add86f09e19fafdf5c46570175d9a8da7f20334bc840b03cd09f7a884bc056b",
+          "registrationId": "q174af3rkt3zm57dr9s8xzarhs8kcjrc"
+        }
+      ],
+      "lock": {
+        "_creationTime": 1796265293948.3032,
+        "_id": "kh7ffqsb53zgsfjaxpsy5d02cs8kcjxp",
+        "key": "global"
+      },
+      "manifest": null,
+      "person": null,
+      "session": null
+    }
+  }
+]

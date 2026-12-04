@@ -1,9 +1,10 @@
+import { providerPayloadHash } from "./providerPayloadHash";
 import { FINAL_REQUEST_MODE, FINAL_REQUEST_ACTIVATION_KEY, finalRequestEnabled, currentFinalRequest } from "./finalRequest";
 import { SISTER_CONFIRMATION_ACTIVATION_KEY, SISTER_CONFIRMATION_MODE, currentSisterConfirmation } from "./sisterConfirmationActivation";
 import { BROTHER_REVIEW_ACTIVATION_KEY, BROTHER_REVIEW_MODE, COMBINED_REVIEW_MODE, reviewKindEnabled, deliveryAuthorized } from "./brotherReviewActivation";
 import { deliveryParticipants } from "./contactGate";
 import { v } from "convex/values";
-import { internalMutation, internalAction, type MutationCtx } from "./_generated/server";
+import { internalMutation, internalAction, type MutationCtx } from "./guardedServer";
 import { internal } from "./_generated/api";
 import { active } from "./femaleInterestWorkflow";
 import type { Doc, Id } from "./_generated/dataModel";
@@ -198,7 +199,7 @@ export const drain = internalAction({ args: {}, handler: async ctx => {
     if (!config) continue; // Recheck isolation on every replay.
     if (!await ctx.runMutation(internal.femaleWorkflowDelivery.authorizeSend, { id: row._id, attempt: row.attempts })) continue;
     try {
-      const response = await fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: "Bearer " + config.key, "Content-Type": "application/json", "Idempotency-Key": row.key }, body: JSON.stringify(payload) });
+      const response = (await ctx.runMutation(internal.providerSendFence.reserveInternal, { payloadHash: providerPayloadHash(payload), replaySafe: true, family: "femaleWorkflowDelivery", key: row.key }), await fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: "Bearer " + config.key, "Content-Type": "application/json", "Idempotency-Key": row.key }, body: JSON.stringify(payload) }));
       const retryAfter = response.headers.get("retry-after");
       const retryAfterMs = retryAfter ? (/^\d+$/.test(retryAfter) ? Number(retryAfter) * 1000 : Math.max(0, Date.parse(retryAfter) - Date.now())) : 0;
       await ctx.runMutation(internal.femaleWorkflowDelivery.finish, { id: row._id, attempt: row.attempts, success: response.ok, retry: response.status === 429 || response.status >= 500, rateLimited: response.status === 429, error: response.ok ? undefined : "Email provider HTTP " + response.status, retryAfterMs: Number.isFinite(retryAfterMs) ? retryAfterMs : 0 });

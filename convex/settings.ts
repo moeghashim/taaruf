@@ -3,7 +3,7 @@ import { SISTER_CONFIRMATION_ACTIVATION_KEY } from "./sisterConfirmationActivati
 import { BROTHER_REVIEW_ACTIVATION_KEY } from "./brotherReviewActivation";
 import { CAPABILITY_CUTOFF_KEY } from "./capabilitySecurity";
 import { requireAdmin } from "./adminAuthorization";
-import { mutation, query } from "./_generated/server";
+import { mutation, query } from "./guardedServer";
 import { v } from "convex/values";
 
 export const get = query({

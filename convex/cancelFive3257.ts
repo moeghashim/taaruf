@@ -1,4 +1,4 @@
-import { internalMutation } from "./_generated/server";
+import { internalMutation } from "./guardedServer";
 import type { Id } from "./_generated/dataModel";
 const INTEREST = "jn7exypvtxvsag6pagdgamhqkd8hz9wq";
 const PAIR = [{"id":"j572w0f7mwazj4ke8snn0k99hn8g508t","number":220},{"id":"j57fqgmbmh3am42geabkq852zx8g5wxy","number":219}] as const;

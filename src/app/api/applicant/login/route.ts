@@ -35,6 +35,11 @@ export async function POST(request: NextRequest) {
     const loginUrl = new URL("/api/applicant/login/verify", getAppUrl(request));
     loginUrl.searchParams.set("token", token);
     if (destination !== "/me") loginUrl.searchParams.set("next", destination);
+    const reservationId = await convex.mutation(api.outboundSendReservations.reserve, {
+      adminSecret: getAdminSecret(), registrationId: registration.registrationId,
+      expectedEmail: registration.email, capability: { kind: "login", tokenHash: hashToken(token) },
+    });
+    if (!reservationId) throw new Error("Send reservation unavailable");
     const emailResult = await sendApplicantMagicLoginEmail({
       name: registration.name,
       email: registration.email,
@@ -45,6 +50,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: emailResult.error || "Failed to send login email" }, { status: 500 });
     }
 
+    await convex.mutation(api.outboundSendReservations.recordAccepted, {
+      adminSecret: getAdminSecret(), reservationId,
+    });
     return NextResponse.json({ success: true });
   } catch {
     return NextResponse.json(

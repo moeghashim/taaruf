@@ -1,0 +1,116 @@
+[2m2026-12-03T01:47:30.129511Z[0m [32m INFO[0m [2mconvex_local_backend[0m[2m:[0m Starting a Convex backend
+[2m2026-12-03T01:47:30.133458Z[0m [32m INFO[0m [2mconvex_local_backend[0m[2m:[0m Sentry is not enabled.
+[2m2026-12-03T01:47:30.145975Z[0m [32m INFO[0m [2mdb_connection[0m[2m:[0m Connected to SQLite at .local-delete7623/backend.sqlite3
+[2m2026-12-03T01:47:30.151823Z[0m [32m INFO[0m [2msearch::searcher::searcher[0m[2m:[0m Searchlight starting, local_storage_path: /Users/moeghashim/.openclaw/tmp/.tmpIBLMRw max_size: 500.0 MiB
+[2m2026-12-03T01:47:30.184310Z[0m [32m INFO[0m [2mdatabase::database[0m[2m:[0m Bootstrapping indexes...
+[2m2026-12-03T01:47:30.194057Z[0m [32m INFO[0m [2mindexing::in_memory_indexes[0m[2m:[0m Loading 10 tables with 26 indexes...
+[2m2026-12-03T01:47:30.197935Z[0m [32m INFO[0m [2mdatabase::database[0m[2m:[0m Bootstrapping table metadata...
+[2m2026-12-03T01:47:30.211053Z[0m [32m INFO[0m [2mdatabase::subscription[0m[2m:[0m Starting subscriptions worker
+[2m2026-12-03T01:47:30.217994Z[0m [32m INFO[0m [2mindexing::in_memory_indexes[0m[2m:[0m Loading 14 tables with 34 indexes...
+[2m2026-12-03T01:47:30.227608Z[0m [32m INFO[0m [2mdatabase::committer[0m[2m:[0m Loaded indexes into memory
+[2m2026-12-03T01:47:30.230801Z[0m [32m INFO[0m [2mapplication[0m[2m:[0m files storage path: "/Users/moeghashim/taaruf/.worktrees/permanent-delete7623/.local-delete7623/storage/files"
+[2m2026-12-03T01:47:30.230832Z[0m [32m INFO[0m [2mapplication[0m[2m:[0m modules storage path: "/Users/moeghashim/taaruf/.worktrees/permanent-delete7623/.local-delete7623/storage/modules"
+[2m2026-12-03T01:47:30.230851Z[0m [32m INFO[0m [2mapplication[0m[2m:[0m search storage path: "/Users/moeghashim/taaruf/.worktrees/permanent-delete7623/.local-delete7623/storage/search"
+[2m2026-12-03T01:47:30.230869Z[0m [32m INFO[0m [2mapplication[0m[2m:[0m exports storage path: "/Users/moeghashim/taaruf/.worktrees/permanent-delete7623/.local-delete7623/storage/exports"
+[2m2026-12-03T01:47:30.230885Z[0m [32m INFO[0m [2mapplication[0m[2m:[0m snapshot_imports storage path: "/Users/moeghashim/taaruf/.worktrees/permanent-delete7623/.local-delete7623/storage/snapshot_imports"
+[2m2026-12-03T01:47:30.230901Z[0m [32m INFO[0m [2mdatabase::database[0m[2m:[0m Set search storage to LocalDirStorage { dir: "/Users/moeghashim/taaruf/.worktrees/permanent-delete7623/.local-delete7623/storage/search" }
+[2m2026-12-03T01:47:30.230924Z[0m [32m INFO[0m [2mapplication[0m[2m:[0m Local { dir: ".local-delete7623/storage" } storage is configured.
+[2m2026-12-03T01:47:30.231095Z[0m [33m WARN[0m [2mlocal_backend[0m[2m:[0m Running without a proxy in release mode -- UDF `fetch` requests are unrestricted!
+[2m2026-12-03T01:47:30.304176Z[0m [32m INFO[0m [2mdatabase::database_index_workers[0m[2m:[0m Starting IndexWorker
+[2m2026-12-03T01:47:30.304270Z[0m [32m INFO[0m [2msearch_index_workers::retriable_worker[0m[2m:[0m Starting FastForwardWorker
+[2m2026-12-03T01:47:30.304831Z[0m [32m INFO[0m [2msearch_index_workers::retriable_worker[0m[2m:[0m Starting VectorBackfillFlusher
+[2m2026-12-03T01:47:30.304855Z[0m [32m INFO[0m [2msearch_index_workers::retriable_worker[0m[2m:[0m Starting TextLiveFlusher
+[2m2026-12-03T01:47:30.304839Z[0m [32m INFO[0m [2msearch_index_workers::retriable_worker[0m[2m:[0m Starting VectorLiveFlusher
+[2m2026-12-03T01:47:30.304857Z[0m [32m INFO[0m [2msearch_index_workers::retriable_worker[0m[2m:[0m Starting TextBackfillFlusher
+[2m2026-12-03T01:47:30.304865Z[0m [32m INFO[0m [2msearch_index_workers::retriable_worker[0m[2m:[0m Starting TextCompactor
+[2m2026-12-03T01:47:30.304843Z[0m [32m INFO[0m [2msearch_index_workers::retriable_worker[0m[2m:[0m Starting VectorCompactor
+[2m2026-12-03T01:47:30.304871Z[0m [32m INFO[0m [2mapplication::table_summary_worker[0m[2m:[0m Starting background table summary worker
+[2m2026-12-03T01:47:30.304971Z[0m [32m INFO[0m [2mapplication::schema_worker[0m[2m:[0m Starting SchemaWorker
+[2m2026-12-03T01:47:30.304989Z[0m [32m INFO[0m [2mdatabase::search_index_bootstrap[0m[2m:[0m Starting search index bootstrap at 1796262450181804000 with upper bound 1796262450181804000
+[2m2026-12-03T01:47:30.305834Z[0m [32m INFO[0m [2mdatabase::search_index_bootstrap[0m[2m:[0m Loaded 0 revisions (0 bytes) in 919.834µs.
+[2m2026-12-03T01:47:30.305064Z[0m [32m INFO[0m [2mapplication::system_table_cleanup[0m[2m:[0m Starting SystemTableCleanupWorker
+[2m2026-12-03T01:47:30.305110Z[0m [32m INFO[0m [2mlog_streaming[0m[2m:[0m Starting LogManager
+[2m2026-12-03T01:47:30.305923Z[0m [32m INFO[0m [2mlog_streaming[0m[2m:[0m Starting listening for logs
+[2m2026-12-03T01:47:30.305980Z[0m [32m INFO[0m [2mdatabase::committer[0m[2m:[0m Committed backfilled vector indexes
+[2m2026-12-03T01:47:30.306004Z[0m [32m INFO[0m [2mdatabase::search_index_bootstrap[0m[2m:[0m SearchIndexBoostrapWorker finished!
+[2m2026-12-03T01:47:30.306521Z[0m [32m INFO[0m [2mlog_streaming[0m[2m:[0m Found 0 sink(s) in `Tombstoned` state
+[2m2026-12-03T01:47:30.306528Z[0m [32m INFO[0m [2mlog_streaming[0m[2m:[0m Found 0 sink(s) in Pending state.
+[2m2026-12-03T01:47:30.306532Z[0m [32m INFO[0m [2mlog_streaming[0m[2m:[0m Found 0 inactive sink(s).
+[2m2026-12-03T01:47:30.307073Z[0m [32m INFO[0m [2musage_limits::worker[0m[2m:[0m Starting UsageLimitWorker
+[2m2026-12-03T01:47:30.307794Z[0m [32m INFO[0m [2mapplication::scheduled_jobs[0m[2m:[0m Starting scheduled job executor
+[2m2026-12-03T01:47:30.307794Z[0m [32m INFO[0m [2mapplication::cron_jobs[0m[2m:[0m Starting cron job executor
+[2m2026-12-03T01:47:30.307859Z[0m [32m INFO[0m [2musage_gauges_tracking_worker[0m[2m:[0m Starting UsageGaugesTrackingWorker
+[2m2026-12-03T01:47:30.307901Z[0m [32m INFO[0m [2mmodel::migrations[0m[2m:[0m Attempting migration
+[2m2026-12-03T01:47:30.308011Z[0m [32m INFO[0m [2mmodel::migrations[0m[2m:[0m db metadata version up to date at 134
+[2m2026-12-03T01:47:30.308030Z[0m [32m INFO[0m [2mmodel::migrations[0m[2m:[0m Migration complete
+[2m2026-12-03T01:47:30.308222Z[0m [32m INFO[0m [2mapplication::exports::worker[0m[2m:[0m No exports requested or in progress.
+[2m2026-12-03T01:47:30.320428Z[0m [32m INFO[0m [2mdatabase::table_summary[0m[2m:[0m Writing table summary checkpoint at ts 1796262450181804000
+[2m2026-12-03T01:47:30.321314Z[0m [32m INFO[0m [2mapplication::table_summary_worker[0m[2m:[0m Finishing table summary bootstrap
+[2m2026-12-03T01:47:30.323004Z[0m [32m INFO[0m [2mcommon::http[0m[2m:[0m backend listening on 127.0.0.1:37624
+[2m2026-12-03T01:47:30.323225Z[0m [32m INFO[0m [2mlocal_backend::proxy[0m[2m:[0m Starting dev site proxy at 127.0.0.1:37625...
+[2m2026-12-03T01:47:30.323258Z[0m [32m INFO[0m [2mcommon::http[0m[2m:[0m backend_http_proxy listening on 127.0.0.1:37625
+[2m2026-12-03T01:47:30.323813Z[0m [32m INFO[0m [2misolate::client[0m[2m:[0m Created funrun isolate worker 0
+[2m2026-12-03T01:47:30.323872Z[0m [32m INFO[0m [2misolate::client[0m[2m:[0m Created funrun isolate worker 1
+[2m2026-12-03T01:47:30.323903Z[0m [32m INFO[0m [2misolate::client[0m[2m:[0m Created funrun isolate worker 2
+[2m2026-12-03T01:47:30.323930Z[0m [32m INFO[0m [2misolate::client[0m[2m:[0m Created funrun isolate worker 3
+[2m2026-12-03T01:47:30.323957Z[0m [32m INFO[0m [2misolate::client[0m[2m:[0m Created funrun isolate worker 4
+[2m2026-12-03T01:47:30.327349Z[0m [32m INFO[0m [2mdatabase::committer[0m[2m:[0m Bootstrapped table summaries at ts 1796262450314855000
+[2m2026-12-03T01:47:30.327373Z[0m [32m INFO[0m [2mapplication::table_summary_worker[0m[2m:[0m Table summary bootstrap finished
+[2m2026-12-03T01:47:30.354741Z[0m [32m INFO[0m [2misolate::client[0m[2m:[0m Created funrun isolate worker 5
+[2m2026-12-03T01:47:30.354779Z[0m [32m INFO[0m [2misolate::client[0m[2m:[0m Created funrun isolate worker 6
+[2m2026-12-03T01:47:30.354793Z[0m [32m INFO[0m [2misolate::client[0m[2m:[0m Created funrun isolate worker 7
+[2m2026-12-03T01:47:30.354818Z[0m [32m INFO[0m [2misolate::client[0m[2m:[0m Created funrun isolate worker 8
+[2m2026-12-03T01:47:30.355940Z[0m [32m INFO[0m [2mapplication::cron_jobs[0m[2m:[0m Skipping 3 run(s) of job jc29qz3qm9etfgvda0dzf6me298kd7gn because multiple scheduled runs are in the past
+[2m2026-12-03T01:47:30.356988Z[0m [31mERROR[0m [2mapplication::cron_jobs[0m[2m:[0m Skipping 3 run(s) of cron job 'deliver suggestion opt-in notices' because multiple scheduled runs are in the past
+[2m2026-12-03T01:47:30.363795Z[0m [32m INFO[0m [2mapplication::cron_jobs[0m[2m:[0m Skipping 3 run(s) of job jc26qdnt5qcbv9snzeha28gbf18kcyhd because multiple scheduled runs are in the past
+[2m2026-12-03T01:47:30.363871Z[0m [31mERROR[0m [2mapplication::cron_jobs[0m[2m:[0m Skipping 3 run(s) of cron job 'deliver contact release emails' because multiple scheduled runs are in the past
+[2m2026-12-03T01:47:30.364025Z[0m [32m INFO[0m [2mapplication::cron_jobs[0m[2m:[0m Skipping 3 run(s) of job jc2dxxjgmjq67zdacr25h1tavh8kc3bg because multiple scheduled runs are in the past
+[2m2026-12-03T01:47:30.364054Z[0m [31mERROR[0m [2mapplication::cron_jobs[0m[2m:[0m Skipping 3 run(s) of cron job 'deliver profile rejection notices' because multiple scheduled runs are in the past
+[2m2026-12-03T01:47:30.364216Z[0m [32m INFO[0m [2mapplication::cron_jobs[0m[2m:[0m Skipping 3 run(s) of job jc2581fwq8x8csezjhgst85tx98kd1xn because multiple scheduled runs are in the past
+[2m2026-12-03T01:47:30.364262Z[0m [31mERROR[0m [2mapplication::cron_jobs[0m[2m:[0m Skipping 3 run(s) of cron job 'deliver approval welcome notices' because multiple scheduled runs are in the past
+[2m2026-12-03T01:47:30.366095Z[0m [32m INFO[0m [2mapplication::cron_jobs[0m[2m:[0m Skipping 3 run(s) of job jc23pdyh1247ptkspe4p9d70ex8kdyjq because multiple scheduled runs are in the past
+[2m2026-12-03T01:47:30.366113Z[0m [31mERROR[0m [2mapplication::cron_jobs[0m[2m:[0m Skipping 3 run(s) of cron job 'deliver female workflow outbox' because multiple scheduled runs are in the past
+[2m2026-12-03T01:47:35.146691Z[0m [32m INFO[0m [2mconvex-cloud-http[0m[2m:[0m [] 127.0.0.1:58945 "GET /api/1.34.1/sync HTTP/1.1" 101 "-" "-" - - 1.840ms
+[2m2026-12-03T01:47:35.151167Z[0m [32m INFO[0m [2mkeybroker::broker[0m[2m:[0m Admin key accepted from MemberId(0) at Some(2026-12-03T01:39:46Z) for delete7623-synthetic
+[2m2026-12-03T01:47:35.169804Z[0m [32m INFO[0m [2mkeybroker::broker[0m[2m:[0m Admin key accepted from MemberId(0) at Some(2026-12-03T01:39:46Z) for delete7623-synthetic
+[2m2026-12-03T01:47:35.289793Z[0m [32m INFO[0m [2mkeybroker::broker[0m[2m:[0m Admin key accepted from MemberId(0) at Some(2026-12-03T01:39:46Z) for delete7623-synthetic
+[2m2026-12-03T01:47:35.290734Z[0m [32m INFO[0m [2mconvex-cloud-http[0m[2m:[0m [] 127.0.0.1:58946 "POST /api/get_config_hashes HTTP/1.1" 200 "-" "node" application/json - 3.403ms
+[2m2026-12-03T01:47:35.306250Z[0m [32m INFO[0m [2mkeybroker::broker[0m[2m:[0m Admin key accepted from MemberId(0) at Some(2026-12-03T01:39:46Z) for delete7623-synthetic
+[2m2026-12-03T01:47:35.311815Z[0m [32m INFO[0m [2mapplication[0m[2m:[0m Uploading package with 137 modules to Storage
+[2m2026-12-03T01:47:35.335397Z[0m [32m INFO[0m [2mapplication[0m[2m:[0m Upload of ObjectKey("515bfd65-7638-4741-85b0-dc793af23ba0") successful
+[2m2026-12-03T01:47:35.335450Z[0m [32m INFO[0m [2mapplication[0m[2m:[0m Source package size: (Zipped: 479298, Unzipped, 1562476)
+[2m2026-12-03T01:47:35.379537Z[0m [32m INFO[0m [2mdatabase::bootstrap_model::index[0m[2m:[0m Preparing new and mutated indexes. Adding 0. Dropping 0.
+[2m2026-12-03T01:47:35.381694Z[0m [32m INFO[0m [2mindexing::in_memory_indexes[0m[2m:[0m Loading 1 tables with 3 indexes...
+[2m2026-12-03T01:47:35.381711Z[0m [32m INFO[0m [2mdatabase::committer[0m[2m:[0m Loaded indexes into memory
+[2m2026-12-03T01:47:35.382610Z[0m [32m INFO[0m [2mdatabase::database[0m[2m:[0m Catching up table shapes from published ts 1796262450181804000 to 1796262455380293000
+[2m2026-12-03T01:47:35.382898Z[0m [32m INFO[0m [2mconvex-cloud-http[0m[2m:[0m [] 127.0.0.1:58946 "POST /api/deploy2/start_push HTTP/1.1" 200 "-" "node" application/json - 79.526ms
+[2m2026-12-03T01:47:35.386240Z[0m [32m INFO[0m [2mapplication::schema_worker[0m[2m:[0m SchemaWorker: table validation outcomes for Global: [("adminApplicantLabels", SupersetOfEnforced), ("adminEmailChangeAudits", SupersetOfEnforced), ("adminNameChangeAudits", SupersetOfEnforced), ("adminPairRemovalAudits", SupersetOfEnforced), ("applicantLoginTokens", SupersetOfEnforced), ("applicantSessions", SupersetOfEnforced), ("approvalWelcomeNotices", SupersetOfEnforced), ("checkoutLinks", SupersetOfEnforced), ("contactReleaseEmails", SupersetOfEnforced), ("deletedApplicants", SupersetOfEnforced), ("deletionJobs", SupersetOfEnforced), ("deletionKeys", SupersetOfEnforced), ("deletionMaintenance", SupersetOfEnforced), ("deletionManifest", SupersetOfEnforced), ("deliveryCancellationAudits", SupersetOfEnforced), ("eventAttendees", SupersetOfEnforced), ("eventInterestWithdrawals", SupersetOfEnforced), ("eventRegistrationEmails", SupersetOfEnforced), ("eventRegistrations", SupersetOfEnforced), ("eventWaitlistEntries", SupersetOfEnforced), ("events", SupersetOfEnforced), ("femaleWorkflowDeliveries", SupersetOfEnforced), ("interestFlowEvents", SupersetOfEnforced), ("interestFlows", SupersetOfEnforced), ("interestLookups", SupersetOfEnforced), ("interestReopenAudits", SupersetOfEnforced), ("interests", SupersetOfEnforced), ("matches", SupersetOfEnforced), ("matchmakerNotifications", SupersetOfEnforced), ("outboundExecutions", SupersetOfEnforced), ("outboundSendReservations", SupersetOfEnforced), ("pairTestResetAudits", SupersetOfEnforced), ("photoUploads", SupersetOfEnforced), ("privateDecisionNotes", SupersetOfEnforced), ("profileContentCopyAudits", SupersetOfEnforced), ("profileRejectionNotices", SupersetOfEnforced), ("profileShares", SupersetOfEnforced), ("receiptDeliveries", SupersetOfEnforced), ("registrationBirthdays", SupersetOfEnforced), ("registrationMergeAudits", SupersetOfEnforced), ("registrations", SupersetOfEnforced), ("retiredDeliveryResults", SupersetOfEnforced), ("settings", SupersetOfEnforced), ("suggestionDeliveries", SupersetOfEnforced), ("suggestionInvitations", SupersetOfEnforced), ("suggestionOptins", SupersetOfEnforced), ("webhookReceipts", SupersetOfEnforced)]
+[2m2026-12-03T01:47:35.386709Z[0m [32m INFO[0m [2mdatabase::bootstrap_model::schema[0m[2m:[0m Marked pending schema as validated
+[2m2026-12-03T01:47:35.387644Z[0m [32m INFO[0m [2mapplication::schema_worker[0m[2m:[0m Schema is valid
+[2m2026-12-03T01:47:35.387684Z[0m [32m INFO[0m [2mapplication::schema_worker[0m[2m:[0m SchemaWorker validated 1 pending schema(s), walking 0 table(s)
+[2m2026-12-03T01:47:35.394816Z[0m [32m INFO[0m [2mkeybroker::broker[0m[2m:[0m Admin key accepted from MemberId(0) at Some(2026-12-03T01:39:46Z) for delete7623-synthetic
+[2m2026-12-03T01:47:35.395139Z[0m [32m INFO[0m [2mconvex-cloud-http[0m[2m:[0m [] 127.0.0.1:58947 "POST /api/deploy2/wait_for_schema HTTP/1.1" 200 "-" "node" application/json - 0.831ms
+[2m2026-12-03T01:47:35.400228Z[0m [32m INFO[0m [2mkeybroker::broker[0m[2m:[0m Admin key accepted from MemberId(0) at Some(2026-12-03T01:39:46Z) for delete7623-synthetic
+[2m2026-12-03T01:47:35.404460Z[0m [33m WARN[0m [2mmodel::components::config[0m[2m:[0m Module not in functions: convex.config.js
+[2m2026-12-03T01:47:35.404512Z[0m [33m WARN[0m [2mmodel::components::config[0m[2m:[0m Module not in functions: schema.js
+[2m2026-12-03T01:47:35.406771Z[0m [32m INFO[0m [2mmodel::cron_jobs[0m[2m:[0m Crons Added: [], Updated: [], Deleted: []
+[2m2026-12-03T01:47:35.410457Z[0m [32m INFO[0m [2mdatabase::bootstrap_model::index[0m[2m:[0m Committed indexes for Global: (added 0. dropped 0)
+[2m2026-12-03T01:47:35.416545Z[0m [32m INFO[0m [2mconvex-cloud-http[0m[2m:[0m [] 127.0.0.1:58946 "POST /api/deploy2/finish_push HTTP/1.1" 200 "-" "node" application/json - 18.326ms
+[2m2026-12-03T01:47:35.427451Z[0m [32m INFO[0m [2mkeybroker::broker[0m[2m:[0m Admin key accepted from MemberId(0) at Some(2026-12-03T01:39:46Z) for delete7623-synthetic
+[2m2026-12-03T01:47:35.427491Z[0m [32m INFO[0m [2mconvex-cloud-http[0m[2m:[0m [] 127.0.0.1:58947 "POST /api/deploy2/report_push_completed HTTP/1.1" 200 "-" "node" application/json - 0.134ms
+[2m2026-12-03T01:47:59.858681Z[0m [32m INFO[0m [2mkeybroker::broker[0m[2m:[0m Admin key accepted from MemberId(0) at Some(2026-12-03T01:39:46Z) for delete7623-synthetic
+[2m2026-12-03T01:47:59.861153Z[0m [32m INFO[0m [2mconvex-cloud-http[0m[2m:[0m [] 127.0.0.1:58956 "POST /api/update_environment_variables HTTP/1.1" 200 "-" "node" - - 3.258ms
+[2m2026-12-03T01:48:09.289025Z[0m [32m INFO[0m [2mkeybroker::broker[0m[2m:[0m Admin key accepted from MemberId(0) at Some(2026-12-03T01:39:46Z) for delete7623-synthetic
+[2m2026-12-03T01:48:09.311847Z[0m [32m INFO[0m [2mconvex-cloud-http[0m[2m:[0m [] 127.0.0.1:58968 "POST /api/function HTTP/1.1" 200 "-" "node" application/json - 22.912ms
+[2m2026-12-03T01:48:09.571003Z[0m [32m INFO[0m [2mkeybroker::broker[0m[2m:[0m Admin key accepted from MemberId(0) at Some(2026-12-03T01:39:46Z) for delete7623-synthetic
+[2m2026-12-03T01:48:09.596839Z[0m [32m INFO[0m [2mconvex-cloud-http[0m[2m:[0m [] 127.0.0.1:58969 "POST /api/function HTTP/1.1" 200 "-" "node" application/json - 25.895ms
+[2m2026-12-03T01:48:09.842378Z[0m [32m INFO[0m [2mkeybroker::broker[0m[2m:[0m Admin key accepted from MemberId(0) at Some(2026-12-03T01:39:46Z) for delete7623-synthetic
+[2m2026-12-03T01:48:09.845904Z[0m [32m INFO[0m [2mconvex-cloud-http[0m[2m:[0m [] 127.0.0.1:58970 "POST /api/function HTTP/1.1" 200 "-" "node" application/json - 3.583ms
+[2m2026-12-03T01:48:10.083517Z[0m [32m INFO[0m [2mkeybroker::broker[0m[2m:[0m Admin key accepted from MemberId(0) at Some(2026-12-03T01:39:46Z) for delete7623-synthetic
+[2m2026-12-03T01:48:10.090413Z[0m [32m INFO[0m [2mconvex-cloud-http[0m[2m:[0m [] 127.0.0.1:58971 "POST /api/function HTTP/1.1" 200 "-" "node" application/json - 6.958ms
+[2m2026-12-03T01:48:10.350721Z[0m [32m INFO[0m [2mkeybroker::broker[0m[2m:[0m Admin key accepted from MemberId(0) at Some(2026-12-03T01:39:46Z) for delete7623-synthetic
+[2m2026-12-03T01:48:10.353762Z[0m [33m WARN[0m [1misolate_worker_handle_request[0m: [2misolate::request_scope[0m[2m:[0m Promise handler added after reject [2m[3minstance_name[0m[2m=[0m"delete7623-synthetic"[0m
+[2m2026-12-03T01:48:10.355516Z[0m [32m INFO[0m [2mconvex-cloud-http[0m[2m:[0m [] 127.0.0.1:58972 "POST /api/function HTTP/1.1" 200 "-" "node" application/json - 4.849ms
+[2m2026-12-03T01:48:10.594390Z[0m [32m INFO[0m [2mkeybroker::broker[0m[2m:[0m Admin key accepted from MemberId(0) at Some(2026-12-03T01:39:46Z) for delete7623-synthetic
+[2m2026-12-03T01:48:10.594621Z[0m [32m INFO[0m [2mconvex-cloud-http[0m[2m:[0m [] 127.0.0.1:58973 "POST /api/function HTTP/1.1" 200 "-" "node" application/json - 0.292ms
+[2m2026-12-03T01:48:26.365598Z[0m [32m INFO[0m [2mconvex-cloud-http[0m[2m:[0m [] 127.0.0.1:58976 "POST /api/query HTTP/1.1" 200 "-" "node" application/json - 3.049ms

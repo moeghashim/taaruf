@@ -166,7 +166,7 @@ function ProfileDetailBody({
   };
 
   const handleDelete = async () => {
-    if (!window.confirm("Delete this registration? This cannot be undone.")) return;
+    setActionError(null);
     setBusyAction("delete");
     try {
       await onDelete(profile._id);
@@ -496,9 +496,10 @@ function ProfileDetailBody({
           disabled={busyAction !== null}
           style={{ color: "var(--rose)", marginLeft: "auto" }}
         >
-          {busyAction === "delete" ? "Deleting…" : "Delete profile"}
+          {busyAction === "delete" ? "Opening safety preview…" : "Delete profile"}
         </button>
       </div>
+      <p style={{ marginTop: 12 }}>Permanent deletion cannot be undone. Archiving below keeps the profile and is reversible. <a href="/admin/deleted">View deletion status and register</a>.</p>
       <ArchiveParticipant key={profile._id} archivedAt={archivedAt} lastRestoredArchivedAt={profile.lastRestoredArchivedAt} registrationId={profile._id} name={profile.name} onArchived={at => { setLocalArchive({ id: profile._id, at }); refreshAdminData(); }} onRestored={() => { setLocalArchive({ id: profile._id, at: null }); refreshAdminData(); }} />
     </div>
   );

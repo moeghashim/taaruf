@@ -132,3 +132,49 @@ test("authenticated status exposes interrupted staged count without profile data
  await expect(f.t.query(api.profileContentCopy.status,{adminSecret:"wrong",operationKey:args.operationKey})).rejects.toThrow("Unauthorized");
  await expect(f.t.action(api.profileContentCopy.apply,args)).rejects.toThrow("reconcile");
 });
+
+test("prepare fences both owners before storage; interrupted work cannot replay",async()=>{
+ const f=await fixture(),args=await request(f);const {adminSecret:unused,...req}=args;void unused;
+ const before=await f.t.run(ctx=>ctx.db.system.query("_storage").collect());
+ const prep=await f.t.mutation(internal.profileContentCopy.prepare,req);
+ const fences=await f.t.run(ctx=>ctx.db.query("outboundExecutions").collect());
+ expect(fences).toHaveLength(1);
+ expect(fences[0]).toMatchObject({key:"server-profile-copy:"+prep.auditId,family:"server-profile-copy",state:"unresolved",registrationIds:[f.ids.sourceId,f.ids.targetId]});
+ expect(await f.t.run(ctx=>ctx.db.system.query("_storage").collect())).toEqual(before);
+ await expect(f.t.action(api.profileContentCopy.apply,args)).rejects.toThrow("already prepared");
+ expect(await f.t.run(ctx=>ctx.db.system.query("_storage").collect())).toEqual(before);
+ expect(await f.t.run(ctx=>ctx.db.query("outboundExecutions").collect())).toEqual(fences);
+});
+test("finish requires exact receipts, releases only its fence and retains legacy unknown rows",async()=>{
+ const f=await fixture(),args=await request(f);const {adminSecret:unused,...req}=args;void unused;
+ const prep=await f.t.mutation(internal.profileContentCopy.prepare,req);
+ const legacy=await f.t.run(async ctx=>{
+  const id=await ctx.db.insert("outboundExecutions",{key:"profile-copy:legacy",family:"storage-copy",state:"unresolved",createdAt:1});
+  await ctx.db.insert("outboundExecutions",{key:"server-profile-copy:other",family:"server-profile-copy",registrationIds:[f.ids.sourceId,f.ids.targetId],state:"unresolved",createdAt:1});
+  return ctx.db.get(id);
+ });
+ const clone=await f.t.run(async ctx=>ctx.storage.store((await ctx.storage.get(f.ids.image))!));
+ await expect(f.t.mutation(internal.profileContentCopy.finish,{auditId:prep.auditId,copiedStorageIds:[clone]})).rejects.toThrow("exact clone receipts");
+ expect(await f.t.run(ctx=>ctx.db.query("outboundExecutions").collect())).toHaveLength(3);
+ await f.t.mutation(internal.profileContentCopy.recordClone,{auditId:prep.auditId,storageId:clone,index:0});
+ await f.t.mutation(internal.profileContentCopy.finish,{auditId:prep.auditId,copiedStorageIds:[clone]});
+ const remaining=await f.t.run(ctx=>ctx.db.query("outboundExecutions").collect());
+ expect(remaining).toHaveLength(2);expect(remaining).toContainEqual(legacy);
+ expect(remaining.map(r=>r.key)).not.toContain("server-profile-copy:"+prep.auditId);
+ expect(await f.t.run(ctx=>ctx.db.query("photoUploads").withIndex("by_storageId",q=>q.eq("storageId",clone)).unique())).toMatchObject({registrationId:f.ids.targetId});
+ const count=await f.t.run(ctx=>ctx.db.system.query("_storage").collect());
+ expect((await f.t.action(api.profileContentCopy.apply,args)).alreadyApplied).toBe(true);
+ expect(await f.t.run(ctx=>ctx.db.system.query("_storage").collect())).toEqual(count);
+});
+for(const corruption of ["legacy","owner","missing"] as const) test("never clears unrecognized reservation: "+corruption,async()=>{
+ const f=await fixture(),args=await request(f);const {adminSecret:unused,...req}=args;void unused;
+ const prep=await f.t.mutation(internal.profileContentCopy.prepare,req);
+ await f.t.run(async ctx=>{const row=(await ctx.db.query("outboundExecutions").first())!;
+  if(corruption==="missing") await ctx.db.delete(row._id);
+  else await ctx.db.patch(row._id,corruption==="legacy"?{family:"storage-copy"}:{registrationIds:[f.ids.targetId]});
+ });
+ const before=await f.t.run(ctx=>ctx.db.query("outboundExecutions").collect());
+ await expect(f.t.mutation(internal.profileContentCopy.finish,{auditId:prep.auditId,copiedStorageIds:[]})).rejects.toThrow("reconciliation");
+ expect(await f.t.run(ctx=>ctx.db.query("outboundExecutions").collect())).toEqual(before);
+ expect(await f.t.run(ctx=>ctx.db.get(prep.auditId))).toMatchObject({state:"prepared"});
+});

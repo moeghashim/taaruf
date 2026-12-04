@@ -1,0 +1,20 @@
+(node:11095) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+
+Running 11 tests using 1 worker
+
+(node:11112) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+  ✓   1 e2e/permanent-delete7623.spec.ts:7:6 › release-stop and minimal register at 1280 active (1.5s)
+  ✓   2 e2e/permanent-delete7623.spec.ts:7:6 › release-stop and minimal register at 1280 archived (959ms)
+  ✓   3 e2e/permanent-delete7623.spec.ts:7:6 › release-stop and minimal register at 390 active (906ms)
+  ✓   4 e2e/permanent-delete7623.spec.ts:7:6 › release-stop and minimal register at 390 archived (948ms)
+  ✓   5 e2e/permanent-delete7623.spec.ts:7:6 › release-stop and minimal register at 320 active (981ms)
+  ✓   6 e2e/permanent-delete7623.spec.ts:7:6 › release-stop and minimal register at 320 archived (948ms)
+  ✓   7 e2e/permanent-delete7623.spec.ts:55:5 › local HTTP admin shell denies unauthenticated access (110ms)
+  ✓   8 e2e/permanent-delete7623.spec.ts:64:6 › bounded controller, recovery and fingerprint at 1280 (1.1s)
+  ✓   9 e2e/permanent-delete7623.spec.ts:64:6 › bounded controller, recovery and fingerprint at 320 (1.1s)
+  ✓  10 e2e/permanent-delete7623.spec.ts:136:6 › lost begin discovery, direct recovery and 601-row cursor ledger at 1280 (1.7s)
+  ✓  11 e2e/permanent-delete7623.spec.ts:136:6 › lost begin discovery, direct recovery and 601-row cursor ledger at 320 (1.6s)
+
+  11 passed (13.6s)

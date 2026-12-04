@@ -1,0 +1,8 @@
+exit=1
+
+(node:5149) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✖ Failed to run function "deletionExecutor:begin":
+Error: [Request ID: 556b5f3d472955c6] Server Error
+Uncaught Error: Deletion release blocked pending independent review
+    at handler (../convex/deletionExecutor.ts:33:32)

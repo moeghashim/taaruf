@@ -1,0 +1,35 @@
+
+> taaruf-app@0.1.0 test
+> vitest run
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.6 [39m[90m/Users/moeghashim/taaruf/.worktrees/permanent-delete7623[39m
+
+[90mstderr[2m | convex/independentErasureReview7623.test.ts[2m > [22m[2mindependent: supported singleton erased; unrelated scoped send and webhook remain functional
+[22m[39mError when running scheduled function deletionExecutor:tick Error: Transaction already committed or rolled back
+    at DatabaseFake.rollbackWrites (file:///Users/moeghashim/taaruf/node_modules/[4mconvex-test[24m/dist/index.js:220:19)
+    at TransactionManager.rollback (file:///Users/moeghashim/taaruf/node_modules/[4mconvex-test[24m/dist/index.js:1385:26)
+    at runMutationWithHandler (file:///Users/moeghashim/taaruf/node_modules/[4mconvex-test[24m/dist/index.js:1504:32)
+    at Object.mutationFromPath (file:///Users/moeghashim/taaruf/node_modules/[4mconvex-test[24m/dist/index.js:1603:32)
+    at Object.fun (file:///Users/moeghashim/taaruf/node_modules/[4mconvex-test[24m/dist/index.js:1699:24)
+    at file:///Users/moeghashim/taaruf/node_modules/[4mconvex-test[24m/dist/index.js:1088:25
+
+[90mstderr[2m | convex/independentErasureReview7623.test.ts[2m > [22m[2mindependent: supported singleton erased; unrelated scoped send and webhook remain functional
+[22m[39mError when running scheduled function deletionExecutor:tick Error: Transaction already committed or rolled back
+    at DatabaseFake.rollbackWrites (file:///Users/moeghashim/taaruf/node_modules/[4mconvex-test[24m/dist/index.js:220:19)
+    at TransactionManager.rollback (file:///Users/moeghashim/taaruf/node_modules/[4mconvex-test[24m/dist/index.js:1385:26)
+    at runMutationWithHandler (file:///Users/moeghashim/taaruf/node_modules/[4mconvex-test[24m/dist/index.js:1504:32)
+    at Object.mutationFromPath (file:///Users/moeghashim/taaruf/node_modules/[4mconvex-test[24m/dist/index.js:1603:32)
+    at Object.fun (file:///Users/moeghashim/taaruf/node_modules/[4mconvex-test[24m/dist/index.js:1699:24)
+    at file:///Users/moeghashim/taaruf/node_modules/[4mconvex-test[24m/dist/index.js:1088:25
+
+ [32m✓[39m convex/allOriginWorkflow.test.ts [2m([22m[2m55 tests[22m[2m)[22m[33m 1250[2mms[22m[39m
+   [33m[2m✓[22m[39m platform_submission male public discovery, consent, release and resume [33m 344[2mms[22m[39m
+[90mstderr[2m | convex/independentErasureReview7623.test.ts
+[22m[39mError when running scheduled function deletionExecutor:tick Error: Transaction already committed or rolled back
+    at DatabaseFake.rollbackWrites (file:///Users/moeghashim/taaruf/node_modules/[4mconvex-test[24m/dist/index.js:220:19)
+    at TransactionManager.rollback (file:///Users/moeghashim/taaruf/node_modules/[4mconvex-test[24m/dist/index.js:1385:26)
+    at runMutationWithHandler (file:///Users/moeghashim/taaruf/node_modules/[4mconvex-test[24m/dist/index.js:1504:32)
+[90m    at runNextTicks (node:internal/process/task_queues:65:5)[39m
+[90m    at listOnTimeout (node:internal/timers:644:9)[39m
+[90m    at processTimers (node:internal/timers:618:7)[39m

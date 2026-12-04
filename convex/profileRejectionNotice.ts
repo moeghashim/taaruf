@@ -1,6 +1,7 @@
+import { providerPayloadHash } from "./providerPayloadHash";
 import { requireAdmin } from "./adminAuthorization";
 import { v } from "convex/values";
-import { internalMutation, internalAction, query, type MutationCtx } from "./_generated/server";
+import { internalMutation, internalAction, query, type MutationCtx } from "./guardedServer";
 import { internal } from "./_generated/api";
 import type { Doc } from "./_generated/dataModel";
 
@@ -101,7 +102,7 @@ export const drain = internalAction({ args: {}, handler: async ctx => {
   const row = await ctx.runMutation(internal.profileRejectionNotice.claim, {});
   if (!row) return;
   try {
-    const response = await fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: "Bearer " + transport().apiKey, "Content-Type": "application/json", "Idempotency-Key": "profile-rejection-notice/" + row.id }, body: JSON.stringify(row.payload), signal: AbortSignal.timeout(30000) });
+    const response = (await ctx.runMutation(internal.providerSendFence.reserveInternal, { payloadHash: providerPayloadHash(row.payload), replaySafe: true, family: "profileRejectionNotice", key: "profile-rejection-notice/" + row.id }), await fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: "Bearer " + transport().apiKey, "Content-Type": "application/json", "Idempotency-Key": "profile-rejection-notice/" + row.id }, body: JSON.stringify(row.payload), signal: AbortSignal.timeout(30000) }));
     // Gateways can return HTML/text errors; preserve Retry-After even then.
     const data = await response.json().catch(() => ({})) as { id?: string };
     const retryAfter = response.headers.get("retry-after");

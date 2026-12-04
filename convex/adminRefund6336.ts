@@ -1,4 +1,4 @@
-import { internalMutation, internalQuery, type QueryCtx } from "./_generated/server";
+import { internalMutation, internalQuery, type QueryCtx } from "./guardedServer";
 import { v } from "convex/values";
 import { hash } from "fast-sha256";
 import { requireAdmin } from "./adminAuthorization";

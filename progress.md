@@ -950,3 +950,21 @@ Append-only learning log for commits and deploys. Add new entries only at the en
 
 ## 2026-12-02
 - Replaced persistent interest-withdrawal counters with a refresh-scoped yellow success receipt in the shared applicant portal; added authoritative receipt formatting, scope/race guards, behavioral browser/unit coverage and docs/withdrawal-ribbon7579.md. No backend or withdrawal enforcement changes.
+
+## 2026-12-02
+- Added non-generated global mutation fence, migrated runtime writer imports, durable single-use provider execution reservations across Convex/Next/manual senders, and atomic webhook receipt dedupe/post-erasure refusal. Synthetic parity/transaction tests only; release gate retained. <!-- project: github.com/moeghashim/clawscrewskill -->
+
+- Hardened manual-match missing/deleted-counterpart DTOs and writes; added verified deleted labels with no actions, reserved global storage fences before upload URLs/copy bytes, and added regression tests (59 passing). No live operations; deletion release gate unchanged. <!-- project: github.com/moeghashim/clawscrewskill -->
+
+- Replaced global provider shutdown/single-use sends with owned durable payload-hash reservations and bounded identical provider-key replay; restored frozen workflow retries, scoped payment callbacks, reserved direct upload URLs, and documented executor dependencies. Added four safety tests; 175 targeted tests pass. No live calls or deployment. <!-- project: github.com/moeghashim/clawscrewskill -->
+
+- Wired typed admin resumable deletion preview/status/step/confirmation/cancel UI and bridge allowlist; retained hard release gate and minimal register. Added desktop/mobile controller mock proof and repeated actual isolated backend gate checks, build, TypeScript and scoped lint; evidence/delete7623 contains distinct latest logs. No live activity. <!-- project: github.com/moeghashim/clawscrewskill -->
+
+## 2026-12-02
+- Migrated photo upload route to server-only reserved storage action; retired reusable URL issuance, atomically completes owner ledger/reservation, and added lifecycle/route regression proof. See docs/photo-upload-lifecycle7623.md.
+
+- Checkout intent regression: narrowly permit new Stripe recipients, bind create/session replay to an atomic consumable intent, bind webhook event payloads, and add synthetic retry tests plus docs/checkout-intent-contract.md. <!-- project: github.com/moeghashim/clawscrewskill -->
+
+- Independent supported-domain review: migrated upload and checkout-intent tests, added ownership/late-alias/number-retirement adversaries; final 204 files / 2611 tests pass and TypeScript clean. Verdict and residual operational stop: docs/independent-supported-domain-review7623.md. No production edits or live calls. <!-- project: github.com/moeghashim/clawscrewskill -->
+
+- Completed bounded erasure/controller lifecycle, provider/upload/checkout protections, stronger source parity, merge provenance guards, and independent privacy regressions; full2611tests, strict types, lint zero errors and11browser checks verified. Hard release stop retained; see docs/permanent-delete7623-status.md. <!-- project: github.com/moeghashim/clawscrewskill -->
