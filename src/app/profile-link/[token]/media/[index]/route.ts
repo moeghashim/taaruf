@@ -1,3 +1,4 @@
+import { sanitizedProfileImage } from "@/lib/profile-link-image";
 import crypto from "node:crypto";
 import { ConvexHttpClient } from "convex/browser";
 import { api } from "../../../../../../convex/_generated/api";
@@ -15,15 +16,10 @@ export async function GET(_request: Request, { params }: { params: Promise<{ tok
     // Mutation transport deliberately avoids cached query results and frozen query clocks.
     const media = await client.mutation(api.profileLinksV2.read, args);
     if (!media || !("mediaUrl" in media) || !media.mediaUrl || Date.now() >= media.expiresAt) return denied();
-    const url = new URL(media.mediaUrl);
-    if (url.origin !== new URL(backend).origin || !url.pathname.startsWith("/api/storage/")) return denied();
-    const image = await fetch(url, { cache: "no-store", redirect: "error", referrerPolicy: "no-referrer", signal: AbortSignal.timeout(10000) });
-    const type = image.headers.get("content-type")?.split(";")[0];
-    if (!image.ok || !type || !["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"].includes(type)) return denied();
-    const bytes = await image.arrayBuffer();
+    const bytes = await sanitizedProfileImage(media.mediaUrl, backend);
     // Reauthorize after fetching bytes: expiry/revocation during IO also fails closed.
     const current = await client.mutation(api.profileLinksV2.read, args);
     if (!current || !("mediaUrl" in current) || current.mediaUrl !== media.mediaUrl || Date.now() >= current.expiresAt) return denied();
-    return new Response(bytes, { headers: { ...headers, "Content-Type": type } });
+    return new Response(bytes, { headers: { ...headers, "Content-Type": "image/png" } });
   } catch { return denied(); }
 }

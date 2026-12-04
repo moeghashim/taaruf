@@ -142,7 +142,7 @@ export default defineSchema({
     version: v.literal(2), ownerRegistrationId: v.id("registrations"), tokenHash: v.string(),
     fields: v.array(v.union(v.literal("name"), v.literal("bio"), v.literal("career"), v.literal("lookingFor"), v.literal("photos"))),
     consentStatement: v.string(), consentRecordedAt: v.number(), photoConsentConfirmed: v.boolean(),
-    createdAt: v.number(), expiresAt: v.number(), revokedAt: v.optional(v.number()),
+    createdAt: v.number(), expiresAt: v.number(), revokedAt: v.optional(v.number()), createdBy: v.optional(v.literal("authenticated_shared_admin")),
   }).index("by_tokenHash", ["tokenHash"]).index("by_ownerRegistrationId", ["ownerRegistrationId"]),
   externalProfileShares: defineTable({
     ownerRegistrationId: v.id("registrations"), tokenHash: v.string(),

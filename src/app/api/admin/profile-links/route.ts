@@ -1,3 +1,4 @@
+import { sanitizedProfileImage } from "@/lib/profile-link-image";
 import crypto from "node:crypto";
 import { NextRequest } from "next/server";
 import { ConvexHttpClient } from "convex/browser";
@@ -10,8 +11,16 @@ export async function POST(request: NextRequest) {
   const {action,...args}=await request.json();
   const client=new ConvexHttpClient(process.env.CONVEX_URL||process.env.NEXT_PUBLIC_CONVEX_URL!);
   const auth={...args,adminSecret:getAdminSecret()};
+  if(action==="previewPhoto"){
+   const media=await client.mutation(api.profileLinksV2.preview,auth);
+   if(!media||!("mediaUrl" in media)||!media.mediaUrl)return privateJson({error:"Photo unavailable"},404);
+   const bytes=await sanitizedProfileImage(media.mediaUrl,process.env.CONVEX_URL||process.env.NEXT_PUBLIC_CONVEX_URL!);
+   const current=await client.mutation(api.profileLinksV2.preview,auth);
+   if(!current||!("mediaUrl" in current)||current.mediaUrl!==media.mediaUrl)return privateJson({error:"Photo unavailable"},404);
+   return new Response(bytes,{headers:{"Content-Type":"image/png","Cache-Control":"private, no-store","X-Robots-Tag":"noindex, nofollow, noarchive","Referrer-Policy":"no-referrer","X-Content-Type-Options":"nosniff"}});
+  }
   if(action==="search")return privateJson(await client.mutation(api.profileLinksV2.search,auth));
-  if(action==="preview")return privateJson(await client.mutation(api.profileLinksV2.preview,auth));
+  if(action==="preview")return privateJson(await client.mutation(api.profileLinksV2.preview,{adminSecret:getAdminSecret(),ownerRegistrationId:args.ownerRegistrationId,fields:args.fields}));
   if(action==="list")return privateJson(await client.mutation(api.profileLinksV2.list,auth));
   if(action==="revoke")return privateJson(await client.mutation(api.profileLinksV2.revoke,auth));
   if(action==="issue"){
