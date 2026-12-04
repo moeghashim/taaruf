@@ -1,4 +1,5 @@
 "use client";
+import { EventAvailabilityBanner, type AvailableEvent } from "@/components/applicant/event-availability-banner";
 import { useStatusPoll } from "@/components/applicant/use-status-poll";
 import { usePrivateDecisionPrompt } from "@/components/applicant/private-decision-prompt";
 
@@ -110,6 +111,8 @@ type DashboardData = {
 };
 
 type ApplicantEventData = {
+  bannerApplicantId?: string;
+  bannerCandidates?: AvailableEvent[];
   logisticsRestricted?: boolean;
   upcoming: Array<{
     _id: string;
@@ -1012,7 +1015,7 @@ export default function ApplicantDashboardPage() {
   }
 
   async function registerForEvent(eventId: string) {
-    if (archived) return;
+    if (archived || busy || !eventsFresh) return;
     setBusy(true);
     setMessage(null);
     setError(null);
@@ -1024,6 +1027,7 @@ export default function ApplicantDashboardPage() {
       });
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.error || "Event registration failed");
+      setEventsData(current => current ? { ...current, bannerCandidates: current.bannerCandidates?.filter(event => event._id !== eventId) } : current);
       setMessage(payload.result?.registrationStatus === "waitlisted"
         ? "You are on this event’s waitlist. A place is not reserved; if one opens, your registration will move to Pending for review."
         : payload.result?.registrationStatus === "pending"
@@ -1301,6 +1305,7 @@ export default function ApplicantDashboardPage() {
           </div>
 
           <div className="content">
+            {eventsFresh && !archived && !data.eventLogisticsRestricted && !eventsData?.logisticsRestricted && eventsData?.bannerApplicantId && <EventAvailabilityBanner key={eventsData.bannerApplicantId} applicantId={eventsData.bannerApplicantId} events={eventsData.bannerCandidates ?? []} busy={busy} onRegister={registerForEvent} />}
             <div className="page-head">
               <div>
                 <h1>

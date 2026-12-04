@@ -30,6 +30,7 @@ export async function POST(request: NextRequest) {
       case "requestConfirmation": result = await client.mutation(api.events.requestConfirmation, args); break;
       case "carryOverRegistrations": result = await client.mutation(api.events.carryOverRegistrations, args); break;
       case "addRegistration": result = await client.mutation(api.events.addRegistration, args); break;
+      case "confirmAudience": result = await client.mutation(api.events.confirmAudience, args); break;
       case "update": result = await client.mutation(api.events.update, args); break;
       default: return NextResponse.json({ error: "Invalid action" }, { status: 400 });
     }
