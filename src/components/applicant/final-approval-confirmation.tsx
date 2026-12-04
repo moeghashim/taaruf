@@ -29,7 +29,7 @@ export function useFinalApprovalConfirmation() {
   }
   const warning = pending && <div ref={ribbon} tabIndex={-1} role="region" aria-labelledby={id} className="notice warning" onKeyDown={event => { if (event.key === "Escape") { event.preventDefault(); finish(false); } }}>
     <h4 id={id}>Before you give final approval</h4>
-    <p>Confirming puts your other bio-review connections on hold. You won’t be able to review their bios or accept other interests. Your interests stay visible; none are removed. Contact details still require final admin approval.</p>
+    <p>Confirming puts your other bio-review connections on hold. You won’t be able to review their bios or photos or accept other interests. Your interests stay visible; none are removed. Contact details still require final admin approval.</p>
     <div className="action-row"><button type="button" className="btn btn-primary" onClick={() => finish(true)}>Confirm final approval</button><button type="button" className="btn" onClick={() => finish(false)}>Cancel</button></div>
   </div>;
   return { request, warning, cancel: () => finish(false) };

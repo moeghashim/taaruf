@@ -300,6 +300,7 @@ export function FemaleReviews({ inline = false, active = true, interestId, focus
         <p>{reviewExpired(item) ? "Please contact the matchmaking team to request a new review invitation." : stateCopy[item.state]}</p></>}
         {item.holdStatus ? <HeldConnection status={item.holdStatus} busy={busy} onReopen={() => void act({action: "reopen_connection", interestId: item.interestId})} /> : <ReviewDecision decision={item.ownDecision} approvalNote={item.approvalNote} connectionNotice={item.connectionNotice} />}
       </div>
+      {item.holdStatus && item.canCloseCommitment && <button type="button" className="btn" disabled={busy} onClick={() => void act({action: "close_connection", interestId: item.interestId})}>Close connection</button>}
       {!item.holdStatus && !reviewExpired(item) && !["closed", "revoked", "expired"].includes(item.state) && item.canView && <a className="btn btn-primary" aria-label={history.length > 1 ? "View review for connection " + (index + 1) : undefined} href={reviewHref(item.interestId)}>View review</a>}
     </section>)}
     {!inline && selected && <a className="btn" href="/me#applicant-interests">Back to applicant interests</a>}
@@ -322,7 +323,7 @@ export function FemaleReviews({ inline = false, active = true, interestId, focus
       {!interestId && !done && <button type="button" className="btn" disabled={busy || loading} onClick={() => void load(cursor)}>Load more reviews</button>}
       {selected && <section id={inline ? (interestId ? "inline-review-" + interestId : "inline-selected-review") : undefined} tabIndex={-1} aria-label="Selected profile review" className={inline ? "interest-detail-panel" : "selected-profile-review"}>
         {held && <HeldConnection status={held} busy={busy} onReopen={() => void act({action: "reopen_connection", interestId: selected})} />}
-        {!held && access?.canCloseCommitment && <button type="button" className="btn" disabled={busy} onClick={() => void act({action: "close_connection", interestId: selected})}>Close connection</button>}
+        {(row?.canCloseCommitment || access?.canCloseCommitment) && <button type="button" className="btn" disabled={busy} onClick={() => void act({action: "close_connection", interestId: selected})}>Close connection</button>}
         {!held && access?.canPause && <button type="button" className="btn" disabled={busy} onClick={() => void act({ action: access.paused ? "resume" : "pause", interestId: selected })}>{access.paused ? "Resume" : "Pause"}</button>}
         {reviewLoading && !access && <p role="status">Loading profile…</p>}
         {profile && inline && <div className="inline-review-content" style={{ visibility: reviewLoading ? "hidden" : undefined }} aria-hidden={reviewLoading || undefined}>

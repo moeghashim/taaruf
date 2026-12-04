@@ -1,3 +1,4 @@
+import { api } from "./_generated/api";
 import { convexTest } from "convex-test";
 import { makeFunctionReference } from "convex/server";
 import { afterEach, expect, test, vi } from "vitest";
@@ -69,4 +70,77 @@ test("manual match photo access is revoked on closure and photo permission chang
     });
     await expect(f.t.query(resolve,args)).rejects.toThrow();
   }
+});
+
+test("canonical reopen resets alias holds and consent while restoring session photo review", async () => {
+  const f = await fixture(true);
+  const alias = await f.t.run(async ctx => {
+    const row = (await ctx.db.get(f.interestId))!;
+    await ctx.db.patch(f.matchId, {status: "closed"});
+    await ctx.db.patch(f.interestId, {finalHoldAt: 1, femaleWorkflow: {...row.femaleWorkflow!, state: "awaiting_sister_confirmation", brotherAcceptedAt: 1}});
+    await ctx.db.patch(f.flowId, {recipientDecision: "accepted", bioVisibleAt: 1, requesterFinalApproval: "approved", requesterExplicitFinalAt: 1});
+    const id = await ctx.db.insert("interests", {fromRegistrationId: f.male, toRegistrationId: f.sister, eventId: f.eventId, source: "platform_submission", visibility: "admin_actionable", status: "new", canonicalInterestId: f.interestId, finalHoldAt: 1, senderPhotoConsent: "yes", createdAt: 1, updatedAt: 1});
+    const flowId = await ctx.db.insert("interestFlows", {interestId: id, fromRegistrationId: f.male, toRegistrationId: f.sister, flowStatus: "awaiting_inbound_response", recipientDecision: "pending", requesterFinalApproval: "approved", requesterExplicitFinalAt: 1, recipientFinalApproval: "pending", photoDecision: "pending", createdAt: 1, updatedAt: 1});
+    return {id, flowId};
+  });
+  await expect(f.t.query(resolve, f.args)).rejects.toThrow();
+  await f.t.mutation(api.applicantInterests.reopenHeldConnection, {sessionHash: "male", interestId: f.interestId});
+  for (const id of [f.interestId, alias.id]) {
+    const row = await f.t.run(ctx => ctx.db.get(id));
+    expect(row?.finalHoldAt).toBeUndefined();
+    expect(row?.finalReopenedAt).toBeTypeOf("number");
+  }
+  for (const id of [f.flowId, alias.flowId]) expect(await f.t.run(ctx => ctx.db.get(id))).toMatchObject({requesterFinalApproval: "pending", recipientFinalApproval: "pending"});
+  expect(await f.t.query(resolve, f.args)).toBeTruthy();
+  await expect(f.t.query(resolve, {...f.args, reviewTokenHash: "a".repeat(64)})).rejects.toThrow();
+});
+
+test("bearer share photo URLs reauthorize holds and exact storage ownership", async () => {
+  const f = await fixture();
+  await f.t.run(ctx => ctx.db.insert("profileShares", {ownerRegistrationId: f.male, recipientRegistrationId: f.sister, interestId: f.interestId, shareToken: "saved-share", includeImages: true, status: "shared", createdAt: Date.now(), updatedAt: Date.now()}));
+  const projection = await f.t.query(api.profileShares.getByShareToken, {shareToken: "saved-share"});
+  const saved = new URL(projection!.images[0].url, "https://portal.test");
+  expect(saved.pathname).toBe("/api/applicant/connection-photo");
+  const args = {adminSecret: "test-admin", shareToken: saved.searchParams.get("shareToken")!, storageId: f.storageId};
+  expect(await f.t.query(api.profileShares.resolvePhoto, args)).toBeTruthy();
+  expect(await f.t.query(api.profileShares.resolvePhoto, {...args, storageId: f.foreign})).toBeNull();
+  await f.t.run(ctx => ctx.db.patch(f.interestId, {finalHoldAt: Date.now()}));
+  expect(await f.t.query(api.profileShares.resolvePhoto, args)).toBeNull();
+  expect(await f.t.query(api.profileShares.getByShareToken, {shareToken: "saved-share"})).toBeNull();
+});
+
+test("synthetic exposed-asset rotation preserves bytes, references, ownership and share lifecycle", async () => {
+  const f = await fixture();
+  const shareId = await f.t.run(async ctx => {
+    await ctx.db.patch(f.sister, {imageStorageIds: []});
+    await ctx.db.patch(f.other, {imageStorageIds: []});
+    await ctx.db.insert("photoUploads", {storageId: f.storageId, registrationId: f.male, createdAt: 1});
+    return ctx.db.insert("profileShares", {ownerRegistrationId: f.male, recipientRegistrationId: f.sister, interestId: f.interestId, shareToken: "rotation", includeImages: true, status: "shared", createdAt: Date.now(), updatedAt: Date.now()});
+  });
+  const before = await f.t.run(async ctx => ({person: await ctx.db.get(f.male), share: await ctx.db.get(shareId), flow: await ctx.db.get(f.flowId), blob: await ctx.storage.get(f.storageId)}));
+  const original = new Uint8Array(await before.blob!.arrayBuffer());
+  const replacement = await f.t.run(ctx => ctx.storage.store(new Blob([original], {type: "image/png"})));
+  expect(replacement).not.toBe(f.storageId);
+  const copied = await f.t.run(ctx => ctx.storage.get(replacement));
+  expect(new Uint8Array(await copied!.arrayBuffer())).toEqual(original);
+  expect(copied!.type).toBe(before.blob!.type);
+  await f.t.run(async ctx => {
+    const person = (await ctx.db.get(f.male))!;
+    expect(person.imageStorageIds).toEqual([f.storageId]);
+    const claim = await ctx.db.query("photoUploads").withIndex("by_storageId", q => q.eq("storageId", f.storageId)).unique();
+    expect(claim?.registrationId).toBe(f.male);
+    await ctx.db.patch(f.male, {imageStorageIds: [replacement]});
+    await ctx.db.patch(claim!._id, {storageId: replacement});
+  });
+  const args = {adminSecret: "test-admin", shareToken: "rotation", storageId: replacement};
+  expect(await f.t.query(api.profileShares.resolvePhoto, args)).toBeTruthy();
+  await f.t.run(ctx => ctx.storage.delete(f.storageId));
+  expect(await f.t.run(ctx => ctx.storage.get(f.storageId))).toBeNull();
+  expect(await f.t.query(api.profileShares.resolvePhoto, {...args, storageId: f.storageId})).toBeNull();
+  expect(await f.t.query(api.profileShares.resolvePhoto, args)).toBeTruthy();
+  expect(await f.t.run(ctx => ctx.db.get(f.male))).toEqual({...before.person, imageStorageIds: [replacement]});
+  expect(await f.t.run(ctx => ctx.db.get(shareId))).toEqual(before.share);
+  expect(await f.t.run(ctx => ctx.db.get(f.flowId))).toEqual(before.flow);
+  await f.t.run(ctx => ctx.db.patch(f.interestId, {finalHoldAt: Date.now()}));
+  expect(await f.t.query(api.profileShares.resolvePhoto, args)).toBeNull();
 });

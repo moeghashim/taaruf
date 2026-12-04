@@ -38,13 +38,15 @@ for (const state of ["revoked", "closed", "reset"] as const) test(
     expect(await f.t.run(ctx => ctx.db.query("interestFlowEvents").withIndex("by_interestId", q => q.eq("interestId", f.reverse)).take(10))).toEqual(expect.arrayContaining([expect.objectContaining({eventType: "final_approval_given", createdAt: 10})]));
   });
 
-test("genuine informed legacy reciprocal final survives historical origin", async () => {
+test("legacy reciprocal final requires fresh explicit consent despite historical origin", async () => {
   const f = await fixture();
   await f.t.run(async ctx => {
     await ctx.db.patch(f.reverseFlow, {requesterFinalApprovalAt: 20});
     await ctx.db.insert("interestFlowEvents", {interestId: f.reverse, interestFlowId: f.reverseFlow, actor: "applicant", actorRegistrationId: f.brother, eventType: "final_approval_given", createdAt: 20});
   });
-  expect(await f.final("sister")).toBeTruthy();
+  expect(await f.final("sister")).toBeNull();
+  expect(await f.t.run(ctx => ctx.db.query("matches").take(10))).toHaveLength(0);
+  expect(await f.final("brother")).toBeTruthy();
 });
 
 test("different-event female history does not change ordinary male-only consent", async () => {

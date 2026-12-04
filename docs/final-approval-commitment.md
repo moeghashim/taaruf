@@ -12,7 +12,15 @@ A held connection may be explicitly reopened only when both people are available
 
 Existing submission limits and withdrawal counters remain unchanged. Holds and commitment closures neither mint slots nor reset counters. No historical consent is migrated into commitments.
 
-New photo delivery must be authenticated and reauthorized on each fetch with private/no-store responses. Previously downloaded content cannot be recalled. Previously issued direct storage bearer URLs are a separate legacy limitation: this feature does not delete or rotate real stored assets.
+New connection photo delivery is session-authenticated; bearer profile shares use their exact share capability. Both reauthorize every fetch and return private/no-store image bytes, never storage URLs. Previously downloaded content cannot be recalled. Previously issued raw storage URLs remain accessible until the originals are removed: revocation is incomplete until the separately approved production migration below is completed. This is a release prerequisite, not a policy exception.
+
+### Exposed asset migration prerequisite
+
+Prepare an exact manifest of old storage IDs, SHA-256, content types, owners, ordered registration photo references, signup image ownership claims, and any profile-copy audit references. Include every reference to each asset, reject ambiguous ownership or changed references, and record replacement IDs and hashes in a restricted migration audit. No production operations are authorized here.
+
+After separate approval of that manifest, copy each original to a fresh private delivery location, verify identical bytes/content type, and atomically replace all current ownership and ordered photo references using compare-and-set against the manifest. Preserve registration IDs, interests, shares, consent, quotas and audit history. Historical audit IDs remain historical; retain an explicit old-to-new mapping. Then delete each exposed original and verify its saved raw URL fails while authorized proxy delivery still returns identical bytes. A copy, reference update, or proxy denial alone does not prove revocation. Do not mark an asset complete until original deletion and raw-URL denial are evidenced. Any failed or drifted entry blocks release and requires reconciliation; never delete an original before all current references and ownership are verified.
+
+Synthetic storage fixtures exercise copy, hash preservation, ownership/reference replacement, original removal and subsequent authorized/held share resolution. They do not certify production raw-URL revocation. Production migration, exact manifest approval, isolated preview acceptance and release approval remain outstanding.
 
 ## Release boundary
 

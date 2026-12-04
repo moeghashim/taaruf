@@ -213,26 +213,12 @@ export async function recordPairApproval(ctx: MutationCtx, interest: Doc<"intere
 
 /** Old final events were propagated. Acceptance-time male events are ambiguous
  * even on reciprocal rows; retain them as history, not consent for a new join. */
-async function pairDecisions(ctx: ReadCtx, rows: Awaited<ReturnType<typeof pairFlows>>) {
+function pairDecisions(rows: Awaited<ReturnType<typeof pairFlows>>) {
   const decisions = new Map<Id<"registrations">, number>();
-  const history = rows.length ? await pairHistory(ctx, rows[0].interest) : [];
-  const hasFemaleWorkflow = history.some(row => row.femaleWorkflow);
-  // A contradictory active final is not resolved by row order or propagation.
   if (rows.some(({flow}) => flow.requesterFinalApproval === "declined" || flow.recipientFinalApproval === "declined")) return decisions;
-  for (const {interest, flow} of rows) {
-    for (const [id, approval, explicit, at] of [
-      [flow.fromRegistrationId, flow.requesterFinalApproval, flow.requesterExplicitFinalAt, flow.requesterFinalApprovalAt],
-      [flow.toRegistrationId, flow.recipientFinalApproval, flow.recipientExplicitFinalAt, flow.recipientFinalApprovalAt],
-    ] as const) {
-      if (approval !== "approved") continue;
-      if (explicit !== undefined) { decisions.set(id, explicit); continue; }
-      if (!hasFemaleWorkflow) continue;
-      const ambiguous = history.some(row => row.femaleWorkflow && row.toRegistrationId === id && (row._id === interest._id || row.femaleWorkflow.brotherAcceptedAt === undefined || row.femaleWorkflow.brotherAcceptedAt === at));
-      if (ambiguous || at === undefined) continue;
-      const events = await ctx.db.query("interestFlowEvents").withIndex("by_interestId", q => q.eq("interestId", interest._id)).take(1001);
-      if (events.length > 1000) throw new Error("Consent history requires manual review");
-      if (events.some(e => e.actor === "applicant" && e.actorRegistrationId === id && e.eventType === "final_approval_given" && e.createdAt === at)) decisions.set(id, at);
-    }
+  for (const {flow} of rows) {
+    if (flow.requesterFinalApproval === "approved" && flow.requesterExplicitFinalAt !== undefined) decisions.set(flow.fromRegistrationId, flow.requesterExplicitFinalAt);
+    if (flow.recipientFinalApproval === "approved" && flow.recipientExplicitFinalAt !== undefined) decisions.set(flow.toRegistrationId, flow.recipientExplicitFinalAt);
   }
   return decisions;
 }
@@ -295,7 +281,7 @@ export async function joinApprovedPair(ctx: MutationCtx, interest: Doc<"interest
   await assertCanonicalAction(ctx, interest);
   await assertConnectionAvailable(ctx, interest);
   const rows = await pairFlows(ctx, interest);
-  const decisions = await pairDecisions(ctx, rows);
+  const decisions = pairDecisions(rows);
   if (!decisions.has(interest.fromRegistrationId) || !decisions.has(interest.toRegistrationId)) return null;
   let matchId = rows.find(r => r.interest.matchId)?.interest.matchId;
   const from = await ctx.db.get(interest.fromRegistrationId);

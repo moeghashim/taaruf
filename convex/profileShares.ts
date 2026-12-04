@@ -153,7 +153,7 @@ export const getByShareToken = query({
     // Manual matchmaker presentations are a separate lifecycle, unchanged here.
     const bioVisible = linkedInterest ? await interestBioVisible(ctx, linkedInterest) : linkedInterest === null;
     const includeImages = await imagesAllowed(ctx, share, owner);
-    const images = includeImages ? (await Promise.all((owner?.imageStorageIds ?? []).map(async storageId => ({ storageId, url: await ctx.storage.getUrl(storageId) })))).filter((image): image is { storageId: typeof image.storageId; url: string } => image.url !== null) : [];
+    const images = includeImages ? (owner?.imageStorageIds ?? []).map(storageId => ({ storageId, url: "/api/applicant/connection-photo?" + new URLSearchParams({shareToken: args.shareToken, storageId}) })) : [];
     return {
       images,
       includeImages,
@@ -193,5 +193,17 @@ export const markViewed = mutation({
     });
 
     return share._id;
+  },
+});
+
+export const resolvePhoto = query({
+  args: { adminSecret: v.optional(v.string()), shareToken: v.string(), storageId: v.id("_storage") },
+  handler: async (ctx, args) => {
+    requireAdmin(args.adminSecret);
+    const share = await ctx.db.query("profileShares").withIndex("by_shareToken", q => q.eq("shareToken", args.shareToken)).unique();
+    if (!share || !await available(ctx, share)) return null;
+    const owner = await ctx.db.get(share.ownerRegistrationId);
+    if (!owner?.imageStorageIds?.includes(args.storageId) || !await imagesAllowed(ctx, share, owner)) return null;
+    return await ctx.storage.getUrl(args.storageId);
   },
 });

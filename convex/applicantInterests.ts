@@ -3,7 +3,7 @@ import { hasBlockingMatch } from "./matchAvailability";
 import { commitmentProjection, holdStatus, assertConnectionAvailable } from "./finalCommitment";
 import { decisionNoteArgs, saveDecisionNote, decisionAlreadyRecorded } from "./privateDecisionNotes";
 import { consumeEventWithdrawal, eventWithdrawalCount, isCountedWithdrawalEvent, EVENT_WITHDRAWAL_LIMIT } from "./eventInterestWithdrawals";
-import { pendingReciprocal, assertCanonicalAction, sharedMutual } from "./reciprocalConnection";
+import { pendingReciprocal, assertCanonicalAction, sharedMutual, aliases } from "./reciprocalConnection";
 import { acceptedInboundFirstName } from "./femaleInterestWorkflow";
 import { isSecurityRetired } from "./registrationSecurity";
 import { ownClosedDecision } from "./ownClosedConnection";
@@ -266,8 +266,10 @@ async function serializeInterest(
   const commitmentState = await commitmentProjection(ctx, interest, viewer._id);
   const held = commitmentState.holdStatus !== null;
   const internalStatus = flowStatus(flow, interest);
-  const ownFinalApproval = (direction === "inbound" ? flow?.recipientFinalApproval : flow?.requesterFinalApproval) ?? "pending";
+  const ownExplicitFinalAt = direction === "inbound" ? flow?.recipientExplicitFinalAt : flow?.requesterExplicitFinalAt;
+  const approval = (direction === "inbound" ? flow?.recipientFinalApproval : flow?.requesterFinalApproval) ?? "pending";
   const released = await contactsVisible(ctx, interest, flow);
+  const ownFinalApproval = approval === "declined" || ownExplicitFinalAt !== undefined || released ? approval : "pending";
   const paused = released && interest.matchId ? (await ctx.db.get(interest.matchId))?.status === "paused" : false;
   const closed = ["closed", "declined", "withdrawn"].includes(interest.status) || ["closed", "declined"].includes(internalStatus);
   const receiptOnly = viewer._id === interest.fromRegistrationId && (!!interest.canonicalInterestId || await sharedMutual(ctx, interest));
@@ -702,7 +704,7 @@ export const closeConnection = mutation({
 
     const now = Date.now();
     await saveDecisionNote(ctx, args, registration._id, "close", commitmentState.canCloseCommitment ? "final_commitment" : "contacts_released", { interest, ...(match ? {match} : {}) });
-    const linked = match ? await ctx.db.query("interests").withIndex("by_matchId", q => q.eq("matchId", match._id)).collect() : [interest];
+    const linked = match ? await ctx.db.query("interests").withIndex("by_matchId", q => q.eq("matchId", match._id)).collect() : [interest, ...await aliases(ctx, interest)];
     if (match) await linkedFlows(ctx, interest);
     for (const row of linked) {
       await ctx.db.patch(row._id, { status: "closed", updatedAt: now });
@@ -864,13 +866,17 @@ export const reopenHeldConnection = mutation({
       const p = (await ctx.db.get(id))!;
       if (p.status !== "approved" || await hasBlockingMatch(ctx, p)) throw new Error("Connection unavailable");
     }
-    const flow = await ensureFlow(ctx, row);
-    if (row.matchId) throw new Error("Official connection requires support review");
+    const scope = [row, ...await aliases(ctx, row)];
+    if (scope.some(item => item.matchId) || scope.slice(1).some(item => item.eventId !== row.eventId || item.fromRegistrationId !== row.toRegistrationId || item.toRegistrationId !== row.fromRegistrationId)) throw new Error("Connection unavailable");
     const now = Date.now();
-    await ctx.db.patch(row._id, { finalHoldAt: undefined, finalReopenedAt: now, updatedAt: now,
-      ...(row.femaleWorkflow ? { femaleWorkflow: { ...row.femaleWorkflow, sisterConfirmedAt: undefined } } : {}) });
-    await ctx.db.patch(flow._id, { requesterFinalApproval: "pending", recipientFinalApproval: "pending", requesterExplicitFinalAt: undefined, recipientExplicitFinalAt: undefined, requesterFinalApprovalAt: undefined, recipientFinalApprovalAt: undefined, updatedAt: now });
-    await appendEvent(ctx, flow, "held_connection_reopened", viewer._id);
+    for (const item of scope) {
+      const flow = await ensureFlow(ctx, item);
+      if (flow.fromRegistrationId !== item.fromRegistrationId || flow.toRegistrationId !== item.toRegistrationId) throw new Error("Connection unavailable");
+      await ctx.db.patch(item._id, { finalHoldAt: undefined, finalReopenedAt: now, updatedAt: now,
+        ...(item.femaleWorkflow ? { femaleWorkflow: { ...item.femaleWorkflow, sisterConfirmedAt: undefined } } : {}) });
+      await ctx.db.patch(flow._id, { requesterFinalApproval: "pending", recipientFinalApproval: "pending", requesterExplicitFinalAt: undefined, recipientExplicitFinalAt: undefined, requesterFinalApprovalAt: undefined, recipientFinalApprovalAt: undefined, updatedAt: now });
+      await appendEvent(ctx, flow, "held_connection_reopened", viewer._id);
+    }
     return { interestId: row._id };
   },
 });

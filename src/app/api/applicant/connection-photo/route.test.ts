@@ -35,3 +35,17 @@ test("relative helper supports interest/match and optional session-bound review 
  expect(connectionPhotoUrl({matchId:"m"},"b")).toContain("matchId=m");
  expect(connectionPhotoUrl({interestId:"i"},"b","a".repeat(64))).toContain("reviewTokenHash="+"a".repeat(64));
 });
+
+test("bearer shares stream no-store bytes without a session and recheck the exact capability", async () => {
+ mocks.session.mockResolvedValue(null);
+ const response = await GET(request("shareToken=share-token&storageId=blob"));
+ expect(response.status).toBe(200);
+ expect([...new Uint8Array(await response.arrayBuffer())]).toEqual([137,80,78,71]);
+ expect(response.headers.get("cache-control")).toContain("no-store");
+ expect(mocks.query).toHaveBeenCalledTimes(2);
+ expect(mocks.query.mock.calls[0][1]).toEqual({adminSecret:"server-secret", shareToken:"share-token", storageId:"blob"});
+ mocks.query.mockResolvedValue(null);
+ expect((await GET(request("shareToken=share-token&storageId=blob"))).status).toBe(404);
+ expect(mocks.fetch).toHaveBeenCalledTimes(1);
+ for (const query of ["shareToken=share-token&interestId=i&storageId=blob", "shareToken=&storageId=blob", "shareToken=share-token&reviewTokenHash="+"a".repeat(64)+"&storageId=blob"]) expect((await GET(request(query))).status).toBe(400);
+});

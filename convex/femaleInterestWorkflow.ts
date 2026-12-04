@@ -104,8 +104,9 @@ function dashboardRows(ctx: ReadCtx, person: Doc<"registrations">) {
 // Applicant projection: workflow stages and counterpart decisions remain server-only.
 function applicantReview(row: Doc<"interests">, role: "brother" | "sister", flow: Doc<"interestFlows"> | null, paused = false, closed = false, released = false) {
   const workflow = row.femaleWorkflow!;
-  const ownDecision = role === "brother" && !row.matchId && flow?.recipientFinalApproval === "approved" && flow.recipientExplicitFinalAt === undefined ? "pending" : (role === "brother" ? flow?.recipientFinalApproval : flow?.requesterFinalApproval)
-    ?? ((role === "sister" && workflow.sisterConfirmedAt !== undefined) ? "approved" : "pending");
+  const approval = role === "brother" ? flow?.recipientFinalApproval : flow?.requesterFinalApproval;
+  const explicit = role === "brother" ? flow?.recipientExplicitFinalAt : flow?.requesterExplicitFinalAt;
+  const ownDecision = approval === "declined" ? "declined" : released || explicit !== undefined ? approval ?? "pending" : "pending";
   const initial = role === "brother" && workflow.state === "awaiting_brother_review";
   const final = !row.matchId && workflow.state === "awaiting_sister_confirmation" && flow?.recipientDecision === "accepted" && !!workflow.brotherAcceptedAt && ownDecision === "pending";
   const ownReview = initial || final;

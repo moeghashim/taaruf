@@ -29,3 +29,10 @@ export const snapshot=internalQuery({args:{ids:v.array(v.id('registrations')),co
  const withdrawals=(await ctx.db.query('eventInterestWithdrawals').collect()).filter((r:any)=>a.ids.includes(r.registrationId));
  return {people,connections,withdrawals};
 }});
+export const lateInterest = internalMutation({args:{from:v.id('registrations'),to:v.id('registrations'),eventId:v.id('events')},handler:async(ctx,a)=>{
+ const event=(await ctx.db.get(a.eventId))!;
+ const eventId=await ctx.db.insert('events',{title:event.title,eventCode:'manual-admin',eventMonth:event.eventMonth,series:event.series,location:event.location,startsAt:event.startsAt,endsAt:event.endsAt,status:event.status,maleCapacity:event.maleCapacity,femaleCapacity:event.femaleCapacity,createdAt:Date.now(),updatedAt:Date.now()});
+ const result=await createInterestWithRules(ctx,{fromRegistrationId:a.from,toRegistrationId:a.to,eventId,source:'admin_entered'});
+ return result.interestId;
+}});
+import { createInterestWithRules } from './interestRules';

@@ -360,7 +360,7 @@ function ProfileSideCard({
     );
   }
 
-  if (interest.holdStatus) return <aside className="interest-detail-panel"><HeldConnection status={interest.holdStatus} busy={busy} onReopen={() => void onAction({ action: "reopen_connection", interestId: interest.interestId })} /></aside>;
+  if (interest.holdStatus) return <aside className="interest-detail-panel"><HeldConnection status={interest.holdStatus} busy={busy} onReopen={() => void onAction({ action: "reopen_connection", interestId: interest.interestId })} />{interest.canCloseCommitment && <button type="button" className="btn" disabled={busy} onClick={() => onAction({ action: "close_connection", interestId: interest.interestId })}>Close connection</button>}</aside>;
   const counterparty = interest.counterparty;
   if (!counterparty) {
     return (
@@ -1652,7 +1652,7 @@ export default function ApplicantDashboardPage() {
 
             </div>
             <div hidden={view !== "interests"} className="applicant-sections">
-              {(!!closedHistory.length || (Number.isSafeInteger(data.outboundDeclineCount) && (data.outboundDeclineCount ?? 0) > 0)) && <section className="panel applicant-section" aria-label="Closed connections"><div className="panel-head"><h3>Closed connections</h3></div><div style={{ padding: 20 }}>{Number.isSafeInteger(data.outboundDeclineCount) && (data.outboundDeclineCount ?? 0) > 0 && <p>{data.outboundDeclineCount === 1 ? "Your outbound interest has been closed. May Allah provide what is best for you." : `${data.outboundDeclineCount} of your outbound interests have been closed. May Allah provide what is best for you.`}</p>}{closedHistory.map((item, index) => <div key={item.interestId}><h4>Connection {index + 1}</h4><p>This connection is closed. No further response is needed.</p>{item.ownInitialDecision && item.ownInitialDecision !== "pending" && <p>Your initial response: {titleize(item.ownInitialDecision)}.</p>}{item.ownFinalApproval && item.ownFinalApproval !== "pending" && <p>Your final approval: {titleize(item.ownFinalApproval)}.</p>}{item.ownDecision && item.ownDecision !== "pending" && <p>Your decision: {titleize(item.ownDecision)}.</p>}</div>)}</div></section>}
+              {(!!closedHistory.length || (Number.isSafeInteger(data.outboundDeclineCount) && (data.outboundDeclineCount ?? 0) > 0)) && <section className="panel applicant-section" aria-label="Closed connections"><div className="panel-head"><h3>Closed connections</h3></div><div style={{ padding: 20 }}>{Number.isSafeInteger(data.outboundDeclineCount) && (data.outboundDeclineCount ?? 0) > 0 && <p>{data.outboundDeclineCount === 1 ? "Your outbound interest has been closed. May Allah provide what is best for you." : `${data.outboundDeclineCount} of your outbound interests have been closed. May Allah provide what is best for you.`}</p>}{closedHistory.map((item, index) => <div key={item.interestId}><h4>Connection {index + 1}</h4><p>This connection is closed. No further response is needed.</p>{item.ownInitialDecision && item.ownInitialDecision !== "pending" && <p>Your initial response: {titleize(item.ownInitialDecision)}.</p>}{item.ownFinalApproval && item.ownFinalApproval !== "pending" && <p>Your final approval: {titleize(item.ownFinalApproval)}.</p>}{item.ownDecision && item.ownDecision !== "pending" && item.ownDecision !== "closed" && <p>Your decision: {titleize(item.ownDecision)}.</p>}</div>)}</div></section>}
               <Section
                 title="Inbound Interests"
                 viewerGender={data.applicant.gender}

@@ -1,4 +1,4 @@
-import { holdStatus, assertConnectionAvailable } from "./finalCommitment";
+import { conflictingCommitment, holdStatus, assertConnectionAvailable } from "./finalCommitment";
 import { hasBlockingMatch } from "./matchAvailability";
 import { assertCanonicalAction } from "./reciprocalConnection";
 import { isSecurityRetired } from "./registrationSecurity";
@@ -205,6 +205,7 @@ export async function createInterestWithRules(
     rank: args.rank,
     source: args.source,
     ...(visibility === "internal_only" ? { femaleWorkflow: { state: "private_documented" as const } } : {}),
+    finalHoldAt: await conflictingCommitment(ctx, [args.fromRegistrationId, args.toRegistrationId]) ? now : undefined,
     status: initialStatus,
     visibility,
     adminStatus: "pending",

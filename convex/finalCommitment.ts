@@ -44,7 +44,7 @@ export async function assertConnectionAvailable(ctx: Ctx, row: Doc<"interests">)
 export async function commitmentProjection(ctx: Ctx, row: Doc<"interests">, viewer: Id<"registrations">) {
   const hold = await holdStatus(ctx, row);
   const own = await commitment(ctx, viewer);
-  return { holdStatus: hold, canCloseCommitment: !hold && own?.interestId === row._id };
+  return { holdStatus: hold, canCloseCommitment: own?.interestId === row._id };
 }
 /** The registration read/write serializes competing final actions. Only this own
  * explicit action reserves; propagated/legacy consent flags never do. */
