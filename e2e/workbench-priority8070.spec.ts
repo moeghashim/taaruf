@@ -72,8 +72,13 @@ for (const width of [1440, 390]) test("stable priority, filters, historical sele
     }
     await match.focus();await expect(match).toBeFocused();await page.keyboard.press("Tab");await expect(match).not.toBeFocused();
     await match.selectOption("m1");await expect(match).toHaveValue("m1");
+    await expect(page.getByRole("heading", {name: "Evaluating match · reviewing", exact: true})).toBeVisible();
     await match.selectOption("m0");await expect(match).toHaveValue("m0");
+    await expect(page.getByRole("heading", {name: "Evaluating match · closed", exact: true})).toBeVisible();
+    await interest.selectOption("i1");await expect(interest).toHaveValue("i1");
+    await expect(page.getByRole("heading", {name: /Evaluating interest · .*Active/})).toBeVisible();
     await interest.selectOption("i0");await expect(interest).toHaveValue("i0");
+    await expect(page.getByRole("heading", {name: /Evaluating interest · .*Closed/})).toBeVisible();
   }
   await page.getByLabel("Matches status",{exact:true}).selectOption("closed");expect(await values(match)).toEqual(["","m0"]);await expect(match).toHaveValue("m0");
   await page.getByLabel("Matches status",{exact:true}).selectOption("all");
@@ -89,7 +94,10 @@ for (const width of [1440, 390]) test("stable priority, filters, historical sele
     await keyboardSelect(interest, 1, "i4");
     await expect(page.getByRole("heading", {name: /Evaluating interest · .*Contacts released/})).toBeVisible();
   }
-  else { await interest.selectOption("i4");await expect(interest).toHaveValue("i4"); }
+  else {
+    await interest.selectOption("i4");await expect(interest).toHaveValue("i4");
+    await expect(page.getByRole("heading", {name: /Evaluating interest · .*Contacts released/})).toBeVisible();
+  }
   await page.getByLabel("Filter workbench by event").selectOption("b");await expect(interest.locator("option")).toHaveCount(1);await expect(match.locator("option")).toHaveCount(1);
   await page.getByLabel("Mutual only",{exact:false}).uncheck();await page.getByLabel("Interests status",{exact:true}).selectOption("all");expect(await values(interest)).toEqual(["","i3"]);expect(await values(match)).toEqual(["","m3"]);
   await page.getByLabel("Filter workbench by event").selectOption("all");
