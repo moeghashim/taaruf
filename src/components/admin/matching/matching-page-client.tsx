@@ -1,5 +1,6 @@
 "use client";
 
+import { orderWorkbenchInterests, orderWorkbenchMatches } from "@/lib/workbench-option-order";
 import { workbenchMatchActions } from "@/lib/workbench-match-actions";
 import { workbenchInterestCategory, BLOCKED_INTEREST_LABEL } from "@/lib/workbench-interest-category";
 import { conciseWorkbenchStatus, workbenchInterestLabel } from "@/lib/workbench-interest-label";
@@ -1171,7 +1172,7 @@ export function WorkbenchPageClient() {
             {eventScope === "unscoped" && <p>Matches without a valid linked interest have no recorded event. They are excluded from named events.</p>}
           </section>
           {(["interest", "match"] as const).map(mode => {
-            const rows = mode === "interest" ? interests : matches;
+            const rows = mode === "interest" ? orderWorkbenchInterests(interests) : orderWorkbenchMatches(matches);
             const status = mode === "interest" ? interestStatus : matchStatus;
             const category = (row: typeof rows[number]) => mode === "interest" ? workbenchInterestCategory(row) : row.status;
             const visible = rows.filter(row => status === "all" || category(row) === status);

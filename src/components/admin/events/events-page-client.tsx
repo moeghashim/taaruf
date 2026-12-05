@@ -602,7 +602,7 @@ export function EventsPageClient() {
               </button>
             </div>
           </div>
-          <EventAudienceEditor key={detail._id} event={detail} onSave={updateEvent} />
+          <EventAudienceEditor key={detail._id} event={detail} onSave={args => eventAdmin("confirmAudience", args)} />
           <EventCapacityEditor key={detail._id} event={detail} onSave={updateEvent} />
           {detail.series === "1plus1_match" && detail.eventCode !== "manual-admin" && (
             <InterestSubmissionsToggle key={detail._id} eventId={detail._id} enabled={detail.interestSubmissionsEnabled === true} />

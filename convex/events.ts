@@ -426,6 +426,13 @@ async function applicantEvents(ctx: ReadCtx, sessionHash: string, includeSelecte
   const eligibleEvent = await findEligibleInterestSubmissionEvent(ctx, registration._id);
   return {
     logisticsRestricted,
+    bannerApplicantId: registration._id,
+    bannerCandidates: events.filter(event => !logisticsRestricted && registration.archivedAt === undefined &&
+      registration.profileCompletionStatus === "completed" && event.status === "scheduled" && event.startsAt > Date.now() &&
+      (!event.registrationOpensAt || event.registrationOpensAt <= Date.now()) &&
+      (!event.registrationClosesAt || event.registrationClosesAt >= Date.now()) &&
+      !byEventId.has(event._id) && (includeSelected ? canAccessEvent(event, registration) : event.visibility !== "selected"))
+      .sort((a, b) => a.startsAt - b.startsAt).map(event => ({ _id: event._id, title: event.title, startsAt: event.startsAt, location: event.location })),
     upcoming: events.filter(event => !logisticsRestricted && event.status === "scheduled" && (includeSelected ? canAccessEvent(event, registration) : event.visibility !== "selected")).map(event => ({
       ...applicantEventDto(event), registration: byEventId.has(event._id) ? withoutCapabilities(byEventId.get(event._id)!) : null,
       canWithdraw: byEventId.has(event._id) && canWithdrawRegistration(byEventId.get(event._id)!, event, Date.now()),
@@ -1555,4 +1562,22 @@ export const reconcileSensitiveEventSend = mutation({
   await ctx.db.insert("eventSendReconciliations",{key:args.key,token:args.token,outcome:args.outcome,evidence:args.evidence,reconciledAt:Date.now()});
   await ctx.db.delete(guard._id);
  }
+});
+
+/** Access-only compare-and-set: stale reviews never overwrite another admin's audience. */
+export const confirmAudience = mutation({
+  args: { adminSecret: v.string(), eventId: v.id("events"), visibility: v.union(v.literal("default"), v.literal("selected")), selectedApplicantIds: v.array(v.id("registrations")), expectedVisibility: v.union(v.literal("default"), v.literal("selected")), expectedSelectedApplicantIds: v.array(v.id("registrations")) },
+  handler: async (ctx, args) => {
+    requireEventAdmin(args.adminSecret);
+    const event = await ctx.db.get(args.eventId);
+    if (!event) throw new Error("Event not found");
+    const canonical = (ids: Id<"registrations">[]) => JSON.stringify([...new Set(ids)].sort());
+    if ((event.visibility ?? "default") !== args.expectedVisibility || canonical(event.selectedApplicantIds ?? []) !== canonical(args.expectedSelectedApplicantIds)) throw new Error("Audience changed while you were reviewing. Cancel pending changes and review the current audience.");
+    await validateAudience(ctx, args.selectedApplicantIds);
+    const ids = args.visibility === "selected" ? args.selectedApplicantIds : [];
+    await requireAudienceSendExclusion(ctx, event, args.visibility, ids);
+    await ctx.db.patch(event._id, { visibility: args.visibility, selectedApplicantIds: ids, publicEventNumber: await ensureEventNumber(ctx, event), updatedAt: Date.now() });
+    // Intentionally no enrollment, queue promotion, scheduling, or email ledger writes.
+    return { visibility: args.visibility, selectedApplicantIds: ids };
+  },
 });

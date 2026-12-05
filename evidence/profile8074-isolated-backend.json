@@ -1,0 +1,43 @@
+{
+  "target": {
+    "team": "taaruf-synthetic-verification-6087",
+    "project": "profile8074-isolated-synthetic-test",
+    "deployment": "oceanic-alligator-99"
+  },
+  "checks": [
+    "All 32 field selections persist and expose only authorized content",
+    "All six public backend operations reject missing and invalid authentication",
+    "Duration bounds, duplicate tokens and separate per-grant authorization enforced",
+    "Permanent applicant search and authenticated selected photo preview work",
+    "Current photo withdrawal blocks existing media and new photo grants",
+    "Owner availability and restoration invalidate text, media and register status",
+    "Text and media permit expiry minus one millisecond and deny exact expiry",
+    "Confirmed admin revocation immediately withdraws text and media with history",
+    "Legacy fixed seven-day grant and exact-grant photo consent remain compatible",
+    "Register paginates both versions, searches and omits reusable credentials"
+  ],
+  "startedAt": "2026-12-04T04:31:51.206Z",
+  "completedAt": "2026-12-04T04:32:07.587Z",
+  "verdict": "pass",
+  "cleanup": {
+    "syntheticApplicantsAndGrants": "deleted",
+    "storage": {
+      "removed": 1
+    },
+    "disposableHelpers": "Removed locally and redeployed without helpers",
+    "finalSmoke": "Authenticated applicant lookup and both register versions empty; unauthorized lookup rejected",
+    "finalDeploymentExitCode": 0
+  },
+  "localVerification": {
+    "command": "npx vitest run convex/profileLinksV2.test.ts convex/externalProfileShares.test.ts convex/registrationMerge163144.test.ts convex/registrationMerge163144Review.test.ts 'src/app/api/admin/profile-links/route.test.ts' 'src/app/profile-link/[token]/route.test.ts' 'src/app/profile-link/[token]/media/[index]/route.test.ts'",
+    "exitCode": 0,
+    "files": 7,
+    "tests": 77
+  },
+  "scope": {
+    "fullSuite": "Not run: assigned Test phase explicitly prohibits the complete repository suite",
+    "production": "Neither live deployment accessed or modified",
+    "email": "No integration credentials configured; fake example.invalid applicants only",
+    "remaining": "Supervisor requirements audit and remote CI remain outside this assigned phase"
+  }
+}

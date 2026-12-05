@@ -8,6 +8,7 @@ Applicant interests require both participants to retain access to the event befo
 
 Implementation notes:
 - Audience list is bounded at 1000 unique existing non-retired applicant IDs.
+- The existing-event audience editor uses `events.confirmAudience` through the admin event-registration route. In one mutation, it compares the reviewed visibility and applicant-ID set with the current audience (ignoring ID order and duplicates), rejects stale reviews, validates the proposed audience and applies the existing send-exclusion guards before updating access. It creates no enrollment, scheduled job or email ledger entry. Generic `events.update` remains compatible; it does not require the editor's expected-audience arguments.
 - Audience-only edits never promote/expire/mutate enrollments. Removed applicants retain records and self-withdrawal.
 - Legacy default events without a number omit eventReference until edited or receipt-claimed; supported creation/conversion to selected always assigns the number. No migration required.
 - Login tokens authenticate only; current event audience is rechecked for actual operations. No code/reference grants access.

@@ -1,3 +1,4 @@
+import type * as profileLinksV2 from "../profileLinksV2.js";
 import type * as externalProfileShares from "../externalProfileShares.js";
 import type * as privateDecisionNotes from "../privateDecisionNotes.js";
 import type * as suggestionOptin from "../suggestionOptin.js";
@@ -61,6 +62,7 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  profileLinksV2: typeof profileLinksV2;
   externalProfileShares: typeof externalProfileShares;
   privateDecisionNotes: typeof privateDecisionNotes;
   suggestionOptin: typeof suggestionOptin;
