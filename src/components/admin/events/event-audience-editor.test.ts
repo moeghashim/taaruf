@@ -61,7 +61,23 @@ describe("event audience", () => {
   test("large result lists are bounded with search guidance", () => {
     const rows = Array.from({ length: 35 }, (_, i) => ({ ...applicants[0], _id: ("synthetic-" + i) as Id<"registrations"> }));
     const html = render({ visibility: "selected", selectedApplicantIds: [] }, rows);
-    expect(html).toContain("Showing 30 of 35 matches");
+    expect(html).toContain("Showing 30 of 35 applicants");
     expect(html.match(/aria-label="Add /g)).toHaveLength(30);
+  });
+});
+
+// Oracle: Layla's applicant-picker wording request; count unselected search results, not matchmaking connections.
+describe("applicant picker result-count copy", () => {
+  test.each([[1, "1 applicant available"], [2, "2 applicants available"], [30, "30 applicants available"], [31, "Showing 30 of 31 applicants. Refine your search to find an applicant."], [382, "Showing 30 of 382 applicants. Refine your search to find an applicant."]])("renders dynamic count for %i results", (count, expected) => {
+    const rows = Array.from({ length: count as number }, (_, i) => ({ _id: ("synthetic-" + i) as Id<"registrations">, name: "Applicant " + i }));
+    const html = render({ visibility: "selected", selectedApplicantIds: [] }, rows);
+    expect(html).toContain(expected);
+    expect(html).not.toContain(" matches. Refine");
+  });
+  test("selected applicants are excluded from the available count", () => {
+    expect(render({ visibility: "selected", selectedApplicantIds: [applicants[0]._id] })).toContain("1 applicant available");
+  });
+  test("empty results retain search guidance", () => {
+    expect(render({ visibility: "selected", selectedApplicantIds: [] }, [])).toContain("No unselected applicants match. Try another name or number.");
   });
 });
