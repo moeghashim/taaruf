@@ -1,0 +1,9 @@
+Actual localhost /admin/workbench with synthetic API responses; external HTTP and WebSockets blocked.
+Initial functional baseline: 2 passed. Final functional run: 4 passed, 0 failed.
+Both widths (1440,390): match IDs [m1,m3,m4,m5,m0,m2]; interest IDs [i1,i3,i5,i0,i2,i4].
+Native keyboard type-ahead: focus select, press # repeatedly, assert expected ID, Tab away, assert retained ID and visible review heading. No selectOption used for tested match/interest selections in type-ahead lane.
+Keyboard-selected m1 (reviewing), m0 (closed), i1 (active), i0 (closed), filtered i4 (contacts released), at both widths.
+Event/status/mutual filters, selected match retention, empty intersections, counts, focus/Tab, narrow-width touch focus and overflow passed. Zero bridge mutations and page errors.
+Popup diagnostics: 42 failed; Space/ArrowDown/Enter retains placeholder, including independent non-React controls in Chromium, Firefox, WebKit. Successful native type-ahead supplies keyboard selection evidence without claiming popup arrow traversal works.
+Targeted Vitest: workbench-option-order.test.ts passed.
+Only test spec/config changed; product, backend, data and deployment unchanged.

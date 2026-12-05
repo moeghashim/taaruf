@@ -1,0 +1,241 @@
+{
+  "config": {
+    "configFile": "{run-worktree}/playwright.priority8070-local.config.ts",
+    "rootDir": "{run-worktree}/e2e",
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "~/.no-mistakes/evidence/01M91484CQC137B8T1GS3P08XV/typeahead",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium-native-typeahead",
+        "name": "chromium-native-typeahead",
+        "testDir": "{run-worktree}/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "workbench-priority8070.spec.ts"
+        ],
+        "timeout": 30000
+      },
+      {
+        "outputDir": "~/.no-mistakes/evidence/01M91484CQC137B8T1GS3P08XV/typeahead",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium-layout-touch",
+        "name": "chromium-layout-touch",
+        "testDir": "{run-worktree}/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "workbench-priority8070.spec.ts"
+        ],
+        "timeout": 30000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "test-results/priority8070-functional.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.60.0",
+    "workers": 1,
+    "webServer": {
+      "command": "npm run dev -- --hostname 127.0.0.1 --port 3807",
+      "url": "http://127.0.0.1:3807/admin",
+      "timeout": 120000,
+      "env": {
+        "ADMIN_PASSWORD": "synthetic-workbench",
+        "ADMIN_TOKEN_SALT": "synthetic-salt",
+        "NEXT_PUBLIC_CONVEX_URL": "https://synthetic.invalid"
+      },
+      "reuseExistingServer": true
+    }
+  },
+  "suites": [
+    {
+      "title": "workbench-priority8070.spec.ts",
+      "file": "workbench-priority8070.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "stable priority, filters, historical selection and input coverage 1440",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium-native-typeahead",
+              "projectName": "chromium-native-typeahead",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2254,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T07:34:05.608Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "bf7027a7c4ea40786523-27939beb2a0e679a5b32",
+          "file": "workbench-priority8070.spec.ts",
+          "line": 47,
+          "column": 38
+        },
+        {
+          "title": "stable priority, filters, historical selection and input coverage 390",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium-native-typeahead",
+              "projectName": "chromium-native-typeahead",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2065,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T07:34:08.094Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "bf7027a7c4ea40786523-c1a2d2a09d48f16fc5ff",
+          "file": "workbench-priority8070.spec.ts",
+          "line": 47,
+          "column": 38
+        },
+        {
+          "title": "stable priority, filters, historical selection and input coverage 1440",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium-layout-touch",
+              "projectName": "chromium-layout-touch",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1168,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T07:34:10.481Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "bf7027a7c4ea40786523-419306c94801480a2518",
+          "file": "workbench-priority8070.spec.ts",
+          "line": 47,
+          "column": 38
+        },
+        {
+          "title": "stable priority, filters, historical selection and input coverage 390",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium-layout-touch",
+              "projectName": "chromium-layout-touch",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1281,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T07:34:11.720Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "bf7027a7c4ea40786523-0a14423c5dd9c6c979dd",
+          "file": "workbench-priority8070.spec.ts",
+          "line": 47,
+          "column": 38
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-05T07:34:05.231Z",
+    "duration": 7804.527999999999,
+    "expected": 4,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}
