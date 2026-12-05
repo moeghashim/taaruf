@@ -1,0 +1,58 @@
+{
+  "results": [
+    {
+      "scenario": "Unauthenticated 1440px policy: complete approved text, mail links, no horizontal overflow",
+      "result": "pass"
+    },
+    {
+      "scenario": "Unauthenticated 390px policy: complete approved text, mail links, no horizontal overflow",
+      "result": "pass"
+    },
+    {
+      "scenario": "Homepage footer opens public policy via keyboard and Back to home returns",
+      "result": "pass"
+    },
+    {
+      "scenario": "Local /register at 1440px: new-tab policy preserves form; unchecked background check blocks; optional matching false/true reaches intercepted checkout; no added checkbox",
+      "result": "pass"
+    },
+    {
+      "scenario": "Local /register/synthetic-privacy at 390px: new-tab policy preserves form; unchecked background check blocks; optional matching false/true reaches intercepted checkout; no added checkbox",
+      "result": "pass"
+    }
+  ],
+  "backendCalls": [
+    {
+      "url": "/api/query",
+      "body": {
+        "path": "events:getPublicActive",
+        "format": "convex_encoded_json",
+        "args": [
+          {}
+        ]
+      }
+    },
+    {
+      "url": "/api/query",
+      "body": {
+        "path": "events:getPublicActive",
+        "format": "convex_encoded_json",
+        "args": [
+          {}
+        ]
+      }
+    },
+    {
+      "url": "/api/mutation",
+      "body": {
+        "path": "events:getPublicByCodeFresh",
+        "format": "convex_encoded_json",
+        "args": [
+          {
+            "eventCode": "synthetic-privacy"
+          }
+        ]
+      }
+    }
+  ]
+}

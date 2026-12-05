@@ -1,0 +1,43 @@
+ ⚠ Warning: Next.js inferred your workspace root, but it may not be correct.
+ We detected multiple lockfiles and selected the directory of ~/package-lock.json as the root directory.
+ To silence this warning, set `outputFileTracingRoot` in your Next.js config, or consider removing one of the lockfiles if it's not needed.
+   See https://nextjs.org/docs/app/api-reference/config/next-config-js/output#caveats for more information.
+ Detected additional lockfiles: 
+   * {run-worktree}/package-lock.json
+
+   ▲ Next.js 15.5.14
+   - Local:        http://127.0.0.1:38258
+   - Network:      http://127.0.0.1:38258
+
+ ✓ Starting...
+ ✓ Ready in 2.7s
+(node:10770) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ ○ Compiling /privacy ...
+ ✓ Compiled /privacy in 2.3s (761 modules)
+ GET /privacy 200 in 2500ms
+ GET /privacy 200 in 198ms
+ ✓ Compiled /icon.svg in 124ms (452 modules)
+ GET /icon.svg?e9db3031a9b6505e 200 in 190ms
+ GET /privacy 200 in 69ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 8ms
+ ○ Compiling / ...
+ ✓ Compiled / in 507ms (813 modules)
+ GET / 200 in 585ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 5ms
+ GET /privacy 200 in 51ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 11ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 11ms
+ GET / 200 in 21ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 6ms
+ ✓ Compiled /register in 383ms (934 modules)
+ GET /register 200 in 504ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 7ms
+ GET /privacy 200 in 18ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 4ms
+ ✓ Compiled /register/[eventCode] in 141ms (954 modules)
+ GET /register/synthetic-privacy 200 in 476ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 7ms
+ GET /privacy 200 in 22ms
+ GET /icon.svg?e9db3031a9b6505e 200 in 5ms
+[?25h

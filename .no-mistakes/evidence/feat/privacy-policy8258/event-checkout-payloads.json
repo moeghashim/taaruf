@@ -1,0 +1,48 @@
+[
+  {
+    "name": "Synthetic Privacy Applicant",
+    "dateOfBirth": "1995-01-01",
+    "gender": "male",
+    "maritalStatus": "single",
+    "education": "highSchool",
+    "job": "Synthetic engineer",
+    "email": "synthetic@example.invalid",
+    "phone": "5550108258",
+    "ethnicity": "Synthetic ethnicity",
+    "prayerCommitment": "always_five",
+    "hijabResponse": "yes",
+    "spouseRequirement1": "Kindness",
+    "spouseRequirement2": "Faith",
+    "spouseRequirement3": "Respect",
+    "shareableBio": "Synthetic applicant for isolated browser testing.",
+    "photoSharingPermission": "no",
+    "backgroundMatchmakingOptIn": false,
+    "imageStorageIds": [
+      "synthetic-photo"
+    ],
+    "eventCode": "synthetic-privacy"
+  },
+  {
+    "name": "Synthetic Privacy Applicant",
+    "dateOfBirth": "1995-01-01",
+    "gender": "male",
+    "maritalStatus": "single",
+    "education": "highSchool",
+    "job": "Synthetic engineer",
+    "email": "synthetic@example.invalid",
+    "phone": "5550108258",
+    "ethnicity": "Synthetic ethnicity",
+    "prayerCommitment": "always_five",
+    "hijabResponse": "yes",
+    "spouseRequirement1": "Kindness",
+    "spouseRequirement2": "Faith",
+    "spouseRequirement3": "Respect",
+    "shareableBio": "Synthetic applicant for isolated browser testing.",
+    "photoSharingPermission": "no",
+    "backgroundMatchmakingOptIn": true,
+    "imageStorageIds": [
+      "synthetic-photo"
+    ],
+    "eventCode": "synthetic-privacy"
+  }
+]
