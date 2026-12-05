@@ -50,6 +50,7 @@ stripe listen --forward-to localhost:3000/api/webhook
 |-------|-------------|
 | `/` | Landing page with open/waitlist labels |
 | `/register` | Registration form |
+| `/privacy` | Public privacy policy, linked from the homepage footer and normal/event signup forms |
 | `/success` | Payment success page |
 | `/cancelled` | Payment cancelled page |
 | `/admin` | Admin dashboard (password protected) |
