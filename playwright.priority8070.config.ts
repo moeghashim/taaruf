@@ -8,6 +8,7 @@ export default defineConfig({
   reporter: [["list"], ["json", { outputFile: "test-results/priority8070-functional.json" }]],
   use: { baseURL: "http://127.0.0.1:3807", serviceWorkers: "block", trace: "retain-on-failure", screenshot: "only-on-failure" },
   projects: [
+    { name: "chromium-native-typeahead", grep: /stable priority/, use: { browserName: "chromium" } },
     { name: "chromium-layout-touch", grep: /stable priority/, use: { browserName: "chromium", hasTouch: true } },
   ],
   webServer: {

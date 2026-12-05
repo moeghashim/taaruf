@@ -1,13 +1,13 @@
 import { test, expect, type Locator, type Page, type BrowserContext } from "@playwright/test";
 import crypto from "node:crypto";
-async function keyboardSelect(select: Locator, steps: number, expected: string) {
+async function keyboardSelect(select: Locator, steps: number, expected: string, typeaheadKey?: string) {
   await select.page().bringToFront();
   await select.focus();
   await expect(select).toBeFocused();
   const keyboard = select.page().keyboard;
-  await keyboard.press("Space");
-  for (let step = 0; step < steps; step++) await keyboard.press("ArrowDown");
-  await keyboard.press("Enter");
+  if (!typeaheadKey) await keyboard.press("Space");
+  for (let step = 0; step < steps; step++) await keyboard.press(typeaheadKey ?? "ArrowDown");
+  if (!typeaheadKey) await keyboard.press("Enter");
   await expect(select).toHaveValue(expected);
   await keyboard.press("Tab");
   await expect(select).not.toBeFocused();
@@ -46,21 +46,29 @@ async function prepareWorkbench(page: Page, context: BrowserContext, width: numb
 
 for (const width of [1440, 390]) test("stable priority, filters, historical selection and input coverage " + width, async ({ page, context }, info) => {
   const evidence = await prepareWorkbench(page, context, width);
+  // Native type-ahead cycles the shared public-applicant-number prefix.
+  // Expected IDs below are the fixture contract, independent of the ordering helper.
+  const selectByKeyboard = (select: Locator, steps: number, expected: string) =>
+    keyboardSelect(select, steps, expected, info.project.name.endsWith("native-typeahead") ? "#" : undefined);
   const interest=page.getByLabel("Select interest",{exact:true}), match=page.getByLabel("Select match",{exact:true});
   const values=async (select:typeof interest)=>select.locator("option").evaluateAll(options=>options.map(o=>(o as HTMLOptionElement).value));
   await expect(interest.locator("option")).toHaveCount(7);
   expect(await values(interest)).toEqual(["","i1","i3","i5","i0","i2","i4"]);
   expect(await values(match)).toEqual(["","m1","m3","m4","m5","m0","m2"]);
   await expect(page.getByText("6 interests · 6 matches. Global conflict and consent checks still apply.")).toBeVisible();
-  if (info.project.name.endsWith("native-keyboard")) {
-    await keyboardSelect(match, 1, "m1");
+  if (/native-(keyboard|typeahead)$/.test(info.project.name)) {
+    await selectByKeyboard(match, 1, "m1");
     await expect(page.getByRole("heading", {name: "Evaluating match · reviewing", exact: true})).toBeVisible();
-    await keyboardSelect(match, 4, "m0");
+    await page.screenshot({path:info.outputPath("match-open-"+width+".png"),fullPage:true});
+    await selectByKeyboard(match, 4, "m0");
     await expect(page.getByRole("heading", {name: "Evaluating match · closed", exact: true})).toBeVisible();
-    await keyboardSelect(interest, 1, "i1");
+    await page.screenshot({path:info.outputPath("match-history-"+width+".png"),fullPage:true});
+    await selectByKeyboard(interest, 1, "i1");
     await expect(page.getByRole("heading", {name: /Evaluating interest · .*Active/})).toBeVisible();
-    await keyboardSelect(interest, 3, "i0");
+    await page.screenshot({path:info.outputPath("interest-open-"+width+".png"),fullPage:true});
+    await selectByKeyboard(interest, 3, "i0");
     await expect(page.getByRole("heading", {name: /Evaluating interest · .*Closed/})).toBeVisible();
+    await page.screenshot({path:info.outputPath("interest-history-"+width+".png"),fullPage:true});
   } else {
     if (width === 390) {
       await match.tap();
@@ -90,9 +98,10 @@ for (const width of [1440, 390]) test("stable priority, filters, historical sele
   await page.getByLabel("Mutual only",{exact:false}).check();
   expect(await values(interest)).toEqual(["","i1","i5","i0","i2","i4"]);
   await page.getByLabel("Interests status",{exact:true}).selectOption("contacts_released");expect(await values(interest)).toEqual(["","i4"]);
-  if (info.project.name.endsWith("native-keyboard")) {
-    await keyboardSelect(interest, 1, "i4");
+  if (/native-(keyboard|typeahead)$/.test(info.project.name)) {
+    await selectByKeyboard(interest, 1, "i4");
     await expect(page.getByRole("heading", {name: /Evaluating interest · .*Contacts released/})).toBeVisible();
+    await page.screenshot({path:info.outputPath("interest-completed-"+width+".png"),fullPage:true});
   }
   else {
     await interest.selectOption("i4");await expect(interest).toHaveValue("i4");
