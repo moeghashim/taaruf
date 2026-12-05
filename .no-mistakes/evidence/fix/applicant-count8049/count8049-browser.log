@@ -1,0 +1,245 @@
+{
+  "surface": "real EventAudienceFields in local HTTP React harness",
+  "syntheticCounts": [
+    382,
+    31,
+    30,
+    2,
+    1,
+    0
+  ],
+  "viewports": [
+    1440,
+    390
+  ],
+  "observations": [
+    {
+      "width": 1440,
+      "name": "dataset 382",
+      "status": "Showing 30 of 382 applicants. Refine your search to find an applicant.",
+      "renderedRows": 30,
+      "draft": "{\"visibility\":\"selected\",\"selectedApplicantIds\":[]}"
+    },
+    {
+      "width": 1440,
+      "name": "dataset 31",
+      "status": "Showing 30 of 31 applicants. Refine your search to find an applicant.",
+      "renderedRows": 30,
+      "draft": "{\"visibility\":\"selected\",\"selectedApplicantIds\":[]}"
+    },
+    {
+      "width": 1440,
+      "name": "dataset 30",
+      "status": "30 applicants available",
+      "renderedRows": 30,
+      "draft": "{\"visibility\":\"selected\",\"selectedApplicantIds\":[]}"
+    },
+    {
+      "width": 1440,
+      "name": "dataset 2",
+      "status": "2 applicants available",
+      "renderedRows": 2,
+      "draft": "{\"visibility\":\"selected\",\"selectedApplicantIds\":[]}"
+    },
+    {
+      "width": 1440,
+      "name": "dataset 1",
+      "status": "1 applicant available",
+      "renderedRows": 1,
+      "draft": "{\"visibility\":\"selected\",\"selectedApplicantIds\":[]}"
+    },
+    {
+      "width": 1440,
+      "name": "search   AMINA  ",
+      "status": "1 applicant available",
+      "renderedRows": 1,
+      "draft": "{\"visibility\":\"selected\",\"selectedApplicantIds\":[]}"
+    },
+    {
+      "width": 1440,
+      "name": "search #8001",
+      "status": "1 applicant available",
+      "renderedRows": 1,
+      "draft": "{\"visibility\":\"selected\",\"selectedApplicantIds\":[]}"
+    },
+    {
+      "width": 1440,
+      "name": "search synthetic-profile-382",
+      "status": "1 applicant available",
+      "renderedRows": 1,
+      "draft": "{\"visibility\":\"selected\",\"selectedApplicantIds\":[]}"
+    },
+    {
+      "width": 1440,
+      "name": "keyboard add excludes selected from search",
+      "status": "No unselected applicants match. Try another name or number.",
+      "renderedRows": 0,
+      "draft": "{\"visibility\":\"selected\",\"selectedApplicantIds\":[\"synthetic-profile-1\"]}"
+    },
+    {
+      "width": 1440,
+      "name": "selected exclusion from total",
+      "status": "Showing 30 of 381 applicants. Refine your search to find an applicant.",
+      "renderedRows": 30,
+      "draft": "{\"visibility\":\"selected\",\"selectedApplicantIds\":[\"synthetic-profile-1\"]}"
+    },
+    {
+      "width": 1440,
+      "name": "remove restores total",
+      "status": "Showing 30 of 382 applicants. Refine your search to find an applicant.",
+      "renderedRows": 30,
+      "draft": "{\"visibility\":\"selected\",\"selectedApplicantIds\":[]}"
+    },
+    {
+      "width": 1440,
+      "name": "no search matches",
+      "status": "No unselected applicants match. Try another name or number.",
+      "renderedRows": 0,
+      "draft": "{\"visibility\":\"selected\",\"selectedApplicantIds\":[]}"
+    },
+    {
+      "width": 1440,
+      "name": "empty data",
+      "status": "No unselected applicants match. Try another name or number.",
+      "renderedRows": 0,
+      "draft": "{\"visibility\":\"selected\",\"selectedApplicantIds\":[]}"
+    },
+    {
+      "width": 1440,
+      "name": "loading",
+      "status": "Loading applicants…",
+      "renderedRows": 0,
+      "draft": "{\"visibility\":\"selected\",\"selectedApplicantIds\":[]}"
+    },
+    {
+      "width": 1440,
+      "name": "disabled controls",
+      "status": "2 applicants available",
+      "renderedRows": 2,
+      "draft": "{\"visibility\":\"selected\",\"selectedApplicantIds\":[]}"
+    },
+    {
+      "width": 1440,
+      "name": "guards and isolation",
+      "defaultHidesPicker": true,
+      "disabledControls": true,
+      "noHorizontalOverflow": true,
+      "browserErrors": [],
+      "externalRequests": []
+    },
+    {
+      "width": 390,
+      "name": "dataset 382",
+      "status": "Showing 30 of 382 applicants. Refine your search to find an applicant.",
+      "renderedRows": 30,
+      "draft": "{\"visibility\":\"selected\",\"selectedApplicantIds\":[]}"
+    },
+    {
+      "width": 390,
+      "name": "dataset 31",
+      "status": "Showing 30 of 31 applicants. Refine your search to find an applicant.",
+      "renderedRows": 30,
+      "draft": "{\"visibility\":\"selected\",\"selectedApplicantIds\":[]}"
+    },
+    {
+      "width": 390,
+      "name": "dataset 30",
+      "status": "30 applicants available",
+      "renderedRows": 30,
+      "draft": "{\"visibility\":\"selected\",\"selectedApplicantIds\":[]}"
+    },
+    {
+      "width": 390,
+      "name": "dataset 2",
+      "status": "2 applicants available",
+      "renderedRows": 2,
+      "draft": "{\"visibility\":\"selected\",\"selectedApplicantIds\":[]}"
+    },
+    {
+      "width": 390,
+      "name": "dataset 1",
+      "status": "1 applicant available",
+      "renderedRows": 1,
+      "draft": "{\"visibility\":\"selected\",\"selectedApplicantIds\":[]}"
+    },
+    {
+      "width": 390,
+      "name": "search   AMINA  ",
+      "status": "1 applicant available",
+      "renderedRows": 1,
+      "draft": "{\"visibility\":\"selected\",\"selectedApplicantIds\":[]}"
+    },
+    {
+      "width": 390,
+      "name": "search #8001",
+      "status": "1 applicant available",
+      "renderedRows": 1,
+      "draft": "{\"visibility\":\"selected\",\"selectedApplicantIds\":[]}"
+    },
+    {
+      "width": 390,
+      "name": "search synthetic-profile-382",
+      "status": "1 applicant available",
+      "renderedRows": 1,
+      "draft": "{\"visibility\":\"selected\",\"selectedApplicantIds\":[]}"
+    },
+    {
+      "width": 390,
+      "name": "keyboard add excludes selected from search",
+      "status": "No unselected applicants match. Try another name or number.",
+      "renderedRows": 0,
+      "draft": "{\"visibility\":\"selected\",\"selectedApplicantIds\":[\"synthetic-profile-1\"]}"
+    },
+    {
+      "width": 390,
+      "name": "selected exclusion from total",
+      "status": "Showing 30 of 381 applicants. Refine your search to find an applicant.",
+      "renderedRows": 30,
+      "draft": "{\"visibility\":\"selected\",\"selectedApplicantIds\":[\"synthetic-profile-1\"]}"
+    },
+    {
+      "width": 390,
+      "name": "remove restores total",
+      "status": "Showing 30 of 382 applicants. Refine your search to find an applicant.",
+      "renderedRows": 30,
+      "draft": "{\"visibility\":\"selected\",\"selectedApplicantIds\":[]}"
+    },
+    {
+      "width": 390,
+      "name": "no search matches",
+      "status": "No unselected applicants match. Try another name or number.",
+      "renderedRows": 0,
+      "draft": "{\"visibility\":\"selected\",\"selectedApplicantIds\":[]}"
+    },
+    {
+      "width": 390,
+      "name": "empty data",
+      "status": "No unselected applicants match. Try another name or number.",
+      "renderedRows": 0,
+      "draft": "{\"visibility\":\"selected\",\"selectedApplicantIds\":[]}"
+    },
+    {
+      "width": 390,
+      "name": "loading",
+      "status": "Loading applicants…",
+      "renderedRows": 0,
+      "draft": "{\"visibility\":\"selected\",\"selectedApplicantIds\":[]}"
+    },
+    {
+      "width": 390,
+      "name": "disabled controls",
+      "status": "2 applicants available",
+      "renderedRows": 2,
+      "draft": "{\"visibility\":\"selected\",\"selectedApplicantIds\":[]}"
+    },
+    {
+      "width": 390,
+      "name": "guards and isolation",
+      "defaultHidesPicker": true,
+      "disabledControls": true,
+      "noHorizontalOverflow": true,
+      "browserErrors": [],
+      "externalRequests": []
+    }
+  ]
+}
