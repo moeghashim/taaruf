@@ -1,18 +1,20 @@
-import { test, expect, type Locator } from "@playwright/test";
+import { test, expect, type Locator, type Page, type BrowserContext } from "@playwright/test";
 import crypto from "node:crypto";
 async function keyboardSelect(select: Locator, steps: number, expected: string) {
+  await select.page().bringToFront();
   await select.focus();
   await expect(select).toBeFocused();
-  await select.press("Space");
-  for (let step = 0; step < steps; step++) await select.press("ArrowDown");
-  await select.press("Enter");
+  const keyboard = select.page().keyboard;
+  await keyboard.press("Space");
+  for (let step = 0; step < steps; step++) await keyboard.press("ArrowDown");
+  await keyboard.press("Enter");
   await expect(select).toHaveValue(expected);
-  await select.press("Tab");
+  await keyboard.press("Tab");
   await expect(select).not.toBeFocused();
   await expect(select).toHaveValue(expected);
 }
 
-for (const width of [1440, 390]) test("stable priority, filters, historical selection and input coverage " + width, async ({ page, context, browserName }, info) => {
+async function prepareWorkbench(page: Page, context: BrowserContext, width: number) {
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.setViewportSize({width,height:1000});
@@ -39,17 +41,24 @@ for (const width of [1440, 390]) test("stable priority, filters, historical sele
     return route.fulfill({json:{result}});
   });
   await page.goto("/admin/workbench");
+  return { errors, writes: () => writes };
+}
+
+for (const width of [1440, 390]) test("stable priority, filters, historical selection and input coverage " + width, async ({ page, context }, info) => {
+  const evidence = await prepareWorkbench(page, context, width);
   const interest=page.getByLabel("Select interest",{exact:true}), match=page.getByLabel("Select match",{exact:true});
   const values=async (select:typeof interest)=>select.locator("option").evaluateAll(options=>options.map(o=>(o as HTMLOptionElement).value));
   await expect(interest.locator("option")).toHaveCount(7);
   expect(await values(interest)).toEqual(["","i1","i3","i5","i0","i2","i4"]);
   expect(await values(match)).toEqual(["","m1","m3","m4","m5","m0","m2"]);
   await expect(page.getByText("6 interests · 6 matches. Global conflict and consent checks still apply.")).toBeVisible();
-  if (browserName === "firefox") {
+  if (info.project.name.endsWith("native-keyboard")) {
     await keyboardSelect(match, 1, "m1");
+    await expect(page.getByRole("heading", {name: "Evaluating match · reviewing", exact: true})).toBeVisible();
     await keyboardSelect(match, 4, "m0");
     await expect(page.getByRole("heading", {name: "Evaluating match · closed", exact: true})).toBeVisible();
     await keyboardSelect(interest, 1, "i1");
+    await expect(page.getByRole("heading", {name: /Evaluating interest · .*Active/})).toBeVisible();
     await keyboardSelect(interest, 3, "i0");
     await expect(page.getByRole("heading", {name: /Evaluating interest · .*Closed/})).toBeVisible();
   } else {
@@ -76,13 +85,46 @@ for (const width of [1440, 390]) test("stable priority, filters, historical sele
   await page.getByLabel("Mutual only",{exact:false}).check();
   expect(await values(interest)).toEqual(["","i1","i5","i0","i2","i4"]);
   await page.getByLabel("Interests status",{exact:true}).selectOption("contacts_released");expect(await values(interest)).toEqual(["","i4"]);
-  if (browserName === "firefox") await keyboardSelect(interest, 1, "i4");
+  if (info.project.name.endsWith("native-keyboard")) {
+    await keyboardSelect(interest, 1, "i4");
+    await expect(page.getByRole("heading", {name: /Evaluating interest · .*Contacts released/})).toBeVisible();
+  }
   else { await interest.selectOption("i4");await expect(interest).toHaveValue("i4"); }
   await page.getByLabel("Filter workbench by event").selectOption("b");await expect(interest.locator("option")).toHaveCount(1);await expect(match.locator("option")).toHaveCount(1);
   await page.getByLabel("Mutual only",{exact:false}).uncheck();await page.getByLabel("Interests status",{exact:true}).selectOption("all");expect(await values(interest)).toEqual(["","i3"]);expect(await values(match)).toEqual(["","m3"]);
   await page.getByLabel("Filter workbench by event").selectOption("all");
   await page.screenshot({path:info.outputPath("priority-"+width+".png"),fullPage:true});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
-  expect(writes).toBe(0);
-  expect(errors).toEqual([]);
+  expect(evidence.writes()).toBe(0);
+  expect(evidence.errors).toEqual([]);
 });
+
+for (const width of [1440, 390]) {
+  test("independent native select keyboard control " + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 1000 });
+    await page.setContent('<label>Native control <select><option value="">Choose</option><option value="first">First</option><option value="second">Second</option></select></label>');
+    const select = page.getByLabel("Native control");
+    await keyboardSelect(select, 1, "first");
+    await keyboardSelect(select, 1, "second");
+  });
+  for (const selection of [
+    { name: "prioritized match", label: "Select match", steps: 1, value: "m1", heading: /^Evaluating match · reviewing$/ },
+    { name: "historical match", label: "Select match", steps: 5, value: "m0", heading: /^Evaluating match · closed$/ },
+    { name: "prioritized interest", label: "Select interest", steps: 1, value: "i1", heading: /Evaluating interest · .*Active/ },
+    { name: "historical interest", label: "Select interest", steps: 4, value: "i0", heading: /Evaluating interest · .*Closed/ },
+    { name: "filtered completed interest", label: "Select interest", steps: 1, value: "i4", heading: /Evaluating interest · .*Contacts released/ },
+  ]) test("keyboard review " + selection.name + " " + width, async ({ page, context }) => {
+    const evidence = await prepareWorkbench(page, context, width);
+    if (selection.value === "i4") {
+      await page.getByLabel("Filter workbench by event").selectOption("a");
+      await page.getByLabel("Mutual only", {exact: false}).check();
+      await page.getByLabel("Interests status", {exact: true}).selectOption("contacts_released");
+    }
+    const select = page.getByLabel(selection.label, {exact: true});
+    await expect(select.locator('option[value="' + selection.value + '"]')).toHaveCount(1);
+    await keyboardSelect(select, selection.steps, selection.value);
+    await expect(page.getByRole("heading", {name: selection.heading})).toBeVisible();
+    expect(evidence.writes()).toBe(0);
+    expect(evidence.errors).toEqual([]);
+  });
+}
