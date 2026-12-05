@@ -1,6 +1,18 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Locator } from "@playwright/test";
 import crypto from "node:crypto";
-for (const width of [1440, 390]) test("stable priority, filters, historical selection and native keyboard " + width, async ({ page, context }, info) => {
+async function keyboardSelect(select: Locator, steps: number, expected: string) {
+  await select.focus();
+  await expect(select).toBeFocused();
+  await select.press("Space");
+  for (let step = 0; step < steps; step++) await select.press("ArrowDown");
+  await select.press("Enter");
+  await expect(select).toHaveValue(expected);
+  await select.press("Tab");
+  await expect(select).not.toBeFocused();
+  await expect(select).toHaveValue(expected);
+}
+
+for (const width of [1440, 390]) test("stable priority, filters, historical selection and input coverage " + width, async ({ page, context, browserName }, info) => {
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.setViewportSize({width,height:1000});
@@ -33,9 +45,27 @@ for (const width of [1440, 390]) test("stable priority, filters, historical sele
   expect(await values(interest)).toEqual(["","i1","i3","i5","i0","i2","i4"]);
   expect(await values(match)).toEqual(["","m1","m3","m4","m5","m0","m2"]);
   await expect(page.getByText("6 interests · 6 matches. Global conflict and consent checks still apply.")).toBeVisible();
-  await match.focus();await expect(match).toBeFocused();await page.keyboard.press("Tab");await expect(match).not.toBeFocused();await match.selectOption("m1");await expect(match).toHaveValue("m1");
-  await match.selectOption("m0");await expect(match).toHaveValue("m0");
-  await interest.selectOption("i0");await expect(interest).toHaveValue("i0");
+  if (browserName === "firefox") {
+    await keyboardSelect(match, 1, "m1");
+    await keyboardSelect(match, 4, "m0");
+    await expect(page.getByRole("heading", {name: "Evaluating match · closed", exact: true})).toBeVisible();
+    await keyboardSelect(interest, 1, "i1");
+    await keyboardSelect(interest, 3, "i0");
+    await expect(page.getByRole("heading", {name: /Evaluating interest · .*Closed/})).toBeVisible();
+  } else {
+    if (width === 390) {
+      await match.tap();
+      await page.keyboard.press("Escape");
+      await expect(match).toBeFocused();
+      await interest.tap();
+      await page.keyboard.press("Escape");
+      await expect(interest).toBeFocused();
+    }
+    await match.focus();await expect(match).toBeFocused();await page.keyboard.press("Tab");await expect(match).not.toBeFocused();
+    await match.selectOption("m1");await expect(match).toHaveValue("m1");
+    await match.selectOption("m0");await expect(match).toHaveValue("m0");
+    await interest.selectOption("i0");await expect(interest).toHaveValue("i0");
+  }
   await page.getByLabel("Matches status",{exact:true}).selectOption("closed");expect(await values(match)).toEqual(["","m0"]);await expect(match).toHaveValue("m0");
   await page.getByLabel("Matches status",{exact:true}).selectOption("all");
   await page.getByLabel("Interests status",{exact:true}).selectOption("blocked_by_active_match");expect(await values(interest)).toEqual(["","i2"]);
@@ -46,7 +76,8 @@ for (const width of [1440, 390]) test("stable priority, filters, historical sele
   await page.getByLabel("Mutual only",{exact:false}).check();
   expect(await values(interest)).toEqual(["","i1","i5","i0","i2","i4"]);
   await page.getByLabel("Interests status",{exact:true}).selectOption("contacts_released");expect(await values(interest)).toEqual(["","i4"]);
-  await interest.selectOption("i4");await expect(interest).toHaveValue("i4");
+  if (browserName === "firefox") await keyboardSelect(interest, 1, "i4");
+  else { await interest.selectOption("i4");await expect(interest).toHaveValue("i4"); }
   await page.getByLabel("Filter workbench by event").selectOption("b");await expect(interest.locator("option")).toHaveCount(1);await expect(match.locator("option")).toHaveCount(1);
   await page.getByLabel("Mutual only",{exact:false}).uncheck();await page.getByLabel("Interests status",{exact:true}).selectOption("all");expect(await values(interest)).toEqual(["","i3"]);expect(await values(match)).toEqual(["","m3"]);
   await page.getByLabel("Filter workbench by event").selectOption("all");
