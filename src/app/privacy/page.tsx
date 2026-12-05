@@ -25,9 +25,9 @@ export default function PrivacyPolicyPage() {
 <p>We share only the profile information necessary to facilitate introductions and matchmaking steps you have authorized.</p>
 <p><strong>Your previous matchmaking history remains private.</strong></p>
 <p>Information about your previous introductions, potential matches, and the outcomes of those introductions is not shared with new potential matches.</p>
-<p><strong>We expect all participants to respect one another's privacy.</strong></p>
-<p>Information shared with you through 1 Plus 1 is intended solely for the purpose of considering a potential match. Participants are expected to treat this information with discretion and refrain from copying, forwarding, publishing, or otherwise sharing another participant's information without their permission.</p>
-<p>Misuse of another participant's information may result in account deactivation and removal from the matchmaking pool. We encourage you to report any privacy concerns to our team.</p>
+<p><strong>We expect all participants to respect one another&apos;s privacy.</strong></p>
+<p>Information shared with you through 1 Plus 1 is intended solely for the purpose of considering a potential match. Participants are expected to treat this information with discretion and refrain from copying, forwarding, publishing, or otherwise sharing another participant&apos;s information without their permission.</p>
+<p>Misuse of another participant&apos;s information may result in account deactivation and removal from the matchmaking pool. We encourage you to report any privacy concerns to our team.</p>
 <p>While we take reasonable steps to protect your privacy, we cannot guarantee the conduct of other participants or retrieve information that has already been shared with your permission.</p>
 <h2>Protecting your information</h2>
 <p><strong>Access to your information is limited.</strong></p>
