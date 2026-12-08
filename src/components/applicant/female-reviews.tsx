@@ -35,12 +35,12 @@ const needsSisterConfirmation = (item: Review) => item.role === "sister" && item
 /** An embedded interestId selects a review, never authorizes it: detail GET remains authoritative. */
 export function FemaleReviews({ inline = false, active = true, interestId, focusOnSelect = false }: { inline?: boolean; active?: boolean; interestId?: string; focusOnSelect?: boolean }) {
   const privateDecision = usePrivateDecisionPrompt();
-  const finalConfirmation = useFinalApprovalConfirmation();
   const [loginHref, setLoginHref] = useState("/login");
   const [rows, setRows] = useState<Review[]>([]);
   const [selected, setSelected] = useState<string | null>(interestId ?? null);
   const selectedRef = useRef(selected);
   selectedRef.current = selected;
+  const finalConfirmation = useFinalApprovalConfirmation(active ? selected : null);
   const [token, setToken] = useState<string | undefined>();
   const [access, setAccess] = useState<Access | null>(null);
   const [readyIds, setReadyIds] = useState<string[]>([]);

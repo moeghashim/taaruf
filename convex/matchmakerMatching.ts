@@ -36,7 +36,8 @@ export const emailReadiness = query({args: {adminSecret: v.optional(v.string())}
 function manual(m: Doc<"matches">) { return !m.interestId && (m.interestType === "admin_suggested" || m.initiatedBy === "admin_recommendation"); }
 function released(m: Doc<"matches">) { return m.contactGate === "contacts_released" || m.adminReleasedAt !== undefined || m.status === "contact_shared" || m.contactSharedNotificationSentAt !== undefined; }
 function publicFollowup(f: Doc<"matches">["maleFollowup"]) { return f ? {status: f.status, updatedAt: f.updatedAt} : undefined; }
-function active(m: Doc<"matches">) { return m.closedReason !== "participant_archived" && m.matchmakerWithdrawnAt === undefined && !["closed", "declined", "paused"].includes(m.status); }
+function openConnection(m: Doc<"matches">) { return m.closedReason !== "participant_archived" && m.matchmakerWithdrawnAt === undefined && !["closed", "declined"].includes(m.status); }
+function active(m: Doc<"matches">) { return openConnection(m) && m.status !== "paused"; }
 async function person(ctx: ReadCtx, hash: string) {
   const session = await ctx.db.query("applicantSessions").withIndex("by_sessionHash", q => q.eq("sessionHash", hash)).unique();
   if (!session || !await sessionAllowed(ctx, session)) throw new Error("Unauthorized");
@@ -95,7 +96,7 @@ export const getMine = query({
         } catch { connectionNotice = "unavailable"; /* Never changes consent. */ }
       }
       const images = accessible && (contactShared || active(m)) && p?.photoSharingPermission === "yes" ? (p.imageStorageIds ?? []).map(storageId => ({url: connectionPhotoUrl({ matchId: m._id }, storageId)})) : [];
-      matches.push({holdStatus: held, canCloseCommitment: active(m) && !contactShared && own?.matchId === m._id, connectionNotice, approvalNote, _id: m._id, status: m.status === "declined" ? "closed" : m.status, presentedAt: m.matchmakerPresentedAt, contactShared, canWithdraw: !["closed", "declined"].includes(m.status) && accessible && !contactShared && m.matchmakerWithdrawnAt === undefined && own?.matchId !== m._id, canApprove: !connectionNotice && accessible && !contactShared && active(m) && p !== null && owner.status === "approved", withdrawnAt: m.matchmakerWithdrawnBy === owner._id ? m.matchmakerWithdrawnAt : undefined,
+      matches.push({holdStatus: held, canCloseCommitment: openConnection(m) && !contactShared && own?.matchId === m._id, connectionNotice, approvalNote, _id: m._id, status: m.status === "declined" ? "closed" : m.status, presentedAt: m.matchmakerPresentedAt, contactShared, canWithdraw: !["closed", "declined"].includes(m.status) && accessible && !contactShared && m.matchmakerWithdrawnAt === undefined && own?.matchId !== m._id, canApprove: !connectionNotice && accessible && !contactShared && active(m) && p !== null && owner.status === "approved", withdrawnAt: m.matchmakerWithdrawnBy === owner._id ? m.matchmakerWithdrawnAt : undefined,
         myApproval: contactShared ? (male ? m.maleMatchmakerApprovalAt : m.femaleMatchmakerApprovalAt) !== undefined : await hasCurrentMatchConsent(ctx, m, owner._id),
         myFollowup: publicFollowup(male ? m.maleFollowup : m.femaleFollowup),
         partner: accessible && p ? {publicApplicantNumber: p.publicApplicantNumber, age: await currentAge(ctx, p), gender: p.gender, maritalStatus: p.maritalStatus, education: p.education, job: p.job, ethnicity: p.ethnicity, prayerCommitment: p.prayerCommitment, hijabResponse: p.hijabResponse, spouseRequirement1: p.spouseRequirement1, spouseRequirement2: p.spouseRequirement2, spouseRequirement3: p.spouseRequirement3, shareableBio: p.shareableBio, images, ...(contactShared ? {name: p.name, email: p.email, phone: p.phone} : {})} : null});
@@ -135,7 +136,7 @@ export const withdraw = mutation({args: applicantMatchArgs, handler: async (ctx,
 export const closeConnection = mutation({args: {...applicantMatchArgs, ...decisionNoteArgs}, handler: async (ctx, args) => {
  const {owner, match} = await ownMatch(ctx, args.sessionHash, args.matchId);
  if (await decisionAlreadyRecorded(ctx, args, owner._id, "close_connection", {matchId: match._id})) return null;
- if (!active(match) || released(match) || (await commitment(ctx, owner._id))?.matchId !== match._id) throw new Error("Connection unavailable");
+ if (!openConnection(match) || released(match) || (await commitment(ctx, owner._id))?.matchId !== match._id) throw new Error("Connection unavailable");
  await saveDecisionNote(ctx, args, owner._id, "close_connection", "final_commitment", {match});
  await ctx.db.patch(match._id, {status: "closed", updatedAt: Date.now()});
  await clearMatchParticipantPointers(ctx, match);

@@ -112,3 +112,27 @@ test("direct match reservation preserves only its validated linked shares and in
  expect(await f.t.run(async ctx=>holdStatus(ctx,(await ctx.db.get(f.independent.id))!))).toBe("held");
  await expect(f.t.mutation(api.matches.updateStatus,{adminSecret,id:f.match,status:"contact_shared"})).rejects.toThrow("fresh final approval");
 });
+
+test.each(["m","f"] as const)("linked recertification preserves source and sibling approval evidence (%s first)",async first=>{
+ const f=await fixture(false);
+ await f.t.run(async ctx=>{const row=(await ctx.db.get(f.review.id))!;await ctx.db.patch(row._id,{femaleWorkflow:{...row.femaleWorkflow!,sisterConfirmedAt:5}});});
+ await f.approve(false,first);await f.approve(true,first==="m"?"f":"m");
+ const audit=async()=>f.t.run(async ctx=>{
+  const all=await ctx.db.query("interestFlowEvents").collect();
+  return all.filter(e=>e.eventType==="final_approval_metadata_preserved");
+ });
+ const records=await audit();
+ for(const row of [f.ordinary,f.review]){
+  const previous=records.filter(e=>e.interestId===row.id).map(e=>JSON.parse(e.message!).previous);
+  expect(previous).toContainEqual(expect.objectContaining({requesterFinalApprovalAt:1,recipientFinalApprovalAt:1,requesterExplicitFinalAt:1,recipientExplicitFinalAt:1}));
+  expect(records.some(e=>e.interestId===row.id&&JSON.parse(e.message!).reason==="bilateral_join")).toBe(true);
+ }
+ expect(records.filter(e=>e.interestId===f.review.id).map(e=>JSON.parse(e.message!).previous)).toContainEqual(expect.objectContaining({sisterConfirmedAt:5}));
+ await f.approve(false,first);
+ expect(await audit()).toEqual(records);
+ for(const sessionHash of ["m","f"]){
+  const publicReview=await f.t.query(api.femaleInterestWorkflow.getReviewAccess,{sessionHash,interestId:f.review.id});
+  expect(JSON.stringify(publicReview)).not.toContain("final_approval_metadata_preserved");
+  expect(JSON.stringify(publicReview)).not.toContain("requesterExplicitFinalAt");
+ }
+});

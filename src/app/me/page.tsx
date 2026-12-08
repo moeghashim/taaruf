@@ -344,7 +344,7 @@ function ProfileSideCard({
   onAction: (body: Record<string, unknown>) => Promise<void>;
   busy: boolean;
 }) {
-  const finalConfirmation = useFinalApprovalConfirmation();
+  const finalConfirmation = useFinalApprovalConfirmation(interest?.interestId ?? null);
   async function confirmedAction(body: Record<string, unknown>) {
     const confirmed = await finalConfirmation.request(body);
     if (confirmed) await onAction(confirmed);

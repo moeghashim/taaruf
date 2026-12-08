@@ -280,3 +280,34 @@ test("manual legacy approval timestamps are not new explicit consent",async()=>{
  for(const sessionHash of ["male","female"]) await t.mutation(mm.approve,{sessionHash,matchId,confirmationAcknowledged:true});
  await t.mutation(mm.releaseContacts,{adminSecret:secret,matchId});
 });
+
+test.each(["male","female"])("paused pre-release commitment retains a private owner exit (%s)",async sessionHash=>{
+ const f=await fixture();await f.optin();await f.present();
+ const actor=sessionHash==="male"?f.male:f.female;
+ const alternative=await f.t.run(async ctx=>{
+  const now=Date.now();
+  const outsider=await ctx.db.insert("registrations",{name:"Independent",gender:sessionHash==="male"?"female":"male",email:"independent@paused.invalid",phone:"555",age:30,maritalStatus:"single",education:"College",job:"Test",status:"approved",createdAt:now});
+  return ctx.db.insert("matches",{maleRegistrationId:sessionHash==="male"?actor:outsider,femaleRegistrationId:sessionHash==="female"?actor:outsider,interestType:"admin_suggested",matchmakerPresentedAt:now,status:"reviewing",createdAt:now,updatedAt:now});
+ });
+ await f.t.mutation(mm.approve,{sessionHash,matchId:f.matchId,confirmationAcknowledged:true});
+ await f.t.mutation(api.matches.updateStatus,{adminSecret:secret,id:f.matchId,status:"paused"});
+ expect(await f.t.run(ctx=>commitment(ctx,actor))).toMatchObject({matchId:f.matchId});
+ expect((await f.t.query(mm.getMine,{sessionHash})).matches.find(m=>m._id===f.matchId)).toMatchObject({status:"paused",canCloseCommitment:true,canApprove:false,canWithdraw:false});
+ await expect(f.t.mutation(mm.withdraw,{sessionHash,matchId:f.matchId})).rejects.toThrow("private reason");
+ await expect(f.t.mutation(mm.closeConnection,{sessionHash,matchId:f.matchId})).rejects.toThrow("reason");
+ expect((await f.t.run(ctx=>ctx.db.get(f.matchId)))?.status).toBe("paused");
+ expect(await f.t.run(ctx=>commitment(ctx,actor))).toMatchObject({matchId:f.matchId});
+ await f.t.mutation(mm.closeConnection,{sessionHash,matchId:f.matchId,decisionNote:"Private paused exit",decisionRequestId:"paused-exit-request-123"});
+ await f.t.mutation(mm.closeConnection,{sessionHash,matchId:f.matchId,decisionNote:"Private paused exit",decisionRequestId:"paused-exit-request-123"});
+ expect((await f.t.run(ctx=>ctx.db.get(f.matchId)))?.status).toBe("closed");
+ expect(await f.t.run(ctx=>commitment(ctx,actor))).toBeNull();
+ const chosen=(await f.t.query(mm.getMine,{sessionHash})).matches.find(m=>m._id===alternative);
+ expect(chosen).toMatchObject({holdStatus:"reopen_available",myApproval:false});
+ for(const viewer of ["male","female"]){
+  const receipt=(await f.t.query(mm.getMine,{sessionHash:viewer})).matches.find(m=>m._id===f.matchId);
+  expect(receipt).toMatchObject({status:"closed",partner:null,connectionNotice:"closed"});
+  expect(JSON.stringify(receipt)).not.toContain("Private paused exit");
+ }
+ const notes=await f.t.query(api.privateDecisionNotes.forSelection,{adminSecret:secret,matchId:f.matchId});
+ expect(notes).toHaveLength(1);expect(notes[0].note).toBe("Private paused exit");
+});

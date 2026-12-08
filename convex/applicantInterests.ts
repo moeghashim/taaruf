@@ -1,3 +1,4 @@
+import { preserveFinalApprovalHistory } from "./finalApprovalHistory";
 import { connectionPhotoUrl } from "../src/lib/connection-photo";
 import { hasBlockingMatch } from "./matchAvailability";
 import { commitment, hasConnectionCommitment, hasCurrentFinalConsent, commitmentProjection, holdStatus, assertConnectionAvailable } from "./finalCommitment";
@@ -877,6 +878,7 @@ export const reopenHeldConnection = mutation({
     for (const item of scope) {
       const flow = await ensureFlow(ctx, item);
       if (flow.fromRegistrationId !== item.fromRegistrationId || flow.toRegistrationId !== item.toRegistrationId) throw new Error("Connection unavailable");
+      await preserveFinalApprovalHistory(ctx, item, flow, {requesterFinalApprovalAt: undefined, recipientFinalApprovalAt: undefined, requesterExplicitFinalAt: undefined, recipientExplicitFinalAt: undefined, sisterConfirmedAt: undefined}, "held_connection_reopened", viewer._id);
       await ctx.db.patch(item._id, { finalHoldAt: undefined, finalReopenedAt: now, updatedAt: now,
         ...(item.femaleWorkflow ? { femaleWorkflow: { ...item.femaleWorkflow, sisterConfirmedAt: undefined } } : {}) });
       await ctx.db.patch(flow._id, { requesterFinalApproval: "pending", recipientFinalApproval: "pending", requesterExplicitFinalAt: undefined, recipientExplicitFinalAt: undefined, requesterFinalApprovalAt: undefined, recipientFinalApprovalAt: undefined, updatedAt: now });

@@ -205,3 +205,18 @@ test.each([0,1])("legacy matchmaker timestamp replacement is audited once withou
  expect(admin.find(m=>m._id===id)?.matchmakerApprovalHistory).toEqual(row?.matchmakerApprovalHistory);
  expect(JSON.stringify(await f.dashboard(who))).not.toContain("previousApprovalAt");
 });
+
+for(const mode of ["ordinary","female"] as const)test.each([0,1])(`${mode}: paused unreleased connection keeps its reason-required exit (%s)`,async owner=>{
+ vi.stubEnv("ATTENDANCE_ADMIN_SECRET","test-admin");
+ const f=await fixture(mode),p=f.pairs[0];await f.approve(0);await f.approve(1);
+ const matchId=(await f.t.run(ctx=>ctx.db.get(p.interestId!)))!.matchId!;
+ await f.t.mutation(api.matches.updateStatus,{adminSecret:"test-admin",id:matchId,status:"paused"});
+ expect(await f.t.run(ctx=>commitment(ctx,f.ids[owner]))).toMatchObject({interestId:p.interestId});
+ await expect(f.t.mutation(api.applicantInterests.closeConnection,{sessionHash:String(owner),interestId:p.interestId!})).rejects.toThrow("reason");
+ expect((await f.t.run(ctx=>ctx.db.get(matchId)))?.status).toBe("paused");
+ await f.t.mutation(api.applicantInterests.closeConnection,{sessionHash:String(owner),interestId:p.interestId!,decisionNote:"Private paused closure"});
+ expect((await f.t.run(ctx=>ctx.db.get(matchId)))?.status).toBe("closed");
+ expect(await f.t.run(ctx=>commitment(ctx,f.ids[owner]))).toBeNull();
+ expect(await f.t.run(ctx=>ctx.db.query("eventInterestWithdrawals").collect())).toEqual([]);
+ expect((await f.t.run(ctx=>ctx.db.get(p.interestId!)))?.slotReturnedAt).toBeUndefined();
+});

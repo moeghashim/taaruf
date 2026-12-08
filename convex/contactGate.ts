@@ -1,3 +1,4 @@
+import { preserveFinalApprovalHistory } from "./finalApprovalHistory";
 import { hasCurrentMatchConsent, hasCurrentFinalConsent, reserve, commitment, matchHoldStatus, assertConnectionAvailable, conflictingCommitment } from "./finalCommitment";
 import { isManualMatchDraft } from "../src/lib/manual-match-draft";
 import { hasBlockingMatch } from "./matchAvailability";
@@ -192,9 +193,7 @@ export async function recordPairApproval(ctx: MutationCtx, interest: Doc<"intere
   if (approved) {
     if (!currentConsent) {
       const finalAt = await reserve(ctx, actorId, { interest }, confirmationAcknowledged);
-      const previousFinalAt = requester ? source.flow.requesterFinalApprovalAt : source.flow.recipientFinalApprovalAt;
-      const previousExplicitAt = requester ? source.flow.requesterExplicitFinalAt : source.flow.recipientExplicitFinalAt;
-      if (previousFinalAt !== undefined || previousExplicitAt !== undefined) await ctx.db.insert("interestFlowEvents", {interestFlowId:source.flow._id,interestId:interest._id,actor:"applicant",actorRegistrationId:actorId,eventType:"prior_final_approval_replaced",message:JSON.stringify({previousFinalApprovalAt:previousFinalAt,previousExplicitFinalAt:previousExplicitAt}),createdAt:finalAt});
+      await preserveFinalApprovalHistory(ctx, interest, source.flow, requester ? {requesterFinalApprovalAt: finalAt, requesterExplicitFinalAt: finalAt} : {recipientFinalApprovalAt: finalAt, recipientExplicitFinalAt: finalAt}, "explicit_confirmation", actorId);
       await ctx.db.patch(source.flow._id, {
         ...(requester ? { requesterFinalApproval: "approved" as const, requesterFinalApprovalAt: finalAt, requesterExplicitFinalAt: finalAt } : { recipientFinalApproval: "approved" as const, recipientFinalApprovalAt: finalAt, recipientExplicitFinalAt: finalAt }), updatedAt: now,
       });
@@ -203,6 +202,7 @@ export async function recordPairApproval(ctx: MutationCtx, interest: Doc<"intere
     return await joinApprovedPair(ctx, interest);
   }
   for (const {interest: row, flow} of rows) {
+    await preserveFinalApprovalHistory(ctx, row, flow, flow.fromRegistrationId === actorId ? {requesterFinalApprovalAt: now} : {recipientFinalApprovalAt: now}, "final_decline", actorId);
     await ctx.db.patch(flow._id, { ...(flow.fromRegistrationId === actorId ? { requesterFinalApproval: "declined" as const, requesterFinalApprovalAt: now } : { recipientFinalApproval: "declined" as const, recipientFinalApprovalAt: now }), flowStatus: "declined", updatedAt: now });
     await ctx.db.patch(row._id, { status: "declined", adminStatus: "declined", ...(row.femaleWorkflow ? { femaleWorkflow: { ...row.femaleWorkflow, state: "declined" as const } } : {}), updatedAt: now });
     await ctx.db.insert("interestFlowEvents", { interestFlowId: flow._id, interestId: row._id, actor: "applicant", actorRegistrationId: actorId, eventType: "final_approval_declined", createdAt: now });
@@ -296,6 +296,7 @@ export async function joinApprovedPair(ctx: MutationCtx, interest: Doc<"interest
   const releasedAt = match.adminReleasedAt ?? rows.find(r => r.flow.contactSharedAt !== undefined)?.flow.contactSharedAt;
   const released = match.contactGate === "contacts_released" || (!match.contactGate && releasedAt !== undefined);
   for (const { interest: row, flow } of rows) {
+    await preserveFinalApprovalHistory(ctx, row, flow, {requesterFinalApprovalAt: decisions.get(row.fromRegistrationId), recipientFinalApprovalAt: decisions.get(row.toRegistrationId), ...(row.femaleWorkflow ? {sisterConfirmedAt: decisions.get(femaleId)} : {})}, "bilateral_join");
     await ctx.db.patch(row._id, { matchId, status: "converted_to_match", adminStatus: "matched", ...(row.femaleWorkflow ? { femaleWorkflow: { ...row.femaleWorkflow, state: row.femaleWorkflow.state === "private_documented" || !row.femaleWorkflow.reviewTokenHash ? "private_documented" as const : released ? "contacts_released" as const : "pending_admin_approval" as const, brotherAcceptedAt: row.femaleWorkflow.brotherAcceptedAt, sisterConfirmedAt: decisions.get(femaleId), ...(released ? { adminReleasedAt: releasedAt } : {}) } } : {}), updatedAt: now });
     await ctx.db.patch(flow._id, { requesterFinalApproval: "approved", recipientFinalApproval: "approved", requesterFinalApprovalAt: decisions.get(row.fromRegistrationId), recipientFinalApprovalAt: decisions.get(row.toRegistrationId), flowStatus: released ? "contact_shared" : "awaiting_final_approvals", bioVisibleAt: flow.bioVisibleAt ?? now, ...(released ? { contactSharedAt: flow.contactSharedAt ?? releasedAt } : {}), updatedAt: now });
   }

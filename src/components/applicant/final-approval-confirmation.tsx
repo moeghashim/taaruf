@@ -6,26 +6,38 @@ export function isPositiveFinal(body: Body) {
     || (body.action === "confirm" && body.confirmed === true) || body.action === "approve";
 }
 /** A first click only opens this inline warning. Only its explicit confirmation resolves a write. */
-export function useFinalApprovalConfirmation() {
+export function useFinalApprovalConfirmation(connectionId?: string | null) {
   const [pending, setPending] = useState<Body | null>(null);
-  const resolve = useRef<((body: Body | null) => void) | null>(null);
+  const requestRef = useRef<{body: Body; resolve: (body: Body | null) => void} | null>(null);
   const trigger = useRef<HTMLElement | null>(null);
   const ribbon = useRef<HTMLDivElement | null>(null);
   const id = useId();
   useEffect(() => { if (pending) ribbon.current?.focus(); }, [pending]);
-  useEffect(() => () => { resolve.current?.(null); resolve.current = null; }, []);
+  useEffect(() => {
+    const request = requestRef.current;
+    if (request && connectionId !== undefined && String(request.body.interestId ?? request.body.matchId) !== connectionId) {
+      requestRef.current = null;
+      request.resolve(null);
+      setPending(null);
+    }
+  }, [connectionId]);
+  useEffect(() => () => { requestRef.current?.resolve(null); requestRef.current = null; }, []);
   function finish(confirmed: boolean) {
-    const done = resolve.current; resolve.current = null;
-    done?.(confirmed && pending ? { ...pending, confirmationAcknowledged: true } : null);
+    const request = requestRef.current; requestRef.current = null;
+    const current = connectionId === undefined || String(request?.body.interestId ?? request?.body.matchId) === connectionId;
+    request?.resolve(confirmed && current ? { ...request.body, confirmationAcknowledged: true } : null);
     setPending(null);
     trigger.current?.focus();
   }
   function request(body: Body): Promise<Body | null> {
+    requestRef.current?.resolve(null);
+    requestRef.current = null;
+    setPending(null);
     if (!isPositiveFinal(body)) return Promise.resolve(body);
-    if (resolve.current) return Promise.resolve(null);
+    if (connectionId !== undefined && String(body.interestId ?? body.matchId) !== connectionId) return Promise.resolve(null);
     trigger.current = document.activeElement as HTMLElement;
     setPending(body);
-    return new Promise(done => { resolve.current = done; });
+    return new Promise(done => { requestRef.current = {body, resolve: done}; });
   }
   const warning = pending && <div ref={ribbon} tabIndex={-1} role="region" aria-labelledby={id} className="notice warning" onKeyDown={event => { if (event.key === "Escape") { event.preventDefault(); finish(false); } }}>
     <h4 id={id}>Before you give final approval</h4>

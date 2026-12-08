@@ -84,3 +84,66 @@ for(const trigger of ['focus','poll'])test('bearer share clears revoked profile 
  for(const text of ['PRIVATE_BIO','PRIVATE_REQUIREMENT','PRIVATE_JOB'])await expect(page.getByText(text,{exact:true})).toHaveCount(0);
  await expect(photo).toHaveCount(0);
 });
+
+for(const gender of ['male','female'])test('pending confirmation follows the latest matchmaker introduction '+gender,async({page})=>{
+ const posts:Record<string,unknown>[]=[];
+ await page.routeWebSocket('**/*',socket=>socket.close());
+ await page.route('**/*',route=>{
+  const req=route.request(),url=new URL(req.url());if(url.hostname!=='127.0.0.1')return route.abort();if(!url.pathname.startsWith('/api/'))return route.continue();
+  if(req.method()==='POST'){posts.push(req.postDataJSON());return route.fulfill({json:{success:true}});}
+  if(url.pathname==='/api/applicant/me')return route.fulfill({json:{applicant:{name:'Synthetic',gender,status:'approved',applicantNumber:999,profileCompletionStatus:'completed'},inbound:[],outbound:[],privateDocumented:[],canSubmitInterest:false,interestSubmissions:[]}});
+  if(url.pathname==='/api/applicant/female-review')return route.fulfill({json:{page:[],isDone:true,continueCursor:''}});
+  if(url.pathname==='/api/applicant/matchmaker')return route.fulfill({json:{optedIn:true,matches:['a','b'].map(id=>({_id:id,status:'reviewing',presentedAt:1,contactShared:false,myApproval:false,canApprove:true,canWithdraw:true,partner:{age:30,shareableBio:'Introduction '+id,images:[]}}))}});
+  return route.fulfill({json:{}});
+ });
+ await page.goto('/me#matchmaker-matching');
+ const a=page.locator('#matchmaker-match-a'),b=page.locator('#matchmaker-match-b');
+ await a.getByRole('button',{name:'Agree to this introduction',exact:true}).click();
+ await expect(page.getByRole('button',{name:'Confirm final approval',exact:true})).toBeVisible();expect(posts).toHaveLength(0);
+ await b.getByRole('button',{name:'Agree to this introduction',exact:true}).click();
+ expect(posts).toHaveLength(0);
+ await page.getByRole('button',{name:'Confirm final approval',exact:true}).click();
+ await expect.poll(()=>posts.length).toBe(1);expect(posts[0]).toMatchObject({action:'approve',matchId:'b',confirmationAcknowledged:true});
+});
+
+for(const role of ['brother','sister'])test('pending confirmation cancels when female review selection changes '+role,async({page})=>{
+ const posts:Record<string,unknown>[]=[];
+ await page.routeWebSocket('**/*',socket=>socket.close());
+ await page.route('**/*',route=>{
+  const req=route.request(),url=new URL(req.url());if(url.hostname!=='127.0.0.1')return route.abort();if(!url.pathname.startsWith('/api/'))return route.continue();
+  if(req.method()==='POST'){posts.push(req.postDataJSON());return route.fulfill({json:{success:true}});}
+  const rows=['a','b'].map(id=>({interestId:id,role,state:'in_review',ownDecision:'pending',ownAction:'review',ownActionStage:'final',canView:true}));
+  if(url.pathname==='/api/applicant/female-review'){const id=url.searchParams.get('interestId');return route.fulfill({json:id?{...rows.find(r=>r.interestId===id),profile:{label:'Profile '+id,shareableBio:'Bio '+id,imageUrls:[]}}:{page:rows,isDone:true,continueCursor:''}});}
+  return route.fulfill({json:{}});
+ });
+ await page.goto('/dashboard?femaleReview=a');
+ await page.getByRole('button',{name:'Approve',exact:true}).click();
+ await expect(page.getByRole('button',{name:'Confirm final approval',exact:true})).toBeVisible();expect(posts).toHaveLength(0);
+ await page.evaluate(()=>{window.history.pushState({},'','/dashboard?femaleReview=b');window.dispatchEvent(new PopStateEvent('popstate'));});
+ await expect(page.getByText('Bio b',{exact:true})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Confirm final approval',exact:true})).toHaveCount(0);expect(posts).toHaveLength(0);
+ await page.getByRole('button',{name:'Approve',exact:true}).click();await page.getByRole('button',{name:'Confirm final approval',exact:true}).click();
+ await expect.poll(()=>posts.length).toBe(1);expect(posts[0]).toMatchObject({interestId:'b',confirmationAcknowledged:true});
+});
+
+for(const gender of ['male','female'])test('pending confirmation cancels when ordinary selection changes '+gender,async({page})=>{
+ const posts:Record<string,unknown>[]=[];
+ await page.routeWebSocket('**/*',socket=>socket.close());
+ await page.route('**/*',route=>{
+  const req=route.request(),url=new URL(req.url());if(url.hostname!=='127.0.0.1')return route.abort();if(!url.pathname.startsWith('/api/'))return route.continue();
+  if(req.method()==='POST'){posts.push(req.postDataJSON());return route.fulfill({json:{success:true}});}
+  const rows=['a','b'].map(id=>({interestId:id,direction:gender==='male'?'outbound':'inbound',status:'in_progress',flowStatus:'in_progress',canRespond:false,canFinalApprove:true,canWithdraw:false,ownFinalApproval:'pending',counterparty:{label:'Profile '+id,shareableBio:'Bio '+id,gender:gender==='male'?'female':'male',fullProfileVisible:true,imageUrls:[]}}));
+  if(url.pathname==='/api/applicant/me')return route.fulfill({json:{applicant:{name:'Synthetic',gender,status:'approved',applicantNumber:999,profileCompletionStatus:'completed'},inbound:gender==='female'?rows:[],outbound:gender==='male'?rows:[],privateDocumented:[],canSubmitInterest:false,interestSubmissions:[]}});
+  if(url.pathname==='/api/applicant/female-review')return route.fulfill({json:{page:[],isDone:true,continueCursor:''}});
+  if(url.pathname==='/api/applicant/matchmaker')return route.fulfill({json:{optedIn:false,matches:[]}});
+  return route.fulfill({json:{}});
+ });
+ await page.goto('/me?connection=a#applicant-interests');
+ await page.getByRole('button',{name:'Final Approval',exact:true}).click();
+ await expect(page.getByRole('button',{name:'Confirm final approval',exact:true})).toBeVisible();expect(posts).toHaveLength(0);
+ await page.locator('[data-interest-id="b"]').first().click();
+ await expect(page.getByText('Bio b',{exact:true})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Confirm final approval',exact:true})).toHaveCount(0);expect(posts).toHaveLength(0);
+ await page.getByRole('button',{name:'Final Approval',exact:true}).click();await page.getByRole('button',{name:'Confirm final approval',exact:true}).click();
+ await expect.poll(()=>posts.length).toBe(1);expect(posts[0]).toMatchObject({interestId:'b',confirmationAcknowledged:true});
+});
