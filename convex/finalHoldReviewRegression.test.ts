@@ -220,3 +220,25 @@ for(const mode of ["ordinary","female"] as const)test.each([0,1])(`${mode}: paus
  expect(await f.t.run(ctx=>ctx.db.query("eventInterestWithdrawals").collect())).toEqual([]);
  expect((await f.t.run(ctx=>ctx.db.get(p.interestId!)))?.slotReturnedAt).toBeUndefined();
 });
+
+test.each([0,1])("paused held matchmaker introduction reopens before separate resume (%s)",async who=>{
+ vi.stubEnv("ATTENDANCE_ADMIN_SECRET","test-admin");
+ const f=await fixture("matchmaker"),chosen=f.pairs[0].matchId!,other=f.pairs[who===0?1:2].matchId!;
+ await f.t.run(ctx=>ctx.db.patch(chosen,{maleMatchmakerApprovalAt:1,femaleMatchmakerApprovalAt:2}));
+ await f.t.mutation(api.matches.updateStatus,{adminSecret:"test-admin",id:chosen,status:"paused"});
+ await f.approve(who,who===0?1:2);
+ await expect(f.t.mutation(api.matchmakerMatching.reopenHeldConnection,{sessionHash:String(who),matchId:chosen})).rejects.toThrow();
+ await f.t.mutation(api.matchmakerMatching.closeConnection,{sessionHash:String(who),matchId:other,decisionNote:"Private competitor closure"});
+ await expect(f.t.mutation(api.matches.resume,{adminSecret:"test-admin",id:chosen})).rejects.toThrow("hold");
+ expect((await f.dashboard(who)).find(r=>"_id" in r&&r._id===chosen)).toMatchObject({holdStatus:"reopen_available"});
+ await f.t.mutation(api.matchmakerMatching.reopenHeldConnection,{sessionHash:String(who),matchId:chosen});
+ const row=await f.t.run(ctx=>ctx.db.get(chosen));
+ expect(row?.status).toBe("paused");expect(row?.finalHoldAt).toBeUndefined();expect(row?.maleMatchmakerApprovalAt).toBeUndefined();expect(row?.femaleMatchmakerApprovalAt).toBeUndefined();
+ expect(row?.matchmakerConsentHistory).toEqual([{maleApprovalAt:1,femaleApprovalAt:2,reopenedBy:f.ids[who],reopenedAt:expect.any(Number)}]);
+ await expect(f.approve(who)).rejects.toThrow();
+ await f.t.mutation(api.matches.resume,{adminSecret:"test-admin",id:chosen});
+ await f.approve(who);
+ await expect(f.t.mutation(api.matchmakerMatching.releaseContacts,{adminSecret:"test-admin",matchId:chosen})).rejects.toThrow("final approval");
+ await f.approve(1-who);
+ await f.t.mutation(api.matchmakerMatching.releaseContacts,{adminSecret:"test-admin",matchId:chosen});
+});

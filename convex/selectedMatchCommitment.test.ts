@@ -186,3 +186,33 @@ test.each(["event","identity","timestamp"])("linked projection rejects invalid s
  expect(await f.t.run(async ctx=>hasConnectionFinalConsent(ctx,(await ctx.db.get(f.review.id))!,await ctx.db.get(f.review.flow),f.male))).toBe(false);
  expect(await f.t.run(async ctx=>commitmentProjection(ctx,(await ctx.db.get(f.review.id))!,f.male))).toMatchObject({canCloseCommitment:false});
 });
+
+for(const throughFemale of [false,true])test.each(["m","f"] as const)(`paused linked connection reopens without resuming (${throughFemale}, %s)`,async sessionHash=>{
+ const f=await fixture(throughFemale),row=throughFemale?f.review:f.ordinary;
+ await f.t.mutation(api.matches.updateStatus,{adminSecret,id:f.match,status:"paused"});
+ await f.t.mutation(api.applicantInterests.giveFinalApproval,{sessionHash,interestId:f.independent.id,approved:true,confirmationAcknowledged:true});
+ await expect(f.t.mutation(api.applicantInterests.reopenHeldConnection,{sessionHash,interestId:row.id})).rejects.toThrow();
+ await f.t.mutation(api.applicantInterests.closeConnection,{sessionHash,interestId:f.independent.id,decisionNote:"Private competitor closure"});
+ await expect(f.t.mutation(api.matches.resume,{adminSecret,id:f.match})).rejects.toThrow("hold");
+ await f.t.mutation(api.applicantInterests.reopenHeldConnection,{sessionHash,interestId:row.id});
+ expect((await f.t.run(ctx=>ctx.db.get(f.match)))?.status).toBe("paused");
+ for(const linked of [f.ordinary,f.review]){
+  const data=await f.t.run(async ctx=>({row:await ctx.db.get(linked.id),flow:await ctx.db.get(linked.flow),events:await ctx.db.query("interestFlowEvents").withIndex("by_interestId",q=>q.eq("interestId",linked.id)).collect()}));
+  expect(data.row?.finalHoldAt).toBeUndefined();expect(data.row?.finalReopenedAt).toBeTypeOf("number");
+  expect(data.flow).toMatchObject({requesterFinalApproval:"pending",recipientFinalApproval:"pending"});
+  expect(data.flow?.requesterExplicitFinalAt).toBeUndefined();expect(data.flow?.recipientExplicitFinalAt).toBeUndefined();
+  expect(data.events.filter(e=>e.eventType==="final_approval_metadata_preserved").map(e=>JSON.parse(e.message!))).toContainEqual({reason:"held_connection_reopened",previous:{requesterFinalApprovalAt:1,recipientFinalApprovalAt:1,requesterExplicitFinalAt:1,recipientExplicitFinalAt:1}});
+ }
+ await expect(f.approve(false,"m")).rejects.toThrow();await expect(f.approve(true,"f")).rejects.toThrow();
+ const d=await f.t.query(api.applicantInterests.getDashboard,{sessionHash});
+ expect([...d.inbound,...d.outbound].find(r=>r.interestId===f.ordinary.id)).toMatchObject({paused:true,canFinalApprove:false});
+ await f.t.mutation(api.matches.resume,{adminSecret,id:f.match});
+ await f.t.mutation(api.femaleInterestWorkflow.createReview,{adminSecret,interestId:f.review.id,reviewTokenHash:"b".repeat(64)});
+ await expect(f.t.query(api.femaleInterestWorkflow.getReviewAccess,{sessionHash:"m",interestId:f.review.id,reviewTokenHash:"a".repeat(64)})).rejects.toThrow();
+ await f.approve(false,"m");
+ await expect(f.t.mutation(api.matches.updateStatus,{adminSecret,id:f.match,status:"contact_shared"})).rejects.toThrow("final approval");
+ await f.t.mutation(api.femaleInterestWorkflow.confirm,{sessionHash:"f",interestId:f.review.id,confirmed:true,confirmationAcknowledged:true});
+ await f.t.mutation(api.matches.updateStatus,{adminSecret,id:f.match,status:"contact_shared"});
+ expect((await f.t.run(ctx=>ctx.db.get(f.independent.id)))?.status).toBe("closed");
+ expect((await f.t.run(ctx=>ctx.db.get(f.differentEvent.id)))?.finalHoldAt).toBeTypeOf("number");
+});

@@ -87,7 +87,7 @@ export const createReview = mutation({ args: { ...adminArgs, reviewTokenHash: v.
   const reopenedAccepted = interest.finalReopenedAt !== undefined && !match && workflow.state === "awaiting_sister_confirmation" && await interestBioVisible(ctx, interest);
   const needsMatchedConsent = !!match && ["pending_admin_approval", "contacts_released"].includes(workflow.state) && !await contactsVisible(ctx, interest, flow) && await interestBioVisible(ctx, interest) && (!await hasConnectionFinalConsent(ctx, interest, flow, brother._id) || !await hasConnectionFinalConsent(ctx, interest, flow, sister._id));
   if (!["private_documented", "awaiting_brother_review"].includes(workflow.state) && !reopenedAccepted && !needsMatchedConsent) throw new Error("Review already decided");
-  if (match && (!flow || flow.requesterFinalApproval !== "approved" || flow.recipientFinalApproval !== "approved")) throw new Error("Explicit bilateral consent required");
+  if (match && interest.finalReopenedAt === undefined && (!flow || flow.requesterFinalApproval !== "approved" || flow.recipientFinalApproval !== "approved")) throw new Error("Explicit bilateral consent required");
   // Explicit sharing is the atomic canonicalization boundary. Withdrawal races
   // invalidate these reads; a surviving independent expression stays independent.
   if (workflow.state === "private_documented") {
@@ -119,7 +119,7 @@ async function applicantReview(ctx: ReadCtx, row: Doc<"interests">, role: "broth
   const final = !released && ["awaiting_sister_confirmation", "pending_admin_approval", "contacts_released"].includes(workflow.state) && flow?.recipientDecision === "accepted" && !!workflow.brotherAcceptedAt && ownDecision === "pending";
   const ownReview = initial || final;
   const expired = role === "brother" && ownReview && (!workflow.reviewExpiresAt || workflow.reviewExpiresAt <= Date.now());
-  return { approvalNote: null as ApplicantApprovalNote, interestId: row._id, role, paused: released && paused, ownDecision,
+  return { approvalNote: null as ApplicantApprovalNote, interestId: row._id, role, paused, ownDecision,
     state: closed ? "closed" as const : released ? "contacts_released" as const : "in_review" as const,
     ownAction: !closed && !paused && ownReview && !expired ? "review" as const : null,
     ownActionStage: !closed && !paused && ownReview && !expired ? initial ? "initial" as const : "final" as const : null,

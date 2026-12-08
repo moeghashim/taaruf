@@ -29,8 +29,8 @@ export async function hasCurrentFinalConsent(ctx: Ctx, row: Doc<"interests">, fl
   const person = await ctx.db.get(actor);
   return person?.finalCommitmentAt === at && (await commitment(ctx, actor))?.interestId === (row.canonicalInterestId ?? row._id);
 }
-export async function hasConnectionFinalConsent(ctx: Ctx, row: Doc<"interests">, flow: Doc<"interestFlows"> | null, actor: Id<"registrations">) {
-  if (!flow || flow.interestId !== row._id || flow.fromRegistrationId !== row.fromRegistrationId || flow.toRegistrationId !== row.toRegistrationId || ![row.fromRegistrationId, row.toRegistrationId].includes(actor) || row.finalHoldAt !== undefined || row.testReset || row.adminRemovedAt !== undefined || ["closed", "declined", "withdrawn"].includes(row.status)) return false;
+async function ownsConnectionCommitment(ctx: Ctx, row: Doc<"interests">, flow: Doc<"interestFlows"> | null, actor: Id<"registrations">) {
+  if (!flow || flow.interestId !== row._id || flow.fromRegistrationId !== row.fromRegistrationId || flow.toRegistrationId !== row.toRegistrationId || ![row.fromRegistrationId, row.toRegistrationId].includes(actor) || row.testReset || row.adminRemovedAt !== undefined || ["closed", "declined", "withdrawn"].includes(row.status)) return false;
   if (!row.matchId) return hasCurrentFinalConsent(ctx, row, flow, actor);
   try {
     const flows = await linkedFlows(ctx, row);
@@ -38,9 +38,15 @@ export async function hasConnectionFinalConsent(ctx: Ctx, row: Doc<"interests">,
     if (!own?.interestId || own.matchId !== row.matchId) return false;
     const source = await ctx.db.get(own.interestId);
     const sourceFlow = flows.find(item => item.interestId === source?._id);
-    if (!source || source.matchId !== row.matchId || source.finalHoldAt !== undefined || source.adminRemovedAt !== undefined || ["declined", "revoked"].includes(source.femaleWorkflow?.state ?? "")) return false;
+    if (!source || source.matchId !== row.matchId || source.adminRemovedAt !== undefined || ["declined", "revoked"].includes(source.femaleWorkflow?.state ?? "")) return false;
     return hasCurrentFinalConsent(ctx, source, sourceFlow ?? null, actor);
   } catch { return false; }
+}
+export async function hasConnectionFinalConsent(ctx: Ctx, row: Doc<"interests">, flow: Doc<"interestFlows"> | null, actor: Id<"registrations">) {
+  if (await holdStatus(ctx, row)) return false;
+  const own = await commitment(ctx, actor);
+  if (own?.interestId && (await ctx.db.get(own.interestId))?.finalHoldAt !== undefined) return false;
+  return ownsConnectionCommitment(ctx, row, flow, actor);
 }
 export async function hasCurrentMatchConsent(ctx: Ctx, row: Doc<"matches">, actor: Id<"registrations">) {
   if (![row.maleRegistrationId, row.femaleRegistrationId].includes(actor)) return false;
@@ -78,9 +84,8 @@ export async function assertConnectionAvailable(ctx: Ctx, row: Doc<"interests">)
 }
 export async function commitmentProjection(ctx: Ctx, row: Doc<"interests">, viewer: Id<"registrations">) {
   const hold = await holdStatus(ctx, row);
-  const own = await commitment(ctx, viewer);
   const flow = await ctx.db.query("interestFlows").withIndex("by_interestId", q => q.eq("interestId", row._id)).unique();
-  return { holdStatus: hold, canCloseCommitment: own !== null && await hasConnectionFinalConsent(ctx, row, flow, viewer) };
+  return { holdStatus: hold, canCloseCommitment: await ownsConnectionCommitment(ctx, row, flow, viewer) };
 }
 /** The registration read/write serializes competing final actions. Only this own
  * explicit action reserves; propagated/legacy consent flags never do. */

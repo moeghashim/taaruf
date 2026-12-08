@@ -1,7 +1,7 @@
 import { preserveFinalApprovalHistory } from "./finalApprovalHistory";
 import { connectionPhotoUrl } from "../src/lib/connection-photo";
 import { hasBlockingMatch } from "./matchAvailability";
-import { commitment, hasConnectionCommitment, hasConnectionFinalConsent, commitmentProjection, holdStatus, assertConnectionAvailable } from "./finalCommitment";
+import { commitment, hasConnectionCommitment, hasConnectionFinalConsent, commitmentProjection, matchHoldStatus, holdStatus, assertConnectionAvailable } from "./finalCommitment";
 import { decisionNoteArgs, saveDecisionNote, decisionAlreadyRecorded } from "./privateDecisionNotes";
 import { consumeEventWithdrawal, eventWithdrawalCount, isCountedWithdrawalEvent, EVENT_WITHDRAWAL_LIMIT } from "./eventInterestWithdrawals";
 import { pendingReciprocal, assertCanonicalAction, sharedMutual, aliases } from "./reciprocalConnection";
@@ -270,7 +270,7 @@ async function serializeInterest(
   const approval = (direction === "inbound" ? flow?.recipientFinalApproval : flow?.requesterFinalApproval) ?? "pending";
   const released = await contactsVisible(ctx, interest, flow);
   const ownFinalApproval = approval === "declined" || released ? approval : await hasConnectionFinalConsent(ctx, interest, flow, viewer._id) ? "approved" : "pending";
-  const paused = released && interest.matchId ? (await ctx.db.get(interest.matchId))?.status === "paused" : false;
+  const paused = interest.matchId ? (await ctx.db.get(interest.matchId))?.status === "paused" : false;
   const closed = ["closed", "declined", "withdrawn"].includes(interest.status) || ["closed", "declined"].includes(internalStatus);
   const connectionCommitted = await hasConnectionCommitment(ctx, interest);
   const receiptOnly = viewer._id === interest.fromRegistrationId && (!!interest.canonicalInterestId || await sharedMutual(ctx, interest));
@@ -867,23 +867,31 @@ export const reopenHeldConnection = mutation({
     if (!row || ![row.fromRegistrationId, row.toRegistrationId].includes(viewer._id)) throw new Error("Connection unavailable");
     await assertCanonicalAction(ctx, row);
     await assertMatchingParticipants(ctx, row.fromRegistrationId, row.toRegistrationId);
-    if (await holdStatus(ctx, row) !== "reopen_available") throw new Error("Connection unavailable");
+    const match = row.matchId ? await ctx.db.get(row.matchId) : null;
+    if (row.matchId && (!match || match.testResetAt !== undefined || match.matchmakerWithdrawnAt !== undefined || ["closed", "declined", "contact_shared"].includes(match.status) || match.adminReleasedAt !== undefined || match.contactGate === "contacts_released" || match.contactSharedNotificationSentAt !== undefined)) throw new Error("Connection unavailable");
+    if (await holdStatus(ctx, row) !== "reopen_available" && (!match || await matchHoldStatus(ctx, match) !== "reopen_available")) throw new Error("Connection unavailable");
     for (const id of [row.fromRegistrationId, row.toRegistrationId]) {
       const p = (await ctx.db.get(id))!;
-      if (p.status !== "approved" || await commitment(ctx, id) || await hasBlockingMatch(ctx, p)) throw new Error("Connection unavailable");
+      if (p.status !== "approved" || await commitment(ctx, id) || await hasBlockingMatch(ctx, p, match?._id)) throw new Error("Connection unavailable");
     }
-    const scope = [row, ...await aliases(ctx, row)];
-    if (scope.some(item => item.matchId) || scope.slice(1).some(item => item.eventId !== row.eventId || item.fromRegistrationId !== row.toRegistrationId || item.toRegistrationId !== row.fromRegistrationId)) throw new Error("Connection unavailable");
+    const scope = match ? await Promise.all((await linkedFlows(ctx, row)).map(async flow => (await ctx.db.get(flow.interestId))!)) : [row];
+    for (const item of [...scope]) {
+      for (const alias of await aliases(ctx, item)) {
+        if (alias.eventId !== item.eventId || alias.fromRegistrationId !== item.toRegistrationId || alias.toRegistrationId !== item.fromRegistrationId || (alias.matchId !== undefined && alias.matchId !== match?._id)) throw new Error("Connection unavailable");
+        if (!scope.some(existing => existing._id === alias._id)) scope.push(alias);
+      }
+    }
     const now = Date.now();
     for (const item of scope) {
       const flow = await ensureFlow(ctx, item);
-      if (flow.fromRegistrationId !== item.fromRegistrationId || flow.toRegistrationId !== item.toRegistrationId) throw new Error("Connection unavailable");
+      if (flow.fromRegistrationId !== item.fromRegistrationId || flow.toRegistrationId !== item.toRegistrationId || flow.contactSharedAt !== undefined) throw new Error("Connection unavailable");
       await preserveFinalApprovalHistory(ctx, item, flow, {requesterFinalApprovalAt: undefined, recipientFinalApprovalAt: undefined, requesterExplicitFinalAt: undefined, recipientExplicitFinalAt: undefined, sisterConfirmedAt: undefined}, "held_connection_reopened", viewer._id);
       await ctx.db.patch(item._id, { finalHoldAt: undefined, finalReopenedAt: now, updatedAt: now,
         ...(item.femaleWorkflow ? { femaleWorkflow: { ...item.femaleWorkflow, sisterConfirmedAt: undefined } } : {}) });
       await ctx.db.patch(flow._id, { requesterFinalApproval: "pending", recipientFinalApproval: "pending", requesterExplicitFinalAt: undefined, recipientExplicitFinalAt: undefined, requesterFinalApprovalAt: undefined, recipientFinalApprovalAt: undefined, updatedAt: now });
       await appendEvent(ctx, flow, "held_connection_reopened", viewer._id);
     }
+    if (match) await ctx.db.patch(match._id, {finalHoldAt: undefined, maleMatchmakerApprovalAt: undefined, femaleMatchmakerApprovalAt: undefined, matchmakerConsentHistory: [...(match.matchmakerConsentHistory ?? []), {maleApprovalAt: match.maleMatchmakerApprovalAt, femaleApprovalAt: match.femaleMatchmakerApprovalAt, reopenedAt: now, reopenedBy: viewer._id}], updatedAt: now});
     return { interestId: row._id };
   },
 });

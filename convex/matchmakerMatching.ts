@@ -144,7 +144,7 @@ export const closeConnection = mutation({args: {...applicantMatchArgs, ...decisi
 }});
 export const reopenHeldConnection = mutation({args: applicantMatchArgs, handler: async (ctx, args) => {
  const {owner, match} = await ownMatch(ctx, args.sessionHash, args.matchId);
- if (!active(match) || released(match) || await matchHoldStatus(ctx, match) !== "reopen_available") throw new Error("Connection unavailable");
+ if (!openConnection(match) || released(match) || await matchHoldStatus(ctx, match) !== "reopen_available") throw new Error("Connection unavailable");
  await ctx.db.patch(match._id, {finalHoldAt: undefined, maleMatchmakerApprovalAt: undefined, femaleMatchmakerApprovalAt: undefined,
   matchmakerConsentHistory: [...(match.matchmakerConsentHistory ?? []), {maleApprovalAt: match.maleMatchmakerApprovalAt, femaleApprovalAt: match.femaleMatchmakerApprovalAt, reopenedAt: Date.now(), reopenedBy: owner._id}], updatedAt: Date.now()});
  return null;
