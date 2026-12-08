@@ -1,0 +1,114 @@
+import { makeFunctionReference } from "convex/server";
+import { convexTest } from "convex-test";
+import { afterEach, expect, test, vi } from "vitest";
+import { api } from "./_generated/api";
+import schema from "./schema";
+import { modules } from "./test.setup";
+import { interestBioVisible } from "./bioVisibility";
+import { applicantApprovalNote } from "./contactGate";
+import { hasCurrentFinalConsent, holdStatus, reserve } from "./finalCommitment";
+import { connectionPhotoSelector } from "../src/lib/connection-photo";
+import type { Id } from "./_generated/dataModel";
+
+const resolvePhoto = makeFunctionReference<"query", {adminSecret:string;sessionHash:string;interestId:Id<"interests">;photo:string;reviewTokenHash?:string}, string|null>("connectionPhotos:resolve");
+const adminSecret = "selected-match-test";
+afterEach(() => vi.unstubAllEnvs());
+async function fixture(primaryFemale: boolean) {
+ vi.stubEnv("ATTENDANCE_ADMIN_SECRET", adminSecret);
+ const t = convexTest(schema, modules);
+ const data = await t.run(async ctx => {
+  const now = Date.now();
+  const photo = await ctx.storage.store(new Blob(["synthetic photo"], {type:"image/png"}));
+  const base = {age:30,maritalStatus:"single",education:"College",job:"Synthetic",phone:"555",status:"approved" as const,profileCompletionStatus:"completed" as const,photoSharingPermission:"yes" as const,imageStorageIds:[photo],createdAt:now};
+  const male=await ctx.db.insert("registrations",{...base,name:"Male",gender:"male",email:"m@selected.invalid"});
+  const female=await ctx.db.insert("registrations",{...base,name:"Female",gender:"female",email:"f@selected.invalid"});
+  for(const [registrationId,sessionHash] of [[male,"m"],[female,"f"]] as const) await ctx.db.insert("applicantSessions",{registrationId,sessionHash,createdAt:now,expiresAt:now+86400000});
+  async function event(code:string) {return ctx.db.insert("events",{title:"Synthetic",eventCode:code,eventMonth:"2026-12",series:"test",location:"Test",status:"completed",startsAt:now,endsAt:now,maleCapacity:2,femaleCapacity:2,createdAt:now,updatedAt:now});}
+  const eventId=await event("selected"),otherEvent=await event("independent");
+  async function interest(femaleReview:boolean,event:Id<"events">,legacy:boolean) {
+   const fromRegistrationId=femaleReview?female:male,toRegistrationId=femaleReview?male:female;
+   const id=await ctx.db.insert("interests",{fromRegistrationId,toRegistrationId,eventId:event,source:"admin_entered",status:"active",visibility:"admin_actionable",senderPhotoConsent:"yes",...(femaleReview?{femaleWorkflow:{state:"pending_admin_approval" as const,brotherAcceptedAt:now,reviewTokenHash:"a".repeat(64),reviewExpiresAt:now+86400000}}:{}),createdAt:now,updatedAt:now});
+   const flow=await ctx.db.insert("interestFlows",{interestId:id,fromRegistrationId,toRegistrationId,flowStatus:"awaiting_final_approvals",recipientDecision:"accepted",requesterFinalApproval:legacy?"approved":"pending",recipientFinalApproval:legacy?"approved":"pending",...(legacy?{requesterFinalApprovalAt:1,recipientFinalApprovalAt:1,requesterExplicitFinalAt:1,recipientExplicitFinalAt:1}:{}),photoDecision:"pending",bioVisibleAt:now,createdAt:now,updatedAt:now});
+   return {id,flow};
+  }
+  const ordinary=await interest(false,eventId,true),review=await interest(true,eventId,true);
+  const independent=await interest(false,eventId,false),differentEvent=await interest(false,otherEvent,false);
+  const match=await ctx.db.insert("matches",{maleRegistrationId:male,femaleRegistrationId:female,interestId:primaryFemale?review.id:ordinary.id,interestType:"mutual_interest",status:"reviewing",contactGate:"pending_admin_approval",createdAt:now,updatedAt:now});
+  for(const row of [ordinary,review])await ctx.db.patch(row.id,{matchId:match,status:"converted_to_match"});
+  return {male,female,photo,ordinary,review,independent,differentEvent,match};
+ });
+ const approve=(femaleReview:boolean,actor:"m"|"f")=>femaleReview
+  ? actor==="m"?t.mutation(api.femaleInterestWorkflow.brotherFinal,{sessionHash:actor,interestId:data.review.id,approved:true,confirmationAcknowledged:true,reviewTokenHash:"a".repeat(64)})
+   :t.mutation(api.femaleInterestWorkflow.confirm,{sessionHash:actor,interestId:data.review.id,confirmed:true,confirmationAcknowledged:true})
+  :t.mutation(api.applicantInterests.giveFinalApproval,{sessionHash:actor,interestId:data.ordinary.id,approved:true,confirmationAcknowledged:true});
+ return {t,...data,approve};
+}
+
+for(const firstFemale of [false,true]) test.each(["m","f"] as const)(`selected match survives confirmation through ${firstFemale?"female":"ordinary"} row (%s first)`,async first=>{
+ const f=await fixture(firstFemale);
+ const chosen=[{id:f.ordinary.id,token:"ordinary"},{id:f.review.id,token:"female"}];
+ const shares: {id:Id<"profileShares">;token:string;chosen:boolean}[]=[];
+ for(const row of chosen)for(const explicitMatch of [false,true]){
+  const token=row.token+String(explicitMatch);
+  shares.push({id:await f.t.mutation(api.profileShares.create,{adminSecret,ownerRegistrationId:f.male,recipientRegistrationId:f.female,interestId:row.id,...(explicitMatch?{matchId:f.match}:{}),shareToken:token,includeImages:true}),token,chosen:true});
+ }
+ shares.push({id:await f.t.mutation(api.profileShares.create,{adminSecret,ownerRegistrationId:f.male,recipientRegistrationId:f.female,matchId:f.match,shareToken:"match-only",includeImages:true}),token:"match-only",chosen:true});
+ for(const [row,token] of [[f.independent,"same-event"],[f.differentEvent,"other-event"]] as const) shares.push({id:await f.t.mutation(api.profileShares.create,{adminSecret,ownerRegistrationId:f.male,recipientRegistrationId:f.female,interestId:row.id,shareToken:token,includeImages:true}),token,chosen:false});
+ await f.approve(firstFemale,first);
+ for(const row of [f.ordinary,f.review]){
+  expect((await f.t.run(ctx=>ctx.db.get(row.id)))?.finalHoldAt).toBeUndefined();
+  expect(await f.t.run(async ctx=>holdStatus(ctx,(await ctx.db.get(row.id))!))).toBeNull();
+  expect(await f.t.run(async ctx=>interestBioVisible(ctx,(await ctx.db.get(row.id))!))).toBe(true);
+ }
+ expect((await f.t.run(ctx=>ctx.db.get(f.match)))?.finalHoldAt).toBeUndefined();
+ for(const sessionHash of ["m","f"]) {
+  expect(await f.t.query(api.femaleInterestWorkflow.getReviewAccess,{sessionHash,interestId:f.review.id,reviewTokenHash:"a".repeat(64)})).toMatchObject({profile:{email:null,phone:null}});
+  expect(await f.t.query(resolvePhoto,{adminSecret,sessionHash,interestId:f.review.id,photo:connectionPhotoSelector({interestId:f.review.id},f.photo),reviewTokenHash:"a".repeat(64)})).toBeTruthy();
+  expect(await f.t.query(resolvePhoto,{adminSecret,sessionHash,interestId:f.ordinary.id,photo:connectionPhotoSelector({interestId:f.ordinary.id},f.photo)})).toBeTruthy();
+ }
+ const other=first==="m"?"f":"m";
+ expect(await f.t.query(api.femaleInterestWorkflow.getReviewAccess,{sessionHash:other,interestId:f.review.id})).toMatchObject({ownDecision:"pending",ownActionStage:"final"});
+ const dashboard=await f.t.query(api.applicantInterests.getDashboard,{sessionHash:other});
+ expect([...dashboard.inbound,...dashboard.outbound].find(r=>r.interestId===f.ordinary.id)).toMatchObject({holdStatus:null,ownFinalApproval:"pending",canFinalApprove:true});
+ for(const share of shares){
+  const row=await f.t.run(ctx=>ctx.db.get(share.id));
+  const publicShare=await f.t.query(api.profileShares.getByShareToken,{shareToken:share.token});
+  const photo=connectionPhotoSelector({shareToken:share.token},f.photo);
+  if(share.chosen){expect(row?.revokedAt).toBeUndefined();expect(publicShare?.images).toHaveLength(1);expect(await f.t.query(api.profileShares.resolvePhoto,{adminSecret,shareToken:share.token,photo})).toBeTruthy();}
+  else {expect(row?.revokedAt).toBeTypeOf("number");expect(publicShare).toBeNull();expect(await f.t.query(api.profileShares.resolvePhoto,{adminSecret,shareToken:share.token,photo})).toBeNull();}
+ }
+ for(const row of [f.independent,f.differentEvent]){
+  expect(await f.t.run(async ctx=>holdStatus(ctx,(await ctx.db.get(row.id))!))).toBe("held");
+  expect(await f.t.run(async ctx=>interestBioVisible(ctx,(await ctx.db.get(row.id))!))).toBe(false);
+  expect(await f.t.run(async ctx=>hasCurrentFinalConsent(ctx,(await ctx.db.get(row.id))!,await ctx.db.get(row.flow),f.male))).toBe(false);
+  await expect(f.t.query(resolvePhoto,{adminSecret,sessionHash:"f",interestId:row.id,photo:connectionPhotoSelector({interestId:row.id},f.photo)})).rejects.toThrow();
+  await expect(f.t.mutation(api.applicantInterests.giveFinalApproval,{sessionHash:other,interestId:row.id,approved:true,confirmationAcknowledged:true})).rejects.toThrow();
+ }
+ await expect(f.t.mutation(api.matches.updateStatus,{adminSecret,id:f.match,status:"contact_shared"})).rejects.toThrow("fresh final approval");
+ await f.approve(!firstFemale,other);
+ for(const row of [f.ordinary,f.review]) expect(await f.t.run(async ctx=>applicantApprovalNote(ctx,(await ctx.db.get(row.id))!,f.male))).toBe("both_approved");
+ await f.t.mutation(api.matches.updateStatus,{adminSecret,id:f.match,status:"contact_shared"});
+ expect((await f.t.query(api.femaleInterestWorkflow.getReviewAccess,{sessionHash:"m",interestId:f.review.id})).profile.email).toBe("f@selected.invalid");
+});
+
+for(const directMatch of [false,true])test(`reservation validates the complete selected match scope (direct match=${directMatch})`,async()=>{
+ const f=await fixture(false);
+ await f.t.run(async ctx=>{const other=(await ctx.db.get(f.differentEvent.id))!;await ctx.db.patch(f.review.id,{eventId:other.eventId});});
+ const before=await f.t.run(async ctx=>({person:await ctx.db.get(f.male),interest:await ctx.db.get(f.ordinary.id)}));
+ await expect(f.t.run(async ctx=>reserve(ctx,f.male,directMatch?{match:(await ctx.db.get(f.match))!}:{interest:(await ctx.db.get(f.ordinary.id))!},true))).rejects.toThrow("Linked event mismatch");
+ expect(await f.t.run(async ctx=>({person:await ctx.db.get(f.male),interest:await ctx.db.get(f.ordinary.id)}))).toEqual(before);
+});
+
+test("direct match reservation preserves only its validated linked shares and interests",async()=>{
+ const f=await fixture(false);
+ const selected=await f.t.mutation(api.profileShares.create,{adminSecret,ownerRegistrationId:f.male,recipientRegistrationId:f.female,interestId:f.review.id,shareToken:"direct-selected",includeImages:true});
+ const forged=await f.t.run(ctx=>ctx.db.insert("profileShares",{ownerRegistrationId:f.male,recipientRegistrationId:f.female,interestId:f.independent.id,matchId:f.match,shareToken:"wrong-scope",includeImages:true,status:"shared",createdAt:Date.now(),updatedAt:Date.now()}));
+ await f.t.run(async ctx=>reserve(ctx,f.male,{match:(await ctx.db.get(f.match))!},true));
+ for(const row of [f.ordinary,f.review])expect((await f.t.run(ctx=>ctx.db.get(row.id)))?.finalHoldAt).toBeUndefined();
+ expect((await f.t.run(ctx=>ctx.db.get(selected)))?.revokedAt).toBeUndefined();
+ expect(await f.t.query(api.profileShares.getByShareToken,{shareToken:"direct-selected"})).not.toBeNull();
+ expect((await f.t.run(ctx=>ctx.db.get(forged)))?.revokedAt).toBeTypeOf("number");
+ expect(await f.t.query(api.profileShares.getByShareToken,{shareToken:"wrong-scope"})).toBeNull();
+ expect(await f.t.run(async ctx=>holdStatus(ctx,(await ctx.db.get(f.independent.id))!))).toBe("held");
+ await expect(f.t.mutation(api.matches.updateStatus,{adminSecret,id:f.match,status:"contact_shared"})).rejects.toThrow("fresh final approval");
+});

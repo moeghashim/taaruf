@@ -1,4 +1,5 @@
 import { connectionPhotoUrl, connectionPhotoSelector } from "../src/lib/connection-photo";
+import { linkedFlows } from "./contactGate";
 import { conflictingCommitment, holdStatus, matchHoldStatus } from "./finalCommitment";
 import { isSecurityRetired } from "./registrationSecurity";
 import { interestBioVisible } from "./bioVisibility";
@@ -13,7 +14,7 @@ import type { Doc } from "./_generated/dataModel";
 
 type ShareScope = Pick<Doc<"profileShares">, "ownerRegistrationId" | "recipientRegistrationId" | "interestId" | "matchId">;
 async function resolvedInterest(ctx: QueryCtx, share: ShareScope & { createdAt: number }): Promise<Doc<"interests"> | null | false> {
-  if (await conflictingCommitment(ctx, [share.ownerRegistrationId, share.recipientRegistrationId], share.interestId, share.matchId)) return false;
+  if (!share.interestId && !share.matchId && await conflictingCommitment(ctx, [share.ownerRegistrationId, share.recipientRegistrationId])) return false;
   if (share.ownerRegistrationId === share.recipientRegistrationId) return false;
   // Only context-free shares need the pair guard; preserve legitimate linked history.
   if (!share.interestId && !share.matchId) {
@@ -27,22 +28,29 @@ async function resolvedInterest(ctx: QueryCtx, share: ShareScope & { createdAt: 
   }
   }
   let interestId = share.interestId;
-  if (share.matchId) {
-    const match = await ctx.db.get(share.matchId);
+  const boundInterest = interestId ? await ctx.db.get(interestId) : null;
+  if (interestId && !boundInterest) return false;
+  const matchId = share.matchId ?? boundInterest?.matchId;
+  if (share.matchId && boundInterest && boundInterest.matchId !== share.matchId) return false;
+  if (matchId) {
+    const match = await ctx.db.get(matchId);
     if (isManualMatchDraft(match)) return false;
     if (match && (await matchHoldStatus(ctx, match) || match.matchmakerConsentHistory?.some(cycle => share.createdAt <= cycle.reopenedAt))) return false;
     if (!match || match.testResetAt !== undefined || ["closed", "declined"].includes(match.status)) return false;
     if (![match.maleRegistrationId, match.femaleRegistrationId].includes(share.ownerRegistrationId) ||
         ![match.maleRegistrationId, match.femaleRegistrationId].includes(share.recipientRegistrationId)) return false;
-    if (interestId && match.interestId && interestId !== match.interestId) return false;
     interestId ??= match.interestId;
   }
   if (interestId) {
-    const interest = await ctx.db.get(interestId);
+    const interest = boundInterest ?? await ctx.db.get(interestId);
     if (!interest || interest.canonicalInterestId || interest.testReset || interest.visibility === "internal_only" ||
         ["closed", "declined", "withdrawn"].includes(interest.status)) return false;
     if (![interest.fromRegistrationId, interest.toRegistrationId].includes(share.ownerRegistrationId) ||
         ![interest.fromRegistrationId, interest.toRegistrationId].includes(share.recipientRegistrationId)) return false;
+    if (interest.matchId !== matchId) return false;
+    if (matchId) {
+      try { await linkedFlows(ctx, interest); } catch { return false; }
+    }
     if (await holdStatus(ctx, interest) || (interest.finalReopenedAt !== undefined && share.createdAt <= interest.finalReopenedAt)) return false;
     return interest;
   }

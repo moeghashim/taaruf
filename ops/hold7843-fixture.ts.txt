@@ -45,3 +45,9 @@ export const legacyMatch=internalMutation({args:{interestId:v.id('interests')},h
  await ctx.db.patch(flow._id,{requesterFinalApproval:'approved',recipientFinalApproval:'approved',requesterFinalApprovalAt:1,recipientFinalApprovalAt:1,requesterExplicitFinalAt:1,recipientExplicitFinalAt:1});
  return matchId;
 }});
+export const legacySibling=internalMutation({args:{interestId:v.id('interests'),tokenHash:v.string(),linked:v.boolean()},handler:async(ctx,a)=>{
+ const row=(await ctx.db.get(a.interestId))!,from=(await ctx.db.get(row.toRegistrationId))!,now=Date.now();
+ const interestId=await ctx.db.insert('interests',{fromRegistrationId:row.toRegistrationId,toRegistrationId:row.fromRegistrationId,eventId:row.eventId,source:'admin_entered',visibility:'admin_actionable',senderPhotoConsent:'yes',status:a.linked?'converted_to_match':'active',...(a.linked?{matchId:row.matchId}:{}),...(from.gender==='female'?{femaleWorkflow:{state:a.linked?'pending_admin_approval':'awaiting_sister_confirmation',brotherAcceptedAt:now,reviewTokenHash:a.tokenHash,reviewExpiresAt:now+86400000}}:{}),createdAt:now,updatedAt:now});
+ const flowId=await ctx.db.insert('interestFlows',{interestId,fromRegistrationId:row.toRegistrationId,toRegistrationId:row.fromRegistrationId,flowStatus:'awaiting_final_approvals',recipientDecision:'accepted',requesterFinalApproval:'approved',recipientFinalApproval:'approved',requesterFinalApprovalAt:1,recipientFinalApprovalAt:1,requesterExplicitFinalAt:1,recipientExplicitFinalAt:1,photoDecision:'pending',bioVisibleAt:now,createdAt:now,updatedAt:now});
+ return {interestId,flowId};
+}});
