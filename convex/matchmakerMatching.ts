@@ -1,5 +1,5 @@
 import { connectionPhotoUrl } from "../src/lib/connection-photo";
-import { reserve, commitment, matchHoldStatus } from "./finalCommitment";
+import { hasCurrentMatchConsent, reserve, commitment, matchHoldStatus } from "./finalCommitment";
 import { decisionNoteArgs, saveDecisionNote, decisionAlreadyRecorded } from "./privateDecisionNotes";
 import { reconcileForPerson } from "./suggestionOptin";
 import { clearMatchParticipantPointers } from "./matchAvailability";
@@ -91,12 +91,12 @@ export const getMine = query({
       if (accessible && active(m) && !contactShared && p && m.matchmakerPresentedAt !== undefined) {
         try {
           await assertParticipantsAvailable(ctx, m.maleRegistrationId, m.femaleRegistrationId, m._id);
-          if (own?.matchId === m._id && (male ? m.maleMatchmakerApprovalAt : m.femaleMatchmakerApprovalAt) !== undefined) approvalNote = (await commitment(ctx, p._id))?.matchId === m._id && (male ? m.femaleMatchmakerApprovalAt : m.maleMatchmakerApprovalAt) !== undefined ? "both_approved" : male ? "awaiting_sister" : "awaiting_brother";
+          if (await hasCurrentMatchConsent(ctx, m, owner._id)) approvalNote = await hasCurrentMatchConsent(ctx, m, p._id) ? "both_approved" : male ? "awaiting_sister" : "awaiting_brother";
         } catch { connectionNotice = "unavailable"; /* Never changes consent. */ }
       }
-      const images = accessible && (contactShared || active(m)) && p?.photoSharingPermission === "yes" ? (p.imageStorageIds ?? []).map(storageId => ({storageId, url: connectionPhotoUrl({ matchId: m._id }, storageId)})) : [];
+      const images = accessible && (contactShared || active(m)) && p?.photoSharingPermission === "yes" ? (p.imageStorageIds ?? []).map(storageId => ({url: connectionPhotoUrl({ matchId: m._id }, storageId)})) : [];
       matches.push({holdStatus: held, canCloseCommitment: active(m) && !contactShared && own?.matchId === m._id, connectionNotice, approvalNote, _id: m._id, status: m.status === "declined" ? "closed" : m.status, presentedAt: m.matchmakerPresentedAt, contactShared, canWithdraw: !["closed", "declined"].includes(m.status) && accessible && !contactShared && m.matchmakerWithdrawnAt === undefined && own?.matchId !== m._id, canApprove: !connectionNotice && accessible && !contactShared && active(m) && p !== null && owner.status === "approved", withdrawnAt: m.matchmakerWithdrawnBy === owner._id ? m.matchmakerWithdrawnAt : undefined,
-        myApproval: (contactShared || own?.matchId === m._id) && (male ? m.maleMatchmakerApprovalAt : m.femaleMatchmakerApprovalAt) !== undefined,
+        myApproval: contactShared ? (male ? m.maleMatchmakerApprovalAt : m.femaleMatchmakerApprovalAt) !== undefined : await hasCurrentMatchConsent(ctx, m, owner._id),
         myFollowup: publicFollowup(male ? m.maleFollowup : m.femaleFollowup),
         partner: accessible && p ? {publicApplicantNumber: p.publicApplicantNumber, age: await currentAge(ctx, p), gender: p.gender, maritalStatus: p.maritalStatus, education: p.education, job: p.job, ethnicity: p.ethnicity, prayerCommitment: p.prayerCommitment, hijabResponse: p.hijabResponse, spouseRequirement1: p.spouseRequirement1, spouseRequirement2: p.spouseRequirement2, spouseRequirement3: p.spouseRequirement3, shareableBio: p.shareableBio, images, ...(contactShared ? {name: p.name, email: p.email, phone: p.phone} : {})} : null});
     }
@@ -112,10 +112,11 @@ export const approve = mutation({args: {...applicantMatchArgs, confirmationAckno
   if (released(match)) return null;
   const field = owner._id === match.maleRegistrationId ? "maleMatchmakerApprovalAt" : "femaleMatchmakerApprovalAt";
   if (await matchHoldStatus(ctx, match)) throw new Error("Connection is on hold");
-  const own = await commitment(ctx, owner._id);
-  if (own?.matchId !== match._id) {
-    await reserve(ctx, owner._id, { match }, args.confirmationAcknowledged);
-    await ctx.db.patch(match._id, {[field]: Date.now(), updatedAt: Date.now()});
+  if (!await hasCurrentMatchConsent(ctx, match, owner._id)) {
+    const previousAt = match[field];
+    const at = await reserve(ctx, owner._id, { match }, args.confirmationAcknowledged);
+    await ctx.db.patch(match._id, {[field]: at, updatedAt: at,
+      ...(previousAt !== undefined ? {matchmakerApprovalHistory: [...(match.matchmakerApprovalHistory ?? []), {actorRegistrationId: owner._id, previousApprovalAt: previousAt, confirmedAt: at}]} : {})});
   }
   return null;
 }});

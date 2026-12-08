@@ -1,4 +1,4 @@
-import { hasCurrentFinalConsent, reserve, commitment, matchHoldStatus, assertConnectionAvailable, conflictingCommitment } from "./finalCommitment";
+import { hasCurrentMatchConsent, hasCurrentFinalConsent, reserve, commitment, matchHoldStatus, assertConnectionAvailable, conflictingCommitment } from "./finalCommitment";
 import { isManualMatchDraft } from "../src/lib/manual-match-draft";
 import { hasBlockingMatch } from "./matchAvailability";
 import { enqueueReleasedContacts } from "./contactReleaseEmail";
@@ -182,10 +182,6 @@ export async function recordPairApproval(ctx: MutationCtx, interest: Doc<"intere
   // provenance above, then require the official close route rather than leaving
   // a live match attached to a declined interest.
   if (!approved && rows.some(r => r.interest.matchId)) throw new Error("Close or pause the official connection instead");
-  if (interest.matchId && rows.some(r => r.interest.femaleWorkflow)) {
-    if (approved) return interest.matchId;
-    throw new Error("Close or pause the official connection instead");
-  }
   const source = rows.find(r => r.interest._id === interest._id);
   if (!source) throw new Error("Interest unavailable");
   const now = Date.now();
@@ -196,6 +192,9 @@ export async function recordPairApproval(ctx: MutationCtx, interest: Doc<"intere
   if (approved) {
     if (!currentConsent) {
       const finalAt = await reserve(ctx, actorId, { interest }, confirmationAcknowledged);
+      const previousFinalAt = requester ? source.flow.requesterFinalApprovalAt : source.flow.recipientFinalApprovalAt;
+      const previousExplicitAt = requester ? source.flow.requesterExplicitFinalAt : source.flow.recipientExplicitFinalAt;
+      if (previousFinalAt !== undefined || previousExplicitAt !== undefined) await ctx.db.insert("interestFlowEvents", {interestFlowId:source.flow._id,interestId:interest._id,actor:"applicant",actorRegistrationId:actorId,eventType:"prior_final_approval_replaced",message:JSON.stringify({previousFinalApprovalAt:previousFinalAt,previousExplicitFinalAt:previousExplicitAt}),createdAt:finalAt});
       await ctx.db.patch(source.flow._id, {
         ...(requester ? { requesterFinalApproval: "approved" as const, requesterFinalApprovalAt: finalAt, requesterExplicitFinalAt: finalAt } : { recipientFinalApproval: "approved" as const, recipientFinalApprovalAt: finalAt, recipientExplicitFinalAt: finalAt }), updatedAt: now,
       });
@@ -309,7 +308,7 @@ export async function releasePairContacts(ctx: MutationCtx, match: Doc<"matches"
   if (!match.interestId && match.matchmakerPresentedAt !== undefined) {
     if (match.matchmakerWithdrawnAt !== undefined || match.maleMatchmakerApprovalAt === undefined || match.femaleMatchmakerApprovalAt === undefined) throw new Error("Both applicants must give final approval before contacts can be shared");
     if (match.contactGate !== "contacts_released" && match.adminReleasedAt === undefined && match.status !== "contact_shared" && match.contactSharedNotificationSentAt === undefined) {
-      for (const id of [match.maleRegistrationId, match.femaleRegistrationId]) if ((await commitment(ctx, id))?.matchId !== match._id) throw new Error("Both applicants must give final approval before contacts can be shared");
+      for (const id of [match.maleRegistrationId, match.femaleRegistrationId]) if (!await hasCurrentMatchConsent(ctx, match, id)) throw new Error("Both applicants must give final approval before contacts can be shared");
     }
     const {male, female} = await assertParticipantsAvailable(ctx, match.maleRegistrationId, match.femaleRegistrationId, match._id);
     if ([male, female].some(p => !p.email || !p.phone)) throw new Error("Both applicants must have contact details");
@@ -329,6 +328,8 @@ export async function releasePairContacts(ctx: MutationCtx, match: Doc<"matches"
   const alreadyReleased = match.adminReleasedAt !== undefined || match.status === "contact_shared" || match.contactSharedNotificationSentAt !== undefined || match.contactGate === "contacts_released" || (!match.contactGate && flows.some(f => f.contactSharedAt !== undefined));
   const now = Date.now();
   if (!alreadyReleased) {
+    const decisions = await pairDecisions(ctx, await pairFlows(ctx, interest));
+    if (![match.maleRegistrationId, match.femaleRegistrationId].every(id => decisions.has(id))) throw new Error("Both applicants must give fresh final approval before contacts can be shared");
     await ctx.db.patch(match._id, { contactGate: "contacts_released", adminReleasedAt: now });
     for (const flow of flows) {
       await ctx.db.patch(flow._id, { flowStatus: "contact_shared", contactSharedAt: now, updatedAt: now });

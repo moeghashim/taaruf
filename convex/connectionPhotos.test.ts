@@ -1,3 +1,4 @@
+import { connectionPhotoSelector } from "../src/lib/connection-photo";
 import { api } from "./_generated/api";
 import { convexTest } from "convex-test";
 import { makeFunctionReference } from "convex/server";
@@ -5,7 +6,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import schema from "./schema";
 import { modules } from "./test.setup";
 import type { Id } from "./_generated/dataModel";
-const resolve = makeFunctionReference<"query", {adminSecret: string; sessionHash: string; storageId: Id<"_storage">; interestId?: Id<"interests">; matchId?: Id<"matches">; reviewTokenHash?: string}, string | null>("connectionPhotos:resolve");
+const resolve = makeFunctionReference<"query", {adminSecret: string; sessionHash: string; photo: string; interestId?: Id<"interests">; matchId?: Id<"matches">; reviewTokenHash?: string}, string | null>("connectionPhotos:resolve");
 afterEach(() => vi.unstubAllEnvs());
 async function fixture(female = false) {
   vi.stubEnv("ATTENDANCE_ADMIN_SECRET", "test-admin");
@@ -26,13 +27,13 @@ async function fixture(female = false) {
     const matchId = await ctx.db.insert("matches",{maleRegistrationId:male,femaleRegistrationId:sister,interestType:"admin_suggested",status:"reviewing",matchmakerPresentedAt:now,createdAt:now,updatedAt:now});
     return {storageId,foreign,male,sister,other,eventId,interestId,flowId,matchId};
   });
-  return {t,...ids,args:{adminSecret:"test-admin",sessionHash:female ? "male" : "female",interestId:ids.interestId,storageId:ids.storageId}};
+  return {t,...ids,args:{adminSecret:"test-admin",sessionHash:female ? "male" : "female",interestId:ids.interestId,photo:connectionPhotoSelector({interestId:ids.interestId},ids.storageId)}};
 }
 test("real stored blob: membership, server credential, session, storage ownership and revoked consent",async()=>{
   const f=await fixture();
   expect(await f.t.query(resolve,f.args)).toContain("/api/storage/");
   expect(await f.t.run(async ctx=>(await ctx.storage.get(f.storageId))?.size)).toBe(4);
-  for(const patch of [{adminSecret:"wrong"},{sessionHash:"missing"},{sessionHash:"other"},{storageId:f.foreign}]) await expect(f.t.query(resolve,{...f.args,...patch})).rejects.toThrow();
+  for(const patch of [{adminSecret:"wrong"},{sessionHash:"missing"},{sessionHash:"other"},{photo:connectionPhotoSelector({interestId:f.interestId},f.foreign)}]) await expect(f.t.query(resolve,{...f.args,...patch})).rejects.toThrow();
   await f.t.run(ctx=>ctx.db.patch(f.interestId,{senderPhotoConsentRevokedAt:Date.now()}));
   await expect(f.t.query(resolve,f.args)).rejects.toThrow();
 });
@@ -60,7 +61,7 @@ test("female review remains session-gated and token issue/expiry/revocation boun
 });
 test("manual match photo access is revoked on closure and photo permission change",async()=>{
   for(const mode of ["closed","consent","conflict","hold"]){
-    const f=await fixture();const args={adminSecret:"test-admin",sessionHash:"male",matchId:f.matchId,storageId:f.storageId};
+    const f=await fixture();const args={adminSecret:"test-admin",sessionHash:"male",matchId:f.matchId,photo:connectionPhotoSelector({matchId:f.matchId},f.storageId)};
     expect(await f.t.query(resolve,args)).toBeTruthy();
     await f.t.run(async ctx=>{
       if(mode==="closed") await ctx.db.patch(f.matchId,{status:"closed",contactGate:"contacts_released"});
@@ -101,9 +102,9 @@ test("bearer share photo URLs reauthorize holds and exact storage ownership", as
   const projection = await f.t.query(api.profileShares.getByShareToken, {shareToken: "saved-share"});
   const saved = new URL(projection!.images[0].url, "https://portal.test");
   expect(saved.pathname).toBe("/api/applicant/connection-photo");
-  const args = {adminSecret: "test-admin", shareToken: saved.searchParams.get("shareToken")!, storageId: f.storageId};
+  const args = {adminSecret: "test-admin", shareToken: saved.searchParams.get("shareToken")!, photo: saved.searchParams.get("photo")!};
   expect(await f.t.query(api.profileShares.resolvePhoto, args)).toBeTruthy();
-  expect(await f.t.query(api.profileShares.resolvePhoto, {...args, storageId: f.foreign})).toBeNull();
+  expect(await f.t.query(api.profileShares.resolvePhoto, {...args, photo: connectionPhotoSelector({shareToken:args.shareToken},f.foreign)})).toBeNull();
   await f.t.run(ctx => ctx.db.patch(f.interestId, {finalHoldAt: Date.now()}));
   expect(await f.t.query(api.profileShares.resolvePhoto, args)).toBeNull();
   expect(await f.t.query(api.profileShares.getByShareToken, {shareToken: "saved-share"})).toBeNull();
@@ -138,11 +139,11 @@ test("synthetic exposed-asset rotation preserves bytes, references, ownership an
     await ctx.db.patch(f.male, {imageStorageIds: [replacement]});
     await ctx.db.patch(claim!._id, {storageId: replacement});
   });
-  const args = {adminSecret: "test-admin", shareToken: "rotation", storageId: replacement};
+  const args = {adminSecret: "test-admin", shareToken: "rotation", photo: connectionPhotoSelector({shareToken:"rotation"},replacement)};
   expect(await f.t.query(api.profileShares.resolvePhoto, args)).toBeTruthy();
   await f.t.run(ctx => ctx.storage.delete(f.storageId));
   expect(await f.t.run(ctx => ctx.storage.get(f.storageId))).toBeNull();
-  expect(await f.t.query(api.profileShares.resolvePhoto, {...args, storageId: f.storageId})).toBeNull();
+  expect(await f.t.query(api.profileShares.resolvePhoto, {...args, photo: connectionPhotoSelector({shareToken:args.shareToken},f.storageId)})).toBeNull();
   expect(await f.t.query(api.profileShares.resolvePhoto, args)).toBeTruthy();
   expect(await f.t.run(ctx => ctx.db.get(f.male))).toEqual({...before.person, imageStorageIds: [replacement]});
   expect(await f.t.run(ctx => ctx.db.get(shareId))).toEqual(before.share);
@@ -164,8 +165,8 @@ test("fresh linked shares issue after reopening while previous share capabilitie
   const share = await f.t.query(api.profileShares.getByShareToken,{shareToken:"after-reopen"});
   expect(share?.includeImages).toBe(true);
   expect(share?.images).toHaveLength(1);
-  expect(await f.t.query(api.profileShares.resolvePhoto,{adminSecret:"test-admin",shareToken:"after-reopen",storageId:f.storageId})).toBeTruthy();
-  expect(await f.t.query(api.profileShares.resolvePhoto,{adminSecret:"test-admin",shareToken:"before-reopen",storageId:f.storageId})).toBeNull();
+  expect(await f.t.query(api.profileShares.resolvePhoto,{adminSecret:"test-admin",shareToken:"after-reopen",photo:connectionPhotoSelector({shareToken:"after-reopen"},f.storageId)})).toBeTruthy();
+  expect(await f.t.query(api.profileShares.resolvePhoto,{adminSecret:"test-admin",shareToken:"before-reopen",photo:connectionPhotoSelector({shareToken:"before-reopen"},f.storageId)})).toBeNull();
 });
 
 test("fresh female token after reopening works for review, initial/final response and photos", async () => {
@@ -228,4 +229,36 @@ test.each(["male", "female"])("accepted reopened review can issue a fresh token 
   await approve(first === "male" ? "female" : "male");
   expect((await f.t.run(ctx=>ctx.db.get(f.interestId)))?.matchId).toBeDefined();
   await expect(f.t.mutation(api.femaleInterestWorkflow.createReview,{adminSecret:"test-admin",interestId:f.interestId,reviewTokenHash:"c".repeat(64)})).rejects.toThrow("Review already decided");
+});
+
+test.each([false,true])("ordinary/female and matchmaker photo output exposes only scope-bound selectors (%s)",async female=>{
+ const f=await fixture(female);
+ const projection=female?await f.t.query(api.femaleInterestWorkflow.getReviewAccess,{sessionHash:"male",interestId:f.interestId}):await f.t.query(api.applicantInterests.getDashboard,{sessionHash:"female"});
+ expect(JSON.stringify(projection)).not.toContain(f.storageId);
+ const urls=female?(projection as {profile:{imageUrls:string[]}}).profile.imageUrls:(projection as {inbound:{counterparty:{imageUrls:string[]}|null}[]}).inbound[0].counterparty!.imageUrls;
+ const url=new URL(urls[0],"https://portal.test");
+ expect(url.pathname).toBe("/api/applicant/connection-photo");expect(url.searchParams.has("storageId")).toBe(false);
+ const photo=url.searchParams.get("photo")!;expect(photo).toMatch(/^[a-f0-9]{64}$/);
+ expect(await f.t.query(resolve,{...f.args,photo})).toBeTruthy();
+ await expect(f.t.query(resolve,{...f.args,photo:f.storageId})).rejects.toThrow();
+ const manual=await f.t.query(api.matchmakerMatching.getMine,{sessionHash:"male"});
+ expect(JSON.stringify(manual)).not.toContain(f.storageId);
+ const manualPhoto=new URL(manual.matches[0].partner!.images[0].url,"https://portal.test").searchParams.get("photo")!;
+ expect(manualPhoto).not.toBe(photo);
+ await expect(f.t.query(resolve,{adminSecret:"test-admin",sessionHash:"male",matchId:f.matchId,photo})).rejects.toThrow();
+ expect(await f.t.query(resolve,{adminSecret:"test-admin",sessionHash:"male",matchId:f.matchId,photo:manualPhoto})).toBeTruthy();
+});
+
+test("bearer photo projection omits storage IDs and rejects selectors from other scopes",async()=>{
+ const f=await fixture();
+ await f.t.run(ctx=>ctx.db.insert("profileShares",{ownerRegistrationId:f.male,recipientRegistrationId:f.sister,interestId:f.interestId,shareToken:"opaque-share",includeImages:true,status:"shared",createdAt:Date.now(),updatedAt:Date.now()}));
+ const share=await f.t.query(api.profileShares.getByShareToken,{shareToken:"opaque-share"});
+ expect(JSON.stringify(share)).not.toContain(f.storageId);expect(share!.owner).not.toHaveProperty("imageStorageIds");
+ expect(share!.images[0]).not.toHaveProperty("storageId");
+ const photo=new URL(share!.images[0].url,"https://portal.test").searchParams.get("photo")!;
+ const args={adminSecret:"test-admin",shareToken:"opaque-share",photo};
+ expect(await f.t.query(api.profileShares.resolvePhoto,args)).toBeTruthy();
+ expect(await f.t.query(api.profileShares.resolvePhoto,{...args,photo:connectionPhotoSelector({shareToken:"another"},f.storageId)})).toBeNull();
+ await f.t.run(ctx=>ctx.db.patch(f.interestId,{finalHoldAt:Date.now()}));
+ expect(await f.t.query(api.profileShares.resolvePhoto,args)).toBeNull();
 });

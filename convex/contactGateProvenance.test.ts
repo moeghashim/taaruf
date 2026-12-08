@@ -96,7 +96,7 @@ for (const declineFirst of [true, false]) test("concurrent contradictory final a
 });
 
 
-test("legacy pending match remains admin-release eligible without retroactive explicit certification", async () => {
+test("legacy pending match cannot disclose contacts while already-released history stays intact", async () => {
   const f = await fixture("active");
   const matchId = await f.t.run(async ctx => {
     // Exclude the unrelated unlinked reverse; preserve the original historical pair.
@@ -108,8 +108,14 @@ test("legacy pending match remains admin-release eligible without retroactive ex
   const before = await f.t.run(ctx => ctx.db.get(f.originFlow));
   expect(before?.recipientExplicitFinalAt).toBeUndefined();
   expect(before?.requesterExplicitFinalAt).toBeUndefined();
+  await expect(f.t.run(async ctx => releasePairContacts(ctx, (await ctx.db.get(matchId))!))).rejects.toThrow("fresh final approval");
+  expect(await f.t.run(ctx=>ctx.db.get(f.originFlow))).toEqual(before);
+  await f.t.run(async ctx=>{
+    await ctx.db.patch(matchId,{status:"contact_shared",contactGate:"contacts_released",adminReleasedAt:12});
+    await ctx.db.patch(f.originFlow,{flowStatus:"contact_shared",contactSharedAt:12});
+  });
   await f.t.run(async ctx => releasePairContacts(ctx, (await ctx.db.get(matchId))!));
-  expect(await f.t.run(ctx => ctx.db.get(matchId))).toMatchObject({status: "contact_shared", contactGate: "contacts_released"});
+  expect(await f.t.run(ctx => ctx.db.get(matchId))).toMatchObject({status: "contact_shared", contactGate: "contacts_released",adminReleasedAt:12});
   const after = await f.t.run(ctx => ctx.db.get(f.originFlow));
   expect(after?.recipientExplicitFinalAt).toBeUndefined();
   expect(after?.requesterExplicitFinalAt).toBeUndefined();

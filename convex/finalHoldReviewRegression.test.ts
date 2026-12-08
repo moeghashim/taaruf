@@ -1,3 +1,4 @@
+import { connectionPhotoSelector } from "../src/lib/connection-photo";
 import { convexTest } from "convex-test";
 import { afterEach, expect, test, vi } from "vitest";
 import { api } from "./_generated/api";
@@ -137,10 +138,70 @@ for (const mode of ["ordinary", "female", "matchmaker"] as const) for (const own
   if (mode === "matchmaker") await f.t.mutation(api.matchmakerMatching.closeConnection,{sessionHash:String(who),matchId:f.pairs[0].matchId!,decisionNote:"Private"});
   else await f.t.mutation(api.applicantInterests.closeConnection,{sessionHash:String(who),interestId:f.pairs[0].interestId!,decisionNote:"Private"});
   expect(await f.t.query(api.profileShares.getByShareToken,{shareToken:"old"})).toBeNull();
-  expect(await f.t.query(api.profileShares.resolvePhoto,{adminSecret:"test-admin",shareToken:"old",storageId})).toBeNull();
+  expect(await f.t.query(api.profileShares.resolvePhoto,{adminSecret:"test-admin",shareToken:"old",photo:connectionPhotoSelector({shareToken:"old"},storageId)})).toBeNull();
   await expect(f.t.mutation(api.profileShares.markViewed,{shareToken:"old"})).rejects.toThrow();
   expect((await f.t.run(ctx=>ctx.db.get(shareId)))?.revokedAt).toBeTypeOf("number");
   await f.t.mutation(api.profileShares.create,{...args,shareToken:"fresh"});
   expect(await f.t.query(api.profileShares.getByShareToken,{shareToken:"fresh"})).not.toBeNull();
-  expect(await f.t.query(api.profileShares.resolvePhoto,{adminSecret:"test-admin",shareToken:"fresh",storageId})).toBeTruthy();
+  expect(await f.t.query(api.profileShares.resolvePhoto,{adminSecret:"test-admin",shareToken:"fresh",photo:connectionPhotoSelector({shareToken:"fresh"},storageId)})).toBeTruthy();
+});
+
+for(const mode of ["ordinary","female","matchmaker"] as const) test.each([0,1])(`${mode}: reopening rejects a reservation on the same held connection (%s)`,async owner=>{
+ const f=await fixture(mode),p=f.pairs[0],other=1-owner,alt=owner===0?2:1;
+ await f.approve(owner); await f.approve(other,alt);
+ if(mode==="matchmaker")await f.t.mutation(api.matchmakerMatching.closeConnection,{sessionHash:String(other),matchId:f.pairs[alt].matchId!,decisionNote:"Private"});
+ else await f.t.mutation(api.applicantInterests.closeConnection,{sessionHash:String(other),interestId:f.pairs[alt].interestId!,decisionNote:"Private"});
+ const row=(await f.dashboard(other)).find(r=>"_id" in r?r._id===p.matchId:r.interestId===p.interestId);
+ expect(row).toMatchObject({holdStatus:"held"});
+ const before=await f.t.run(async ctx=>({people:await Promise.all(f.ids.map(id=>ctx.db.get(id))),flows:await ctx.db.query("interestFlows").collect(),matches:await ctx.db.query("matches").collect(),interests:await ctx.db.query("interests").collect()}));
+ if(mode==="matchmaker")await expect(f.t.mutation(api.matchmakerMatching.reopenHeldConnection,{sessionHash:String(other),matchId:p.matchId!})).rejects.toThrow("unavailable");
+ else await expect(f.t.mutation(api.applicantInterests.reopenHeldConnection,{sessionHash:String(other),interestId:p.interestId!})).rejects.toThrow("unavailable");
+ expect(await f.t.run(async ctx=>({people:await Promise.all(f.ids.map(id=>ctx.db.get(id))),flows:await ctx.db.query("interestFlows").collect(),matches:await ctx.db.query("matches").collect(),interests:await ctx.db.query("interests").collect()}))).toEqual(before);
+ expect(await f.t.run(ctx=>commitment(ctx,f.ids[owner]))).not.toBeNull();
+});
+
+for(const mode of ["ordinary","female","matchmaker"] as const) test.each([0,1])(`${mode}: every first contact release requires fresh bilateral consent (%s first)`,async first=>{
+ vi.stubEnv("ATTENDANCE_ADMIN_SECRET","test-admin");
+ const f=await fixture(mode),p=f.pairs[0];
+ const matchId=await f.t.run(async ctx=>{
+  if(mode==="matchmaker") {await ctx.db.patch(p.matchId!,{maleMatchmakerApprovalAt:1,femaleMatchmakerApprovalAt:1});return p.matchId!;}
+  const id=await ctx.db.insert("matches",{maleRegistrationId:f.ids[0],femaleRegistrationId:f.ids[1],interestId:p.interestId!,interestType:"mutual_interest",status:"reviewing",contactGate:"pending_admin_approval",createdAt:1,updatedAt:1});
+  const interest=(await ctx.db.get(p.interestId!))!;
+  await ctx.db.patch(p.interestId!,{matchId:id,status:"converted_to_match",...(interest.femaleWorkflow?{femaleWorkflow:{...interest.femaleWorkflow,state:first===0?"contacts_released":"pending_admin_approval",reviewExpiresAt:0}}:{})});
+  await ctx.db.patch(p.flowId!,{requesterFinalApproval:"approved",recipientFinalApproval:"approved",requesterFinalApprovalAt:1,recipientFinalApprovalAt:1,requesterExplicitFinalAt:1,recipientExplicitFinalAt:1,...(first===0?{contactSharedAt:1,flowStatus:"contact_shared" as const}:{})});
+  return id;
+ });
+ const release=()=>f.t.mutation(api.matches.updateStatus,{adminSecret:"test-admin",id:matchId,status:"contact_shared"});
+ await expect(release()).rejects.toThrow(/final approval/);
+ if(mode==="female") {
+  await expect(f.t.mutation(api.femaleInterestWorkflow.releaseContacts,{adminSecret:"test-admin",interestId:p.interestId!})).rejects.toThrow(/final approval/);
+  await f.t.mutation(api.femaleInterestWorkflow.createReview,{adminSecret:"test-admin",interestId:p.interestId!,reviewTokenHash:"b".repeat(64)});
+  expect((await f.t.query(api.femaleInterestWorkflow.getReviewAccess,{sessionHash:"0",interestId:p.interestId!,reviewTokenHash:"b".repeat(64)})).ownActionStage).toBe("final");
+ }
+ await expect(f.approve(first,0,false)).rejects.toThrow("acknowledgement");
+ await f.approve(first);
+ await expect(release()).rejects.toThrow(/final approval/);
+ if(mode==="female")await expect(f.t.mutation(api.femaleInterestWorkflow.releaseContacts,{adminSecret:"test-admin",interestId:p.interestId!})).rejects.toThrow(/final approval/);
+ expect((await f.t.run(ctx=>ctx.db.get(matchId)))?.adminReleasedAt).toBeUndefined();
+ await f.approve(1-first);
+ if(mode==="female")await f.t.mutation(api.femaleInterestWorkflow.releaseContacts,{adminSecret:"test-admin",interestId:p.interestId!});
+ else if(mode==="matchmaker")await f.t.mutation(api.matchmakerMatching.releaseContacts,{adminSecret:"test-admin",matchId});
+ else await release();
+ expect(await f.t.run(ctx=>ctx.db.get(matchId))).toMatchObject({contactGate:"contacts_released"});
+ const releasedAt=(await f.t.run(ctx=>ctx.db.get(matchId)))?.adminReleasedAt;
+ await release();
+ expect((await f.t.run(ctx=>ctx.db.get(matchId)))?.adminReleasedAt).toBe(releasedAt);
+});
+
+test.each([0,1])("legacy matchmaker timestamp replacement is audited once without inventing reopening (%s)",async who=>{
+ vi.stubEnv("ATTENDANCE_ADMIN_SECRET","test-admin");
+ const f=await fixture("matchmaker"),id=f.pairs[0].matchId!;
+ await f.t.run(ctx=>ctx.db.patch(id,who===0?{maleMatchmakerApprovalAt:1}:{femaleMatchmakerApprovalAt:1}));
+ await f.approve(who); await f.approve(who,0,false);
+ const row=await f.t.run(ctx=>ctx.db.get(id));
+ expect(row?.matchmakerApprovalHistory).toEqual([{actorRegistrationId:f.ids[who],previousApprovalAt:1,confirmedAt:who===0?row!.maleMatchmakerApprovalAt:row!.femaleMatchmakerApprovalAt}]);
+ expect(row?.matchmakerConsentHistory).toBeUndefined();
+ const admin=await f.t.query(api.matches.getAll,{adminSecret:"test-admin"});
+ expect(admin.find(m=>m._id===id)?.matchmakerApprovalHistory).toEqual(row?.matchmakerApprovalHistory);
+ expect(JSON.stringify(await f.dashboard(who))).not.toContain("previousApprovalAt");
 });

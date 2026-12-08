@@ -1,3 +1,4 @@
+import { connectionPhotoUrl, connectionPhotoSelector } from "../src/lib/connection-photo";
 import { conflictingCommitment, holdStatus, matchHoldStatus } from "./finalCommitment";
 import { isSecurityRetired } from "./registrationSecurity";
 import { interestBioVisible } from "./bioVisibility";
@@ -154,7 +155,7 @@ export const getByShareToken = query({
     // Manual matchmaker presentations are a separate lifecycle, unchanged here.
     const bioVisible = linkedInterest ? await interestBioVisible(ctx, linkedInterest) : linkedInterest === null;
     const includeImages = await imagesAllowed(ctx, share, owner);
-    const images = includeImages ? (owner?.imageStorageIds ?? []).map(storageId => ({ storageId, url: "/api/applicant/connection-photo?" + new URLSearchParams({shareToken: args.shareToken, storageId}) })) : [];
+    const images = includeImages ? (owner?.imageStorageIds ?? []).map(storageId => ({ url: connectionPhotoUrl({shareToken: args.shareToken}, storageId) })) : [];
     return {
       images,
       includeImages,
@@ -166,7 +167,6 @@ export const getByShareToken = query({
         spouseRequirement1: owner.spouseRequirement1, spouseRequirement2: owner.spouseRequirement2,
         spouseRequirement3: owner.spouseRequirement3, shareableBio: bioVisible ? owner.shareableBio : undefined,
         photoSharingPermission: owner.photoSharingPermission,
-        imageStorageIds: includeImages ? owner.imageStorageIds : [],
       } : null,
       recipient: recipient ? { name: recipient.name } : null,
     };
@@ -198,13 +198,14 @@ export const markViewed = mutation({
 });
 
 export const resolvePhoto = query({
-  args: { adminSecret: v.optional(v.string()), shareToken: v.string(), storageId: v.id("_storage") },
+  args: { adminSecret: v.optional(v.string()), shareToken: v.string(), photo: v.string() },
   handler: async (ctx, args) => {
     requireAdmin(args.adminSecret);
     const share = await ctx.db.query("profileShares").withIndex("by_shareToken", q => q.eq("shareToken", args.shareToken)).unique();
     if (!share || !await available(ctx, share)) return null;
     const owner = await ctx.db.get(share.ownerRegistrationId);
-    if (!owner?.imageStorageIds?.includes(args.storageId) || !await imagesAllowed(ctx, share, owner)) return null;
-    return await ctx.storage.getUrl(args.storageId);
+    if (!owner || !await imagesAllowed(ctx, share, owner)) return null;
+    const storageId = owner.imageStorageIds?.find(id => connectionPhotoSelector({shareToken: args.shareToken}, id) === args.photo);
+    return storageId ? await ctx.storage.getUrl(storageId) : null;
   },
 });

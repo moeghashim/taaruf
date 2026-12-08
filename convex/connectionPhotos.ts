@@ -1,3 +1,4 @@
+import { connectionPhotoSelector } from "../src/lib/connection-photo";
 import { v } from "convex/values";
 import { query } from "./_generated/server";
 import { requireAdmin } from "./adminAuthorization";
@@ -10,7 +11,7 @@ import { assertMatchInterest, linkedFlows } from "./contactGate";
 
 /** Server bridge only. Never call from browser code or serialize this result to it. */
 export const resolve = query({
-  args: { adminSecret: v.string(), sessionHash: v.string(), interestId: v.optional(v.id("interests")), matchId: v.optional(v.id("matches")), storageId: v.id("_storage"), reviewTokenHash: v.optional(v.string()) },
+  args: { adminSecret: v.string(), sessionHash: v.string(), interestId: v.optional(v.id("interests")), matchId: v.optional(v.id("matches")), photo: v.string(), reviewTokenHash: v.optional(v.string()) },
   returns: v.union(v.string(), v.null()),
   handler: async (ctx, args) => {
     requireAdmin(args.adminSecret);
@@ -69,7 +70,10 @@ export const resolve = query({
       allowed = (await ctx.db.get(partnerId))?.photoSharingPermission === "yes";
     }
     const partner = await ctx.db.get(partnerId);
-    if (!allowed || !partner || [viewer, partner].some(p => p.archivedAt !== undefined || isSecurityRetired(p) || (p.lastRestoredArchivedAt !== undefined && createdAt <= p.lastRestoredArchivedAt)) || !(partner.imageStorageIds ?? []).includes(args.storageId)) return deny();
-    return await ctx.storage.getUrl(args.storageId);
+    if (!allowed || !partner || [viewer, partner].some(p => p.archivedAt !== undefined || isSecurityRetired(p) || (p.lastRestoredArchivedAt !== undefined && createdAt <= p.lastRestoredArchivedAt))) return deny();
+    const scope = args.interestId ? {interestId: args.interestId} : {matchId: args.matchId!};
+    const storageId = partner.imageStorageIds?.find(id => connectionPhotoSelector(scope, id) === args.photo);
+    if (!storageId) return deny();
+    return await ctx.storage.getUrl(storageId);
   },
 });

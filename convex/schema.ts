@@ -528,6 +528,7 @@ export default defineSchema({
     suggestionOptinAlertAt: v.optional(v.number()),
     suggestionDeliveryAlertAt: v.optional(v.number()),
     finalHoldAt: v.optional(v.number()),
+    matchmakerApprovalHistory: v.optional(v.array(v.object({actorRegistrationId: v.id("registrations"), previousApprovalAt: v.number(), confirmedAt: v.number()}))),
     matchmakerConsentHistory: v.optional(v.array(v.object({ maleApprovalAt: v.optional(v.number()), femaleApprovalAt: v.optional(v.number()), reopenedAt: v.number(), reopenedBy: v.id("registrations") }))),
     matchmakerPresentedAt: v.optional(v.number()),
     matchmakerWithdrawnAt: v.optional(v.number()),

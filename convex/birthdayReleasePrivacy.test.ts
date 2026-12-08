@@ -83,7 +83,8 @@ test("shared bearer/admin profiles retain DOB isolation and photo/revocation gat
   const { t, shareId } = await fixture();
   await rollover(t);
   const shared = await t.query(api.profileShares.getByShareToken, { shareToken: "synthetic-share" });
-  expect(shared).toMatchObject({ owner: { age: 26, imageStorageIds: [] }, includeImages: false, images: [] });
+  expect(shared).toMatchObject({ owner: { age: 26 }, includeImages: false, images: [] });
+  expect(shared?.owner).not.toHaveProperty("imageStorageIds");
   expect(shared?.owner).not.toHaveProperty("email");
   expect(shared?.owner).not.toHaveProperty("phone");
   const adminShares = await t.query(api.profileShares.getAll, { adminSecret });

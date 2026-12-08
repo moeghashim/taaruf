@@ -1,6 +1,6 @@
 import { connectionPhotoUrl } from "../src/lib/connection-photo";
 import { hasBlockingMatch } from "./matchAvailability";
-import { hasConnectionCommitment, hasCurrentFinalConsent, commitmentProjection, holdStatus, assertConnectionAvailable } from "./finalCommitment";
+import { commitment, hasConnectionCommitment, hasCurrentFinalConsent, commitmentProjection, holdStatus, assertConnectionAvailable } from "./finalCommitment";
 import { decisionNoteArgs, saveDecisionNote, decisionAlreadyRecorded } from "./privateDecisionNotes";
 import { consumeEventWithdrawal, eventWithdrawalCount, isCountedWithdrawalEvent, EVENT_WITHDRAWAL_LIMIT } from "./eventInterestWithdrawals";
 import { pendingReciprocal, assertCanonicalAction, sharedMutual, aliases } from "./reciprocalConnection";
@@ -275,7 +275,7 @@ async function serializeInterest(
   const receiptOnly = viewer._id === interest.fromRegistrationId && (!!interest.canonicalInterestId || await sharedMutual(ctx, interest));
   const canRespond = !connectionCommitted && !receiptOnly && viewer.status === "approved" && !closed && !paused && !interest.femaleWorkflow && direction === "inbound" && interest.visibility !== "internal_only" && ["awaiting_inbound_response", "kept_open"].includes(internalStatus) && ["pending", "kept_open"].includes(flow?.recipientDecision ?? "pending");
   const withdrawalCount = interest.eventId && await isCountedWithdrawalEvent(ctx, interest.eventId) ? await eventWithdrawalCount(ctx, viewer._id, interest.eventId) : null;
-  const canFinalApprove = !receiptOnly && viewer.status === "approved" && !closed && !interest.femaleWorkflow && !paused && await interestBioVisible(ctx, interest) && ownFinalApproval === "pending" && !["contact_shared", "declined", "closed"].includes(internalStatus);
+  const canFinalApprove = !receiptOnly && viewer.status === "approved" && !closed && !interest.femaleWorkflow && !paused && await interestBioVisible(ctx, interest) && ownFinalApproval === "pending" && !released && !["declined", "closed"].includes(internalStatus);
   return {
     ...commitmentState,
     interestId: interest._id,
@@ -289,8 +289,8 @@ async function serializeInterest(
     canPause: !receiptOnly && !closed && released && Boolean(interest.matchId),
     paused: receiptOnly ? false : paused,
     direction,
-    status: closed ? "closed" : internalStatus === "contact_shared" ? "contact_shared" : "in_progress",
-    flowStatus: closed ? "closed" : internalStatus === "contact_shared" ? "contact_shared" : "in_progress",
+    status: closed ? "closed" : released ? "contact_shared" : "in_progress",
+    flowStatus: closed ? "closed" : released ? "contact_shared" : "in_progress",
     canRespond: !held && canRespond,
     canFinalApprove: !held && canFinalApprove,
     canWithdraw: !connectionCommitted && ["pending", "kept_open"].includes(flow?.recipientDecision ?? "pending") && !receiptOnly && !closed && !interest.matchId && viewer.status === "approved" && (!interest.femaleWorkflow || (interest.femaleWorkflow.state === "private_documented" && interest.visibility === "internal_only" && (interest.adminStatus ?? "pending") === "pending")) && (direction === "outbound" || direction === "private") && ["awaiting_inbound_response", "kept_open", "private_documented"].includes(internalStatus),
@@ -760,7 +760,7 @@ export const giveFinalApproval = mutation({
     await assertMatchingParticipants(ctx, interest.fromRegistrationId, interest.toRegistrationId);
     const flow = await ensureFlow(ctx, interest);
     // Already-disclosed historical rows are immutable consent history.
-    if (flow.contactSharedAt) {
+    if (await contactsVisible(ctx, interest, flow)) {
       if (!args.approved) throw new Error("Final approval has already been recorded for this interest");
       return { flowId: serverDelivery ? flow._id : null, matchId: serverDelivery ? interest.matchId ?? null : null, finalApprovalNotification: null, contactSharedNotification: null, alreadyRecorded: true };
     }
@@ -869,7 +869,7 @@ export const reopenHeldConnection = mutation({
     if (await holdStatus(ctx, row) !== "reopen_available") throw new Error("Connection unavailable");
     for (const id of [row.fromRegistrationId, row.toRegistrationId]) {
       const p = (await ctx.db.get(id))!;
-      if (p.status !== "approved" || await hasBlockingMatch(ctx, p)) throw new Error("Connection unavailable");
+      if (p.status !== "approved" || await commitment(ctx, id) || await hasBlockingMatch(ctx, p)) throw new Error("Connection unavailable");
     }
     const scope = [row, ...await aliases(ctx, row)];
     if (scope.some(item => item.matchId) || scope.slice(1).some(item => item.eventId !== row.eventId || item.fromRegistrationId !== row.toRegistrationId || item.toRegistrationId !== row.fromRegistrationId)) throw new Error("Connection unavailable");

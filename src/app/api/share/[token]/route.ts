@@ -52,7 +52,6 @@ export async function GET(_: NextRequest, context: { params: Promise<{ token: st
             shareableBio: share.owner.shareableBio || "",
             photoSharingPermission: share.owner.photoSharingPermission || "",
             imageUrls: images.map((image) => image.url),
-            images,
           },
           recipient: {
             name: share.recipient.name,

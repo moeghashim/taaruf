@@ -47,7 +47,8 @@ test("admin lists and bearer shares do not expose reusable credentials or privat
   }
   const share = await t.query(api.profileShares.getByShareToken, { shareToken: "share-bearer" });
   expect(share?.includeImages).toBe(false);
-  expect(share?.owner?.imageStorageIds).toEqual([]);
+  expect(share?.owner).not.toHaveProperty("imageStorageIds");
+  expect(share?.images).toEqual([]);
   expect(JSON.stringify(share)).not.toMatch(/m@example|private-profile-token|private-checkout|share-bearer/);
 });
 test("share consent follows linked sender no, yes, revoke, private, reset", async () => {

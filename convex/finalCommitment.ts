@@ -28,6 +28,11 @@ export async function hasCurrentFinalConsent(ctx: Ctx, row: Doc<"interests">, fl
   const person = await ctx.db.get(actor);
   return person?.finalCommitmentAt === at && (await commitment(ctx, actor))?.interestId === (row.canonicalInterestId ?? row._id);
 }
+export async function hasCurrentMatchConsent(ctx: Ctx, row: Doc<"matches">, actor: Id<"registrations">) {
+  if (![row.maleRegistrationId, row.femaleRegistrationId].includes(actor)) return false;
+  const at = actor === row.maleRegistrationId ? row.maleMatchmakerApprovalAt : row.femaleMatchmakerApprovalAt;
+  return at !== undefined && (await ctx.db.get(actor))?.finalCommitmentAt === at && (await commitment(ctx, actor))?.matchId === row._id;
+}
 export async function hasConnectionCommitment(ctx: Ctx, row: Doc<"interests">) {
   for (const id of [row.fromRegistrationId, row.toRegistrationId]) {
     const own = await commitment(ctx, id);
@@ -48,7 +53,7 @@ export async function holdStatus(ctx: Ctx, row: Doc<"interests">): Promise<"held
   if (row.finalHoldAt !== undefined) {
     for (const id of [row.fromRegistrationId, row.toRegistrationId]) {
       const p = await ctx.db.get(id);
-      if (!p || p.status !== "approved" || p.archivedAt !== undefined || await hasBlockingMatch(ctx, p, row.matchId)) return "held";
+      if (!p || p.status !== "approved" || p.archivedAt !== undefined || await commitment(ctx, id) || await hasBlockingMatch(ctx, p, row.matchId)) return "held";
     }
     return "reopen_available";
   }
@@ -107,7 +112,7 @@ export async function matchHoldStatus(ctx: Ctx, row: Doc<"matches">): Promise<"h
  if (row.finalHoldAt !== undefined) {
   for (const id of [row.maleRegistrationId, row.femaleRegistrationId]) {
    const p = await ctx.db.get(id);
-   if (!p || p.status !== "approved" || p.archivedAt !== undefined || await hasBlockingMatch(ctx, p, row._id)) return "held";
+   if (!p || p.status !== "approved" || p.archivedAt !== undefined || await commitment(ctx, id) || await hasBlockingMatch(ctx, p, row._id)) return "held";
   }
   return "reopen_available";
  }

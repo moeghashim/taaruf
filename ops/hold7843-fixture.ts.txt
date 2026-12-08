@@ -36,3 +36,12 @@ export const lateInterest = internalMutation({args:{from:v.id('registrations'),t
  return result.interestId;
 }});
 import { createInterestWithRules } from './interestRules';
+export const legacyMatch=internalMutation({args:{interestId:v.id('interests')},handler:async(ctx,a)=>{
+ const row=(await ctx.db.get(a.interestId))!,from=(await ctx.db.get(row.fromRegistrationId))!;
+ const maleRegistrationId=from.gender==='male'?row.fromRegistrationId:row.toRegistrationId,femaleRegistrationId=from.gender==='female'?row.fromRegistrationId:row.toRegistrationId;
+ const matchId=await ctx.db.insert('matches',{maleRegistrationId,femaleRegistrationId,interestId:row._id,interestType:'mutual_interest',status:'reviewing',contactGate:'pending_admin_approval',createdAt:1,updatedAt:1});
+ await ctx.db.patch(row._id,{matchId,status:'converted_to_match',...(row.femaleWorkflow?{femaleWorkflow:{...row.femaleWorkflow,state:'pending_admin_approval',reviewExpiresAt:0}}:{})});
+ const flow=(await ctx.db.query('interestFlows').withIndex('by_interestId',q=>q.eq('interestId',row._id)).unique())!;
+ await ctx.db.patch(flow._id,{requesterFinalApproval:'approved',recipientFinalApproval:'approved',requesterFinalApprovalAt:1,recipientFinalApprovalAt:1,requesterExplicitFinalAt:1,recipientExplicitFinalAt:1});
+ return matchId;
+}});
