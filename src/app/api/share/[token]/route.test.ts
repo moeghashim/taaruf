@@ -18,3 +18,14 @@ test("revoked share returns no profile or photo",async()=>{
  const response=await GET(new NextRequest("https://app.invalid/api/share/test"),{params:Promise.resolve({token:"test"})});
  expect(response.status).toBe(404);expect(mutation).not.toHaveBeenCalled();expect(query).toHaveBeenCalledTimes(1);
 });
+
+test("successful, denied and failed refreshes all forbid cached share content",async()=>{
+ for(const mode of ["success","denied","failed"]){
+  if(mode==="failed")query.mockRejectedValueOnce(new Error("unavailable"));
+  else query.mockResolvedValueOnce(mode==="denied"?null:{includeImages:false,status:"shared",owner:{age:30},recipient:{name:"Synthetic"},images:[]});
+  const response=await GET(new NextRequest("https://app.invalid/api/share/test"),{params:Promise.resolve({token:"test"})});
+  expect(response.status).toBe(mode==="success"?200:mode==="denied"?404:500);
+  expect(response.headers.get("cache-control")).toContain("no-store");
+  if(mode!=="success")expect(await response.json()).not.toHaveProperty("share");
+ }
+});

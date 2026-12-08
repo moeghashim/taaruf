@@ -1,6 +1,6 @@
 import { connectionPhotoUrl } from "../src/lib/connection-photo";
 import { hasBlockingMatch } from "./matchAvailability";
-import { hasCurrentFinalConsent, commitmentProjection, holdStatus, assertConnectionAvailable } from "./finalCommitment";
+import { hasConnectionCommitment, hasCurrentFinalConsent, commitmentProjection, holdStatus, assertConnectionAvailable } from "./finalCommitment";
 import { decisionNoteArgs, saveDecisionNote, decisionAlreadyRecorded } from "./privateDecisionNotes";
 import { consumeEventWithdrawal, eventWithdrawalCount, isCountedWithdrawalEvent, EVENT_WITHDRAWAL_LIMIT } from "./eventInterestWithdrawals";
 import { pendingReciprocal, assertCanonicalAction, sharedMutual, aliases } from "./reciprocalConnection";
@@ -271,8 +271,9 @@ async function serializeInterest(
   const ownFinalApproval = approval === "declined" || released || await hasCurrentFinalConsent(ctx, interest, flow, viewer._id) ? approval : "pending";
   const paused = released && interest.matchId ? (await ctx.db.get(interest.matchId))?.status === "paused" : false;
   const closed = ["closed", "declined", "withdrawn"].includes(interest.status) || ["closed", "declined"].includes(internalStatus);
+  const connectionCommitted = await hasConnectionCommitment(ctx, interest);
   const receiptOnly = viewer._id === interest.fromRegistrationId && (!!interest.canonicalInterestId || await sharedMutual(ctx, interest));
-  const canRespond = !receiptOnly && viewer.status === "approved" && !closed && !paused && !interest.femaleWorkflow && direction === "inbound" && interest.visibility !== "internal_only" && ["awaiting_inbound_response", "kept_open"].includes(internalStatus);
+  const canRespond = !connectionCommitted && !receiptOnly && viewer.status === "approved" && !closed && !paused && !interest.femaleWorkflow && direction === "inbound" && interest.visibility !== "internal_only" && ["awaiting_inbound_response", "kept_open"].includes(internalStatus) && ["pending", "kept_open"].includes(flow?.recipientDecision ?? "pending");
   const withdrawalCount = interest.eventId && await isCountedWithdrawalEvent(ctx, interest.eventId) ? await eventWithdrawalCount(ctx, viewer._id, interest.eventId) : null;
   const canFinalApprove = !receiptOnly && viewer.status === "approved" && !closed && !interest.femaleWorkflow && !paused && await interestBioVisible(ctx, interest) && ownFinalApproval === "pending" && !["contact_shared", "declined", "closed"].includes(internalStatus);
   return {
@@ -292,7 +293,7 @@ async function serializeInterest(
     flowStatus: closed ? "closed" : internalStatus === "contact_shared" ? "contact_shared" : "in_progress",
     canRespond: !held && canRespond,
     canFinalApprove: !held && canFinalApprove,
-    canWithdraw: !receiptOnly && !closed && !interest.matchId && viewer.status === "approved" && (!interest.femaleWorkflow || (interest.femaleWorkflow.state === "private_documented" && interest.visibility === "internal_only" && (interest.adminStatus ?? "pending") === "pending")) && (direction === "outbound" || direction === "private") && ["awaiting_inbound_response", "kept_open", "private_documented"].includes(internalStatus),
+    canWithdraw: !connectionCommitted && ["pending", "kept_open"].includes(flow?.recipientDecision ?? "pending") && !receiptOnly && !closed && !interest.matchId && viewer.status === "approved" && (!interest.femaleWorkflow || (interest.femaleWorkflow.state === "private_documented" && interest.visibility === "internal_only" && (interest.adminStatus ?? "pending") === "pending")) && (direction === "outbound" || direction === "private") && ["awaiting_inbound_response", "kept_open", "private_documented"].includes(internalStatus),
     ownInitialDecision: direction === "inbound" ? flow?.recipientDecision ?? "pending" : null,
     ownFinalApproval: receiptOnly ? "pending" as const : ownFinalApproval,
     visibility: interest.visibility,
@@ -562,7 +563,7 @@ export const respondToInbound = mutation({
     if (interest && args.decision === "decline" && await decisionAlreadyRecorded(ctx, args, registration._id, "decline", {interestId: interest._id})) { return (await getFlowByInterestId(ctx, interest._id))!._id; }
     if (interest) await assertCanonicalAction(ctx, interest);
     if (!interest || interest.testReset) throw new Error("Interest not found");
-    if (args.decision === "accept") await assertConnectionAvailable(ctx, interest);
+    if (args.decision !== "decline") await assertConnectionAvailable(ctx, interest);
     if (interest.femaleWorkflow || (!interest.matchId && interest.source === "platform_submission" && interest.visibility === "internal_only")) throw new Error("Use female website workflow");
     if (interest.toRegistrationId !== registration._id || interest.visibility === "internal_only") {
       throw new Error("Interest is not available for this applicant");
@@ -575,6 +576,8 @@ export const respondToInbound = mutation({
       if (args.decision !== "accept") throw new Error("Close or pause the official connection instead");
       return flow._id;
     }
+    if (flow.recipientDecision === "accepted" && args.decision === "accept") return flow._id;
+    if (!["awaiting_inbound_response", "kept_open"].includes(flow.flowStatus) || !["pending", "kept_open"].includes(flow.recipientDecision) || await hasConnectionCommitment(ctx, interest)) throw new Error("Initial response has already been recorded");
     const now = Date.now();
 
     if (args.decision === "decline") {
@@ -648,7 +651,9 @@ export const withdrawOutbound = mutation({
       throw new Error("This interest can no longer be withdrawn");
     }
 
+    if (await hasConnectionCommitment(ctx, interest)) throw new Error("Use Close connection with a private reason");
     const flow = await ensureFlow(ctx, interest);
+    if (!["pending", "kept_open"].includes(flow.recipientDecision)) throw new Error("This interest can no longer be withdrawn");
     const withdrawableFlowStatuses = new Set(["private_documented", "awaiting_inbound_response", "kept_open"] as const);
     if (flow && !withdrawableFlowStatuses.has(flow.flowStatus as "private_documented" | "awaiting_inbound_response" | "kept_open")) {
       throw new Error("This interest can no longer be withdrawn");

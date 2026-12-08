@@ -84,3 +84,45 @@ test("legacy approval flags neither reserve nor complete a new bilateral join",a
  await t.mutation(api.applicantInterests.giveFinalApproval,{sessionHash:"f",interestId:a.id,approved:true,confirmationAcknowledged:true});
  expect((await t.run(ctx=>ctx.db.get(a.id)))?.matchId).toBeDefined();
 });
+
+test.each(["m", "f"])("stale initial responses cannot bypass committed closure accounting (%s)", async owner => {
+ const {t,male,a}=await setup();
+ await t.run(async ctx=>{
+  await ctx.db.patch(a.id,{source:"platform_submission",status:"new"});
+  await ctx.db.patch(a.flow,{flowStatus:"awaiting_inbound_response",recipientDecision:"pending",bioVisibleAt:undefined});
+  const row=(await ctx.db.get(a.id))!;
+  await ctx.db.insert("eventInterestWithdrawals",{registrationId:male,eventId:row.eventId,count:1,updatedAt:Date.now()});
+ });
+ await t.mutation(api.applicantInterests.respondToInbound,{sessionHash:"f",interestId:a.id,decision:"keep_open"});
+ await t.mutation(api.applicantInterests.respondToInbound,{sessionHash:"f",interestId:a.id,decision:"accept"});
+ await t.mutation(api.applicantInterests.giveFinalApproval,{sessionHash:owner,interestId:a.id,approved:true,confirmationAcknowledged:true});
+ const snapshot=()=>t.run(async ctx=>({interest:await ctx.db.get(a.id),flow:await ctx.db.get(a.flow),withdrawals:await ctx.db.query("eventInterestWithdrawals").collect(),events:await ctx.db.query("interestFlowEvents").collect(),notes:await ctx.db.query("privateDecisionNotes").collect()}));
+ const before=await snapshot();
+ for(const decision of ["keep_open","decline"] as const) await expect(t.mutation(api.applicantInterests.respondToInbound,{sessionHash:"f",interestId:a.id,decision,decisionNote:"Stale initial decision"})).rejects.toThrow("Initial response");
+ await t.mutation(api.applicantInterests.respondToInbound,{sessionHash:"f",interestId:a.id,decision:"accept"});
+ expect(await snapshot()).toEqual(before);
+ await t.run(async ctx=>{
+  await ctx.db.patch(a.id,{status:"deferred"});
+  await ctx.db.patch(a.flow,{flowStatus:"kept_open",recipientDecision:"kept_open"});
+ });
+ const damaged=await snapshot();
+ const sender=await t.query(api.applicantInterests.getDashboard,{sessionHash:"m"});
+ const recipient=await t.query(api.applicantInterests.getDashboard,{sessionHash:"f"});
+ expect(sender.outbound.find(r=>r.interestId===a.id)?.canWithdraw).toBe(false);
+ expect(recipient.inbound.find(r=>r.interestId===a.id)?.canRespond).toBe(false);
+ await expect(t.mutation(api.applicantInterests.withdrawOutbound,{sessionHash:"m",interestId:a.id})).rejects.toThrow("private reason");
+ await expect(t.mutation(api.applicantInterests.respondToInbound,{sessionHash:"f",interestId:a.id,decision:"keep_open"})).rejects.toThrow("Initial response");
+ await expect(t.mutation(api.applicantInterests.closeConnection,{sessionHash:owner,interestId:a.id})).rejects.toThrow("reason");
+ expect(await snapshot()).toEqual(damaged);
+ await t.mutation(api.applicantInterests.closeConnection,{sessionHash:owner,interestId:a.id,decisionNote:"Admin-only exit reason"});
+ const after=await snapshot();
+ expect(after.interest).toMatchObject({status:"closed"});
+ expect(after.interest?.slotReturnedAt).toBeUndefined();
+ expect(after.withdrawals).toEqual(before.withdrawals);
+ expect(after.notes).toContainEqual(expect.objectContaining({action:"close",note:"Admin-only exit reason"}));
+ for(const sessionHash of ["m","f"]) {
+  const dashboard=await t.query(api.applicantInterests.getDashboard,{sessionHash});
+  expect(dashboard.history).toContainEqual(expect.objectContaining({interestId:a.id,ownDecision:"closed"}));
+  expect(JSON.stringify(dashboard)).not.toContain("Admin-only exit reason");
+ }
+});

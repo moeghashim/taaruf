@@ -28,6 +28,13 @@ export async function hasCurrentFinalConsent(ctx: Ctx, row: Doc<"interests">, fl
   const person = await ctx.db.get(actor);
   return person?.finalCommitmentAt === at && (await commitment(ctx, actor))?.interestId === (row.canonicalInterestId ?? row._id);
 }
+export async function hasConnectionCommitment(ctx: Ctx, row: Doc<"interests">) {
+  for (const id of [row.fromRegistrationId, row.toRegistrationId]) {
+    const own = await commitment(ctx, id);
+    if (own && (own.interestId === (row.canonicalInterestId ?? row._id) || (row.matchId !== undefined && own.matchId === row.matchId))) return true;
+  }
+  return false;
+}
 export async function conflictingCommitment(ctx: Ctx, ids: Id<"registrations">[], interestId?: Id<"interests">, matchId?: Id<"matches">) {
   for (const id of ids) {
     const own = await commitment(ctx, id);

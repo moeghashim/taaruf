@@ -5,7 +5,7 @@ export const seed = internalMutation({args:{mode:v.string(),hashes:v.array(v.str
  const now=Date.now(), ids=[];
  for(let i=0;i<6;i++) {
   const gender=i%2?'female':'male';
-  const id=await ctx.db.insert('registrations',{name:'SECRET_NAME_'+i,publicApplicantNumber:100000+now+i,gender,age:30,maritalStatus:'single',education:'SECRET_EDUCATION_'+i,job:'SECRET_JOB_'+i,email:'secret-'+now+'-'+i+'@example.invalid',phone:'5550100999',shareableBio:'SECRET_BIO_'+i,photoSharingPermission:'yes',imageStorageIds:[a.storageId],status:'approved',profileCompletionStatus:'completed',searchStatus:'active',backgroundMatchmakingOptIn:true,paymentStatus:'paid',createdAt:now});ids.push(id);
+  const id=await ctx.db.insert('registrations',{name:'SECRET_NAME_'+i,publicApplicantNumber:100000+now+i,gender,age:30,maritalStatus:'single',education:'SECRET_EDUCATION_'+i,job:'SECRET_JOB_'+i,email:'secret-'+now+'-'+i+'@example.invalid',phone:'5550100999',shareableBio:'SECRET_BIO_'+i,spouseRequirement1:'SECRET_REQUIREMENT_'+i,photoSharingPermission:'yes',imageStorageIds:[a.storageId],status:'approved',profileCompletionStatus:'completed',searchStatus:'active',backgroundMatchmakingOptIn:true,paymentStatus:'paid',createdAt:now});ids.push(id);
   await ctx.db.insert('applicantSessions',{registrationId:id,sessionHash:a.hashes[i],expiresAt:now+86400000,createdAt:now});
  }
  const eventId=await ctx.db.insert('events',{title:'Synthetic7843',eventCode:'synthetic'+now,eventMonth:'2026-12',series:'1plus1_match',location:'Test',startsAt:now-2000,endsAt:now-1000,status:'completed',maleCapacity:20,femaleCapacity:20,interestSubmissionsEnabled:true,createdAt:now,updatedAt:now});

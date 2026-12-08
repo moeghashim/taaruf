@@ -55,3 +55,32 @@ for (const role of ['brother', 'sister']) for (const width of [390, 1280]) test(
  await expect(page.locator('#contact-details')).toHaveCount(0);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
+
+for(const trigger of ['focus','poll'])test('bearer share clears revoked profile and loaded photos on '+trigger,async({page})=>{
+ let revoked=false,reads=0;
+ const profile={share:{includeImages:true,status:'shared',owner:{age:30,gender:'female',maritalStatus:'single',education:'College',job:'PRIVATE_JOB',ethnicity:'Test',prayerCommitment:'always',hijabResponse:'yes',spouseRequirement1:'PRIVATE_REQUIREMENT',spouseRequirement2:'',spouseRequirement3:'',shareableBio:'PRIVATE_BIO',photoSharingPermission:'yes',imageUrls:['/api/synthetic-photo']},recipient:{name:'Synthetic recipient'}}};
+ await page.clock.install();
+ await page.routeWebSocket('**/*',socket=>socket.close());
+ await page.route('**/*',async route=>{
+  const url=new URL(route.request().url());
+  if(url.hostname!=='127.0.0.1')return route.abort();
+  if(url.pathname==='/api/share/stale'){reads++;return route.fulfill({status:revoked?404:200,json:revoked?{error:'Shared profile not found'}:profile,headers:{'Cache-Control':'private, no-store'}});}
+  if(url.pathname==='/api/synthetic-photo')return route.fulfill({contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9Zl1sAAAAASUVORK5CYII=','base64')});
+  if(url.pathname.startsWith('/api/'))return route.abort();
+  return route.continue();
+ });
+ await page.goto('/share/stale');
+ await expect(page.getByText('PRIVATE_BIO',{exact:true})).toBeVisible();
+ await expect(page.getByText('PRIVATE_REQUIREMENT',{exact:true})).toBeVisible();
+ const photo=page.getByRole('img',{name:'Profile image 1',exact:true});
+ await expect(photo).toBeVisible();
+ await expect.poll(()=>photo.evaluate((element:HTMLImageElement)=>element.complete&&element.naturalWidth>0)).toBe(true);
+ const initialReads=reads;
+ revoked=true;
+ if(trigger==='focus')await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
+ else await page.clock.fastForward(10001);
+ await expect(page.getByText('Shared profile not found',{exact:true})).toBeVisible();
+ expect(reads).toBeGreaterThan(initialReads);
+ for(const text of ['PRIVATE_BIO','PRIVATE_REQUIREMENT','PRIVATE_JOB'])await expect(page.getByText(text,{exact:true})).toHaveCount(0);
+ await expect(photo).toHaveCount(0);
+});
