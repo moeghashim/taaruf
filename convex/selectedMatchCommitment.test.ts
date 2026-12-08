@@ -240,3 +240,32 @@ for(const femaleRow of [false,true])for(const released of [false,true])for(const
  expect((await f.t.run(ctx=>ctx.db.get(f.match)))?.status).toBe("closed");
  expect(await f.t.run(ctx=>ctx.db.query("eventInterestWithdrawals").collect())).toEqual([]);
 });
+
+const releaseCases = [
+ {gate:undefined,stamp:false,released:false},
+ {gate:undefined,stamp:true,released:true},
+ {gate:"pending_admin_approval" as const,stamp:false,released:false},
+ {gate:"pending_admin_approval" as const,stamp:true,released:false},
+ {gate:"contacts_released" as const,stamp:false,released:true},
+ {gate:"contacts_released" as const,stamp:true,released:true},
+];
+for(const femaleRow of [false,true])for(const release of releaseCases)for(const evidence of ["none","admin","status","notification"] as const)test.each(["m","f"] as const)(`legacy closure audit gate=${release.gate}, stamp=${release.stamp}, evidence=${evidence}, female=${femaleRow} (%s)`,async sessionHash=>{
+ const f=await fixture(femaleRow),row=femaleRow?f.review:f.ordinary;
+ await f.approve(!femaleRow,sessionHash);
+ await f.t.run(async ctx=>{
+  await ctx.db.patch(f.match,{contactGate:release.gate,...(evidence==="admin"?{adminReleasedAt:1}:evidence==="status"?{status:"contact_shared" as const}:evidence==="notification"?{contactSharedNotificationSentAt:1}:{})});
+  for(const linked of [f.ordinary,f.review])await ctx.db.patch(linked.flow,{contactSharedAt:release.stamp?1:undefined});
+ });
+ if(femaleRow){
+  const access=await f.t.query(api.femaleInterestWorkflow.getReviewAccess,{sessionHash,interestId:row.id,...(sessionHash==="m"?{reviewTokenHash:"a".repeat(64)}:{})});
+  expect(access.profile.email).toBe(release.stamp&&release.gate!=="pending_admin_approval"?(sessionHash==="m"?"f@selected.invalid":"m@selected.invalid"):null);
+ }
+ await f.t.mutation(api.applicantInterests.closeConnection,{sessionHash,interestId:row.id,decisionNote:"Admin-only legacy audit"});
+ const notes=await f.t.query(api.privateDecisionNotes.forSelection,{adminSecret,matchId:f.match});
+ expect(notes).toHaveLength(1);expect(notes[0].stage).toBe(evidence!=="none"||release.released?"contacts_released":"final_commitment");
+ await expect(f.t.query(api.privateDecisionNotes.forSelection,{matchId:f.match})).rejects.toThrow("Unauthorized");
+ for(const viewer of ["m","f"]){
+  expect(JSON.stringify(await f.t.query(api.applicantInterests.getDashboard,{sessionHash:viewer}))).not.toContain("Admin-only legacy audit");
+  expect(JSON.stringify(await f.t.query(api.femaleInterestWorkflow.getDashboard,{sessionHash:viewer}))).not.toContain("Admin-only legacy audit");
+ }
+});

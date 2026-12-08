@@ -304,18 +304,23 @@ export async function joinApprovedPair(ctx: MutationCtx, interest: Doc<"interest
   return matchId;
 }
 
+export function contactsWereReleased(match: Doc<"matches"> | null, flows: readonly Doc<"interestFlows">[]) {
+  return match?.adminReleasedAt !== undefined || match?.status === "contact_shared" || match?.contactSharedNotificationSentAt !== undefined || match?.contactGate === "contacts_released" || (!match?.contactGate && flows.some(flow => flow.contactSharedAt !== undefined));
+}
+
 export async function releasePairContacts(ctx: MutationCtx, match: Doc<"matches">) {
   if (match.closedReason === "participant_archived" || match.testResetAt !== undefined || ["closed", "declined", "paused"].includes(match.status)) throw new Error("Match is not active");
   if (!match.interestId && match.matchmakerPresentedAt !== undefined) {
     if (match.matchmakerWithdrawnAt !== undefined || match.maleMatchmakerApprovalAt === undefined || match.femaleMatchmakerApprovalAt === undefined) throw new Error("Both applicants must give final approval before contacts can be shared");
-    if (match.contactGate !== "contacts_released" && match.adminReleasedAt === undefined && match.status !== "contact_shared" && match.contactSharedNotificationSentAt === undefined) {
+    const alreadyReleased = contactsWereReleased(match, []);
+    if (!alreadyReleased) {
       for (const id of [match.maleRegistrationId, match.femaleRegistrationId]) if (!await hasCurrentMatchConsent(ctx, match, id)) throw new Error("Both applicants must give final approval before contacts can be shared");
     }
     const {male, female} = await assertParticipantsAvailable(ctx, match.maleRegistrationId, match.femaleRegistrationId, match._id);
     if ([male, female].some(p => !p.email || !p.phone)) throw new Error("Both applicants must have contact details");
     const now = Date.now();
     await ctx.db.patch(match._id, {status: "contact_shared", contactGate: "contacts_released", adminReleasedAt: match.adminReleasedAt ?? now, updatedAt: now});
-    if (match.adminReleasedAt === undefined && match.contactGate !== "contacts_released" && match.status !== "contact_shared" && match.contactSharedNotificationSentAt === undefined) await enqueueReleasedContacts(ctx, match._id);
+    if (!alreadyReleased) await enqueueReleasedContacts(ctx, match._id);
     for (const p of [male, female]) await ctx.db.patch(p._id, {activeMatchId: match._id});
     return;
   }
@@ -326,7 +331,7 @@ export async function releasePairContacts(ctx: MutationCtx, match: Doc<"matches"
   if (flows.some(f => f.requesterFinalApproval !== "approved" || f.recipientFinalApproval !== "approved")) throw new Error("Both applicants must give final approval before contacts can be shared");
   const { male, female } = await assertParticipantsAvailable(ctx, match.maleRegistrationId, match.femaleRegistrationId, match._id);
   if ([male, female].some(p => !p.email || !p.phone)) throw new Error("Both applicants must have contact details");
-  const alreadyReleased = match.adminReleasedAt !== undefined || match.status === "contact_shared" || match.contactSharedNotificationSentAt !== undefined || match.contactGate === "contacts_released" || (!match.contactGate && flows.some(f => f.contactSharedAt !== undefined));
+  const alreadyReleased = contactsWereReleased(match, flows);
   const now = Date.now();
   if (!alreadyReleased) {
     const decisions = await pairDecisions(ctx, await pairFlows(ctx, interest));
@@ -358,7 +363,7 @@ export async function setPairPaused(ctx: MutationCtx, match: Doc<"matches">, pau
   if (!male || !female || male.gender !== "male" || female.gender !== "female" || male._id === female._id) throw new Error("Linked pair mismatch");
   if (!paused) await assertParticipantsAvailable(ctx, male._id, female._id, match._id);
   if ((match.status === "paused") === paused) return match._id;
-  const released = match.status === "contact_shared" || match.adminReleasedAt !== undefined || match.contactSharedNotificationSentAt !== undefined || match.contactGate === "contacts_released" || (!match.contactGate && flows.some(f => f.contactSharedAt !== undefined));
+  const released = contactsWereReleased(match, flows);
   const status = paused ? "paused" : released ? "contact_shared" : "reviewing";
   await ctx.db.patch(match._id, { status, ...(released && !match.interestId ? { contactGate: "contacts_released" as const } : {}), updatedAt: Date.now() });
   for (const person of [male, female]) {

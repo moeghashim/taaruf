@@ -14,7 +14,7 @@ import { existingInboundReview } from "./existingInboundReview";
 import { interestBioVisible } from "./bioVisibility";
 import { currentAge } from "./birthdays";
 import { canReceiveEventMessages } from "./eventMessagingEligibility";
-import { recordPairApproval, applicantConnectionNotice, applicantApprovalNote, contactsVisible, linkedFlows, assertMatchInterest } from "./contactGate";
+import { recordPairApproval, applicantConnectionNotice, applicantApprovalNote, contactsVisible, contactsWereReleased, linkedFlows, assertMatchInterest } from "./contactGate";
 import { sessionAllowed } from "./capabilitySecurity";
 import { requireAdmin } from "./adminAuthorization";
 import { assertNotArchived, assertMatchingParticipants } from "./interestRules";
@@ -702,7 +702,8 @@ export const closeConnection = mutation({
     const flow = await ensureFlow(ctx, interest);
     const match = interest.matchId ? await ctx.db.get(interest.matchId) : null;
     const commitmentState = await commitmentProjection(ctx, interest, registration._id);
-    const contactsReleased = flow.flowStatus === "contact_shared" || flow.contactSharedAt !== undefined || match?.status === "contact_shared" || match?.contactGate === "contacts_released" || match?.adminReleasedAt !== undefined || match?.contactSharedNotificationSentAt !== undefined;
+    const flows = match ? await linkedFlows(ctx, interest) : [flow];
+    const contactsReleased = contactsWereReleased(match, flows);
     const connectionIsOpen = contactsReleased || commitmentState.canCloseCommitment;
     if (!connectionIsOpen) {
       throw new Error("Contact information has not been shared for this connection");
@@ -711,7 +712,6 @@ export const closeConnection = mutation({
     const now = Date.now();
     await saveDecisionNote(ctx, args, registration._id, "close", contactsReleased ? "contacts_released" : "final_commitment", { interest, ...(match ? {match} : {}) });
     const linked = match ? await ctx.db.query("interests").withIndex("by_matchId", q => q.eq("matchId", match._id)).collect() : [interest, ...await aliases(ctx, interest)];
-    if (match) await linkedFlows(ctx, interest);
     for (const row of linked) {
       await ctx.db.patch(row._id, { status: "closed", updatedAt: now });
       const linkedFlow = await getFlowByInterestId(ctx, row._id);
