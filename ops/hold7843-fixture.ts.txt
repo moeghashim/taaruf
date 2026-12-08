@@ -1,7 +1,7 @@
 // COPIED APP ONLY. Never place this fixture in the source convex directory.
 import { internalMutation, internalQuery } from './_generated/server';
 import { v } from 'convex/values';
-export const seed = internalMutation({args:{mode:v.string(),hashes:v.array(v.string()),tokenHash:v.string(),storageId:v.id('_storage')},handler:async(ctx,a)=>{
+export const seed = internalMutation({args:{mode:v.string(),hashes:v.array(v.string()),tokenHash:v.string(),storageId:v.id('_storage'),lateScenario:v.optional(v.boolean())},handler:async(ctx,a)=>{
  const now=Date.now(), ids=[];
  for(let i=0;i<6;i++) {
   const gender=i%2?'female':'male';
@@ -12,7 +12,7 @@ export const seed = internalMutation({args:{mode:v.string(),hashes:v.array(v.str
  for(let i=0;i<ids.length;i++) await ctx.db.insert('eventRegistrations',{eventId,registrationId:ids[i],gender:i%2?'female':'male',registrationStatus:'approved',confirmationStatus:'confirmed',attendanceStatus:'attended',eligibilityStatus:'approved_member',createdAt:now,updatedAt:now});
  const connections=[];
  // Chosen 0-1; two alternatives for each actor. Counterpart can independently choose.
- for(const [male,female] of [[0,1],[0,3],[2,1],[0,5],[4,1]]) {
+ for(const [male,female] of (a.lateScenario ? [[0,1],[0,3],[2,1]] : [[0,1],[0,3],[2,1],[0,5],[4,1]])) {
   if(a.mode==='matchmaker') {connections.push({male,female,matchId:await ctx.db.insert('matches',{maleRegistrationId:ids[male],femaleRegistrationId:ids[female],interestType:'admin_suggested',initiatedBy:'admin_recommendation',status:'reviewing',matchmakerPresentedAt:now,createdAt:now,updatedAt:now})});continue;}
   const isFemale=a.mode==='female';const from=ids[isFemale?female:male],to=ids[isFemale?male:female];
   const interestId=await ctx.db.insert('interests',{fromRegistrationId:from,toRegistrationId:to,eventId,source:a.mode==='platform'?'platform_submission':'admin_entered',visibility:'admin_actionable',status:'active',senderPhotoConsent:'yes',createdAt:now,updatedAt:now,...(isFemale?{femaleWorkflow:{state:'awaiting_sister_confirmation',brotherAcceptedAt:now-1,reviewTokenHash:a.tokenHash,reviewExpiresAt:now+86400000}}:{})});

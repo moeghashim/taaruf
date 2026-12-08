@@ -84,7 +84,8 @@ export const createReview = mutation({ args: { ...adminArgs, reviewTokenHash: v.
   }
   if (existing) await createInitialInterestFlow(ctx, existing);
   const { interest, workflow, flow, match, brother, sister } = await active(ctx, args.interestId);
-  if (!["private_documented", "awaiting_brother_review"].includes(workflow.state)) throw new Error("Review already decided");
+  const reopenedAccepted = interest.finalReopenedAt !== undefined && !match && workflow.state === "awaiting_sister_confirmation" && await interestBioVisible(ctx, interest);
+  if (!["private_documented", "awaiting_brother_review"].includes(workflow.state) && !reopenedAccepted) throw new Error("Review already decided");
   if (match && (!flow || flow.requesterFinalApproval !== "approved" || flow.recipientFinalApproval !== "approved")) throw new Error("Explicit bilateral consent required");
   // Explicit sharing is the atomic canonicalization boundary. Withdrawal races
   // invalidate these reads; a surviving independent expression stays independent.
@@ -96,7 +97,7 @@ export const createReview = mutation({ args: { ...adminArgs, reviewTokenHash: v.
   const issuedAt = Math.max(Date.now(), (interest.finalReopenedAt ?? 0) + 1);
   const releasedAt = match?.adminReleasedAt ?? flow?.contactSharedAt;
   const released = match?.contactGate === "contacts_released" || (!!match && !match.contactGate && flow?.contactSharedAt !== undefined);
-  const state = match ? released ? "contacts_released" as const : "pending_admin_approval" as const : "awaiting_brother_review" as const;
+  const state = reopenedAccepted ? "awaiting_sister_confirmation" as const : match ? released ? "contacts_released" as const : "pending_admin_approval" as const : "awaiting_brother_review" as const;
   await ctx.db.patch(interest._id, { femaleWorkflow: { ...workflow, state, ...(released ? { adminReleasedAt: releasedAt } : {}), reviewTokenHash: args.reviewTokenHash, reviewTokenIssuedAt: issuedAt, reviewExpiresAt: Date.now() + 7 * 86400000 }, updatedAt: Date.now() });
   // One durable invitation per interest/recipient, including token reissues.
   // Only an explicit admin share can enqueue, never dashboard reads.

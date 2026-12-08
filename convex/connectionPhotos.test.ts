@@ -188,3 +188,44 @@ test("fresh female token after reopening works for review, initial/final respons
   await f.t.mutation(api.femaleInterestWorkflow.brotherFinal,{...args,reviewTokenHash:freshToken,approved:true,confirmationAcknowledged:true});
   expect((await f.t.run(ctx=>ctx.db.get(f.male)))?.finalCommitmentInterestId).toBe(f.interestId);
 });
+
+test.each(["male", "female"])("accepted reopened review can issue a fresh token without repeating acceptance (%s first)", async first => {
+  const f = await fixture(true), oldToken = "a".repeat(64), freshToken = "b".repeat(64);
+  const review = {sessionHash:"male",interestId:f.interestId};
+  await f.t.mutation(api.femaleInterestWorkflow.respond,{...review,reviewTokenHash:oldToken,decision:"accept"});
+  const accepted = await f.t.run(async ctx=>({interest:await ctx.db.get(f.interestId),flow:await ctx.db.get(f.flowId)}));
+  await expect(f.t.mutation(api.femaleInterestWorkflow.createReview,{adminSecret:"test-admin",interestId:f.interestId,reviewTokenHash:freshToken})).rejects.toThrow("Review already decided");
+  const alternative = await f.t.run(async ctx => {
+    const now = Date.now();
+    const id = await ctx.db.insert("interests",{fromRegistrationId:f.other,toRegistrationId:f.sister,eventId:f.eventId,source:"admin_entered",visibility:"admin_actionable",status:"active",createdAt:now,updatedAt:now});
+    await ctx.db.insert("interestFlows",{interestId:id,fromRegistrationId:f.other,toRegistrationId:f.sister,flowStatus:"awaiting_final_approvals",recipientDecision:"accepted",requesterFinalApproval:"pending",recipientFinalApproval:"pending",photoDecision:"pending",bioVisibleAt:now,createdAt:now,updatedAt:now});
+    return id;
+  });
+  await f.t.mutation(api.applicantInterests.giveFinalApproval,{sessionHash:"female",interestId:alternative,approved:true,confirmationAcknowledged:true});
+  await expect(f.t.query(api.femaleInterestWorkflow.getReviewAccess,{...review,reviewTokenHash:oldToken})).rejects.toThrow();
+  await f.t.mutation(api.applicantInterests.closeConnection,{sessionHash:"female",interestId:alternative,decisionNote:"Admin only"});
+  await f.t.mutation(api.applicantInterests.reopenHeldConnection,{sessionHash:first,interestId:f.interestId});
+  await expect(f.t.mutation(api.femaleInterestWorkflow.createReview,{adminSecret:"test-admin",interestId:f.interestId,reviewTokenHash:oldToken})).rejects.toThrow("fresh review token");
+  expect(await f.t.mutation(api.femaleInterestWorkflow.createReview,{adminSecret:"test-admin",interestId:f.interestId,reviewTokenHash:freshToken})).toMatchObject({state:"awaiting_sister_confirmation"});
+  const renewed = await f.t.run(async ctx=>({interest:await ctx.db.get(f.interestId),flow:await ctx.db.get(f.flowId)}));
+  expect(renewed.interest?.femaleWorkflow).toMatchObject({state:"awaiting_sister_confirmation",brotherAcceptedAt:accepted.interest!.femaleWorkflow!.brotherAcceptedAt,reviewTokenHash:freshToken});
+  expect(renewed.flow).toMatchObject({recipientDecision:"accepted",bioVisibleAt:accepted.flow!.bioVisibleAt,requesterFinalApproval:"pending",recipientFinalApproval:"pending"});
+  for (const sessionHash of ["male","female"]) {
+    await expect(f.t.query(api.femaleInterestWorkflow.getReviewAccess,{...review,sessionHash,reviewTokenHash:oldToken})).rejects.toThrow("expired or invalid");
+    expect(await f.t.query(api.femaleInterestWorkflow.getReviewAccess,{...review,sessionHash,reviewTokenHash:freshToken})).toMatchObject({ownActionStage:"final",profile:{email:null,phone:null}});
+    await expect(f.t.query(resolve,{...f.args,sessionHash,reviewTokenHash:oldToken})).rejects.toThrow();
+    expect(await f.t.query(resolve,{...f.args,sessionHash,reviewTokenHash:freshToken})).toBeTruthy();
+  }
+  await expect(f.t.mutation(api.femaleInterestWorkflow.respond,{...review,reviewTokenHash:oldToken,decision:"accept"})).rejects.toThrow();
+  await expect(f.t.mutation(api.femaleInterestWorkflow.brotherFinal,{...review,reviewTokenHash:oldToken,approved:true,confirmationAcknowledged:true})).rejects.toThrow();
+  await f.t.mutation(api.femaleInterestWorkflow.respond,{...review,reviewTokenHash:freshToken,decision:"accept"});
+  expect(await f.t.run(ctx=>ctx.db.get(f.flowId))).toEqual(renewed.flow);
+  const approve = (person: string) => person === "male"
+    ? f.t.mutation(api.femaleInterestWorkflow.brotherFinal,{...review,reviewTokenHash:freshToken,approved:true,confirmationAcknowledged:true})
+    : f.t.mutation(api.femaleInterestWorkflow.confirm,{sessionHash:"female",interestId:f.interestId,confirmed:true,confirmationAcknowledged:true});
+  await approve(first);
+  expect((await f.t.run(ctx=>ctx.db.get(f.interestId)))?.matchId).toBeUndefined();
+  await approve(first === "male" ? "female" : "male");
+  expect((await f.t.run(ctx=>ctx.db.get(f.interestId)))?.matchId).toBeDefined();
+  await expect(f.t.mutation(api.femaleInterestWorkflow.createReview,{adminSecret:"test-admin",interestId:f.interestId,reviewTokenHash:"c".repeat(64)})).rejects.toThrow("Review already decided");
+});

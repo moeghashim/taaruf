@@ -3,6 +3,7 @@ import { convexTest } from "convex-test";
 import schema from "./schema";
 import { modules } from "./test.setup";
 import { applicantApprovalNote, applicantConnectionNotice } from "./contactGate";
+import { reserve } from "./finalCommitment";
 import { api } from "./_generated/api";
 async function world(reverse = false, workflow = false) {
   const t = convexTest(schema, modules);
@@ -20,7 +21,10 @@ async function world(reverse = false, workflow = false) {
     return { people, interest, flow, now };
   });
   const note = (person: number) => t.run(async ctx => applicantApprovalNote(ctx, (await ctx.db.get(ids.interest))!, ids.people[person]));
-  const approve = (person: number, explicit = true) => t.run(ctx => ctx.db.patch(ids.flow, (person === (reverse ? 1 : 0)) ? { requesterFinalApproval: "approved", requesterFinalApprovalAt: ids.now, ...(explicit ? { requesterExplicitFinalAt: ids.now } : {}) } : { recipientFinalApproval: "approved", recipientFinalApprovalAt: ids.now, ...(explicit ? { recipientExplicitFinalAt: ids.now } : {}) }));
+  const approve = (person: number, explicit = true) => t.run(async ctx => {
+    const at = explicit ? await reserve(ctx, ids.people[person], {interest: (await ctx.db.get(ids.interest))!}, true) : ids.now;
+    await ctx.db.patch(ids.flow, (person === (reverse ? 1 : 0)) ? { requesterFinalApproval: "approved", requesterFinalApprovalAt: at, ...(explicit ? { requesterExplicitFinalAt: at } : {}) } : { recipientFinalApproval: "approved", recipientFinalApprovalAt: at, ...(explicit ? { recipientExplicitFinalAt: at } : {}) });
+  });
   return { t, ...ids, note, approve };
 }
 for (const reverse of [false, true]) for (const first of [0, 1]) test("canonical direction=" + reverse + " first=" + first, async () => {
@@ -100,4 +104,13 @@ for (const mode of ['denied','revoked','blocked','missing','legacy','paused','cl
  const expected={denied:'closed',revoked:'closed',blocked:'unavailable',missing:'unconfirmed',legacy:'unconfirmed',paused:'paused',closed:'closed',released:'released'}[mode];
  for(const viewer of w.people)expect(await w.t.run(async ctx=>applicantConnectionNotice(ctx,(await ctx.db.get(w.interest))!,viewer))).toBe(expected);
  expect(await w.note(0)).toBeNull();
+});
+
+test("pre-warning explicit timestamps without reservations remain historical", async () => {
+  const w = await world();
+  await w.approve(0, false); await w.approve(1, false);
+  await w.t.run(ctx => ctx.db.patch(w.flow, {requesterExplicitFinalAt:w.now,recipientExplicitFinalAt:w.now}));
+  const before = await w.t.run(ctx => ctx.db.get(w.flow));
+  expect(await w.note(0)).toBeNull(); expect(await w.note(1)).toBeNull();
+  expect(await w.t.run(ctx => ctx.db.get(w.flow))).toEqual(before);
 });

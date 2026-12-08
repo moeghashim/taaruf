@@ -124,7 +124,7 @@ test.each(["rejected", "failed background check"])("birthday rollover preserves 
 });
 
 
-test("feature97 drafts stay private and presented/current/historical partners use current age", async () => {
+test("feature97 drafts stay private, active ages stay current and terminal receipts stay neutral", async () => {
   const { t, male, female, interestId, shareId } = await fixture();
   await t.run(async ctx => { await ctx.db.delete(interestId); await ctx.db.delete(shareId); });
   const matchId = await t.mutation(api.matches.create, { adminSecret, maleRegistrationId: male, femaleRegistrationId: female, adminNotes: "private draft note" });
@@ -154,7 +154,12 @@ test("feature97 drafts stay private and presented/current/historical partners us
   }
   await t.mutation(api.matchmakerMatching.releaseContacts, { adminSecret, matchId });
   await t.mutation(api.matches.updateStatus, { adminSecret, id: matchId, status: "closed" });
-  const historical = await t.query(api.matchmakerMatching.getMine, { sessionHash: "brother" });
-  expect(historical.matches[0]).toMatchObject({ contactShared: true, partner: { age: 26, email: "sister@example.invalid" } });
-  privateDobAbsent(historical);
+  for (const sessionHash of ["brother", "sister"]) {
+    const historical = await t.query(api.matchmakerMatching.getMine, { sessionHash });
+    expect(historical.matches[0]).toMatchObject({ status: "closed", connectionNotice: "closed", contactShared: true, partner: null });
+    privateDobAbsent(historical);
+  }
+  const adminHistory = await t.query(api.matches.getAll, {adminSecret});
+  expect(adminHistory[0]).toMatchObject({status:"closed",maleRegistration:{age:26},femaleRegistration:{age:26}});
+  privateDobAbsent(adminHistory);
 });
