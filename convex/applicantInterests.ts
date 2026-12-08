@@ -1,7 +1,7 @@
 import { preserveFinalApprovalHistory } from "./finalApprovalHistory";
 import { connectionPhotoUrl } from "../src/lib/connection-photo";
 import { hasBlockingMatch } from "./matchAvailability";
-import { commitment, hasConnectionCommitment, hasCurrentFinalConsent, commitmentProjection, holdStatus, assertConnectionAvailable } from "./finalCommitment";
+import { commitment, hasConnectionCommitment, hasConnectionFinalConsent, commitmentProjection, holdStatus, assertConnectionAvailable } from "./finalCommitment";
 import { decisionNoteArgs, saveDecisionNote, decisionAlreadyRecorded } from "./privateDecisionNotes";
 import { consumeEventWithdrawal, eventWithdrawalCount, isCountedWithdrawalEvent, EVENT_WITHDRAWAL_LIMIT } from "./eventInterestWithdrawals";
 import { pendingReciprocal, assertCanonicalAction, sharedMutual, aliases } from "./reciprocalConnection";
@@ -269,7 +269,7 @@ async function serializeInterest(
   const internalStatus = flowStatus(flow, interest);
   const approval = (direction === "inbound" ? flow?.recipientFinalApproval : flow?.requesterFinalApproval) ?? "pending";
   const released = await contactsVisible(ctx, interest, flow);
-  const ownFinalApproval = approval === "declined" || released || await hasCurrentFinalConsent(ctx, interest, flow, viewer._id) ? approval : "pending";
+  const ownFinalApproval = approval === "declined" || released ? approval : await hasConnectionFinalConsent(ctx, interest, flow, viewer._id) ? "approved" : "pending";
   const paused = released && interest.matchId ? (await ctx.db.get(interest.matchId))?.status === "paused" : false;
   const closed = ["closed", "declined", "withdrawn"].includes(interest.status) || ["closed", "declined"].includes(internalStatus);
   const connectionCommitted = await hasConnectionCommitment(ctx, interest);
@@ -776,7 +776,7 @@ export const giveFinalApproval = mutation({
     const now = Date.now();
     const viewerIsRequester = interest.fromRegistrationId === registration._id;
     const storedApproval = viewerIsRequester ? flow.requesterFinalApproval : flow.recipientFinalApproval;
-    const existingViewerFinalApproval = storedApproval === "approved" && !await hasCurrentFinalConsent(ctx, interest, flow, registration._id) ? "pending" : storedApproval;
+    const existingViewerFinalApproval = storedApproval === "declined" ? "declined" : await hasConnectionFinalConsent(ctx, interest, flow, registration._id) ? "approved" : "pending";
     const requestedFinalApproval = args.approved ? "approved" as const : "declined" as const;
     if (existingViewerFinalApproval !== "pending") {
       if (existingViewerFinalApproval === requestedFinalApproval) {

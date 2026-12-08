@@ -262,3 +262,24 @@ test("bearer photo projection omits storage IDs and rejects selectors from other
  await f.t.run(ctx=>ctx.db.patch(f.interestId,{finalHoldAt:Date.now()}));
  expect(await f.t.query(api.profileShares.resolvePhoto,args)).toBeNull();
 });
+
+test.each([false,true])("private documented sister photos honor existing permission (%s)",async requested=>{
+ const f=await fixture(true);
+ await f.t.run(async ctx=>{
+  await ctx.db.patch(f.interestId,{femaleWorkflow:{state:"private_documented"}});
+  if(requested){await ctx.db.patch(f.male,{photoSharingPermission:"no"});await ctx.db.patch(f.flowId,{photoDecision:"approved",photoRequestedByRegistrationId:f.sister});}
+ });
+ const args={...f.args,sessionHash:"female"};
+ const dashboard=await f.t.query(api.applicantInterests.getDashboard,{sessionHash:"female"});
+ expect(dashboard.privateDocumented.find(r=>r.interestId===f.interestId)?.counterparty?.imageUrls).toHaveLength(1);
+ expect(await f.t.query(resolve,args)).toBeTruthy();
+ await expect(f.t.query(resolve,f.args)).rejects.toThrow();
+ await expect(f.t.query(resolve,{...args,reviewTokenHash:"a".repeat(64)})).rejects.toThrow();
+ await expect(f.t.query(resolve,{...args,photo:f.storageId})).rejects.toThrow();
+ await expect(f.t.query(resolve,{...args,photo:connectionPhotoSelector({interestId:f.interestId},f.foreign)})).rejects.toThrow();
+ await f.t.run(async ctx=>{await ctx.db.patch(f.male,{photoSharingPermission:"no"});await ctx.db.patch(f.flowId,{photoDecision:"declined"});});
+ await expect(f.t.query(resolve,args)).rejects.toThrow();
+ await f.t.run(ctx=>ctx.db.patch(f.male,{photoSharingPermission:"yes"}));
+ await f.t.run(ctx=>ctx.db.patch(f.interestId,{finalHoldAt:Date.now()}));
+ await expect(f.t.query(resolve,args)).rejects.toThrow();
+});

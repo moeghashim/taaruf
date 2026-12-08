@@ -1,5 +1,5 @@
 import { connectionPhotoUrl } from "../src/lib/connection-photo";
-import { hasCurrentFinalConsent, commitmentProjection, assertConnectionAvailable } from "./finalCommitment";
+import { hasConnectionFinalConsent, commitmentProjection, assertConnectionAvailable } from "./finalCommitment";
 import { decisionNoteArgs, saveDecisionNote, decisionAlreadyRecorded } from "./privateDecisionNotes";
 import { assertCanonicalAction, sharedMutual, pendingReciprocal, linkPendingReciprocal, aliases } from "./reciprocalConnection";
 import { ownClosedDecision } from "./ownClosedConnection";
@@ -85,7 +85,7 @@ export const createReview = mutation({ args: { ...adminArgs, reviewTokenHash: v.
   if (existing) await createInitialInterestFlow(ctx, existing);
   const { interest, workflow, flow, match, brother, sister } = await active(ctx, args.interestId);
   const reopenedAccepted = interest.finalReopenedAt !== undefined && !match && workflow.state === "awaiting_sister_confirmation" && await interestBioVisible(ctx, interest);
-  const needsMatchedConsent = !!match && ["pending_admin_approval", "contacts_released"].includes(workflow.state) && !await contactsVisible(ctx, interest, flow) && await interestBioVisible(ctx, interest) && (!await hasCurrentFinalConsent(ctx, interest, flow, brother._id) || !await hasCurrentFinalConsent(ctx, interest, flow, sister._id));
+  const needsMatchedConsent = !!match && ["pending_admin_approval", "contacts_released"].includes(workflow.state) && !await contactsVisible(ctx, interest, flow) && await interestBioVisible(ctx, interest) && (!await hasConnectionFinalConsent(ctx, interest, flow, brother._id) || !await hasConnectionFinalConsent(ctx, interest, flow, sister._id));
   if (!["private_documented", "awaiting_brother_review"].includes(workflow.state) && !reopenedAccepted && !needsMatchedConsent) throw new Error("Review already decided");
   if (match && (!flow || flow.requesterFinalApproval !== "approved" || flow.recipientFinalApproval !== "approved")) throw new Error("Explicit bilateral consent required");
   // Explicit sharing is the atomic canonicalization boundary. Withdrawal races
@@ -114,7 +114,7 @@ function dashboardRows(ctx: ReadCtx, person: Doc<"registrations">) {
 async function applicantReview(ctx: ReadCtx, row: Doc<"interests">, role: "brother" | "sister", flow: Doc<"interestFlows"> | null, paused = false, closed = false, released = false) {
   const workflow = row.femaleWorkflow!;
   const approval = role === "brother" ? flow?.recipientFinalApproval : flow?.requesterFinalApproval;
-  const ownDecision = approval === "declined" ? "declined" : released || await hasCurrentFinalConsent(ctx, row, flow, role === "brother" ? row.toRegistrationId : row.fromRegistrationId) ? approval ?? "pending" : "pending";
+  const ownDecision = approval === "declined" ? "declined" : released ? approval ?? "pending" : await hasConnectionFinalConsent(ctx, row, flow, role === "brother" ? row.toRegistrationId : row.fromRegistrationId) ? "approved" : "pending";
   const initial = role === "brother" && workflow.state === "awaiting_brother_review";
   const final = !released && ["awaiting_sister_confirmation", "pending_admin_approval", "contacts_released"].includes(workflow.state) && flow?.recipientDecision === "accepted" && !!workflow.brotherAcceptedAt && ownDecision === "pending";
   const ownReview = initial || final;
@@ -192,9 +192,9 @@ export const respond = mutation({ args: { ...decisionNoteArgs, ...reviewArgs, de
   if (person._id !== brother._id) throw new Error("Unauthorized");
   if (!workflow.reviewTokenHash) throw new Error("Review unavailable");
   if (args.reviewTokenHash !== undefined) checkReviewToken(interest, args.reviewTokenHash);
-  if (["pending_admin_approval", "contacts_released"].includes(workflow.state) && args.decision === "accept") return { ownDecision: await contactsVisible(ctx, interest, flow) || await hasCurrentFinalConsent(ctx, interest, flow, person._id) ? "approved" as const : "pending" as const };
+  if (["pending_admin_approval", "contacts_released"].includes(workflow.state) && args.decision === "accept") return { ownDecision: await contactsVisible(ctx, interest, flow) || await hasConnectionFinalConsent(ctx, interest, flow, person._id) ? "approved" as const : "pending" as const };
   checkReview(workflow, args.reviewTokenHash);
-  if (workflow.state === "awaiting_sister_confirmation" && args.decision === "accept") return { ownDecision: await hasCurrentFinalConsent(ctx, interest, flow, person._id) ? "approved" as const : "pending" as const };
+  if (workflow.state === "awaiting_sister_confirmation" && args.decision === "accept") return { ownDecision: await hasConnectionFinalConsent(ctx, interest, flow, person._id) ? "approved" as const : "pending" as const };
   if (workflow.state !== "awaiting_brother_review") throw new Error("Review already decided");
   const state = args.decision === "accept" ? "awaiting_sister_confirmation" as const : "declined" as const;
   if (args.decision === "decline") await saveDecisionNote(ctx, args, person._id, "decline", "initial", { interest });
@@ -235,7 +235,7 @@ export const confirm = mutation({ args: { ...decisionNoteArgs, ...applicantArgs,
   if (await contactsVisible(ctx, interest, flow) && args.confirmed) return { ownDecision: "approved" as const };
   if (!["awaiting_sister_confirmation", "pending_admin_approval", "contacts_released"].includes(workflow.state) || !await interestBioVisible(ctx, interest)) throw new Error("Review unavailable");
   if (!args.confirmed) { await saveDecisionNote(ctx, args, person._id, "decline", "final", { interest }); await recordPairApproval(ctx, interest, person._id, false); await ctx.db.patch(interest._id, { femaleWorkflow: { ...workflow, state: "declined" }, status: "declined", adminStatus: "declined", updatedAt: Date.now() }); return { ownDecision: "declined" as const }; }
-  await ctx.db.patch(interest._id, { femaleWorkflow: { ...workflow, sisterConfirmedAt: workflow.sisterConfirmedAt ?? Date.now() } });
+  if (!await hasConnectionFinalConsent(ctx, interest, flow, person._id)) await ctx.db.patch(interest._id, { femaleWorkflow: { ...workflow, sisterConfirmedAt: workflow.sisterConfirmedAt ?? Date.now() } });
   await recordPairApproval(ctx, (await ctx.db.get(interest._id))!, person._id, true, args.confirmationAcknowledged);
   return { ownDecision: "approved" as const };
 }});

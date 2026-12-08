@@ -1,6 +1,6 @@
 import type { Doc, Id } from "./_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
-import { hasCurrentFinalConsent } from "./finalCommitment";
+import { hasConnectionFinalConsent } from "./finalCommitment";
 import { interestBioVisible } from "./bioVisibility";
 import { active } from "./femaleInterestWorkflow";
 import { deliveryConfig } from "./femaleWorkflowDelivery";
@@ -23,7 +23,7 @@ export async function finalParticipants(ctx: MutationCtx | QueryCtx, id: Id<"int
   if (!flow || flow.contactSharedAt !== undefined || ["closed", "declined", "contact_shared"].includes(flow.flowStatus)) throw new Error("Final review unavailable");
   const requester = recipientId === from._id;
   const stored = requester ? flow.requesterFinalApproval : flow.recipientFinalApproval;
-  const own = stored === "approved" && !await hasCurrentFinalConsent(ctx, interest, flow, recipientId) ? "pending" : stored;
+  const own = stored === "declined" ? "declined" : await hasConnectionFinalConsent(ctx, interest, flow, recipientId) ? "approved" : "pending";
   if (interest.femaleWorkflow) {
     const { workflow } = await active(ctx, id);
     if (interest.matchId || workflow.state !== "awaiting_sister_confirmation" || !workflow.reviewTokenHash) throw new Error("Final review unavailable");

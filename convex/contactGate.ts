@@ -1,5 +1,5 @@
 import { preserveFinalApprovalHistory } from "./finalApprovalHistory";
-import { hasCurrentMatchConsent, hasCurrentFinalConsent, reserve, commitment, matchHoldStatus, assertConnectionAvailable, conflictingCommitment } from "./finalCommitment";
+import { hasConnectionFinalConsent, hasCurrentMatchConsent, hasCurrentFinalConsent, reserve, commitment, matchHoldStatus, assertConnectionAvailable, conflictingCommitment } from "./finalCommitment";
 import { isManualMatchDraft } from "../src/lib/manual-match-draft";
 import { hasBlockingMatch } from "./matchAvailability";
 import { enqueueReleasedContacts } from "./contactReleaseEmail";
@@ -188,7 +188,7 @@ export async function recordPairApproval(ctx: MutationCtx, interest: Doc<"intere
   const now = Date.now();
   const requester = source.flow.fromRegistrationId === actorId;
   const previous = requester ? source.flow.requesterFinalApproval : source.flow.recipientFinalApproval;
-  const currentConsent = await hasCurrentFinalConsent(ctx, interest, source.flow, actorId);
+  const currentConsent = await hasConnectionFinalConsent(ctx, interest, source.flow, actorId);
   if (previous === "declined" || (currentConsent && !approved)) throw new Error("Final approval has already been recorded for this interest");
   if (approved) {
     if (!currentConsent) {

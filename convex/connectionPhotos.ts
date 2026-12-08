@@ -47,7 +47,7 @@ export const resolve = query({
       if (row.femaleWorkflow) {
         const data = await activeFemale(ctx, row._id, true);
         const w = data.workflow;
-        if (viewer.status !== "approved" || w.state === "private_documented" || !w.reviewTokenHash) return deny();
+        if (viewer.status !== "approved" || (viewer._id === data.brother._id && (w.state === "private_documented" || !w.reviewTokenHash))) return deny();
         // Supplied token remains bound to the exact issue/cycle, even for sisters.
         if (args.reviewTokenHash !== undefined) checkReviewToken(row, args.reviewTokenHash);
         if (viewer._id === data.brother._id && w.state === "awaiting_brother_review" && (!w.reviewExpiresAt || w.reviewExpiresAt <= Date.now())) return deny();

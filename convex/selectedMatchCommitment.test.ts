@@ -1,3 +1,4 @@
+import { finalParticipants } from "./finalRequest";
 import { makeFunctionReference } from "convex/server";
 import { convexTest } from "convex-test";
 import { afterEach, expect, test, vi } from "vitest";
@@ -6,7 +7,7 @@ import schema from "./schema";
 import { modules } from "./test.setup";
 import { interestBioVisible } from "./bioVisibility";
 import { applicantApprovalNote } from "./contactGate";
-import { hasCurrentFinalConsent, holdStatus, reserve } from "./finalCommitment";
+import { commitmentProjection, commitment, hasConnectionFinalConsent, hasCurrentFinalConsent, holdStatus, reserve } from "./finalCommitment";
 import { connectionPhotoSelector } from "../src/lib/connection-photo";
 import type { Id } from "./_generated/dataModel";
 
@@ -135,4 +136,53 @@ test.each(["m","f"] as const)("linked recertification preserves source and sibli
   expect(JSON.stringify(publicReview)).not.toContain("final_approval_metadata_preserved");
   expect(JSON.stringify(publicReview)).not.toContain("requesterExplicitFinalAt");
  }
+});
+
+for(const throughFemale of [false,true])test.each(["m","f"] as const)(`linked consent projections and retries retain source provenance (${throughFemale}, %s)`,async first=>{
+ const f=await fixture(throughFemale),actor=first==="m"?f.male:f.female;
+ await f.approve(throughFemale,first);
+ const before=await f.t.run(async ctx=>({person:await ctx.db.get(actor),interest:await ctx.db.get(f.review.id),ordinary:await ctx.db.get(f.ordinary.flow),review:await ctx.db.get(f.review.flow),events:await ctx.db.query("interestFlowEvents").collect()}));
+ const dashboard=await f.t.query(api.applicantInterests.getDashboard,{sessionHash:first});
+ expect([...dashboard.inbound,...dashboard.outbound].find(r=>r.interestId===f.ordinary.id)).toMatchObject({ownFinalApproval:"approved",canFinalApprove:false,canCloseCommitment:true});
+ expect(await f.t.query(api.femaleInterestWorkflow.getReviewAccess,{sessionHash:first,interestId:f.review.id})).toMatchObject({ownDecision:"approved",ownAction:null,canCloseCommitment:true});
+ await expect(f.t.run(ctx=>finalParticipants(ctx,f.ordinary.id,actor))).rejects.toThrow("Own decision already recorded");
+ if(first==="m")expect(await f.t.mutation(api.femaleInterestWorkflow.respond,{sessionHash:first,interestId:f.review.id,decision:"accept",reviewTokenHash:"a".repeat(64)})).toMatchObject({ownDecision:"approved"});
+ await f.approve(!throughFemale,first);
+ expect(await f.t.run(async ctx=>({person:await ctx.db.get(actor),interest:await ctx.db.get(f.review.id),ordinary:await ctx.db.get(f.ordinary.flow),review:await ctx.db.get(f.review.flow),events:await ctx.db.query("interestFlowEvents").collect()}))).toEqual(before);
+ for(const row of [f.independent,f.differentEvent])expect(await f.t.run(async ctx=>hasConnectionFinalConsent(ctx,(await ctx.db.get(row.id))!,await ctx.db.get(row.flow),actor))).toBe(false);
+ const other=first==="m"?"f":"m";
+ await f.approve(!throughFemale,other);
+ for(const sessionHash of [first,other]){
+  const d=await f.t.query(api.applicantInterests.getDashboard,{sessionHash});
+  expect([...d.inbound,...d.outbound].find(r=>r.interestId===f.ordinary.id)).toMatchObject({ownFinalApproval:"approved",canFinalApprove:false,canCloseCommitment:true});
+  expect(await f.t.query(api.femaleInterestWorkflow.getReviewAccess,{sessionHash,interestId:f.review.id})).toMatchObject({ownDecision:"approved",ownAction:null,canCloseCommitment:true});
+ }
+ await expect(f.t.mutation(api.femaleInterestWorkflow.createReview,{adminSecret,interestId:f.review.id,reviewTokenHash:"b".repeat(64)})).rejects.toThrow("Review already decided");
+ const source=throughFemale?f.review:f.ordinary;
+ await f.t.run(ctx=>ctx.db.patch(source.flow,{[first===(throughFemale?"f":"m")?"requesterExplicitFinalAt":"recipientExplicitFinalAt"]:1}));
+ for(const row of [f.ordinary,f.review])expect(await f.t.run(async ctx=>hasConnectionFinalConsent(ctx,(await ctx.db.get(row.id))!,await ctx.db.get(row.flow),actor))).toBe(false);
+});
+
+for(const throughFemale of [false,true])test.each(["m","f"] as const)(`linked consent owner can close through sibling (${throughFemale}, %s)`,async first=>{
+ const f=await fixture(throughFemale),sibling=throughFemale?f.ordinary:f.review;
+ await f.approve(throughFemale,first);
+ await f.t.mutation(api.matches.updateStatus,{adminSecret,id:f.match,status:"paused"});
+ await expect(f.t.mutation(api.applicantInterests.closeConnection,{sessionHash:first,interestId:sibling.id})).rejects.toThrow("reason");
+ expect((await f.t.run(ctx=>ctx.db.get(f.match)))?.status).toBe("paused");
+ await f.t.mutation(api.applicantInterests.closeConnection,{sessionHash:first,interestId:sibling.id,decisionNote:"Private linked closure"});
+ expect((await f.t.run(ctx=>ctx.db.get(f.match)))?.status).toBe("closed");
+ expect(await f.t.run(ctx=>commitment(ctx,first==="m"?f.male:f.female))).toBeNull();
+ expect(await f.t.run(ctx=>ctx.db.query("eventInterestWithdrawals").collect())).toEqual([]);
+ for(const row of [f.ordinary,f.review])expect((await f.t.run(ctx=>ctx.db.get(row.id)))?.slotReturnedAt).toBeUndefined();
+});
+
+test.each(["event","identity","timestamp"])("linked projection rejects invalid source provenance (%s)",async invalid=>{
+ const f=await fixture(false);await f.approve(false,"m");
+ await f.t.run(async ctx=>{
+  if(invalid==="event")await ctx.db.patch(f.review.id,{eventId:(await ctx.db.get(f.differentEvent.id))!.eventId});
+  if(invalid==="identity")await ctx.db.patch(f.ordinary.flow,{fromRegistrationId:f.female});
+  if(invalid==="timestamp")await ctx.db.patch(f.ordinary.flow,{requesterExplicitFinalAt:1});
+ });
+ expect(await f.t.run(async ctx=>hasConnectionFinalConsent(ctx,(await ctx.db.get(f.review.id))!,await ctx.db.get(f.review.flow),f.male))).toBe(false);
+ expect(await f.t.run(async ctx=>commitmentProjection(ctx,(await ctx.db.get(f.review.id))!,f.male))).toMatchObject({canCloseCommitment:false});
 });
