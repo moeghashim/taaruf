@@ -702,13 +702,14 @@ export const closeConnection = mutation({
     const flow = await ensureFlow(ctx, interest);
     const match = interest.matchId ? await ctx.db.get(interest.matchId) : null;
     const commitmentState = await commitmentProjection(ctx, interest, registration._id);
-    const connectionIsOpen = commitmentState.canCloseCommitment || flow.flowStatus === "contact_shared" || Boolean(flow.contactSharedAt) || match?.status === "contact_shared";
+    const contactsReleased = flow.flowStatus === "contact_shared" || flow.contactSharedAt !== undefined || match?.status === "contact_shared" || match?.contactGate === "contacts_released" || match?.adminReleasedAt !== undefined || match?.contactSharedNotificationSentAt !== undefined;
+    const connectionIsOpen = contactsReleased || commitmentState.canCloseCommitment;
     if (!connectionIsOpen) {
       throw new Error("Contact information has not been shared for this connection");
     }
 
     const now = Date.now();
-    await saveDecisionNote(ctx, args, registration._id, "close", commitmentState.canCloseCommitment ? "final_commitment" : "contacts_released", { interest, ...(match ? {match} : {}) });
+    await saveDecisionNote(ctx, args, registration._id, "close", contactsReleased ? "contacts_released" : "final_commitment", { interest, ...(match ? {match} : {}) });
     const linked = match ? await ctx.db.query("interests").withIndex("by_matchId", q => q.eq("matchId", match._id)).collect() : [interest, ...await aliases(ctx, interest)];
     if (match) await linkedFlows(ctx, interest);
     for (const row of linked) {

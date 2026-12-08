@@ -216,3 +216,27 @@ for(const throughFemale of [false,true])test.each(["m","f"] as const)(`paused li
  expect((await f.t.run(ctx=>ctx.db.get(f.independent.id)))?.status).toBe("closed");
  expect((await f.t.run(ctx=>ctx.db.get(f.differentEvent.id)))?.finalHoldAt).toBeTypeOf("number");
 });
+
+for(const femaleRow of [false,true])for(const released of [false,true])for(const paused of [false,true])test.each(["m","f"] as const)(`closure audit follows release evidence (female=${femaleRow}, released=${released}, paused=${paused}, %s)`,async sessionHash=>{
+ const f=await fixture(femaleRow),row=femaleRow?f.review:f.ordinary;
+ await f.approve(!femaleRow,sessionHash);
+ if(released){
+  await f.approve(femaleRow,sessionHash==="m"?"f":"m");
+  await f.t.mutation(api.matches.updateStatus,{adminSecret,id:f.match,status:"contact_shared"});
+ }
+ if(paused)await f.t.mutation(api.matches.updateStatus,{adminSecret,id:f.match,status:"paused"});
+ expect(await f.t.run(async ctx=>commitmentProjection(ctx,(await ctx.db.get(row.id))!,sessionHash==="m"?f.male:f.female))).toMatchObject({canCloseCommitment:true});
+ const args={sessionHash,interestId:row.id,decisionNote:"Restricted audit reason",decisionRequestId:"audit-stage-closure-123"};
+ await f.t.mutation(api.applicantInterests.closeConnection,args);
+ await f.t.mutation(api.applicantInterests.closeConnection,args);
+ const notes=await f.t.query(api.privateDecisionNotes.forSelection,{adminSecret,matchId:f.match});
+ expect(notes).toHaveLength(1);expect(notes[0]).toMatchObject({action:"close",stage:released?"contacts_released":"final_commitment",note:args.decisionNote,authorRegistrationId:sessionHash==="m"?f.male:f.female});
+ for(const bad of [undefined,"invalid"]){await expect(f.t.query(api.privateDecisionNotes.forSelection,{adminSecret:bad,interestId:row.id})).rejects.toThrow("Unauthorized");}
+ for(const viewer of ["m","f"]){
+  const dashboard=await f.t.query(api.applicantInterests.getDashboard,{sessionHash:viewer});
+  expect(JSON.stringify(dashboard)).not.toContain(args.decisionNote);
+  expect(JSON.stringify(await f.t.query(api.femaleInterestWorkflow.getDashboard,{sessionHash:viewer}))).not.toContain(args.decisionNote);
+ }
+ expect((await f.t.run(ctx=>ctx.db.get(f.match)))?.status).toBe("closed");
+ expect(await f.t.run(ctx=>ctx.db.query("eventInterestWithdrawals").collect())).toEqual([]);
+});
