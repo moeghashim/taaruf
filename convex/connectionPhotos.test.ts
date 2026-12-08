@@ -117,13 +117,19 @@ test("synthetic exposed-asset rotation preserves bytes, references, ownership an
     await ctx.db.insert("photoUploads", {storageId: f.storageId, registrationId: f.male, createdAt: 1});
     return ctx.db.insert("profileShares", {ownerRegistrationId: f.male, recipientRegistrationId: f.sister, interestId: f.interestId, shareToken: "rotation", includeImages: true, status: "shared", createdAt: Date.now(), updatedAt: Date.now()});
   });
-  const before = await f.t.run(async ctx => ({person: await ctx.db.get(f.male), share: await ctx.db.get(shareId), flow: await ctx.db.get(f.flowId), blob: await ctx.storage.get(f.storageId)}));
-  const original = new Uint8Array(await before.blob!.arrayBuffer());
+  const before = await f.t.run(async ctx => {
+    const blob = (await ctx.storage.get(f.storageId))!;
+    return {person: await ctx.db.get(f.male), share: await ctx.db.get(shareId), flow: await ctx.db.get(f.flowId), bytes: await blob.arrayBuffer(), contentType: blob.type};
+  });
+  const original = new Uint8Array(before.bytes);
   const replacement = await f.t.run(ctx => ctx.storage.store(new Blob([original], {type: "image/png"})));
   expect(replacement).not.toBe(f.storageId);
-  const copied = await f.t.run(ctx => ctx.storage.get(replacement));
-  expect(new Uint8Array(await copied!.arrayBuffer())).toEqual(original);
-  expect(copied!.type).toBe(before.blob!.type);
+  const copied = await f.t.run(async ctx => {
+    const blob = (await ctx.storage.get(replacement))!;
+    return {bytes: await blob.arrayBuffer(), contentType: blob.type};
+  });
+  expect(new Uint8Array(copied.bytes)).toEqual(original);
+  expect(copied.contentType).toBe(before.contentType);
   await f.t.run(async ctx => {
     const person = (await ctx.db.get(f.male))!;
     expect(person.imageStorageIds).toEqual([f.storageId]);
@@ -143,4 +149,42 @@ test("synthetic exposed-asset rotation preserves bytes, references, ownership an
   expect(await f.t.run(ctx => ctx.db.get(f.flowId))).toEqual(before.flow);
   await f.t.run(ctx => ctx.db.patch(f.interestId, {finalHoldAt: Date.now()}));
   expect(await f.t.query(api.profileShares.resolvePhoto, args)).toBeNull();
+});
+
+test("fresh linked shares issue after reopening while previous share capabilities stay revoked", async () => {
+  const f = await fixture();
+  const reopenedAt = Date.now() - 1000;
+  await f.t.run(async ctx => {
+    await ctx.db.patch(f.male, {profileCompletionStatus:"completed"});
+    await ctx.db.insert("profileShares", {ownerRegistrationId:f.male,recipientRegistrationId:f.sister,interestId:f.interestId,shareToken:"before-reopen",includeImages:true,status:"shared",createdAt:reopenedAt-1,updatedAt:reopenedAt-1});
+    await ctx.db.patch(f.interestId, {finalReopenedAt:reopenedAt});
+  });
+  expect(await f.t.query(api.profileShares.getByShareToken,{shareToken:"before-reopen"})).toBeNull();
+  await f.t.mutation(api.profileShares.create,{adminSecret:"test-admin",ownerRegistrationId:f.male,recipientRegistrationId:f.sister,interestId:f.interestId,shareToken:"after-reopen",includeImages:true});
+  const share = await f.t.query(api.profileShares.getByShareToken,{shareToken:"after-reopen"});
+  expect(share?.includeImages).toBe(true);
+  expect(share?.images).toHaveLength(1);
+  expect(await f.t.query(api.profileShares.resolvePhoto,{adminSecret:"test-admin",shareToken:"after-reopen",storageId:f.storageId})).toBeTruthy();
+  expect(await f.t.query(api.profileShares.resolvePhoto,{adminSecret:"test-admin",shareToken:"before-reopen",storageId:f.storageId})).toBeNull();
+});
+
+test("fresh female token after reopening works for review, initial/final response and photos", async () => {
+  const f = await fixture(true), oldToken = "a".repeat(64), freshToken = "b".repeat(64);
+  await f.t.run(ctx=>ctx.db.patch(f.interestId,{finalHoldAt:1}));
+  await f.t.mutation(api.applicantInterests.reopenHeldConnection,{sessionHash:"male",interestId:f.interestId});
+  const args = {sessionHash:"male",interestId:f.interestId};
+  await expect(f.t.query(api.femaleInterestWorkflow.getReviewAccess,{...args,reviewTokenHash:oldToken})).rejects.toThrow("expired or invalid");
+  await expect(f.t.mutation(api.femaleInterestWorkflow.createReview,{adminSecret:"test-admin",interestId:f.interestId,reviewTokenHash:oldToken})).rejects.toThrow("fresh review token");
+  await f.t.mutation(api.femaleInterestWorkflow.createReview,{adminSecret:"test-admin",interestId:f.interestId,reviewTokenHash:freshToken});
+  for (const sessionHash of ["male","female"]) {
+    await expect(f.t.query(api.femaleInterestWorkflow.getReviewAccess,{...args,sessionHash,reviewTokenHash:oldToken})).rejects.toThrow("expired or invalid");
+    expect(await f.t.query(api.femaleInterestWorkflow.getReviewAccess,{...args,sessionHash,reviewTokenHash:freshToken})).toMatchObject({state:"in_review"});
+  }
+  await expect(f.t.query(resolve,{...f.args,reviewTokenHash:oldToken})).rejects.toThrow();
+  expect(await f.t.query(resolve,{...f.args,reviewTokenHash:freshToken})).toBeTruthy();
+  await expect(f.t.mutation(api.femaleInterestWorkflow.respond,{...args,reviewTokenHash:oldToken,decision:"accept"})).rejects.toThrow();
+  await f.t.mutation(api.femaleInterestWorkflow.respond,{...args,reviewTokenHash:freshToken,decision:"accept"});
+  await expect(f.t.mutation(api.femaleInterestWorkflow.brotherFinal,{...args,reviewTokenHash:oldToken,approved:true,confirmationAcknowledged:true})).rejects.toThrow();
+  await f.t.mutation(api.femaleInterestWorkflow.brotherFinal,{...args,reviewTokenHash:freshToken,approved:true,confirmationAcknowledged:true});
+  expect((await f.t.run(ctx=>ctx.db.get(f.male)))?.finalCommitmentInterestId).toBe(f.interestId);
 });

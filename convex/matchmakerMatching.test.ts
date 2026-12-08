@@ -1,3 +1,4 @@
+import { commitment } from "./finalCommitment";
 import { convexTest } from "convex-test";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { api, internal } from "./_generated/api";
@@ -104,7 +105,7 @@ test("photo permission revocation and closed match stop new photo URLs",async()=
  await t.run(ctx=>ctx.db.patch(female,{imageStorageIds:[storageId],photoSharingPermission:"yes"}));await optin();await present();
  expect((await t.query(mm.getMine,{sessionHash:"male"})).matches[0].partner?.images).toHaveLength(1);
  await t.run(ctx=>ctx.db.patch(female,{photoSharingPermission:"no"}));expect((await t.query(mm.getMine,{sessionHash:"male"})).matches[0].partner?.images).toEqual([]);
- await t.run(ctx=>ctx.db.patch(female,{photoSharingPermission:"yes"}));await t.mutation(mm.withdraw,{sessionHash:"male",matchId});expect((await t.query(mm.getMine,{sessionHash:"male"})).matches[0].partner?.images).toEqual([]);
+ await t.run(ctx=>ctx.db.patch(female,{photoSharingPermission:"yes"}));await t.mutation(mm.withdraw,{sessionHash:"male",matchId});expect((await t.query(mm.getMine,{sessionHash:"male"})).matches[0].partner).toBeNull();
 });
 test("eligibility rechecked after draft and followup forbidden before sharing",async()=>{
  const {t,optin,present,matchId,female}=await fixture();await optin();await t.run(ctx=>ctx.db.patch(female,{searchStatus:"paused"}));await expect(present()).rejects.toThrow("actively searching");
@@ -121,13 +122,19 @@ test("notification bookkeeping cannot fabricate contact release and admin resets
 });
 
 
-test.each(["paused", "closed", "declined"] as const)("%s introductions cannot bypass private close with withdrawal after approval", async status => {
- const {t,optin,present,matchId}=await fixture();await optin();await present();
+test.each(["paused", "closed", "declined"] as const)("%s introductions retain or release commitment according to lifecycle", async status => {
+ const {t,optin,present,matchId,male}=await fixture();await optin();await present();
  for(const sessionHash of ["male","female"]) await t.mutation(mm.approve,{confirmationAcknowledged:true,sessionHash,matchId});
  await t.mutation(api.matches.updateStatus,{adminSecret:secret,id:matchId,status});
  expect((await t.query(mm.getMine,{sessionHash:"male"})).matches[0]).toMatchObject({canWithdraw:false,canApprove:false});
  await expect(t.mutation(mm.approve,{confirmationAcknowledged:true,sessionHash:"male",matchId})).rejects.toThrow("unavailable");
- await expect(t.mutation(mm.withdraw,{sessionHash:"male",matchId})).rejects.toThrow("private reason");
+ if (status === "paused") {
+  await expect(t.mutation(mm.withdraw,{sessionHash:"male",matchId})).rejects.toThrow("private reason");
+ } else {
+  expect(await t.run(ctx => commitment(ctx, male))).toBeNull();
+  await t.mutation(mm.withdraw,{sessionHash:"male",matchId});
+  expect((await t.query(mm.getMine,{sessionHash:"male"})).matches[0]).toMatchObject({partner:null,canWithdraw:false});
+ }
  await expect(t.mutation(mm.releaseContacts,{adminSecret:secret,matchId})).rejects.toThrow();
 });
 
@@ -218,7 +225,6 @@ test('blocked before own approval is unavailable without exposing the reason',as
  const m=(await f.t.query(mm.getMine,{sessionHash:'male'})).matches[0];expect(m.connectionNotice).toBe('unavailable');expect(m.approvalNote).toBeNull();expect(m.myApproval).toBe(false);expect(m.canApprove).toBe(false);expect(JSON.stringify(m)).not.toContain(f.other);
 });
 
-import { commitment } from "./finalCommitment";
 test.each(["male", "female"] as const)("multiple presented introductions reserve only own final (%s), durable hold and private exit", async first => {
  const {t,male,female,other,matchId,optin,present}=await fixture(); await optin(); await present();
  const second = await t.run(async ctx => {

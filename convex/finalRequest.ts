@@ -1,5 +1,6 @@
 import type { Doc, Id } from "./_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
+import { hasCurrentFinalConsent } from "./finalCommitment";
 import { interestBioVisible } from "./bioVisibility";
 import { active } from "./femaleInterestWorkflow";
 import { deliveryConfig } from "./femaleWorkflowDelivery";
@@ -21,13 +22,13 @@ export async function finalParticipants(ctx: MutationCtx | QueryCtx, id: Id<"int
   const flow = await ctx.db.query("interestFlows").withIndex("by_interestId", q => q.eq("interestId", id)).unique();
   if (!flow || flow.contactSharedAt !== undefined || ["closed", "declined", "contact_shared"].includes(flow.flowStatus)) throw new Error("Final review unavailable");
   const requester = recipientId === from._id;
-  let own = requester ? flow.requesterFinalApproval : flow.recipientFinalApproval;
+  const stored = requester ? flow.requesterFinalApproval : flow.recipientFinalApproval;
+  const own = stored === "approved" && !await hasCurrentFinalConsent(ctx, interest, flow, recipientId) ? "pending" : stored;
   if (interest.femaleWorkflow) {
     const { workflow } = await active(ctx, id);
     if (interest.matchId || workflow.state !== "awaiting_sister_confirmation" || !workflow.reviewTokenHash) throw new Error("Final review unavailable");
     // Male review expires; sister's authenticated final action has no token TTL.
     if (!requester && (!workflow.reviewExpiresAt || workflow.reviewExpiresAt <= Date.now())) throw new Error("Review expired");
-    if (!requester && own === "approved" && flow.recipientExplicitFinalAt === undefined) own = "pending";
   } else {
     if (interest.visibility === "internal_only") throw new Error("Private interest");
     const match = interest.matchId ? await ctx.db.get(interest.matchId) : null;

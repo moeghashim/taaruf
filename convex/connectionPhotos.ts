@@ -5,7 +5,7 @@ import { sessionAllowed } from "./capabilitySecurity";
 import { isSecurityRetired } from "./registrationSecurity";
 import { holdStatus, matchHoldStatus } from "./finalCommitment";
 import { aliases, assertCanonicalAction } from "./reciprocalConnection";
-import { active as activeFemale } from "./femaleInterestWorkflow";
+import { active as activeFemale, checkReviewToken } from "./femaleInterestWorkflow";
 import { assertMatchInterest, linkedFlows } from "./contactGate";
 
 /** Server bridge only. Never call from browser code or serialize this result to it. */
@@ -48,7 +48,7 @@ export const resolve = query({
         const w = data.workflow;
         if (viewer.status !== "approved" || w.state === "private_documented" || !w.reviewTokenHash) return deny();
         // Supplied token remains bound to the exact issue/cycle, even for sisters.
-        if (args.reviewTokenHash !== undefined && (row.finalReopenedAt !== undefined || args.reviewTokenHash !== w.reviewTokenHash || !w.reviewExpiresAt || w.reviewExpiresAt <= Date.now())) return deny();
+        if (args.reviewTokenHash !== undefined) checkReviewToken(row, args.reviewTokenHash);
         if (viewer._id === data.brother._id && w.state === "awaiting_brother_review" && (!w.reviewExpiresAt || w.reviewExpiresAt <= Date.now())) return deny();
         const grant = viewer._id === data.brother._id ? row : linked[0];
         allowed = grant ? grant.senderPhotoConsent === "yes" && grant.senderPhotoConsentRevokedAt === undefined : partner.photoSharingPermission === "yes" || (flow.photoDecision === "approved" && flow.photoRequestedByRegistrationId === viewer._id);

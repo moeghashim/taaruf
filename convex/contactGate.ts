@@ -1,4 +1,4 @@
-import { reserve, commitment, matchHoldStatus, assertConnectionAvailable, conflictingCommitment } from "./finalCommitment";
+import { hasCurrentFinalConsent, reserve, commitment, matchHoldStatus, assertConnectionAvailable, conflictingCommitment } from "./finalCommitment";
 import { isManualMatchDraft } from "../src/lib/manual-match-draft";
 import { hasBlockingMatch } from "./matchAvailability";
 import { enqueueReleasedContacts } from "./contactReleaseEmail";
@@ -191,15 +191,15 @@ export async function recordPairApproval(ctx: MutationCtx, interest: Doc<"intere
   const now = Date.now();
   const requester = source.flow.fromRegistrationId === actorId;
   const previous = requester ? source.flow.requesterFinalApproval : source.flow.recipientFinalApproval;
-  const evidence = requester ? source.flow.requesterExplicitFinalAt : source.flow.recipientExplicitFinalAt;
-  if (previous === "declined" || (evidence !== undefined && !approved)) throw new Error("Final approval has already been recorded for this interest");
+  const currentConsent = await hasCurrentFinalConsent(ctx, interest, source.flow, actorId);
+  if (previous === "declined" || (currentConsent && !approved)) throw new Error("Final approval has already been recorded for this interest");
   if (approved) {
-    if (evidence === undefined) {
-      await reserve(ctx, actorId, { interest }, confirmationAcknowledged);
+    if (!currentConsent) {
+      const finalAt = await reserve(ctx, actorId, { interest }, confirmationAcknowledged);
       await ctx.db.patch(source.flow._id, {
-        ...(requester ? { requesterFinalApproval: "approved" as const, requesterFinalApprovalAt: now, requesterExplicitFinalAt: now } : { recipientFinalApproval: "approved" as const, recipientFinalApprovalAt: now, recipientExplicitFinalAt: now }), updatedAt: now,
+        ...(requester ? { requesterFinalApproval: "approved" as const, requesterFinalApprovalAt: finalAt, requesterExplicitFinalAt: finalAt } : { recipientFinalApproval: "approved" as const, recipientFinalApprovalAt: finalAt, recipientExplicitFinalAt: finalAt }), updatedAt: now,
       });
-      await ctx.db.insert("interestFlowEvents", { interestFlowId: source.flow._id, interestId: interest._id, actor: "applicant", actorRegistrationId: actorId, eventType: "explicit_final_approval_given", createdAt: now });
+      await ctx.db.insert("interestFlowEvents", { interestFlowId: source.flow._id, interestId: interest._id, actor: "applicant", actorRegistrationId: actorId, eventType: "explicit_final_approval_given", createdAt: finalAt });
     }
     return await joinApprovedPair(ctx, interest);
   }
@@ -213,12 +213,12 @@ export async function recordPairApproval(ctx: MutationCtx, interest: Doc<"intere
 
 /** Old final events were propagated. Acceptance-time male events are ambiguous
  * even on reciprocal rows; retain them as history, not consent for a new join. */
-function pairDecisions(rows: Awaited<ReturnType<typeof pairFlows>>) {
+async function pairDecisions(ctx: ReadCtx, rows: Awaited<ReturnType<typeof pairFlows>>) {
   const decisions = new Map<Id<"registrations">, number>();
   if (rows.some(({flow}) => flow.requesterFinalApproval === "declined" || flow.recipientFinalApproval === "declined")) return decisions;
-  for (const {flow} of rows) {
-    if (flow.requesterFinalApproval === "approved" && flow.requesterExplicitFinalAt !== undefined) decisions.set(flow.fromRegistrationId, flow.requesterExplicitFinalAt);
-    if (flow.recipientFinalApproval === "approved" && flow.recipientExplicitFinalAt !== undefined) decisions.set(flow.toRegistrationId, flow.recipientExplicitFinalAt);
+  for (const {interest, flow} of rows) {
+    if (await hasCurrentFinalConsent(ctx, interest, flow, flow.fromRegistrationId)) decisions.set(flow.fromRegistrationId, flow.requesterExplicitFinalAt!);
+    if (await hasCurrentFinalConsent(ctx, interest, flow, flow.toRegistrationId)) decisions.set(flow.toRegistrationId, flow.recipientExplicitFinalAt!);
   }
   return decisions;
 }
@@ -240,12 +240,7 @@ export async function applicantApprovalNote(ctx: ReadCtx, interest: Doc<"interes
     const femaleId = from.gender === "female" ? from._id : to._id;
     if (await conflictingCommitment(ctx, [maleId, femaleId], interest._id, interest.matchId)) return null;
     for (const p of [from, to]) if (await hasBlockingMatch(ctx, p, interest.matchId)) return null;
-    // Presentation requires explicit source evidence, not legacy propagated flags.
-    const decisions = new Set(rows.flatMap(({ flow }) => [
-      ...(flow.requesterFinalApproval === "approved" && flow.requesterExplicitFinalAt !== undefined ? [flow.fromRegistrationId] : []),
-      ...(flow.recipientFinalApproval === "approved" && flow.recipientExplicitFinalAt !== undefined ? [flow.toRegistrationId] : []),
-    ]));
-    if (rows.some(({ flow }) => flow.requesterFinalApproval === "declined" || flow.recipientFinalApproval === "declined")) return null;
+    const decisions = await pairDecisions(ctx, rows);
     if (!decisions.has(viewerId)) return null;
     const otherId = viewerId === from._id ? to._id : from._id;
     return decisions.has(otherId) ? "both_approved" : otherId === femaleId ? "awaiting_sister" : "awaiting_brother";
@@ -281,7 +276,7 @@ export async function joinApprovedPair(ctx: MutationCtx, interest: Doc<"interest
   await assertCanonicalAction(ctx, interest);
   await assertConnectionAvailable(ctx, interest);
   const rows = await pairFlows(ctx, interest);
-  const decisions = pairDecisions(rows);
+  const decisions = await pairDecisions(ctx, rows);
   if (!decisions.has(interest.fromRegistrationId) || !decisions.has(interest.toRegistrationId)) return null;
   let matchId = rows.find(r => r.interest.matchId)?.interest.matchId;
   const from = await ctx.db.get(interest.fromRegistrationId);

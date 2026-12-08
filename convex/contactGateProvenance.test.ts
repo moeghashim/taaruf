@@ -72,13 +72,15 @@ test("existing legacy match never authorizes newly unmatched reverse; existing h
   expect(await f.t.run(ctx => ctx.db.query("matches").take(10))).toHaveLength(1);
 });
 
-test("contradictory active final flags fail closed regardless of explicit approval elsewhere", async () => {
+test("independent origin decline cannot supply or veto fresh source consent", async () => {
   const f = await fixture("active");
   await f.t.run(async ctx => {
     await ctx.db.patch(f.originFlow, {recipientFinalApproval: "declined"});
     await ctx.db.patch(f.reverseFlow, {requesterExplicitFinalAt: 20, recipientFinalApproval: "approved", recipientExplicitFinalAt: 21});
   });
-  expect(await f.t.run(async ctx => joinApprovedPair(ctx, (await ctx.db.get(f.reverse))!))).toBeTruthy();
+  expect(await f.t.run(async ctx => joinApprovedPair(ctx, (await ctx.db.get(f.reverse))!))).toBeNull();
+  expect(await f.final("sister")).toBeNull();
+  expect(await f.final("brother")).toBeTruthy();
   expect(await f.t.run(ctx => ctx.db.query("matches").take(10))).toHaveLength(1);
 });
 

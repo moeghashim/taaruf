@@ -11,7 +11,7 @@ import type { QueryCtx } from "./_generated/server";
 import type { Doc } from "./_generated/dataModel";
 
 type ShareScope = Pick<Doc<"profileShares">, "ownerRegistrationId" | "recipientRegistrationId" | "interestId" | "matchId">;
-async function resolvedInterest(ctx: QueryCtx, share: ShareScope & { createdAt?: number }): Promise<Doc<"interests"> | null | false> {
+async function resolvedInterest(ctx: QueryCtx, share: ShareScope & { createdAt: number }): Promise<Doc<"interests"> | null | false> {
   if (await conflictingCommitment(ctx, [share.ownerRegistrationId, share.recipientRegistrationId], share.interestId, share.matchId)) return false;
   if (share.ownerRegistrationId === share.recipientRegistrationId) return false;
   // Only context-free shares need the pair guard; preserve legitimate linked history.
@@ -19,17 +19,17 @@ async function resolvedInterest(ctx: QueryCtx, share: ShareScope & { createdAt?:
   // Lifecycle shares must bind to matchId so withdrawal remains enforceable.
   // Preserve genuinely older shares; never infer their origin from a later match.
   for await (const match of ctx.db.query("matches").withIndex("by_maleRegistrationId", q => q.eq("maleRegistrationId", share.ownerRegistrationId))) {
-    if (match.femaleRegistrationId === share.recipientRegistrationId && (isManualMatchDraft(match) || match.matchmakerPresentedAt !== undefined) && (share.createdAt === undefined || share.createdAt >= match.createdAt)) return false;
+    if (match.femaleRegistrationId === share.recipientRegistrationId && (isManualMatchDraft(match) || match.matchmakerPresentedAt !== undefined) && share.createdAt >= match.createdAt) return false;
   }
   for await (const match of ctx.db.query("matches").withIndex("by_femaleRegistrationId", q => q.eq("femaleRegistrationId", share.ownerRegistrationId))) {
-    if (match.maleRegistrationId === share.recipientRegistrationId && (isManualMatchDraft(match) || match.matchmakerPresentedAt !== undefined) && (share.createdAt === undefined || share.createdAt >= match.createdAt)) return false;
+    if (match.maleRegistrationId === share.recipientRegistrationId && (isManualMatchDraft(match) || match.matchmakerPresentedAt !== undefined) && share.createdAt >= match.createdAt) return false;
   }
   }
   let interestId = share.interestId;
   if (share.matchId) {
     const match = await ctx.db.get(share.matchId);
     if (isManualMatchDraft(match)) return false;
-    if (match && (await matchHoldStatus(ctx, match) || match.matchmakerConsentHistory?.some(cycle => (share.createdAt ?? 0) <= cycle.reopenedAt))) return false;
+    if (match && (await matchHoldStatus(ctx, match) || match.matchmakerConsentHistory?.some(cycle => share.createdAt <= cycle.reopenedAt))) return false;
     if (!match || match.testResetAt !== undefined || ["closed", "declined"].includes(match.status)) return false;
     if (![match.maleRegistrationId, match.femaleRegistrationId].includes(share.ownerRegistrationId) ||
         ![match.maleRegistrationId, match.femaleRegistrationId].includes(share.recipientRegistrationId)) return false;
@@ -42,7 +42,7 @@ async function resolvedInterest(ctx: QueryCtx, share: ShareScope & { createdAt?:
         ["closed", "declined", "withdrawn"].includes(interest.status)) return false;
     if (![interest.fromRegistrationId, interest.toRegistrationId].includes(share.ownerRegistrationId) ||
         ![interest.fromRegistrationId, interest.toRegistrationId].includes(share.recipientRegistrationId)) return false;
-    if (await holdStatus(ctx, interest) || (interest.finalReopenedAt !== undefined && (share.createdAt ?? 0) <= interest.finalReopenedAt)) return false;
+    if (await holdStatus(ctx, interest) || (interest.finalReopenedAt !== undefined && share.createdAt <= interest.finalReopenedAt)) return false;
     return interest;
   }
   // A context-free bearer share must never bypass a recipient-specific choice or private lifecycle.
@@ -63,7 +63,7 @@ async function available(ctx: QueryCtx, share: Doc<"profileShares">) {
   if ([owner, recipient].some(person => person.lastRestoredArchivedAt !== undefined && share.createdAt <= person.lastRestoredArchivedAt!)) return false;
   return await capabilityAllowed(ctx, share.createdAt) && share.revokedAt === undefined && share.status !== "closed" && await resolvedInterest(ctx, share) !== false;
 }
-async function imagesAllowed(ctx: QueryCtx, share: ShareScope & { includeImages: boolean }, owner: Doc<"registrations"> | null) {
+async function imagesAllowed(ctx: QueryCtx, share: ShareScope & { includeImages: boolean; createdAt: number }, owner: Doc<"registrations"> | null) {
   if (!share.includeImages || !owner) return false;
   const interest = await resolvedInterest(ctx, share);
   if (interest === false) return false;
@@ -109,14 +109,15 @@ export const create = mutation({
   },
   handler: async (ctx, args) => {
     requireAdmin(args.adminSecret);
-    if (await resolvedInterest(ctx, args) === false) throw new Error("Share context is unavailable; select the active interest");
+    const now = Date.now();
+    const issuance = { ...args, createdAt: now };
+    if (await resolvedInterest(ctx, issuance) === false) throw new Error("Share context is unavailable; select the active interest");
     await assertMatchingParticipants(ctx, args.ownerRegistrationId, args.recipientRegistrationId);
     const ownerRegistration = await getRegistrationOrThrow(ctx, args.ownerRegistrationId);
     assertProfileCompleted(ownerRegistration, "Profile owner");
-    if (args.includeImages && !(await imagesAllowed(ctx, args, ownerRegistration))) throw new Error("Photo sharing requires explicit owner consent");
+    if (args.includeImages && !(await imagesAllowed(ctx, issuance, ownerRegistration))) throw new Error("Photo sharing requires explicit owner consent");
 
     if (await ctx.db.query("profileShares").withIndex("by_shareToken", q => q.eq("shareToken", args.shareToken)).first()) throw new Error("Use a fresh share token");
-    const now = Date.now();
     return await ctx.db.insert("profileShares", {
       ownerRegistrationId: args.ownerRegistrationId,
       recipientRegistrationId: args.recipientRegistrationId,

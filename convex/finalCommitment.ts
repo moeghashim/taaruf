@@ -19,6 +19,15 @@ export async function commitment(ctx: Ctx, id: Id<"registrations">) {
   }
   return null;
 }
+export async function hasCurrentFinalConsent(ctx: Ctx, row: Doc<"interests">, flow: Doc<"interestFlows"> | null, actor: Id<"registrations">) {
+  if (!flow || flow.interestId !== row._id || flow.fromRegistrationId !== row.fromRegistrationId || flow.toRegistrationId !== row.toRegistrationId || ![row.fromRegistrationId, row.toRegistrationId].includes(actor)) return false;
+  const requester = actor === row.fromRegistrationId;
+  const approval = requester ? flow.requesterFinalApproval : flow.recipientFinalApproval;
+  const at = requester ? flow.requesterExplicitFinalAt : flow.recipientExplicitFinalAt;
+  if (approval !== "approved" || at === undefined) return false;
+  const person = await ctx.db.get(actor);
+  return person?.finalCommitmentAt === at && (await commitment(ctx, actor))?.interestId === (row.canonicalInterestId ?? row._id);
+}
 export async function conflictingCommitment(ctx: Ctx, ids: Id<"registrations">[], interestId?: Id<"interests">, matchId?: Id<"matches">) {
   for (const id of ids) {
     const own = await commitment(ctx, id);
@@ -61,7 +70,14 @@ export async function reserve(ctx: MutationCtx, actor: Id<"registrations">, targ
   if (row) await assertConnectionAvailable(ctx, row);
   if (match && await matchHoldStatus(ctx, match)) throw new Error("Connection is on hold");
   if (await conflictingCommitment(ctx, ids, row?._id, match?._id ?? row?.matchId)) throw new Error("Connection is on hold");
-  await ctx.db.patch(actor, { finalCommitmentInterestId: row?._id, finalCommitmentMatchId: match?._id, finalCommitmentAt: Date.now() });
+  const now = Date.now();
+  await ctx.db.patch(actor, { finalCommitmentInterestId: row?._id, finalCommitmentMatchId: match?._id, finalCommitmentAt: now });
+  const shares = [...await ctx.db.query("profileShares").withIndex("by_ownerRegistrationId", q => q.eq("ownerRegistrationId", actor)).take(1001), ...await ctx.db.query("profileShares").withIndex("by_recipientRegistrationId", q => q.eq("recipientRegistrationId", actor)).take(1001)];
+  if (shares.length > 1000) throw new Error("Share history requires support review");
+  for (const share of shares) {
+    if (share.revokedAt !== undefined || (row && share.interestId === row._id) || (share.matchId && share.matchId === (match?._id ?? row?.matchId))) continue;
+    await ctx.db.patch(share._id, { revokedAt: now, updatedAt: now });
+  }
   const matches = [...await ctx.db.query("matches").withIndex("by_maleRegistrationId", q => q.eq("maleRegistrationId", actor)).take(1001), ...await ctx.db.query("matches").withIndex("by_femaleRegistrationId", q => q.eq("femaleRegistrationId", actor)).take(1001)];
   if (matches.length > 1000) throw new Error("Connection history requires support review");
   for (const other of matches) {
@@ -75,6 +91,7 @@ export async function reserve(ctx: MutationCtx, actor: Id<"registrations">, targ
     if ((other.canonicalInterestId ?? other._id) === row?._id || (match && other.matchId === match._id) || other.testReset || ["revoked", "declined"].includes(other.femaleWorkflow?.state ?? "") || ["closed", "declined", "withdrawn"].includes(other.status)) continue;
     await ctx.db.patch(other._id, { finalHoldAt: other.finalHoldAt ?? Date.now() });
   }
+  return now;
 }
 
 export async function matchHoldStatus(ctx: Ctx, row: Doc<"matches">): Promise<"held" | "reopen_available" | null> {

@@ -1,11 +1,14 @@
 import { convexTest } from "convex-test";
-import { expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import { api } from "./_generated/api";
 import schema from "./schema";
 import { modules } from "./test.setup";
 import { createInterestWithRules } from "./interestRules";
+import { finalParticipants } from "./finalRequest";
 import { commitment, holdStatus } from "./finalCommitment";
 import type { Id } from "./_generated/dataModel";
+
+afterEach(() => vi.unstubAllEnvs());
 
 async function fixture(mode: "ordinary" | "female" | "matchmaker") {
   const t = convexTest(schema, modules);
@@ -27,8 +30,8 @@ async function fixture(mode: "ordinary" | "female" | "matchmaker") {
     }
     return { ids, eventId, pairs: [await pair(0, 1), await pair(0, 3), await pair(2, 1)] };
   });
-  const approve = (who: number, index = 0) => {
-    const p = data.pairs[index], args = { sessionHash: String(who), confirmationAcknowledged: true };
+  const approve = (who: number, index = 0, acknowledged = true) => {
+    const p = data.pairs[index], args = { sessionHash: String(who), confirmationAcknowledged: acknowledged };
     if (mode === "matchmaker") return t.mutation(api.matchmakerMatching.approve, {...args, matchId: p.matchId!});
     if (mode === "female") return who === p.male
       ? t.mutation(api.femaleInterestWorkflow.brotherFinal, {...args, interestId: p.interestId!, approved: true})
@@ -57,7 +60,7 @@ for (const mode of ["ordinary", "female", "matchmaker"] as const) {
     for (const viewer of [0, 1]) {
       const rows = await f.dashboard(viewer);
       const receipt = rows.find(row => "_id" in row ? row._id === f.pairs[0].matchId : row.interestId === f.pairs[0].interestId);
-      expect(receipt).toMatchObject(mode === "matchmaker" ? {status: "closed"} : {ownDecision: "closed"});
+      expect(receipt).toMatchObject(mode === "matchmaker" ? {status: "closed", partner: null} : {ownDecision: "closed"});
       expect(JSON.stringify(receipt)).not.toContain("Admin-only reason");
     }
     expect(await f.t.run(ctx => ctx.db.query("eventInterestWithdrawals").take(10))).toHaveLength(0);
@@ -87,4 +90,57 @@ test.each([0, 1])("new interests persist a hold until explicit reopening (%s)", 
   await expect(f.t.mutation(api.applicantInterests.respondToInbound, {sessionHash: String(who === 0 ? 5 : 1), interestId: created.interestId, decision: "accept"})).rejects.toThrow();
   await f.t.mutation(api.applicantInterests.reopenHeldConnection, {sessionHash: String(who), interestId: created.interestId});
   expect(await f.t.run(async ctx => holdStatus(ctx, (await ctx.db.get(created.interestId))!))).toBeNull();
+});
+
+for (const mode of ["ordinary", "female"] as const) test.each([0, 1])(`${mode}: pre-warning explicit finals require reservation and fresh consent (%s)`, async who => {
+  const f = await fixture(mode), p = f.pairs[0];
+  const requester = mode === "female" ? who === 1 : who === 0;
+  await f.t.run(async ctx => {
+    await ctx.db.patch(p.flowId!, requester ? {requesterFinalApproval: "approved", requesterFinalApprovalAt: 1, requesterExplicitFinalAt: 1} : {recipientFinalApproval: "approved", recipientFinalApprovalAt: 1, recipientExplicitFinalAt: 1});
+    await ctx.db.insert("interestFlowEvents", {interestId:p.interestId!,interestFlowId:p.flowId!,actor:"applicant",actorRegistrationId:f.ids[who],eventType:"explicit_final_approval_given",createdAt:1});
+  });
+  const rows = await f.dashboard(who);
+  expect(rows.find(row => "interestId" in row && row.interestId === p.interestId)).toMatchObject(mode === "female" ? {ownDecision:"pending",ownActionStage:"final",approvalNote:null} : {ownFinalApproval:"pending",canFinalApprove:true,approvalNote:null});
+  expect(await f.t.run(ctx => finalParticipants(ctx, p.interestId!, f.ids[who]))).toMatchObject({interest:{_id:p.interestId}});
+  await f.approve(1 - who);
+  expect((await f.t.run(ctx => ctx.db.get(p.interestId!)))?.matchId).toBeUndefined();
+  expect(await f.t.run(ctx => commitment(ctx, f.ids[who]))).toBeNull();
+  await expect(f.approve(who, 0, false)).rejects.toThrow("acknowledgement");
+  await f.approve(who);
+  const state = await f.t.run(async ctx => ({person:await ctx.db.get(f.ids[who]),flow:await ctx.db.get(p.flowId!),interest:await ctx.db.get(p.interestId!),events:await ctx.db.query("interestFlowEvents").withIndex("by_interestId",q=>q.eq("interestId",p.interestId!)).take(100)}));
+  expect(state.interest?.matchId).toBeDefined();
+  const finalAt = requester ? state.flow?.requesterExplicitFinalAt : state.flow?.recipientExplicitFinalAt;
+  expect(finalAt).toBe(state.person?.finalCommitmentAt);
+  expect(finalAt).toBeGreaterThan(1);
+  expect(state.events).toContainEqual(expect.objectContaining({eventType:"explicit_final_approval_given",createdAt:1}));
+  const alternative = f.pairs[who === 0 ? 1 : 2];
+  expect(await f.t.run(async ctx => holdStatus(ctx, (await ctx.db.get(alternative.interestId!))!))).toBe("held");
+  await f.approve(who, 0, false);
+  expect((await f.t.run(ctx => ctx.db.get(f.ids[who])))?.finalCommitmentAt).toBe(finalAt);
+});
+
+for (const mode of ["ordinary", "female", "matchmaker"] as const) for (const owner of [true, false]) test.each([0, 1])(`${mode}: ${owner ? "owner" : "recipient"} reservation permanently revokes standalone shares (%s)`, async who => {
+  vi.stubEnv("ATTENDANCE_ADMIN_SECRET", "test-admin");
+  const f = await fixture(mode);
+  const other = f.ids[who === 0 ? 5 : 4];
+  const ownerRegistrationId = owner ? f.ids[who] : other, recipientRegistrationId = owner ? other : f.ids[who];
+  const storageId = await f.t.run(async ctx => {
+    const id = await ctx.storage.store(new Blob(["synthetic-photo"], {type:"image/png"}));
+    await ctx.db.patch(ownerRegistrationId, {photoSharingPermission:"yes",imageStorageIds:[id]});
+    return id;
+  });
+  const args = {adminSecret:"test-admin",ownerRegistrationId,recipientRegistrationId,includeImages:true};
+  const shareId = await f.t.mutation(api.profileShares.create, {...args,shareToken:"old"});
+  expect(await f.t.query(api.profileShares.getByShareToken,{shareToken:"old"})).not.toBeNull();
+  await f.approve(who);
+  expect(await f.t.query(api.profileShares.getByShareToken,{shareToken:"old"})).toBeNull();
+  if (mode === "matchmaker") await f.t.mutation(api.matchmakerMatching.closeConnection,{sessionHash:String(who),matchId:f.pairs[0].matchId!,decisionNote:"Private"});
+  else await f.t.mutation(api.applicantInterests.closeConnection,{sessionHash:String(who),interestId:f.pairs[0].interestId!,decisionNote:"Private"});
+  expect(await f.t.query(api.profileShares.getByShareToken,{shareToken:"old"})).toBeNull();
+  expect(await f.t.query(api.profileShares.resolvePhoto,{adminSecret:"test-admin",shareToken:"old",storageId})).toBeNull();
+  await expect(f.t.mutation(api.profileShares.markViewed,{shareToken:"old"})).rejects.toThrow();
+  expect((await f.t.run(ctx=>ctx.db.get(shareId)))?.revokedAt).toBeTypeOf("number");
+  await f.t.mutation(api.profileShares.create,{...args,shareToken:"fresh"});
+  expect(await f.t.query(api.profileShares.getByShareToken,{shareToken:"fresh"})).not.toBeNull();
+  expect(await f.t.query(api.profileShares.resolvePhoto,{adminSecret:"test-admin",shareToken:"fresh",storageId})).toBeTruthy();
 });

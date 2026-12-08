@@ -83,7 +83,7 @@ export const getMine = query({
       const p = await ctx.db.get(male ? m.femaleRegistrationId : m.maleRegistrationId);
       const held = await matchHoldStatus(ctx, m);
       const own = await commitment(ctx, owner._id);
-      const accessible = !held && owner.archivedAt === undefined && !isSecurityRetired(owner) && p?.archivedAt === undefined && !isSecurityRetired(p) && m.closedReason !== "participant_archived" &&
+      const accessible = !["closed", "declined"].includes(m.status) && m.matchmakerWithdrawnAt === undefined && !held && owner.archivedAt === undefined && !isSecurityRetired(owner) && p?.archivedAt === undefined && !isSecurityRetired(p) && m.closedReason !== "participant_archived" &&
         ![owner, p].some(person => person?.lastRestoredArchivedAt !== undefined && m.createdAt <= person.lastRestoredArchivedAt);
       const contactShared = released(m);
       let approvalNote: ApplicantApprovalNote = null;
@@ -95,7 +95,7 @@ export const getMine = query({
         } catch { connectionNotice = "unavailable"; /* Never changes consent. */ }
       }
       const images = accessible && (contactShared || active(m)) && p?.photoSharingPermission === "yes" ? (p.imageStorageIds ?? []).map(storageId => ({storageId, url: connectionPhotoUrl({ matchId: m._id }, storageId)})) : [];
-      matches.push({holdStatus: held, canCloseCommitment: active(m) && !contactShared && own?.matchId === m._id, connectionNotice, approvalNote, _id: m._id, status: m.status === "declined" ? "closed" : m.status, presentedAt: m.matchmakerPresentedAt, contactShared, canWithdraw: accessible && !contactShared && m.matchmakerWithdrawnAt === undefined && own?.matchId !== m._id, canApprove: !connectionNotice && accessible && !contactShared && active(m) && p !== null && owner.status === "approved", withdrawnAt: m.matchmakerWithdrawnBy === owner._id ? m.matchmakerWithdrawnAt : undefined,
+      matches.push({holdStatus: held, canCloseCommitment: active(m) && !contactShared && own?.matchId === m._id, connectionNotice, approvalNote, _id: m._id, status: m.status === "declined" ? "closed" : m.status, presentedAt: m.matchmakerPresentedAt, contactShared, canWithdraw: !["closed", "declined"].includes(m.status) && accessible && !contactShared && m.matchmakerWithdrawnAt === undefined && own?.matchId !== m._id, canApprove: !connectionNotice && accessible && !contactShared && active(m) && p !== null && owner.status === "approved", withdrawnAt: m.matchmakerWithdrawnBy === owner._id ? m.matchmakerWithdrawnAt : undefined,
         myApproval: (contactShared || own?.matchId === m._id) && (male ? m.maleMatchmakerApprovalAt : m.femaleMatchmakerApprovalAt) !== undefined,
         myFollowup: publicFollowup(male ? m.maleFollowup : m.femaleFollowup),
         partner: accessible && p ? {publicApplicantNumber: p.publicApplicantNumber, age: await currentAge(ctx, p), gender: p.gender, maritalStatus: p.maritalStatus, education: p.education, job: p.job, ethnicity: p.ethnicity, prayerCommitment: p.prayerCommitment, hijabResponse: p.hijabResponse, spouseRequirement1: p.spouseRequirement1, spouseRequirement2: p.spouseRequirement2, spouseRequirement3: p.spouseRequirement3, shareableBio: p.shareableBio, images, ...(contactShared ? {name: p.name, email: p.email, phone: p.phone} : {})} : null});
