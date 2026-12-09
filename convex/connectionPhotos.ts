@@ -1,4 +1,5 @@
 import { connectionPhotoSelector } from "../src/lib/connection-photo";
+import { requireRelationshipEventAccess } from "./eventRelationshipAccess";
 import { v } from "convex/values";
 import { query } from "./_generated/server";
 import { requireAdmin } from "./adminAuthorization";
@@ -27,6 +28,7 @@ export const resolve = query({
     if (args.interestId) {
       const row = await ctx.db.get(args.interestId);
       if (!row || row.testReset || row.adminRemovedAt !== undefined || ["closed", "declined", "withdrawn"].includes(row.status) || ![row.fromRegistrationId, row.toRegistrationId].includes(viewer._id) || row.fromRegistrationId === row.toRegistrationId || await holdStatus(ctx, row)) return deny();
+      await requireRelationshipEventAccess(ctx, row);
       await assertCanonicalAction(ctx, row);
       const linked = await aliases(ctx, row);
       if (linked.some(a => a.eventId !== row.eventId || a.fromRegistrationId !== row.toRegistrationId || a.toRegistrationId !== row.fromRegistrationId || a.adminRemovedAt !== undefined || !!a.femaleWorkflow || a.canonicalInterestId !== row._id)) return deny();

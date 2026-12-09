@@ -24,6 +24,39 @@ async function historicalFixture() {
   vi.stubEnv("ATTENDANCE_ADMIN_SECRET", "test-only-secret");
   return { t, ...ids };
 }
+// The new-release contract requires each applicant's own confirmed final;
+// historical approved flags in the fixture deliberately do not supply it.
+async function confirmFreshFinals(f: Awaited<ReturnType<typeof historicalFixture>>) {
+  await f.t.run(ctx => ctx.db.patch(f.flow, { bioVisibleAt: Date.now() }));
+  for (const sessionHash of ["male-session", "female-session"]) {
+    await f.t.mutation(api.applicantInterests.giveFinalApproval, { sessionHash, interestId: f.interest, approved: true, confirmationAcknowledged: true });
+  }
+}
+// Oracle: historical flags cannot authorize first disclosure, and retrying an
+// already joined final cannot change durable state. Test both approval orders;
+// this rejects legacy-consent reuse and timestamp/history rewrites.
+test.each(["male-session", "female-session"])("fresh consent and immutable joined retries: %s first", async first => {
+  const f = await historicalFixture();
+  const release = { id: f.match, status: "contact_shared" as const, adminSecret: "test-only-secret" };
+  await expect(f.t.mutation(api.matches.updateStatus, release)).rejects.toThrow("fresh final approval");
+  await f.t.run(ctx => ctx.db.patch(f.flow, { bioVisibleAt: Date.now() }));
+  const final = (sessionHash: string) => f.t.mutation(api.applicantInterests.giveFinalApproval, { sessionHash, interestId: f.interest, approved: true, confirmationAcknowledged: true });
+  await final(first);
+  await expect(f.t.mutation(api.matches.updateStatus, release)).rejects.toThrow("fresh final approval");
+  expect((await f.t.run(ctx => ctx.db.get(f.flow)))?.contactSharedAt).toBeUndefined();
+  await final(first === "male-session" ? "female-session" : "male-session");
+  const snapshot = () => f.t.run(async ctx => ({
+    interest: await ctx.db.get(f.interest), flow: await ctx.db.get(f.flow), match: await ctx.db.get(f.match),
+    male: await ctx.db.get(f.male), female: await ctx.db.get(f.female),
+    events: await ctx.db.query("interestFlowEvents").collect(), deliveries: await ctx.db.query("femaleWorkflowDeliveries").collect(),
+  }));
+  const before = await snapshot();
+  const clock = vi.spyOn(Date, "now").mockReturnValue(Date.now() + 1000);
+  try { await final("male-session"); await final("female-session"); expect(await snapshot()).toEqual(before); }
+  finally { clock.mockRestore(); }
+  await f.t.mutation(api.matches.updateStatus, release);
+  expect((await f.t.run(ctx => ctx.db.get(f.flow)))?.contactSharedAt).toEqual(expect.any(Number));
+});
 test("contact share requires admin credentials and bilateral consent", async () => {
   const { t, match, flow } = await historicalFixture();
   await expect(t.mutation(api.matches.updateStatus, { id: match, status: "contact_shared" })).rejects.toThrow("Unauthorized");
@@ -32,7 +65,9 @@ test("contact share requires admin credentials and bilateral consent", async () 
   expect((await t.run(ctx => ctx.db.get(match)))?.status).toBe("reviewing");
 });
 test("share actually discloses portal contacts and is idempotent", async () => {
-  const { t, match, flow, male, female } = await historicalFixture();
+  const fixture = await historicalFixture();
+  const { t, match, flow, male, female } = fixture;
+  await confirmFreshFinals(fixture);
   const args = { id: match, status: "contact_shared" as const, adminSecret: "test-only-secret" };
   await t.mutation(api.matches.updateStatus, args);
   const first = await t.run(ctx => ctx.db.get(flow));
@@ -164,13 +199,14 @@ for (const corruption of ["flow_order", "flow_other", "match_pair", "interest_se
 }
 
 for (const legacy of [false, true]) test("first disclosure survives status changes legacy=" + legacy, async () => {
-  const { t, match, flow } = await historicalFixture();
+  const fixture = await historicalFixture();
+  const { t, match, flow } = fixture;
   const release = { id: match, status: "contact_shared" as const, adminSecret: "test-only-secret" };
   if (legacy) await t.run(async ctx => {
     await ctx.db.patch(match, { status: "contact_shared" });
     await ctx.db.patch(flow, { flowStatus: "contact_shared", contactSharedAt: 123 });
   });
-  else await t.mutation(api.matches.updateStatus, release);
+  else { await confirmFreshFinals(fixture); await t.mutation(api.matches.updateStatus, release); }
   const firstFlow = await t.run(ctx => ctx.db.get(flow));
   const firstMatch = await t.run(ctx => ctx.db.get(match));
   const firstEvents = await t.run(ctx => ctx.db.query("interestFlowEvents").collect());

@@ -1,5 +1,6 @@
 import { preserveFinalApprovalHistory } from "./finalApprovalHistory";
 import { hasConnectionFinalConsent, hasCurrentMatchConsent, hasCurrentFinalConsent, reserve, matchHoldStatus, assertConnectionAvailable, conflictingCommitment } from "./finalCommitment";
+import { relationshipEventAccess, requireRelationshipEventAccess } from "./eventRelationshipAccess";
 import { isManualMatchDraft } from "../src/lib/manual-match-draft";
 import { hasBlockingMatch } from "./matchAvailability";
 import { enqueueReleasedContacts } from "./contactReleaseEmail";
@@ -16,6 +17,7 @@ type ReadCtx = MutationCtx | QueryCtx;
 export async function enqueueContactDelivery(ctx: MutationCtx, interestId: Id<"interests">, recipientId: Id<"registrations">, kind: Doc<"femaleWorkflowDeliveries">["kind"]) {
   const source = await ctx.db.get(interestId);
   if (!source) throw new Error("Interest unavailable");
+  await requireRelationshipEventAccess(ctx, source);
   await assertCanonicalAction(ctx, source);
   assertNotArchived(await ctx.db.get(source.fromRegistrationId));
   assertNotArchived(await ctx.db.get(source.toRegistrationId));
@@ -85,7 +87,7 @@ export async function queuePendingReview(ctx: MutationCtx, matchId: Id<"matches"
 }
 /** Preserve disclosure history, but never treat archive-closed history as access. */
 export async function contactsVisible(ctx: ReadCtx, interest: Doc<"interests">, flow: Doc<"interestFlows"> | null) {
-  if (interest.canonicalInterestId) return false;
+  if (interest.canonicalInterestId || !await relationshipEventAccess(ctx, interest)) return false;
   if (!flow?.contactSharedAt || flow.closedReason === "participant_archived" || ["closed", "declined"].includes(flow.flowStatus)) return false;
   const from = await ctx.db.get(interest.fromRegistrationId);
   const to = await ctx.db.get(interest.toRegistrationId);
@@ -101,6 +103,7 @@ export async function contactsVisible(ctx: ReadCtx, interest: Doc<"interests">, 
 export async function deliveryParticipants(ctx: ReadCtx, interestId: Id<"interests">) {
   const interest = await ctx.db.get(interestId);
   if (!interest || interest.testReset || ["closed", "declined", "withdrawn"].includes(interest.status)) throw new Error("Unavailable");
+  await requireRelationshipEventAccess(ctx, interest);
   const match = interest.matchId ? await ctx.db.get(interest.matchId) : null;
   if (!match || match.testResetAt || ["closed", "declined"].includes(match.status)) throw new Error("Unavailable");
   assertMatchInterest(match, interest);
@@ -176,6 +179,7 @@ export async function pairFlows(ctx: ReadCtx, interest: Doc<"interests">) {
 
 /** Provenance belongs only to the source explicit action, never propagated flags. */
 export async function recordPairApproval(ctx: MutationCtx, interest: Doc<"interests">, actorId: Id<"registrations">, approved: boolean, confirmationAcknowledged?: boolean) {
+  await requireRelationshipEventAccess(ctx, interest);
   await assertCanonicalAction(ctx, interest);
   if (![interest.fromRegistrationId, interest.toRegistrationId].includes(actorId)) throw new Error("Unauthorized");
   const rows = await pairFlows(ctx, interest);
@@ -293,6 +297,14 @@ export async function joinApprovedPair(ctx: MutationCtx, interest: Doc<"interest
   const now = Date.now();
   if (!matchId) matchId = await ctx.db.insert("matches", { maleRegistrationId: maleId, femaleRegistrationId: femaleId, interestId: interest._id, interestType: "mutual_interest", status: "reviewing", contactGate: "pending_admin_approval", initiatedBy: "interest_signal", createdAt: now, updatedAt: now });
   const match = (await ctx.db.get(matchId))!;
+  // A joined connection is already reconciled. Retried finals must not rewrite
+  // its timestamps, history, or pending-review queue.
+  if (rows.every(({ interest: row, flow }) =>
+    row.matchId === matchId && row.status === "converted_to_match" && row.adminStatus === "matched" &&
+    flow.requesterFinalApprovalAt === decisions.get(row.fromRegistrationId) &&
+    flow.recipientFinalApprovalAt === decisions.get(row.toRegistrationId) &&
+    (!row.femaleWorkflow || row.femaleWorkflow.sisterConfirmedAt === decisions.get(femaleId))
+  ) && (match.contactGate === "pending_admin_approval" || match.contactGate === "contacts_released")) return matchId;
   const releasedAt = match.adminReleasedAt ?? rows.find(r => r.flow.contactSharedAt !== undefined)?.flow.contactSharedAt;
   const released = match.contactGate === "contacts_released" || (!match.contactGate && releasedAt !== undefined);
   for (const { interest: row, flow } of rows) {
@@ -357,7 +369,10 @@ export async function setPairPaused(ctx: MutationCtx, match: Doc<"matches">, pau
   const primary = match.interestId ? await ctx.db.get(match.interestId) : null;
   const flows = primary ? await linkedFlows(ctx, primary) : [];
   if (match.interestId && !primary) throw new Error("Linked interest missing");
-  if (primary) assertMatchInterest(match, primary);
+  if (primary) {
+    assertMatchInterest(match, primary);
+    if (actorId && !paused) await requireRelationshipEventAccess(ctx, primary);
+  }
   const male = await ctx.db.get(match.maleRegistrationId);
   const female = await ctx.db.get(match.femaleRegistrationId);
   if (!male || !female || male.gender !== "male" || female.gender !== "female" || male._id === female._id) throw new Error("Linked pair mismatch");

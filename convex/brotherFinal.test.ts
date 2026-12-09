@@ -41,8 +41,11 @@ for(const sisterFirst of [false,true]) test("initial acceptance is not final; ei
  expect(await f.t.run(ctx=>ctx.db.query("matches").take(10))).toHaveLength(0);
  if(sisterFirst) await Promise.all([final(f),final(f)]); else await Promise.all([confirm(f),confirm(f)]);
  expect(await f.t.run(ctx=>ctx.db.query("matches").take(10))).toHaveLength(1);
- const snapshot=await f.t.run(ctx=>ctx.db.get(f.interestId));await accept(f);await final(f);await confirm(f);
- expect(await f.t.run(ctx=>ctx.db.get(f.interestId))).toEqual(snapshot);
+ const state=()=>f.t.run(async ctx=>({interest:await ctx.db.get(f.interestId),flows:await ctx.db.query("interestFlows").collect(),matches:await ctx.db.query("matches").collect(),events:await ctx.db.query("interestFlowEvents").collect(),deliveries:await ctx.db.query("femaleWorkflowDeliveries").collect(),people:await ctx.db.query("registrations").collect()}));
+ const snapshot=await state();
+ const clock=vi.spyOn(Date,"now").mockReturnValue(Date.now()+1000);
+ try {await accept(f);await final(f);await confirm(f);expect(await state()).toEqual(snapshot);}
+ finally {clock.mockRestore();}
  for(const role of ["sister","brother"]) expect((await f.t.query(api.femaleInterestWorkflow.getReviewAccess,{sessionHash:role,interestId:f.interestId})).profile.email).toBeNull();
 });
 test("legacy implicit approval and propagated reverse event cannot join; fresh final preserves history",async()=>{

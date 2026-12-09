@@ -138,11 +138,19 @@ const eventWaitlistStatus = v.union(
 );
 
 export default defineSchema({
+  externalProfileGrantsV2: defineTable({
+    version: v.literal(2), ownerRegistrationId: v.id("registrations"), tokenHash: v.string(),
+    fields: v.array(v.union(v.literal("name"), v.literal("bio"), v.literal("career"), v.literal("lookingFor"), v.literal("photos"))),
+    consentStatement: v.string(), consentRecordedAt: v.number(), photoConsentConfirmed: v.boolean(),
+    createdAt: v.number(), expiresAt: v.number(), revokedAt: v.optional(v.number()), createdBy: v.optional(v.literal("authenticated_shared_admin")),
+  }).index("by_tokenHash", ["tokenHash"]).index("by_ownerRegistrationId", ["ownerRegistrationId"]),
   externalProfileShares: defineTable({
     ownerRegistrationId: v.id("registrations"), tokenHash: v.string(),
     createdAt: v.number(), expiresAt: v.number(),
-    // Explicit admin attestation of owner authorization for this text-only grant.
+    // Owner authorization covers text access; photos require separate grant consent.
     ownerConsentConfirmed: v.boolean(), consentRevokedAt: v.optional(v.number()),
+    externalPhotoConsent: v.optional(v.object({ reporter: v.literal("Layla"), statement: v.literal("reports applicant consent"), messageId: v.literal("7897"), inReplyTo: v.literal("7895"), reportedAt: v.literal("2026-12-03T21:39:00Z"), recordedAt: v.number(), actor: v.literal("authenticated_shared_admin") })),
+    externalPhotoConsentRevokedAt: v.optional(v.number()),
   }).index("by_tokenHash", ["tokenHash"]).index("by_owner", ["ownerRegistrationId"]),
   // Deliberately separate from participant-readable interest/match documents.
   privateDecisionNotes: defineTable({
@@ -199,10 +207,22 @@ export default defineSchema({
     eventRegistrationId: v.optional(v.id("eventRegistrations")),
     receiptAttempt: v.optional(v.number()), createdAt: v.number(),
   }).index("by_session", ["stripeSessionId"]),
+  // Armed sends never expire: provider acceptance may outlive the claim lease.
+  eventSensitiveSends: defineTable({
+    eventId: v.id("events"), registrationId: v.id("registrations"),
+    key: v.string(), token: v.string(), armedAt: v.number(),
+    state: v.union(v.literal("sending"), v.literal("uncertain")),
+  }).index("by_eventId", ["eventId"]).index("by_key", ["key"]),
+  eventSendReconciliations: defineTable({
+    key: v.string(), token: v.string(), outcome: v.union(v.literal("accepted"), v.literal("not_accepted")),
+    evidence: v.string(), reconciledAt: v.number(),
+  }).index("by_key", ["key"]),
   receiptDeliveries: defineTable({
+    protocol: v.optional(v.literal("v2")),
     key: v.string(), token: v.string(), leaseUntil: v.number(), firstAttemptAt: v.number(),
     sentAt: v.optional(v.number()), error: v.optional(v.string()),
     name: v.string(), email: v.string(), eventTitle: v.optional(v.string()),
+    eventReference: v.optional(v.string()), referenceOnly: v.optional(v.boolean()),
     registrationStatus: v.optional(v.union(v.literal("pending"), v.literal("waitlisted"))),
     profileUrl: v.optional(v.string()),
   }).index("by_key", ["key"]),
@@ -397,6 +417,10 @@ export default defineSchema({
     .index("by_matchId", ["matchId"]),
 
   events: defineTable({
+    legacyNamedSendExposed: v.optional(v.boolean()),
+    visibility: v.optional(v.union(v.literal("default"), v.literal("selected"))),
+    selectedApplicantIds: v.optional(v.array(v.id("registrations"))),
+    publicEventNumber: v.optional(v.number()),
     title: v.string(),
     eventCode: v.string(),
     eventMonth: v.string(),
@@ -488,9 +512,12 @@ export default defineSchema({
     .index("by_registrationId_and_status", ["registrationId", "status"]),
 
   eventRegistrationEmails: defineTable({
+    protocol: v.optional(v.literal("v2")),
     eventRegistrationId: v.id("eventRegistrations"),
     eventId: v.id("events"),
     registrationId: v.id("registrations"),
+    attemptToken: v.optional(v.string()),
+    claimUntil: v.optional(v.number()),
     kind: eventRegistrationEmailKind,
     sentAt: v.optional(v.number()),
     error: v.optional(v.string()),

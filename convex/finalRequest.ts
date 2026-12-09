@@ -1,3 +1,4 @@
+import { requireRelationshipEventAccess } from "./eventRelationshipAccess";
 import type { Doc, Id } from "./_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
 import { hasConnectionFinalConsent } from "./finalCommitment";
@@ -17,6 +18,7 @@ export async function finalActivation(ctx: MutationCtx | QueryCtx) {
 export async function finalParticipants(ctx: MutationCtx | QueryCtx, id: Id<"interests">, recipientId: Id<"registrations">) {
   const interest = await ctx.db.get(id);
   if (!interest || ![interest.fromRegistrationId, interest.toRegistrationId].includes(recipientId) || !await interestBioVisible(ctx, interest)) throw new Error("Final review unavailable");
+  await requireRelationshipEventAccess(ctx, interest);
   const from = await ctx.db.get(interest.fromRegistrationId), to = await ctx.db.get(interest.toRegistrationId);
   if (!from || !to || from.gender === to.gender || [from, to].some(p => p.status !== "approved" || p.archivedAt !== undefined || (p.lastRestoredArchivedAt !== undefined && interest.createdAt <= p.lastRestoredArchivedAt))) throw new Error("Applicants unavailable");
   const flow = await ctx.db.query("interestFlows").withIndex("by_interestId", q => q.eq("interestId", id)).unique();

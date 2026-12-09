@@ -1,4 +1,5 @@
 "use client";
+import { EventAvailabilityBanner, type AvailableEvent } from "@/components/applicant/event-availability-banner";
 import { useStatusPoll } from "@/components/applicant/use-status-poll";
 import { useFinalApprovalConfirmation, HeldConnection } from "@/components/applicant/final-approval-confirmation";
 import { usePrivateDecisionPrompt } from "@/components/applicant/private-decision-prompt";
@@ -112,6 +113,8 @@ type DashboardData = {
 };
 
 type ApplicantEventData = {
+  bannerApplicantId?: string;
+  bannerCandidates?: AvailableEvent[];
   logisticsRestricted?: boolean;
   upcoming: Array<{
     _id: string;
@@ -134,6 +137,7 @@ type ApplicantEventData = {
   history: Array<{
     _id: string;
     canWithdraw?: boolean;
+    eventReference?: string;
     registrationStatus: string;
     confirmationStatus: string;
     attendanceStatus: string;
@@ -1020,7 +1024,7 @@ export default function ApplicantDashboardPage() {
   }
 
   async function registerForEvent(eventId: string) {
-    if (archived) return;
+    if (archived || busy || !eventsFresh) return;
     setBusy(true);
     setMessage(null);
     setError(null);
@@ -1032,6 +1036,7 @@ export default function ApplicantDashboardPage() {
       });
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.error || "Event registration failed");
+      setEventsData(current => current ? { ...current, bannerCandidates: current.bannerCandidates?.filter(event => event._id !== eventId) } : current);
       setMessage(payload.result?.registrationStatus === "waitlisted"
         ? "You are on this event’s waitlist. A place is not reserved; if one opens, your registration will move to Pending for review."
         : payload.result?.registrationStatus === "pending"
@@ -1309,6 +1314,7 @@ export default function ApplicantDashboardPage() {
           </div>
 
           <div className="content">
+            {eventsFresh && !archived && !data.eventLogisticsRestricted && !eventsData?.logisticsRestricted && eventsData?.bannerApplicantId && <EventAvailabilityBanner key={eventsData.bannerApplicantId} applicantId={eventsData.bannerApplicantId} events={eventsData.bannerCandidates ?? []} busy={busy} onRegister={registerForEvent} />}
             <div className="page-head">
               <div>
                 <h1>
@@ -1424,7 +1430,7 @@ export default function ApplicantDashboardPage() {
                     {eventsData?.history.map((row) => (
                       <div key={row._id} className="interest-row">
                         <div className="interest-row-main">
-                          <h4>{!data.eventLogisticsRestricted && !eventsData?.logisticsRestricted && !eligibilityError ? row.event?.title ?? "Event" : "Event registration"}</h4>
+                          <h4>{!data.eventLogisticsRestricted && !eventsData?.logisticsRestricted && !eligibilityError ? row.event?.title ?? row.eventReference ?? "Event registration" : row.eventReference ?? "Event registration"}</h4>
                           <p>{!data.eventLogisticsRestricted && !eventsData?.logisticsRestricted && !eligibilityError && row.event ? `${formatDate(row.event.startsAt)} · ${row.event.location}` : "Details unavailable"}</p>
                         </div>
                         <div className="interest-row-meta">

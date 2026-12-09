@@ -1,3 +1,4 @@
+import { requireEventAccess } from "./eventAccess";
 import { transition as approvalWelcomeTransition } from "./approvalWelcomeNotice";
 import { enrollmentForEvent } from "./eventEnrollmentIdentity";
 import { assertNotSecurityRetired, assertContactsNotRetired } from "./registrationSecurity";
@@ -275,6 +276,7 @@ async function createOrRestoreEventRegistration(
 
 async function validatePublicEventRegistration(ctx: MutationCtx, eventCode: string) {
   const event = await getEventByCode(ctx, eventCode.trim());
+  requireEventAccess(event);
   if (!event) throw new Error("Event not found");
   if (event.status !== "scheduled") throw new Error("Event registration is not open");
 

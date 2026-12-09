@@ -1,3 +1,4 @@
+import { canAccessEvent } from "./eventAccess";
 import { enrollmentForEvent } from "./eventEnrollmentIdentity";
 import type { Doc, Id } from "./_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
@@ -148,6 +149,7 @@ export async function ensureEventRegistration(
 }
 
 export async function hasApprovedEventAttendance(ctx: ReadCtx, eventId: Id<"events">, registrationId: Id<"registrations">) {
+  if (!canAccessEvent(await ctx.db.get(eventId), await ctx.db.get(registrationId))) return false;
   const registration = await enrollmentForEvent(ctx, eventId, registrationId);
   return registration?.registrationStatus === "approved" && registration.confirmationStatus === "confirmed" && registration.attendanceStatus === "attended";
 }

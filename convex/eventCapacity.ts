@@ -1,3 +1,4 @@
+import { canAccessEvent } from "./eventAccess";
 import { isCurrentEnrollment, enrollmentRegistrationId } from "./eventEnrollmentIdentity";
 import type { Doc, Id } from "./_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
@@ -44,7 +45,7 @@ export async function promoteWaitlist(ctx: MutationCtx, eventId: Id<"events">, g
   for (const row of queued) {
     if (promoted >= available) break;
     const registration = await ctx.db.get(enrollmentRegistrationId(row));
-    if (!registration || registration.archivedAt !== undefined || !canReceiveEventMessages(registration) || registration.profileCompletionStatus !== "completed" || registration.gender !== gender || row.confirmationStatus === "cancelled") continue;
+    if (!canAccessEvent(event, registration) || !registration || registration.archivedAt !== undefined || !canReceiveEventMessages(registration) || registration.profileCompletionStatus !== "completed" || registration.gender !== gender || row.confirmationStatus === "cancelled") continue;
     await ctx.db.patch(row._id, { registrationStatus: "pending", approvedAt: undefined, updatedAt: Date.now() });
     promoted++;
   }

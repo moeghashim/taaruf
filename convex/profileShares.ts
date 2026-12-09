@@ -1,6 +1,7 @@
 import { connectionPhotoUrl, connectionPhotoSelector } from "../src/lib/connection-photo";
 import { linkedFlows } from "./contactGate";
 import { conflictingCommitment, holdStatus, matchHoldStatus } from "./finalCommitment";
+import { relationshipEventAccess } from "./eventRelationshipAccess";
 import { isSecurityRetired } from "./registrationSecurity";
 import { interestBioVisible } from "./bioVisibility";
 import { isManualMatchDraft } from "../src/lib/manual-match-draft";
@@ -61,7 +62,7 @@ async function resolvedInterest(ctx: QueryCtx, share: ShareScope & { createdAt: 
   }
   return null;
 }
-async function available(ctx: QueryCtx, share: Doc<"profileShares">) {
+async function available(ctx: QueryCtx, share: Doc<"profileShares">, administrative = false) {
   // Historical decisions remain intact, but neither archived participant may
   // retain a live bearer capability (including context-free declined shares).
   const [owner, recipient] = await Promise.all([
@@ -70,7 +71,9 @@ async function available(ctx: QueryCtx, share: Doc<"profileShares">) {
   if (!owner || !recipient || (owner.archivedAt !== undefined || isSecurityRetired(owner)) || (recipient.archivedAt !== undefined || isSecurityRetired(recipient))) return false;
   // Restoration must not reactivate historical bearer links, even declined ones.
   if ([owner, recipient].some(person => person.lastRestoredArchivedAt !== undefined && share.createdAt <= person.lastRestoredArchivedAt!)) return false;
-  return await capabilityAllowed(ctx, share.createdAt) && share.revokedAt === undefined && share.status !== "closed" && await resolvedInterest(ctx, share) !== false;
+  const interest = await resolvedInterest(ctx, share);
+  if (!administrative && interest && !await relationshipEventAccess(ctx, interest)) return false;
+  return await capabilityAllowed(ctx, share.createdAt) && share.revokedAt === undefined && share.status !== "closed" && interest !== false;
 }
 async function imagesAllowed(ctx: QueryCtx, share: ShareScope & { includeImages: boolean; createdAt: number }, owner: Doc<"registrations"> | null) {
   if (!share.includeImages || !owner) return false;
@@ -90,7 +93,7 @@ export const getAll = query({
     requireAdmin(args.adminSecret);
     const candidates = await ctx.db.query("profileShares").take(1000);
     const shares = [];
-    for (const share of candidates) if (await available(ctx, share)) shares.push(share);
+    for (const share of candidates) if (await available(ctx, share, true)) shares.push(share);
 
     return withoutCapabilities(await Promise.all(
       shares.map(async (share) => {

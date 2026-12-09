@@ -24,7 +24,7 @@ async function getActiveEvents(): Promise<PublicEvent[]> {
     const client = getConvexClient();
     const events = await client.query(api.events.getPublicActive, {});
     return await openHomepageEvents(events, eventCode =>
-      client.query(api.events.getPublicByCode, { eventCode }),
+      client.mutation(api.events.getPublicByCodeFresh, { eventCode }),
     );
   } catch (error) {
     console.error("Failed to load public events", error);
@@ -182,6 +182,7 @@ export default async function Home() {
         </section>
 
         <footer className="applicant-home-foot">
+          <p><Link href="/privacy">Privacy Policy</Link></p>
           <p>
             New here?{" "}
             <Link href="/register">Start your registration</Link>. Already registered?{" "}

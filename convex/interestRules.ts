@@ -1,4 +1,5 @@
 import { conflictingCommitment, holdStatus, assertConnectionAvailable } from "./finalCommitment";
+import { canAccessEvent } from "./eventAccess";
 import { hasBlockingMatch } from "./matchAvailability";
 import { assertCanonicalAction } from "./reciprocalConnection";
 import { isSecurityRetired } from "./registrationSecurity";
@@ -248,8 +249,7 @@ export async function createApplicantInterestWithRules(
     throw new Error("Interest submissions are closed or you are not approved and checked in for the selected event");
   }
 
-  const target = await getRegistrationOrThrow(ctx, args.toRegistrationId);
-  if (target.status !== "approved") throw new Error("Applicant details could not be verified");
+  if (!canAccessEvent(event, recipient) || recipient.status !== "approved") throw new Error("Applicant details could not be verified");
   const submissions = await ctx.db.query("interests")
     .withIndex("by_submission_quota", q => q.eq("fromRegistrationId", args.fromRegistrationId).eq("eventId", event._id).eq("source", "platform_submission").eq("testReset", undefined).eq("slotReturnedAt", undefined)).take(3);
   if (submissions.some(row => row.toRegistrationId === args.toRegistrationId)) throw new Error("Interest already submitted for this event");

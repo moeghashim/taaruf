@@ -89,6 +89,8 @@ test("unlinked and match-only shares cannot bypass recipient-specific consent", 
   await expect(t.mutation(api.profileShares.create, {adminSecret: secret, ownerRegistrationId: male, recipientRegistrationId: female, includeImages:true, shareToken:"new-unlinked"})).rejects.toThrow("context");
   const match = await t.run(async ctx => {
     const id = await ctx.db.insert("matches", {maleRegistrationId:male, femaleRegistrationId:female, interestId:interest, status:"new", interestType:"mutual_interest", initiatedBy:"interest_signal", createdAt:Date.now(), updatedAt:Date.now()});
+    await ctx.db.patch(interest, { matchId: id });
+    await ctx.db.insert("interestFlows", { interestId: interest, fromRegistrationId: male, toRegistrationId: female, flowStatus: "awaiting_inbound_response", recipientDecision: "pending", requesterFinalApproval: "pending", recipientFinalApproval: "pending", photoDecision: "pending", createdAt: Date.now(), updatedAt: Date.now() });
     await ctx.db.patch(share, {matchId:id}); return id;
   });
   expect((await get())?.includeImages).toBe(false);

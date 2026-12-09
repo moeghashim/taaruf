@@ -6,6 +6,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import schema from "./schema";
 import { modules } from "./test.setup";
 import type { Id } from "./_generated/dataModel";
+import { interestBioVisible } from "./bioVisibility";
 const resolve = makeFunctionReference<"query", {adminSecret: string; sessionHash: string; photo: string; interestId?: Id<"interests">; matchId?: Id<"matches">; reviewTokenHash?: string}, string | null>("connectionPhotos:resolve");
 afterEach(() => vi.unstubAllEnvs());
 async function fixture(female = false) {
@@ -28,6 +29,30 @@ async function fixture(female = false) {
     return {storageId,foreign,male,sister,other,eventId,interestId,flowId,matchId};
   });
   return {t,...ids,args:{adminSecret:"test-admin",sessionHash:female ? "male" : "female",interestId:ids.interestId,photo:connectionPhotoSelector({interestId:ids.interestId},ids.storageId)}};
+}
+// Policy oracle: selected-event access is required for both participants on
+// every connection-bound read, even with valid stored photos and prior consent.
+// This matrix rejects a saved photo URL or bio grant surviving audience removal.
+for (const female of [false, true]) for (const removed of ["male", "female"] as const) {
+  test(`selected event revokes bio, session photo and bearer photo: female=${female}, removed=${removed}`, async () => {
+    const f = await fixture(female);
+    await f.t.run(async ctx => {
+      const interest = (await ctx.db.get(f.interestId))!;
+      await ctx.db.patch(f.flowId, { recipientDecision: "accepted", bioVisibleAt: Date.now() });
+      if (female) await ctx.db.patch(f.interestId, { femaleWorkflow: { ...interest.femaleWorkflow!, state: "awaiting_sister_confirmation", brotherAcceptedAt: Date.now() } });
+      await ctx.db.patch(f.eventId, { visibility: "selected", selectedApplicantIds: [f.male, f.sister] });
+      if (!female) await ctx.db.insert("profileShares", { ownerRegistrationId: f.male, recipientRegistrationId: f.sister, interestId: f.interestId, shareToken: "audience-photo", includeImages: true, status: "shared", createdAt: Date.now(), updatedAt: Date.now() });
+    });
+    const bio = () => f.t.run(async ctx => interestBioVisible(ctx, (await ctx.db.get(f.interestId))!));
+    const bearer = () => f.t.query(api.profileShares.resolvePhoto, { adminSecret: "test-admin", shareToken: "audience-photo", photo: connectionPhotoSelector({ shareToken: "audience-photo" }, f.storageId) });
+    expect(await bio()).toBe(true);
+    for (const sessionHash of ["male", "female"]) expect(await f.t.query(resolve, { ...f.args, sessionHash })).toBeTruthy();
+    if (!female) expect(await bearer()).toBeTruthy();
+    await f.t.run(ctx => ctx.db.patch(f.eventId, { selectedApplicantIds: [removed === "male" ? f.sister : f.male] }));
+    expect(await bio()).toBe(false);
+    for (const sessionHash of ["male", "female"]) await expect(f.t.query(resolve, { ...f.args, sessionHash })).rejects.toThrow("unavailable");
+    if (!female) expect(await bearer()).toBeNull();
+  });
 }
 test("real stored blob: membership, server credential, session, storage ownership and revoked consent",async()=>{
   const f=await fixture();

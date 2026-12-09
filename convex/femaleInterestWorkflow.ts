@@ -1,5 +1,6 @@
 import { connectionPhotoUrl } from "../src/lib/connection-photo";
 import { hasConnectionFinalConsent, commitmentProjection, assertConnectionAvailable } from "./finalCommitment";
+import { requireRelationshipEventAccess } from "./eventRelationshipAccess";
 import { decisionNoteArgs, saveDecisionNote, decisionAlreadyRecorded } from "./privateDecisionNotes";
 import { assertCanonicalAction, sharedMutual, pendingReciprocal, linkPendingReciprocal, aliases } from "./reciprocalConnection";
 import { ownClosedDecision } from "./ownClosedConnection";
@@ -31,9 +32,10 @@ export async function actor(ctx: ReadCtx, sessionHash: string) {
   assertNotArchived(person);
   return person;
 }
-export async function active(ctx: ReadCtx, id: Id<"interests">, allowPaused = false) {
+export async function active(ctx: ReadCtx, id: Id<"interests">, allowPaused = false, administrative = false) {
   const interest = await ctx.db.get(id);
   if (!interest?.femaleWorkflow || interest.testReset || ["closed", "declined", "withdrawn"].includes(interest.status) || ["declined", "revoked"].includes(interest.femaleWorkflow.state)) throw new Error("Female review unavailable");
+  if (!administrative) await requireRelationshipEventAccess(ctx, interest);
   await assertCanonicalAction(ctx, interest);
   await assertConnectionAvailable(ctx, interest);
   const sister = await ctx.db.get(interest.fromRegistrationId);
@@ -248,7 +250,7 @@ export const releaseContacts = mutation({ args: adminArgs, handler: async (ctx, 
   return { state: "contacts_released" as const, matchId: interest.matchId! };
 }});
 export const revokeReview = mutation({ args: adminArgs, handler: async (ctx, args) => {
-  requireAdmin(args.adminSecret); const { interest, workflow } = await active(ctx, args.interestId);
+  requireAdmin(args.adminSecret); const { interest, workflow } = await active(ctx, args.interestId, false, true);
   if (interest.matchId) throw new Error("Close official match instead");
   await ctx.db.patch(interest._id, { femaleWorkflow: { ...workflow, state: "revoked", reviewTokenHash: undefined }, status: "closed", updatedAt: Date.now() }); return null;
 }});
