@@ -119,7 +119,7 @@ async function applicantReview(ctx: ReadCtx, row: Doc<"interests">, role: "broth
   const final = !released && ["awaiting_sister_confirmation", "pending_admin_approval", "contacts_released"].includes(workflow.state) && flow?.recipientDecision === "accepted" && !!workflow.brotherAcceptedAt && ownDecision === "pending";
   const ownReview = initial || final;
   const expired = role === "brother" && ownReview && (!workflow.reviewExpiresAt || workflow.reviewExpiresAt <= Date.now());
-  return { approvalNote: null as ApplicantApprovalNote, interestId: row._id, role, paused, ownDecision,
+  return { approvalNote: null as ApplicantApprovalNote, interestId: row._id, role, paused: released && paused, ownDecision,
     state: closed ? "closed" as const : released ? "contacts_released" as const : "in_review" as const,
     ownAction: !closed && !paused && ownReview && !expired ? "review" as const : null,
     ownActionStage: !closed && !paused && ownReview && !expired ? initial ? "initial" as const : "final" as const : null,

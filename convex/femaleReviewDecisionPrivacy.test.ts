@@ -92,7 +92,10 @@ test("expiry, reset, pause and authorization retain their gates",async()=>{
  await t.mutation(api.femaleInterestWorkflow.confirm,{confirmationAcknowledged: true, sessionHash:"sister",interestId,confirmed:true});
   await t.mutation(api.femaleInterestWorkflow.brotherFinal, {confirmationAcknowledged: true,  sessionHash: "brother", interestId: interestId, approved: true });
  await t.run(async ctx=>{const row=(await ctx.db.get(interestId))!;await ctx.db.patch(row.matchId!,{status:"paused"});});
- expect(await t.query(api.femaleInterestWorkflow.getReviewAccess,{sessionHash:"sister",interestId})).toMatchObject({paused:false,ownAction:null,profile:{email:null,phone:null}});
+ for (const sessionHash of ["sister", "brother"]) {
+  expect(await t.query(api.femaleInterestWorkflow.getReviewAccess,{sessionHash,interestId})).toMatchObject({paused:false,ownAction:null,canCloseCommitment:true,profile:{email:null,phone:null}});
+  expect((await t.query(api.femaleInterestWorkflow.getDashboardPage,{sessionHash,paginationOpts:{numItems:50,cursor:null}})).page[0]).toMatchObject({paused:false,ownAction:null,canCloseCommitment:true});
+ }
  await expect(t.mutation(api.femaleInterestWorkflow.releaseContacts,{adminSecret,interestId})).rejects.toThrow("unavailable");
  await t.run(ctx=>ctx.db.patch(interestId,{testReset:{at:Date.now(),actor:"admin",reason:"synthetic"}}));
  for(const sessionHash of ["sister","brother"])expect(await t.query(api.femaleInterestWorkflow.getDashboard,{sessionHash})).toEqual([]);
