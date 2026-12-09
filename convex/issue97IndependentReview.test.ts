@@ -25,7 +25,7 @@ test("notification bookkeeping cannot expose an unpresented draft",async()=>{
 test("resetPair retains released manual record",async()=>{
  const {t,matchId,male,female}=await fixture();
  await t.mutation(api.matchmakerMatching.present,{adminSecret:"review-secret",matchId});
- for(const sessionHash of ["m","f"]) await t.mutation(api.matchmakerMatching.approve,{sessionHash,matchId});
+ for(const sessionHash of ["m","f"]) await t.mutation(api.matchmakerMatching.approve,{confirmationAcknowledged: true, sessionHash,matchId});
  await t.mutation(api.matchmakerMatching.releaseContacts,{adminSecret:"review-secret",matchId});
  await expect(t.mutation(api.matches.resetPair,{adminSecret:"review-secret",registrationAId:male,registrationBId:female})).rejects.toThrow("retained");
  expect(await t.run(ctx=>ctx.db.get(matchId))).not.toBeNull();

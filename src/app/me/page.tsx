@@ -1,5 +1,7 @@
 "use client";
+import { EventAvailabilityBanner, type AvailableEvent } from "@/components/applicant/event-availability-banner";
 import { useStatusPoll } from "@/components/applicant/use-status-poll";
+import { useFinalApprovalConfirmation, HeldConnection } from "@/components/applicant/final-approval-confirmation";
 import { usePrivateDecisionPrompt } from "@/components/applicant/private-decision-prompt";
 
 import { withdrawalNotice, type WithdrawalNotice } from "@/lib/withdrawal-notice";
@@ -25,7 +27,6 @@ import { ReviewDecision } from "@/components/applicant/review-decision";
 import { ReviewNextSteps } from "@/components/applicant/review-next-steps";
 import { MatchmakerNotifications } from "@/components/applicant/matchmaker-notifications";
 import { MatchmakerMatching } from "@/components/applicant/matchmaker-matching";
-import { ownClosedHistory } from "@/lib/own-closed-history";
 import { FemaleReviews } from "@/components/applicant/female-reviews";
 import { ReceivedInterestRibbon } from "@/components/applicant/received-interest-ribbon";
 import { LogoMark } from "@/components/admin/primitives/logo-mark";
@@ -35,6 +36,8 @@ import { Pill, type Tone } from "@/components/admin/primitives/status-pill";
 import { prepareImageFileForUpload } from "@/lib/image-upload";
 
 type DashboardInterest = {
+  holdStatus?: "held" | "reopen_available" | null;
+  canCloseCommitment?: boolean;
   connectionNotice?: import("../../../convex/contactGate").ConnectionNotice | null;
   approvalNote?: import("../../../convex/contactGate").ApplicantApprovalNote;
   receiptOnly?: boolean;
@@ -110,6 +113,8 @@ type DashboardData = {
 };
 
 type ApplicantEventData = {
+  bannerApplicantId?: string;
+  bannerCandidates?: AvailableEvent[];
   logisticsRestricted?: boolean;
   upcoming: Array<{
     _id: string;
@@ -132,6 +137,7 @@ type ApplicantEventData = {
   history: Array<{
     _id: string;
     canWithdraw?: boolean;
+    eventReference?: string;
     registrationStatus: string;
     confirmationStatus: string;
     attendanceStatus: string;
@@ -281,7 +287,7 @@ function canFinalApproveInterest(interest: DashboardInterest) { return interest.
 function canWithdrawInterest(interest: DashboardInterest) { return interest.canWithdraw; }
 
 function canCloseConnection(interest: DashboardInterest) {
-  return interest.flowStatus === "contact_shared" || Boolean(interest.contactSharedAt);
+  return interest.canCloseCommitment || interest.flowStatus === "contact_shared" || Boolean(interest.contactSharedAt);
 }
 
 function profileFactsFor(counterparty: NonNullable<DashboardInterest["counterparty"]>): Fact[] {
@@ -307,6 +313,7 @@ function InterestRow({
   onSelect: () => void;
 }) {
   const counterparty = interest.counterparty;
+  if (interest.holdStatus) return <button type="button" className="interest-row" onClick={onSelect} aria-pressed={selected} data-interest-id={interest.interestId}><div className="interest-row-main"><h4>Currently unavailable</h4><p>No response needed · You can explore other connections</p></div></button>;
   if (interest.receiptOnly) return <div className="interest-row" data-interest-id={interest.interestId}><div className="interest-row-main"><h4>Interest sent</h4><p>Your submission has been recorded.</p></div></div>;
   const needsAction = canRespondToInterest(interest) || canFinalApproveInterest(interest);
 
@@ -341,6 +348,11 @@ function ProfileSideCard({
   onAction: (body: Record<string, unknown>) => Promise<void>;
   busy: boolean;
 }) {
+  const finalConfirmation = useFinalApprovalConfirmation(interest?.interestId ?? null);
+  async function confirmedAction(body: Record<string, unknown>) {
+    const confirmed = await finalConfirmation.request(body);
+    if (confirmed) await onAction(confirmed);
+  }
   if (!interest) {
     return (
       <aside className="interest-detail-panel empty">
@@ -352,6 +364,7 @@ function ProfileSideCard({
     );
   }
 
+  if (interest.holdStatus) return <aside className="interest-detail-panel"><HeldConnection status={interest.holdStatus} busy={busy} onReopen={() => void onAction({ action: "reopen_connection", interestId: interest.interestId })} />{interest.canCloseCommitment && <button type="button" className="btn" disabled={busy} onClick={() => onAction({ action: "close_connection", interestId: interest.interestId })}>Close connection</button>}</aside>;
   const counterparty = interest.counterparty;
   if (!counterparty) {
     return (
@@ -496,13 +509,14 @@ function ProfileSideCard({
         </div>
       )}
 
+      {finalConfirmation.warning}
       {canFinalApprove && (
         <div className="action-row">
           {!statusBlocksApproval && <button
             type="button"
             className="btn btn-primary"
             disabled={busy}
-            onClick={() => onAction({ action: "final_approval", interestId: interest.interestId, approved: true })}
+            onClick={() => void confirmedAction({ action: "final_approval", interestId: interest.interestId, approved: true })}
           >
             Final Approval
           </button>}
@@ -551,7 +565,6 @@ function ProfileSideCard({
             className="btn btn-ghost"
             disabled={busy}
             onClick={() => {
-              if (typeof window !== "undefined" && !window.confirm("Close this connection and remove this profile from your dashboard?")) return;
               onAction({ action: "close_connection", interestId: interest.interestId });
             }}
           >
@@ -662,7 +675,7 @@ function Section({
                 />
               ))}
             </div>
-            {showDetail && selectedInterest && <ProfileSideCard viewerGender={viewerGender} interest={selectedInterest} onAction={onAction} busy={busy} />}
+            {showDetail && selectedInterest && <ProfileSideCard key={selectedInterest.interestId} viewerGender={viewerGender} interest={selectedInterest} onAction={onAction} busy={busy} />}
           </>
         ) : !reviewActive && !itemCount ? (
           <div className="coming-soon compact">
@@ -681,7 +694,7 @@ export default function ApplicantDashboardPage() {
   const [selectedConnectionId, setSelectedConnectionId] = useState<string | null>(null);
   const [selectedReviewId, setSelectedReviewId] = useState<string | null>(null);
   const [reviews, setReviews] = useState<ReviewNoticeInput[] | null>(null);
-  const closedHistory = ownClosedHistory(data?.history ?? []);
+  const closedHistory = data?.history ?? [];
   const categories = interestCategories(data?.outbound ?? [], data?.privateDocumented ?? [], reviews ?? []);
   const inboundReviews = visibleWorkflowReviews(reviews ?? [], "inbound");
   const outboundReviews = visibleWorkflowReviews(reviews ?? [], "outbound");
@@ -1011,7 +1024,7 @@ export default function ApplicantDashboardPage() {
   }
 
   async function registerForEvent(eventId: string) {
-    if (archived) return;
+    if (archived || busy || !eventsFresh) return;
     setBusy(true);
     setMessage(null);
     setError(null);
@@ -1023,6 +1036,7 @@ export default function ApplicantDashboardPage() {
       });
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.error || "Event registration failed");
+      setEventsData(current => current ? { ...current, bannerCandidates: current.bannerCandidates?.filter(event => event._id !== eventId) } : current);
       setMessage(payload.result?.registrationStatus === "waitlisted"
         ? "You are on this event’s waitlist. A place is not reserved; if one opens, your registration will move to Pending for review."
         : payload.result?.registrationStatus === "pending"
@@ -1300,6 +1314,7 @@ export default function ApplicantDashboardPage() {
           </div>
 
           <div className="content">
+            {eventsFresh && !archived && !data.eventLogisticsRestricted && !eventsData?.logisticsRestricted && eventsData?.bannerApplicantId && <EventAvailabilityBanner key={eventsData.bannerApplicantId} applicantId={eventsData.bannerApplicantId} events={eventsData.bannerCandidates ?? []} busy={busy} onRegister={registerForEvent} />}
             <div className="page-head">
               <div>
                 <h1>
@@ -1415,7 +1430,7 @@ export default function ApplicantDashboardPage() {
                     {eventsData?.history.map((row) => (
                       <div key={row._id} className="interest-row">
                         <div className="interest-row-main">
-                          <h4>{!data.eventLogisticsRestricted && !eventsData?.logisticsRestricted && !eligibilityError ? row.event?.title ?? "Event" : "Event registration"}</h4>
+                          <h4>{!data.eventLogisticsRestricted && !eventsData?.logisticsRestricted && !eligibilityError ? row.event?.title ?? row.eventReference ?? "Event registration" : row.eventReference ?? "Event registration"}</h4>
                           <p>{!data.eventLogisticsRestricted && !eventsData?.logisticsRestricted && !eligibilityError && row.event ? `${formatDate(row.event.startsAt)} · ${row.event.location}` : "Details unavailable"}</p>
                         </div>
                         <div className="interest-row-meta">
@@ -1643,7 +1658,7 @@ export default function ApplicantDashboardPage() {
 
             </div>
             <div hidden={view !== "interests"} className="applicant-sections">
-              {(!!closedHistory.length || (Number.isSafeInteger(data.outboundDeclineCount) && (data.outboundDeclineCount ?? 0) > 0)) && <section className="panel applicant-section" aria-label="Closed connections"><div className="panel-head"><h3>Closed connections</h3></div><div style={{ padding: 20 }}>{Number.isSafeInteger(data.outboundDeclineCount) && (data.outboundDeclineCount ?? 0) > 0 && <p>{data.outboundDeclineCount === 1 ? "Your outbound interest has been closed. May Allah provide what is best for you." : `${data.outboundDeclineCount} of your outbound interests have been closed. May Allah provide what is best for you.`}</p>}{closedHistory.map((item, index) => <div key={item.interestId}><h4>Connection {index + 1}</h4><p>This connection is closed. No further response is needed.</p>{item.ownInitialDecision && item.ownInitialDecision !== "pending" && <p>Your initial response: {titleize(item.ownInitialDecision)}.</p>}{item.ownFinalApproval && item.ownFinalApproval !== "pending" && <p>Your final approval: {titleize(item.ownFinalApproval)}.</p>}{item.ownDecision && item.ownDecision !== "pending" && <p>Your decision: {titleize(item.ownDecision)}.</p>}</div>)}</div></section>}
+              {(!!closedHistory.length || (Number.isSafeInteger(data.outboundDeclineCount) && (data.outboundDeclineCount ?? 0) > 0)) && <section className="panel applicant-section" aria-label="Closed connections"><div className="panel-head"><h3>Closed connections</h3></div><div style={{ padding: 20 }}>{Number.isSafeInteger(data.outboundDeclineCount) && (data.outboundDeclineCount ?? 0) > 0 && <p>{data.outboundDeclineCount === 1 ? "Your outbound interest has been closed. May Allah provide what is best for you." : `${data.outboundDeclineCount} of your outbound interests have been closed. May Allah provide what is best for you.`}</p>}{closedHistory.map((item, index) => <div key={item.interestId}><h4>Connection {index + 1}</h4><p>This connection is closed. No further response is needed.</p>{item.ownInitialDecision && item.ownInitialDecision !== "pending" && <p>Your initial response: {titleize(item.ownInitialDecision)}.</p>}{item.ownFinalApproval && item.ownFinalApproval !== "pending" && <p>Your final approval: {titleize(item.ownFinalApproval)}.</p>}{item.ownDecision && item.ownDecision !== "pending" && item.ownDecision !== "closed" && <p>Your decision: {titleize(item.ownDecision)}.</p>}</div>)}</div></section>}
               <Section
                 title="Inbound Interests"
                 viewerGender={data.applicant.gender}

@@ -2,6 +2,10 @@ import { isManualMatchDraft } from "../src/lib/manual-match-draft";
 import type { Doc, Id } from "./_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
 
+/** Presentation alone does not make an unreleased introduction a blocking match. */
+export function isPresentedIntroduction(m: Doc<"matches">) {
+ return !m.interestId && (m.interestType === "admin_suggested" || m.initiatedBy === "admin_recommendation") && m.matchmakerPresentedAt !== undefined && m.status === "reviewing" && m.contactGate !== "contacts_released" && m.adminReleasedAt === undefined && m.contactSharedNotificationSentAt === undefined;
+}
 /** Only verified terminal history is harmless. Missing/foreign pointers fail
  * closed; paused pointers retain existing semantics until explicitly cleared. */
 export async function hasBlockingMatchPointer(ctx: QueryCtx | MutationCtx, person: Doc<"registrations">, except?: Id<"matches">) {
@@ -22,7 +26,7 @@ export async function hasBlockingMatch(ctx: QueryCtx | MutationCtx, person: Doc<
     ctx.db.query("matches").withIndex("by_femaleRegistrationId", q => q.eq("femaleRegistrationId", person._id)).take(1001),
   ]);
   if (ranges.some(rows => rows.length > 1000)) return true;
-  return ranges.flat().some(m => m._id !== except && m.testResetAt === undefined && !isManualMatchDraft(m) && !["closed", "declined", "paused"].includes(m.status));
+  return ranges.flat().some(m => m._id !== except && m.testResetAt === undefined && !isManualMatchDraft(m) && !isPresentedIntroduction(m) && !["closed", "declined", "paused"].includes(m.status));
 }
 
 /** Fresh compare-and-clear in the transaction: OCC retries cannot erase a newer pointer. */

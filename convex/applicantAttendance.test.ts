@@ -33,7 +33,7 @@ test("requires session and exact number; no applicant directory in either portal
   const dashboard = await t.query(api.applicantInterests.getDashboard, { sessionHash: "session0" });
   expect(dashboard).not.toHaveProperty("eligibleInterestTargets");
   expect(dashboard.canSubmitInterest).toBe(true);
-  const events = await t.query(api.events.getApplicantEvents, { sessionHash: "session0" });
+  const events = await t.mutation(api.events.getApplicantEventsFresh, { sessionHash: "session0" });
   expect(events).not.toHaveProperty("eligibleInterestTargetIds");
   await expect(t.mutation(api.applicantInterests.submitInterestNumber, submit(2, "  PERSON  "))).resolves.toHaveProperty("interestId");
 });
@@ -109,7 +109,8 @@ test("profile share links cannot bypass photo consent, including legacy links", 
   });
   const share = await t.query(api.profileShares.getByShareToken, { shareToken: "legacy-share" });
   expect(share?.includeImages).toBe(false);
-  expect(share?.owner?.imageStorageIds).toEqual([]);
+  expect(share?.owner).not.toHaveProperty("imageStorageIds");
+  expect(share?.images).toEqual([]);
 });
 
 for (const gender of ["male", "female"] as const) {

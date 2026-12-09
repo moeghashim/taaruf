@@ -19,36 +19,36 @@ async function setup() {
 }
 it("requires server authorization and atomically excludes concurrent claims",async()=>{
  const {t,eventRegistrationId}=await setup();
- await expect(t.mutation(api.events.claimRegistrationReceivedEmail,{eventRegistrationId,adminSecret:"bad",token:"a"})).rejects.toThrow("Unauthorized");
+ await expect(t.mutation(api.events.claimRegistrationReceivedEmailV2,{eventRegistrationId,adminSecret:"bad",token:"a"})).rejects.toThrow("Unauthorized");
  const args={eventRegistrationId,adminSecret:secret,token:"a"};
- const claims=await Promise.all([t.mutation(api.events.claimRegistrationReceivedEmail,args),t.mutation(api.events.claimRegistrationReceivedEmail,{...args,token:"b"})]);
+ const claims=await Promise.all([t.mutation(api.events.claimRegistrationReceivedEmailV2,args),t.mutation(api.events.claimRegistrationReceivedEmailV2,{...args,token:"b"})]);
  expect(claims.filter(x=>x.claimed)).toHaveLength(1);
  expect(await t.run(ctx=>ctx.db.get(eventRegistrationId))).not.toHaveProperty("registrationReceivedEmailSentAt");
 });
 it("crashed claim recovers with stable payload/key; stale ownership cannot complete",async()=>{
  const {t,eventRegistrationId}=await setup();
  const args={eventRegistrationId,adminSecret:secret,token:"a"};
- const first=await t.mutation(api.events.claimRegistrationReceivedEmail,args);
+ const first=await t.mutation(api.events.claimRegistrationReceivedEmailV2,args);
  await t.run(async ctx=>{const d=await ctx.db.query("receiptDeliveries").first();await ctx.db.patch(d!._id,{leaseUntil:0});});
- const retry=await t.mutation(api.events.claimRegistrationReceivedEmail,{...args,token:"b"});
+ const retry=await t.mutation(api.events.claimRegistrationReceivedEmailV2,{...args,token:"b"});
  expect(retry.key).toBe(first.key);
- await t.mutation(api.events.recordRegistrationReceivedEmailFailure,{...args,key:first.key!});
+ await t.mutation(api.events.recordRegistrationReceivedEmailFailureV2,{...args,key:first.key!});
  expect((await t.run(ctx=>ctx.db.get(eventRegistrationId)))?.registrationReceivedEmailSentAt).toBeUndefined();
- await t.mutation(api.events.recordRegistrationReceivedEmailFailure,{...args,token:"b",key:first.key!});
- expect((await t.mutation(api.events.claimRegistrationReceivedEmail,args)).claimed).toBe(false);
+ await t.mutation(api.events.recordRegistrationReceivedEmailFailureV2,{...args,token:"b",key:first.key!});
+ expect((await t.mutation(api.events.claimRegistrationReceivedEmailV2,args)).claimed).toBe(false);
 });
 it("stops uncertain delivery before provider dedupe expiry and never sends approval",async()=>{
  const {t,eventRegistrationId}=await setup();
  const args={eventRegistrationId,adminSecret:secret,token:"a"};
- await t.mutation(api.events.claimRegistrationReceivedEmail,args);
+ await t.mutation(api.events.claimRegistrationReceivedEmailV2,args);
  await t.run(async ctx=>{const d=await ctx.db.query("receiptDeliveries").first();await ctx.db.patch(d!._id,{leaseUntil:0,firstAttemptAt:Date.now()-24*3600000});});
- expect((await t.mutation(api.events.claimRegistrationReceivedEmail,args)).error).toContain("manual reconciliation");
+ expect((await t.mutation(api.events.claimRegistrationReceivedEmailV2,args)).error).toContain("manual reconciliation");
  await t.run(ctx=>ctx.db.patch(eventRegistrationId,{registrationStatus:"approved"}));
- expect((await t.mutation(api.events.claimRegistrationReceivedEmail,args)).claimed).toBe(false);
+ expect((await t.mutation(api.events.claimRegistrationReceivedEmailV2,args)).claimed).toBe(false);
 });
 it("old checkout attempt cannot send new rejoin receipt",async()=>{
  const {t,eventRegistrationId}=await setup();
- expect((await t.mutation(api.events.claimRegistrationReceivedEmail,{eventRegistrationId,adminSecret:secret,token:"a",receiptAttempt:0})).claimed).toBe(false);
+ expect((await t.mutation(api.events.claimRegistrationReceivedEmailV2,{eventRegistrationId,adminSecret:secret,token:"a",receiptAttempt:0})).claimed).toBe(false);
 });
 it("welcome retries preserve token URL and exclude concurrent sends",async()=>{
  const {t,registrationId}=await setup();
@@ -119,16 +119,16 @@ it("a first welcome claim at the cutoff boundary cannot mint an unusable URL", a
 it("revalidates stale admission and reminder claims after archive without changing payment history", async () => {
  const {t, registrationId, eventRegistrationId} = await setup();
  const args = {eventRegistrationId, adminSecret: secret, token: "owner"};
- const receipt = await t.mutation(api.events.claimRegistrationReceivedEmail, args);
- const email = await t.mutation(api.events.claimEventRegistrationEmail, {adminSecret: secret, eventRegistrationId, kind: "reminder"});
+ const receipt = await t.mutation(api.events.claimRegistrationReceivedEmailV2, args);
+ const email = await t.mutation(api.events.claimEventRegistrationEmailV2, { token: "test-attempt", adminSecret: secret, eventRegistrationId, kind: "reminder"});
  const receiptArgs = {...args, key: receipt.key!};
- await t.mutation(api.events.validateRegistrationReceivedEmail, receiptArgs);
- await t.mutation(api.events.validateEventRegistrationEmail, {adminSecret: secret, emailId: email.emailId!});
+ await t.mutation(api.events.validateRegistrationReceivedEmailV2, receiptArgs);
+ await t.mutation(api.events.validateEventRegistrationEmailV2, {adminSecret: secret, emailId: email.emailId!, token: email.attemptToken!});
  await t.run(ctx => ctx.db.patch(registrationId, {archivedAt: 0}));
- await expect(t.mutation(api.events.validateRegistrationReceivedEmail, receiptArgs)).rejects.toThrow("archived");
- await expect(t.mutation(api.events.validateEventRegistrationEmail, {adminSecret: secret, emailId: email.emailId!})).rejects.toThrow("archived");
- await t.mutation(api.events.recordRegistrationReceivedEmailFailure, {...receiptArgs, error: "Participant is archived"});
- await t.mutation(api.events.recordEventRegistrationEmailFailure, {adminSecret: secret, emailId: email.emailId!, error: "Participant is archived"});
+ await expect(t.mutation(api.events.validateRegistrationReceivedEmailV2, receiptArgs)).rejects.toThrow("archived");
+ await expect(t.mutation(api.events.validateEventRegistrationEmailV2, {adminSecret: secret, emailId: email.emailId!, token: email.attemptToken!})).rejects.toThrow("archived");
+ await t.mutation(api.events.recordRegistrationReceivedEmailFailureV2, {...receiptArgs, error: "Participant is archived"});
+ await t.mutation(api.events.recordEventRegistrationEmailFailureV2, {adminSecret: secret, emailId: email.emailId!, token: email.attemptToken!, error: "Participant is archived"});
  await t.run(async ctx => {
    expect(await ctx.db.get(registrationId)).toMatchObject({paymentStatus: "paid"});
    expect(await ctx.db.get(eventRegistrationId)).toMatchObject({registrationReceivedEmailError: "Participant is archived"});

@@ -38,8 +38,8 @@ test("superseded enrollment neither counts, qualifies, expires, promotes, nor ac
   [api.events.updateRegistrationConfirmation,{confirmationStatus:"confirmed"}],
   [api.events.forceRegisterWaitlisted,{confirmCapacityOverride:true}],
   [api.events.requestConfirmation,{}],
-  [api.events.claimEventRegistrationEmail,{kind:"reminder"}],
-  [api.events.claimRegistrationReceivedEmail,{token:"synthetic"}],
+  [api.events.claimEventRegistrationEmailV2,{ token: "test-attempt", kind:"reminder"}],
+  [api.events.claimRegistrationReceivedEmailV2,{token:"synthetic"}],
  ] as const) await expect(t.mutation(fn,{adminSecret,eventRegistrationId:loser,...args} as never)).rejects.toThrow(/superseded/);
  expect((await t.run(ctx=>ctx.db.get(loser)))?.registrationStatus).toBe("waitlisted");
 });
@@ -63,9 +63,9 @@ test("canonical association exposes nonduplicate history while preserving origin
 test("claims made before supersession cannot pass pre-send validation",async()=>{
  const {t,winner,loser}=await fixture();
  await t.run(ctx=>ctx.db.patch(loser,{supersededBy:undefined,registrationStatus:"pending"}));
- const claim=await t.mutation(api.events.claimRegistrationReceivedEmail,{adminSecret,eventRegistrationId:loser,token:"test"});
- const mail=await t.mutation(api.events.claimEventRegistrationEmail,{adminSecret,eventRegistrationId:loser,kind:"reminder"});
+ const claim=await t.mutation(api.events.claimRegistrationReceivedEmailV2,{adminSecret,eventRegistrationId:loser,token:"test"});
+ const mail=await t.mutation(api.events.claimEventRegistrationEmailV2,{ token: "test-attempt", adminSecret,eventRegistrationId:loser,kind:"reminder"});
  await t.run(ctx=>ctx.db.patch(loser,{supersededBy:winner}));
- await expect(t.mutation(api.events.validateRegistrationReceivedEmail,{adminSecret,eventRegistrationId:loser,key:claim.key!,token:"test"})).rejects.toThrow();
- await expect(t.mutation(api.events.validateEventRegistrationEmail,{adminSecret,emailId:mail.emailId!})).rejects.toThrow(/superseded/);
+ await expect(t.mutation(api.events.validateRegistrationReceivedEmailV2,{adminSecret,eventRegistrationId:loser,key:claim.key!,token:"test"})).rejects.toThrow();
+ await expect(t.mutation(api.events.validateEventRegistrationEmailV2,{adminSecret,emailId:mail.emailId!,token:mail.attemptToken!})).rejects.toThrow(/superseded/);
 });

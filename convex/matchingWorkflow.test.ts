@@ -1,7 +1,7 @@
 process.env.ATTENDANCE_ADMIN_SECRET ??= "synthetic-admin-test";
 import { convexTest } from "convex-test";
 import { afterEach, expect, test, vi } from "vitest";
-import { api, internal } from "./_generated/api";
+import { api } from "./_generated/api";
 import schema from "./schema";
 import { modules } from "./test.setup";
 
@@ -24,6 +24,39 @@ async function historicalFixture() {
   vi.stubEnv("ATTENDANCE_ADMIN_SECRET", "test-only-secret");
   return { t, ...ids };
 }
+// The new-release contract requires each applicant's own confirmed final;
+// historical approved flags in the fixture deliberately do not supply it.
+async function confirmFreshFinals(f: Awaited<ReturnType<typeof historicalFixture>>) {
+  await f.t.run(ctx => ctx.db.patch(f.flow, { bioVisibleAt: Date.now() }));
+  for (const sessionHash of ["male-session", "female-session"]) {
+    await f.t.mutation(api.applicantInterests.giveFinalApproval, { sessionHash, interestId: f.interest, approved: true, confirmationAcknowledged: true });
+  }
+}
+// Oracle: historical flags cannot authorize first disclosure, and retrying an
+// already joined final cannot change durable state. Test both approval orders;
+// this rejects legacy-consent reuse and timestamp/history rewrites.
+test.each(["male-session", "female-session"])("fresh consent and immutable joined retries: %s first", async first => {
+  const f = await historicalFixture();
+  const release = { id: f.match, status: "contact_shared" as const, adminSecret: "test-only-secret" };
+  await expect(f.t.mutation(api.matches.updateStatus, release)).rejects.toThrow("fresh final approval");
+  await f.t.run(ctx => ctx.db.patch(f.flow, { bioVisibleAt: Date.now() }));
+  const final = (sessionHash: string) => f.t.mutation(api.applicantInterests.giveFinalApproval, { sessionHash, interestId: f.interest, approved: true, confirmationAcknowledged: true });
+  await final(first);
+  await expect(f.t.mutation(api.matches.updateStatus, release)).rejects.toThrow("fresh final approval");
+  expect((await f.t.run(ctx => ctx.db.get(f.flow)))?.contactSharedAt).toBeUndefined();
+  await final(first === "male-session" ? "female-session" : "male-session");
+  const snapshot = () => f.t.run(async ctx => ({
+    interest: await ctx.db.get(f.interest), flow: await ctx.db.get(f.flow), match: await ctx.db.get(f.match),
+    male: await ctx.db.get(f.male), female: await ctx.db.get(f.female),
+    events: await ctx.db.query("interestFlowEvents").collect(), deliveries: await ctx.db.query("femaleWorkflowDeliveries").collect(),
+  }));
+  const before = await snapshot();
+  const clock = vi.spyOn(Date, "now").mockReturnValue(Date.now() + 1000);
+  try { await final("male-session"); await final("female-session"); expect(await snapshot()).toEqual(before); }
+  finally { clock.mockRestore(); }
+  await f.t.mutation(api.matches.updateStatus, release);
+  expect((await f.t.run(ctx => ctx.db.get(f.flow)))?.contactSharedAt).toEqual(expect.any(Number));
+});
 test("contact share requires admin credentials and bilateral consent", async () => {
   const { t, match, flow } = await historicalFixture();
   await expect(t.mutation(api.matches.updateStatus, { id: match, status: "contact_shared" })).rejects.toThrow("Unauthorized");
@@ -32,7 +65,9 @@ test("contact share requires admin credentials and bilateral consent", async () 
   expect((await t.run(ctx => ctx.db.get(match)))?.status).toBe("reviewing");
 });
 test("share actually discloses portal contacts and is idempotent", async () => {
-  const { t, match, flow, male, female } = await historicalFixture();
+  const fixture = await historicalFixture();
+  const { t, match, flow, male, female } = fixture;
+  await confirmFreshFinals(fixture);
   const args = { id: match, status: "contact_shared" as const, adminSecret: "test-only-secret" };
   await t.mutation(api.matches.updateStatus, args);
   const first = await t.run(ctx => ctx.db.get(flow));
@@ -65,7 +100,7 @@ test("active match conflicts roll back disclosure", async () => {
 test("applicant final approval cannot reactivate a declined flow", async () => {
   const { t, interest, flow } = await historicalFixture();
   await t.run(ctx => ctx.db.patch(flow, { flowStatus: "declined", bioVisibleAt: Date.now(), requesterFinalApproval: "pending" }));
-  await expect(t.mutation(api.applicantInterests.giveFinalApproval, { sessionHash: "male-session", interestId: interest, approved: true })).rejects.toThrow("no longer active");
+  await expect(t.mutation(api.applicantInterests.giveFinalApproval, {confirmationAcknowledged: true,  sessionHash: "male-session", interestId: interest, approved: true })).rejects.toThrow("no longer active");
 });
 
 test("applicant final approval cannot disclose after the other applicant loses approval", async () => {
@@ -74,7 +109,7 @@ test("applicant final approval cannot disclose after the other applicant loses a
     await ctx.db.patch(flow, { bioVisibleAt: Date.now(), requesterFinalApproval: "pending" });
     await ctx.db.patch(female, { status: "pending" });
   });
-  await expect(t.mutation(api.applicantInterests.giveFinalApproval, { sessionHash: "male-session", interestId: interest, approved: true })).rejects.toThrow("Both applicants must be approved");
+  await expect(t.mutation(api.applicantInterests.giveFinalApproval, {confirmationAcknowledged: true,  sessionHash: "male-session", interestId: interest, approved: true })).rejects.toThrow("Both applicants must be approved");
   expect((await t.run(ctx => ctx.db.get(flow)))?.contactSharedAt).toBeUndefined();
 });
 
@@ -91,7 +126,7 @@ test("historically disclosed contacts are retained without new outbox or gate ba
     await ctx.db.patch(match, { status: "contact_shared" });
     await ctx.db.patch(flow, { flowStatus: "contact_shared", contactSharedAt: 123, bioVisibleAt: 100 });
   });
-  await t.mutation(api.applicantInterests.giveFinalApproval, { sessionHash: "male-session", interestId: interest, approved: true });
+  await t.mutation(api.applicantInterests.giveFinalApproval, {confirmationAcknowledged: true,  sessionHash: "male-session", interestId: interest, approved: true });
   expect(JSON.stringify(await t.query(api.applicantInterests.getDashboard, { sessionHash: "male-session" }))).toContain("f@example.com");
   expect((await t.run(ctx => ctx.db.get(flow)))?.contactSharedAt).toBe(123);
   expect((await t.run(ctx => ctx.db.get(match)))?.contactGate).toBeUndefined();
@@ -106,12 +141,12 @@ test("pending gate blocks timestamp-only serializer bypass", async () => {
   });
   expect(JSON.stringify(await t.query(api.applicantInterests.getDashboard, { sessionHash: "male-session" }))).not.toContain("f@example.com");
 });
-test("legacy bilateral approval retry enters pending gate without disclosure", async () => {
+test("legacy approval retry records only own fresh consent without inferring counterpart", async () => {
   const { t, match, flow, interest } = await historicalFixture();
   await t.run(ctx => ctx.db.patch(flow, { bioVisibleAt: 123 }));
-  await t.mutation(api.applicantInterests.giveFinalApproval, { sessionHash: "male-session", interestId: interest, approved: true });
-  expect((await t.run(ctx => ctx.db.get(match)))?.contactGate).toBe("pending_admin_approval");
-  expect(await t.run(ctx => ctx.db.query("femaleWorkflowDeliveries").collect())).toHaveLength(2);
+  await t.mutation(api.applicantInterests.giveFinalApproval, {confirmationAcknowledged: true,  sessionHash: "male-session", interestId: interest, approved: true });
+  expect((await t.run(ctx => ctx.db.get(match)))?.contactGate).toBeUndefined();
+  expect(await t.run(ctx => ctx.db.query("femaleWorkflowDeliveries").collect())).toHaveLength(0);
   expect((await t.run(ctx => ctx.db.get(flow)))?.contactSharedAt).toBeUndefined();
 });
 
@@ -151,7 +186,7 @@ for (const corruption of ["flow_order", "flow_other", "match_pair", "interest_se
       deliveries: await ctx.db.query("femaleWorkflowDeliveries").collect(),
     }));
     const before = await snapshot();
-    await expect(t.mutation(api.applicantInterests.giveFinalApproval, { sessionHash: "male-session", interestId: corruption === "missing_pointer" ? reciprocal : interest, approved: true })).rejects.toThrow(/Linked|Bio review is not open/);
+    await expect(t.mutation(api.applicantInterests.giveFinalApproval, {confirmationAcknowledged: true,  sessionHash: "male-session", interestId: corruption === "missing_pointer" ? reciprocal : interest, approved: true })).rejects.toThrow(/Linked|Bio review is not open/);
     await expect(t.mutation(api.matches.updateStatus, { id: match, status: "contact_shared", adminSecret: "test-only-secret" })).rejects.toThrow(/Linked/);
     expect(await snapshot()).toEqual(before);
     expect(before.deliveries).toHaveLength(0);
@@ -164,13 +199,14 @@ for (const corruption of ["flow_order", "flow_other", "match_pair", "interest_se
 }
 
 for (const legacy of [false, true]) test("first disclosure survives status changes legacy=" + legacy, async () => {
-  const { t, match, flow } = await historicalFixture();
+  const fixture = await historicalFixture();
+  const { t, match, flow } = fixture;
   const release = { id: match, status: "contact_shared" as const, adminSecret: "test-only-secret" };
   if (legacy) await t.run(async ctx => {
     await ctx.db.patch(match, { status: "contact_shared" });
     await ctx.db.patch(flow, { flowStatus: "contact_shared", contactSharedAt: 123 });
   });
-  else await t.mutation(api.matches.updateStatus, release);
+  else { await confirmFreshFinals(fixture); await t.mutation(api.matches.updateStatus, release); }
   const firstFlow = await t.run(ctx => ctx.db.get(flow));
   const firstMatch = await t.run(ctx => ctx.db.get(match));
   const firstEvents = await t.run(ctx => ctx.db.query("interestFlowEvents").collect());
@@ -203,7 +239,7 @@ test("corrupt active pointer prevents final-approval auto-creation transaction",
     await ctx.db.patch(flow, { bioVisibleAt: 1, requesterFinalApproval: "pending", recipientFinalApproval: "approved" });
     await ctx.db.patch(male, { activeMatchId: match });
   });
-  await expect(t.mutation(api.applicantInterests.giveFinalApproval, { sessionHash: "male-session", interestId: interest, approved: true })).rejects.toThrow("active match");
+  await expect(t.mutation(api.applicantInterests.giveFinalApproval, {confirmationAcknowledged: true,  sessionHash: "male-session", interestId: interest, approved: true })).rejects.toThrow("active match");
   expect((await t.run(ctx => ctx.db.get(flow)))?.requesterFinalApproval).toBe("pending");
   expect(await t.run(ctx => ctx.db.query("matches").collect())).toHaveLength(1);
 });

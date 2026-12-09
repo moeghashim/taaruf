@@ -27,7 +27,7 @@ async function fixture() {
 
 for(const actor of ["male","female"]) for(const released of [false,true]) test("matchmaker required followup or reason-free withdrawal "+actor+" released="+released,async()=>{
  const w=await fixture();await w.optin();await w.present();
- if(released){for(const sessionHash of ["male","female"])await w.t.mutation(mm.approve,{sessionHash,matchId:w.matchId});await w.t.mutation(mm.releaseContacts,{adminSecret:secret,matchId:w.matchId});}
+ if(released){for(const sessionHash of ["male","female"])await w.t.mutation(mm.approve,{confirmationAcknowledged:true, sessionHash,matchId:w.matchId});await w.t.mutation(mm.releaseContacts,{adminSecret:secret,matchId:w.matchId});}
  const text="SECRET_MATCHMAKER_REASON_7544";
  const args={sessionHash:actor,matchId:w.matchId,decisionNote:text,decisionRequestId:"synthetic-mm-request-1"};
  const act=()=>released?w.t.mutation(mm.followup,{...args,status:"not_proceeding"}):w.t.mutation(mm.withdraw,{sessionHash:actor,matchId:w.matchId});

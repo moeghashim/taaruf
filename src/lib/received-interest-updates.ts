@@ -1,9 +1,10 @@
 export type InterestNoticeInput = {
+  holdStatus?: "held" | "reopen_available" | null;
   interestId: string; femaleWorkflow?: boolean; receiptOnly?: boolean; direction: string; status: string; flowStatus: string;
   paused?: boolean; canRespond: boolean; canFinalApprove: boolean; ownFinalApproval: string; ownInitialDecision?: string | null;
   contactSharedAt: number | null; counterparty: { email?: string | null; phone?: string | null } | null;
 };
-export type ReviewNoticeInput = { mutualInterest?: boolean; interestId: string; state: string; role: string; ownDecision?: string; ownAction?: string | null; ownActionStage?: "initial" | "final" | null; paused?: boolean; reviewExpired?: boolean; canView?: boolean };
+export type ReviewNoticeInput = { holdStatus?: "held" | "reopen_available" | null; mutualInterest?: boolean; interestId: string; state: string; role: string; ownDecision?: string; ownAction?: string | null; ownActionStage?: "initial" | "final" | null; paused?: boolean; reviewExpired?: boolean; canView?: boolean };
 export type ConnectionNotice = { id: string; heading: string; copy: string; href?: string; action?: string; priority: number };
 const closedStates = ["closed", "declined", "withdrawn", "revoked", "expired", "rejected"];
 export const matchCreatedHeading = "A match has been created!";
@@ -13,7 +14,7 @@ export const matchCreatedCopy = "Review the profile to see the shared contact de
 export function receivedInterestUpdates(interests: InterestNoticeInput[], reviews: ReviewNoticeInput[], readyIds: string[] = []): ConnectionNotice[] {
   const result = new Map<string, ConnectionNotice>();
   for (const item of interests) {
-    if (result.has(item.interestId) || item.femaleWorkflow || item.receiptOnly) continue;
+    if (item.holdStatus || result.has(item.interestId) || item.femaleWorkflow || item.receiptOnly) continue;
     const closed = closedStates.includes(item.status) || closedStates.includes(item.flowStatus);
     if (closed || [item.status, item.flowStatus, item.ownInitialDecision].some(value => value === "kept_open" || value === "keep_open")) continue;
     const pending = !item.paused && (item.canRespond || item.canFinalApprove);
@@ -34,7 +35,7 @@ export function receivedInterestUpdates(interests: InterestNoticeInput[], review
     const closed = closedStates.includes(item.state);
     // Workflow authority must also remove a stale generic notice for this ID.
     result.delete(item.interestId);
-    if (closed || [item.state, item.ownDecision].some(value => value === "keep_open" || value === "kept_open" || value === "declined" || value === "rejected")) continue;
+    if (item.holdStatus || closed || [item.state, item.ownDecision].some(value => value === "keep_open" || value === "kept_open" || value === "declined" || value === "rejected")) continue;
     const pending = !closed && !item.paused && !item.reviewExpired && item.ownAction === "review";
     const ready = !closed && !item.paused && !item.reviewExpired && item.canView === true && item.state === "contacts_released" && readyIds.includes(item.interestId);
     // Idle updates cannot distinguish unanswered interests from a private

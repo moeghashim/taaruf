@@ -13,6 +13,7 @@ import { Pill } from "@/components/admin/primitives/status-pill";
 
 import { RegistrationClosedIndicator, registrationIsClosed } from "./registration-closed-indicator";
 import { InterestSubmissionsToggle } from "./interest-submissions-toggle";
+import { EventAudienceEditor, EventAudienceSelector, audiencePayload, defaultAudience } from "./event-audience-editor";
 
 const eventStatuses = ["draft", "scheduled", "completed", "cancelled"] as const;
 const registrationDropdownStatuses = ["pending", "approved", "rejected", "withdrawn"] as const;
@@ -159,6 +160,10 @@ export function EventsPageClient() {
   const [selectedCarryoverStatuses, setSelectedCarryoverStatuses] = useState<Array<(typeof carryoverStatuses)[number]>>([
     "waitlisted",
   ]);
+  const [audience, setAudience] = useState(defaultAudience);
+  const [creating, setCreating] = useState(false);
+  const createSubmitting = useRef(false);
+  const [createError, setCreateError] = useState("");
   const [form, setForm] = useState({
     startsAt: "",
     endsAt: "",
@@ -242,6 +247,11 @@ export function EventsPageClient() {
 
   async function handleCreateEvent(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (createSubmitting.current) return;
+    createSubmitting.current = true;
+    setCreating(true);
+    setCreateError("");
+    try {
     const startsAt = new Date(form.startsAt).getTime();
     const endsAt = new Date(form.endsAt).getTime();
     const eventCode = form.eventCode.trim() || monthCodeFromDate(form.startsAt);
@@ -260,7 +270,9 @@ export function EventsPageClient() {
       maleCapacity: Number(form.maleCapacity),
       femaleCapacity: Number(form.femaleCapacity),
       carryOverWaitlist: false,
+      ...audiencePayload(audience),
     });
+    setAudience(defaultAudience());
     setSelectedEventId(result.eventId);
     setMessage(
       `Draft event created. Publish it when you're ready for applicants to see it.`
@@ -275,6 +287,9 @@ export function EventsPageClient() {
       maleCapacity: "60",
       femaleCapacity: "60",
     });
+    } catch (error) {
+      setCreateError(error instanceof Error ? error.message : "Unable to create event. Please try again.");
+    } finally { createSubmitting.current = false; setCreating(false); }
   }
 
   async function sendEventEmail(eventRegistrationId: string, kind: (typeof emailKinds)[number]) {
@@ -500,7 +515,9 @@ export function EventsPageClient() {
                 <input type="number" min="1" value={form.femaleCapacity} onChange={(event) => setForm({ ...form, femaleCapacity: event.target.value })} />
               </label>
             </div>
-            <button className="btn btn-primary" type="submit">Create</button>
+            <EventAudienceSelector value={audience} onChange={setAudience} disabled={creating} />
+            {createError && <p role="alert">{createError}</p>}
+            <button className="btn btn-primary" type="submit" disabled={creating}>{creating ? "Creating…" : "Create"}</button>
           </form>
 
 
@@ -585,6 +602,7 @@ export function EventsPageClient() {
               </button>
             </div>
           </div>
+          <EventAudienceEditor key={detail._id} event={detail} onSave={args => eventAdmin("confirmAudience", args)} />
           <EventCapacityEditor key={detail._id} event={detail} onSave={updateEvent} />
           {detail.series === "1plus1_match" && detail.eventCode !== "manual-admin" && (
             <InterestSubmissionsToggle key={detail._id} eventId={detail._id} enabled={detail.interestSubmissionsEnabled === true} />

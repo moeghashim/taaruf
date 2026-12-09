@@ -23,11 +23,11 @@ const kinds = ["approved","waitlisted","confirmation_request","cancelled","remin
 for (const state of ["pending","approved","waitlisted","rejected","withdrawn"] as const) for (const profile of [{status:"rejected" as const}, {status:"approved" as const,backgroundCheck:"failed"}]) test("blocked profile "+JSON.stringify(profile)+" with event "+state, async () => {
  const {t,eventRegistrationId,eventId,registrationId} = await fixture(profile.status,state,profile.backgroundCheck);
  const before = await t.run(ctx=>ctx.db.get(eventRegistrationId));
- for (const kind of kinds) for (const force of [false,true]) await expect(t.mutation(api.events.claimEventRegistrationEmail,{adminSecret,eventRegistrationId,kind,force})).rejects.toThrow("unavailable");
+ for (const kind of kinds) for (const force of [false,true]) await expect(t.mutation(api.events.claimEventRegistrationEmailV2,{ token: "test-attempt", adminSecret,eventRegistrationId,kind,force})).rejects.toThrow("unavailable");
  await expect(t.mutation(api.events.requestConfirmation,{adminSecret,eventRegistrationId})).rejects.toThrow("unavailable");
  await expect(t.mutation(api.events.updateRegistrationConfirmation,{adminSecret,eventRegistrationId,confirmationStatus:"confirmed"})).rejects.toThrow("unavailable");
  await expect(t.mutation(api.events.confirmParticipation,{sessionHash:"synthetic-session",eventRegistrationId})).rejects.toThrow("unavailable");
- await expect(t.mutation(api.events.claimRegistrationReceivedEmail,{adminSecret,eventRegistrationId,token:"synthetic"})).rejects.toThrow("unavailable");
+ await expect(t.mutation(api.events.claimRegistrationReceivedEmailV2,{adminSecret,eventRegistrationId,token:"synthetic"})).rejects.toThrow("unavailable");
  await expect(t.mutation(api.events.registerForEvent,{sessionHash:"synthetic-session",eventId})).rejects.toThrow("unavailable");
  await expect(t.mutation(api.events.addRegistration,{adminSecret,registrationId,eventId})).rejects.toThrow("unavailable");
  expect(await t.run(ctx=>ctx.db.get(eventRegistrationId))).toEqual(before);
@@ -36,7 +36,7 @@ for (const state of ["pending","approved","waitlisted","rejected","withdrawn"] a
 });
 for (const status of ["pending","approved"] as const) test("eligible positive control "+status, async()=>{
  const {t,eventRegistrationId}=await fixture(status,"pending","pending");
- for (const kind of kinds) expect(await t.mutation(api.events.claimEventRegistrationEmail,{adminSecret,eventRegistrationId,kind})).toMatchObject({claimed:true});
+ for (const kind of kinds) expect(await t.mutation(api.events.claimEventRegistrationEmailV2,{ token: "test-attempt", adminSecret,eventRegistrationId,kind})).toMatchObject({claimed:true});
  await t.mutation(api.events.requestConfirmation,{adminSecret,eventRegistrationId});
  await t.mutation(api.events.confirmParticipation,{sessionHash:"synthetic-session",eventRegistrationId});
  expect(await t.run(ctx=>ctx.db.get(eventRegistrationId))).toMatchObject({confirmationStatus:"confirmed"});
@@ -44,11 +44,11 @@ for (const status of ["pending","approved"] as const) test("eligible positive co
 test("fresh profile defeats stale confirmation, forced resend and mixed bulk calls without changing history", async()=>{
  const {t,eventRegistrationId,registrationId}=await fixture("approved","approved");
  await t.mutation(api.events.requestConfirmation,{adminSecret,eventRegistrationId});
- const prior=await t.mutation(api.events.claimEventRegistrationEmail,{adminSecret,eventRegistrationId,kind:"reminder"});
- await t.mutation(api.events.recordEventRegistrationEmailSuccess,{adminSecret,emailId:prior.emailId!});
+ const prior=await t.mutation(api.events.claimEventRegistrationEmailV2,{ token: "test-attempt", adminSecret,eventRegistrationId,kind:"reminder"});
+ await t.mutation(api.events.recordEventRegistrationEmailSuccessV2,{ token: "test-attempt", adminSecret,emailId:prior.emailId!});
  await t.run(async ctx=>{await ctx.db.patch(registrationId,{status:"rejected"});await ctx.db.patch(eventRegistrationId,{confirmationStatus:"confirmed"});});
  const history=await t.run(ctx=>ctx.db.query("eventRegistrationEmails").collect());
- const results=await Promise.allSettled(kinds.map(kind=>t.mutation(api.events.claimEventRegistrationEmail,{adminSecret,eventRegistrationId,kind,force:true})));
+ const results=await Promise.allSettled(kinds.map(kind=>t.mutation(api.events.claimEventRegistrationEmailV2,{ token: "test-attempt", adminSecret,eventRegistrationId,kind,force:true})));
  expect(results.every(r=>r.status==="rejected")).toBe(true);
  await expect(t.mutation(api.events.confirmParticipation,{sessionHash:"synthetic-session",eventRegistrationId})).rejects.toThrow("unavailable");
  expect(await t.run(ctx=>ctx.db.query("eventRegistrationEmails").collect())).toEqual(history);

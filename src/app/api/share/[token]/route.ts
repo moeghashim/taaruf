@@ -3,6 +3,7 @@ import { ConvexHttpClient } from "convex/browser";
 import { api } from "../../../../../convex/_generated/api";
 
 export const dynamic = "force-dynamic";
+const headers = { "Cache-Control": "private, no-store, max-age=0" };
 
 function getConvexClient() {
   const convexUrl = process.env.CONVEX_URL || process.env.NEXT_PUBLIC_CONVEX_URL;
@@ -19,7 +20,7 @@ export async function GET(_: NextRequest, context: { params: Promise<{ token: st
     const share = await convexClient.query(api.profileShares.getByShareToken, { shareToken: token });
 
     if (!share || !share.owner || !share.recipient) {
-      return NextResponse.json({ error: "Shared profile not found" }, { status: 404 });
+      return NextResponse.json({ error: "Shared profile not found" }, { status: 404, headers });
     }
 
     // Consent/ownership and URLs are resolved in the same backend snapshot.
@@ -51,19 +52,18 @@ export async function GET(_: NextRequest, context: { params: Promise<{ token: st
             shareableBio: share.owner.shareableBio || "",
             photoSharingPermission: share.owner.photoSharingPermission || "",
             imageUrls: images.map((image) => image.url),
-            images,
           },
           recipient: {
             name: share.recipient.name,
           },
         },
       },
-      { headers: { "Cache-Control": "no-store" } }
+      { headers }
     );
   } catch {
     return NextResponse.json(
       { error: "Unable to complete request" },
-      { status: 500 }
+      { status: 500, headers }
     );
   }
 }

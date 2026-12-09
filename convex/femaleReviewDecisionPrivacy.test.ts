@@ -39,8 +39,8 @@ test("both applicant roles receive only neutral status and their own decision/ac
  for(const role of ["brother","sister"]){privatePayload(await list(role));privatePayload(await t.query(api.femaleInterestWorkflow.getReviewAccess,{sessionHash:role,interestId}));}
  expect((await list("sister")).page[0]).toMatchObject({ownAction:"review",ownDecision:"pending"});
  expect((await list("brother")).page[0]).toMatchObject({ownAction:"review",ownActionStage:"final",ownDecision:"pending"});
- await t.mutation(api.femaleInterestWorkflow.brotherFinal,{sessionHash:"brother",interestId,approved:true});
- expect(await t.mutation(api.femaleInterestWorkflow.confirm,{sessionHash:"sister",interestId,confirmed:true})).toEqual({ownDecision:"approved"});
+ await t.mutation(api.femaleInterestWorkflow.brotherFinal,{confirmationAcknowledged: true, sessionHash:"brother",interestId,approved:true});
+ expect(await t.mutation(api.femaleInterestWorkflow.confirm,{confirmationAcknowledged: true, sessionHash:"sister",interestId,confirmed:true})).toEqual({ownDecision:"approved"});
  for(const role of ["brother","sister"]){ const detail=await t.query(api.femaleInterestWorkflow.getReviewAccess,{sessionHash:role,interestId});privatePayload(detail);expect(detail).toMatchObject({state:"in_review",ownDecision:"approved",ownAction:null,profile:{email:null,phone:null}}); }
  expect((await t.run(ctx=>ctx.db.get(interestId)))?.femaleWorkflow?.state).toBe("pending_admin_approval");
  await t.mutation(api.femaleInterestWorkflow.releaseContacts,{adminSecret,interestId});
@@ -48,7 +48,7 @@ test("both applicant roles receive only neutral status and their own decision/ac
 });
 for(const decliner of ["brother","sister"])test("neutral closure preserves only own decision: "+decliner,async()=>{
  const {t,interestId}=await shared();
- if(decliner==="sister") {await t.mutation(api.femaleInterestWorkflow.respond,{sessionHash:"brother",interestId,decision:"accept"});await t.mutation(api.femaleInterestWorkflow.confirm,{ decisionNote: "Synthetic decision reason",sessionHash:"sister",interestId,confirmed:false});}
+ if(decliner==="sister") {await t.mutation(api.femaleInterestWorkflow.respond,{sessionHash:"brother",interestId,decision:"accept"});await t.mutation(api.femaleInterestWorkflow.confirm,{confirmationAcknowledged: true,  decisionNote: "Synthetic decision reason",sessionHash:"sister",interestId,confirmed:false});}
  else await t.mutation(api.femaleInterestWorkflow.respond,{ decisionNote: "Synthetic decision reason",sessionHash:"brother",interestId,decision:"decline"});
  for(const role of ["brother","sister"]){const rows=await t.query(api.femaleInterestWorkflow.getDashboard,{sessionHash:role});if (role === decliner) expect(rows[0]).toMatchObject({state:"closed",ownAction:null,canView:false,ownDecision:"declined"}); else expect(rows).toEqual([]);privatePayload(rows);await expect(t.query(api.femaleInterestWorkflow.getReviewAccess,{sessionHash:role,interestId})).rejects.toThrow("unavailable");}
 });
@@ -57,8 +57,8 @@ for (const action of ["initial", "brother-final", "sister-final", "withdraw"] as
  if(action === "withdraw") await t.mutation(api.applicantInterests.withdrawOutbound,{sessionHash:"sister",interestId});
  else if(action === "initial") await t.mutation(api.femaleInterestWorkflow.respond,{ decisionNote: "Synthetic decision reason",sessionHash:"brother",interestId,decision:"decline"});
  else {await t.mutation(api.femaleInterestWorkflow.respond,{sessionHash:"brother",interestId,decision:"accept"});
- if(action === "brother-final") await t.mutation(api.femaleInterestWorkflow.brotherFinal,{ decisionNote: "Synthetic decision reason",sessionHash:"brother",interestId,approved:false});
- else await t.mutation(api.femaleInterestWorkflow.confirm,{ decisionNote: "Synthetic decision reason",sessionHash:"sister",interestId,confirmed:false});}
+ if(action === "brother-final") await t.mutation(api.femaleInterestWorkflow.brotherFinal,{confirmationAcknowledged: true,  decisionNote: "Synthetic decision reason",sessionHash:"brother",interestId,approved:false});
+ else await t.mutation(api.femaleInterestWorkflow.confirm,{confirmationAcknowledged: true,  decisionNote: "Synthetic decision reason",sessionHash:"sister",interestId,confirmed:false});}
  const owner=action === "withdraw" || action === "sister-final" ? "sister" : "brother";
  for(const sessionHash of ["brother","sister"]) {
   const history=(await t.query(api.applicantInterests.getDashboard,{sessionHash})).history;
@@ -89,10 +89,13 @@ test("expiry, reset, pause and authorization retain their gates",async()=>{
  await expect(t.mutation(api.femaleInterestWorkflow.respond,{sessionHash:"brother",interestId,decision:"accept"})).rejects.toThrow("expired");
  await t.mutation(api.femaleInterestWorkflow.createReview,{adminSecret,interestId,reviewTokenHash:hash});
  await t.mutation(api.femaleInterestWorkflow.respond,{sessionHash:"brother",interestId,decision:"accept"});
- await t.mutation(api.femaleInterestWorkflow.confirm,{sessionHash:"sister",interestId,confirmed:true});
-  await t.mutation(api.femaleInterestWorkflow.brotherFinal, { sessionHash: "brother", interestId: interestId, approved: true });
+ await t.mutation(api.femaleInterestWorkflow.confirm,{confirmationAcknowledged: true, sessionHash:"sister",interestId,confirmed:true});
+  await t.mutation(api.femaleInterestWorkflow.brotherFinal, {confirmationAcknowledged: true,  sessionHash: "brother", interestId: interestId, approved: true });
  await t.run(async ctx=>{const row=(await ctx.db.get(interestId))!;await ctx.db.patch(row.matchId!,{status:"paused"});});
- expect(await t.query(api.femaleInterestWorkflow.getReviewAccess,{sessionHash:"sister",interestId})).toMatchObject({paused:false,ownAction:null,profile:{email:null,phone:null}});
+ for (const sessionHash of ["sister", "brother"]) {
+  expect(await t.query(api.femaleInterestWorkflow.getReviewAccess,{sessionHash,interestId})).toMatchObject({paused:false,ownAction:null,canCloseCommitment:true,profile:{email:null,phone:null}});
+  expect((await t.query(api.femaleInterestWorkflow.getDashboardPage,{sessionHash,paginationOpts:{numItems:50,cursor:null}})).page[0]).toMatchObject({paused:false,ownAction:null,canCloseCommitment:true});
+ }
  await expect(t.mutation(api.femaleInterestWorkflow.releaseContacts,{adminSecret,interestId})).rejects.toThrow("unavailable");
  await t.run(ctx=>ctx.db.patch(interestId,{testReset:{at:Date.now(),actor:"admin",reason:"synthetic"}}));
  for(const sessionHash of ["sister","brother"])expect(await t.query(api.femaleInterestWorkflow.getDashboard,{sessionHash})).toEqual([]);

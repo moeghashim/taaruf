@@ -1,3 +1,5 @@
+import { conflictingCommitment, holdStatus, assertConnectionAvailable } from "./finalCommitment";
+import { canAccessEvent } from "./eventAccess";
 import { hasBlockingMatch } from "./matchAvailability";
 import { assertCanonicalAction } from "./reciprocalConnection";
 import { isSecurityRetired } from "./registrationSecurity";
@@ -204,6 +206,7 @@ export async function createInterestWithRules(
     rank: args.rank,
     source: args.source,
     ...(visibility === "internal_only" ? { femaleWorkflow: { state: "private_documented" as const } } : {}),
+    finalHoldAt: await conflictingCommitment(ctx, [args.fromRegistrationId, args.toRegistrationId]) ? now : undefined,
     status: initialStatus,
     visibility,
     adminStatus: "pending",
@@ -246,8 +249,7 @@ export async function createApplicantInterestWithRules(
     throw new Error("Interest submissions are closed or you are not approved and checked in for the selected event");
   }
 
-  const target = await getRegistrationOrThrow(ctx, args.toRegistrationId);
-  if (target.status !== "approved") throw new Error("Applicant details could not be verified");
+  if (!canAccessEvent(event, recipient) || recipient.status !== "approved") throw new Error("Applicant details could not be verified");
   const submissions = await ctx.db.query("interests")
     .withIndex("by_submission_quota", q => q.eq("fromRegistrationId", args.fromRegistrationId).eq("eventId", event._id).eq("source", "platform_submission").eq("testReset", undefined).eq("slotReturnedAt", undefined)).take(3);
   if (submissions.some(row => row.toRegistrationId === args.toRegistrationId)) throw new Error("Interest already submitted for this event");
@@ -277,9 +279,10 @@ export async function activateInterestAndQueueCompetitors(
     const match = await ctx.db.get(interest.matchId);
     if (!match || ![match.maleRegistrationId, match.femaleRegistrationId].includes(interest.fromRegistrationId) || ![match.maleRegistrationId, match.femaleRegistrationId].includes(interest.toRegistrationId) || ["closed", "declined"].includes(match.status)) throw new Error("Match is not active");
   }
-  // Recording preference/consent while queued remains allowed. Formation and
-  // disclosure, not the first response, enforce participant availability.
+  // Queue position alone does not prevent a response; durable commitment
+  // holds still block acceptance before formation or disclosure.
   await assertCanonicalAction(ctx, interest);
+  await assertConnectionAvailable(ctx, interest);
   await assertMatchingParticipants(ctx, interest.fromRegistrationId, interest.toRegistrationId);
   const now = Date.now();
   const inboundCompetitors = await ctx.db
@@ -343,7 +346,7 @@ export async function promoteOldestQueuedForRegistration(
   const registration = await ctx.db.get(registrationId);
   if (!registration || (registration.archivedAt !== undefined || isSecurityRetired(registration))) return null;
   for (const queued of await getQueuedInterestsForRegistration(ctx, registrationId)) {
-    if (queued.canonicalInterestId) continue;
+    if (queued.canonicalInterestId || await holdStatus(ctx, queued)) continue;
     const pair = await Promise.all([ctx.db.get(queued.fromRegistrationId), ctx.db.get(queued.toRegistrationId)]);
     if (pair.some(person => !person || (person.archivedAt !== undefined || isSecurityRetired(person)))) continue;
     if ((await Promise.all(pair.map(person => hasBlockingMatch(ctx, person!)))).some(Boolean)) continue;

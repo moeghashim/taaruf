@@ -20,6 +20,8 @@ function rawErrorMessage(error: unknown) {
 function applicantInterestErrorResponse(error: unknown) {
   if (isApplicantActiveMatchConflict(error)) return NextResponse.json({ error: ACTIVE_MATCH_CONFLICT_MESSAGE }, { status: 409 });
   const message = rawErrorMessage(error);
+  if (/Connection is on hold|Connection unavailable|Applicants unavailable/.test(message)) return NextResponse.json({ error: "This connection is currently unavailable. No response is needed. You can explore other connections." }, { status: 409 });
+  if (message.includes("Final confirmation acknowledgement required")) return NextResponse.json({ error: "Please review the warning and confirm final approval." }, { status: 400 });
   if (message.includes("You have used all 3 withdrawals for this event")) {
     return NextResponse.json({ error: "You have used all 3 withdrawals for this event. This interest has not been withdrawn and no submission slot has been returned." }, { status: 409 });
   }
@@ -208,6 +210,7 @@ export async function POST(request: NextRequest) {
         sessionHash,
         interestId: body.interestId,
         approved: body.approved,
+        ...(body.confirmationAcknowledged === true ? { confirmationAcknowledged: true } : {}),
       });
 
       if (result.finalApprovalNotification) {
@@ -273,6 +276,12 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: true });
     }
 
+    if (body.action === "reopen_connection") {
+      if (!body.interestId) return NextResponse.json({ error: "interestId is required" }, { status: 400 });
+      await convex.mutation(api.applicantInterests.reopenHeldConnection, { sessionHash, interestId: body.interestId });
+      return NextResponse.json({ success: true, message: "Connection reopened for a new review." });
+    }
+
     if (body.action === "close_connection") {
       if (!body.interestId) {
         return NextResponse.json({ error: "interestId is required" }, { status: 400 });
@@ -281,7 +290,7 @@ export async function POST(request: NextRequest) {
         sessionHash,
         interestId: body.interestId,
       });
-      return NextResponse.json({ success: true, message: "Connection closed. The profile has been removed." });
+      return NextResponse.json({ success: true, message: "Connection closed. No further response is needed." });
     }
 
     return NextResponse.json({ error: "Unknown action" }, { status: 400 });

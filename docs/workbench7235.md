@@ -2,6 +2,14 @@
 
 The existing Operate design, fonts, tokens and profile comparison are retained. Interests precede Matches; each has its own status and selected record. Shared event changes clear both selections. Status filtering hides an out-of-filter selection without mutating records. Complete paginated interests/matches supply counts; no client truncation. Historical context remains available under native details disclosures.
 
+## Dropdown ordering
+
+Both dropdowns place unfinished work before history, retaining every row and the original relative order within each group. Matches with at least one existing `workbenchMatchActions` action come first: new, reviewing, contact-shared and paused matches precede closed and declined history; existing scoping excludes reset rows.
+
+Interests come first only when neither `isArchivedInterest` nor `isResolvedInterest` applies and the canonical `workbenchInterestCategory` is not closed, declined, withdrawn, contacts-released or blocked-by-active-match. Unfinished waiting, review-needed and deferred interests precede resolved linked conversions, completed or terminal flows, revoked consent and canonical conflicts. A conversion whose linked match is missing remains reviewable. Historical rows remain selectable.
+
+Grouping preserves filters, counts, labels and selection state. Native selects remain in use. This presentation rule does not grant approval or contact-release eligibility; canonical backend projections and transactional consent/conflict guards remain authoritative.
+
 For interest categories, see [workflow progress](workbench-progress7525.md) and the [active-match blocker override and review-stage display](workbench-blocked-interests.md).
 
 Selected interests and matches also show [private participant decision history](private-decision-notes.md#privacy-and-persistence).

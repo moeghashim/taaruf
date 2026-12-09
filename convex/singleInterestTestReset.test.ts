@@ -85,7 +85,7 @@ test("exactly one quota slot restored and stale actions cannot revive target or 
   expect(after.interestSubmissions[0].interestId).toBe(f.unrelated.interestId);
   for(const interestId of [f.scope.interestId,...f.pre.state.orphanFlows.map(f=>f.interestId)]) {
     await expect(f.t.mutation(api.applicantInterests.withdrawOutbound,{sessionHash,interestId})).rejects.toThrow();
-    await expect(f.t.mutation(api.applicantInterests.giveFinalApproval,{sessionHash,interestId,approved:true})).rejects.toThrow();
+    await expect(f.t.mutation(api.applicantInterests.giveFinalApproval,{confirmationAcknowledged: true, sessionHash,interestId,approved:true})).rejects.toThrow();
   }
   await expect(f.t.mutation(api.interests.convertToMatch,{interestId:f.scope.interestId})).rejects.toThrow();
   await expect(f.t.mutation(api.profileShares.create,{ownerRegistrationId:f.scope.fromRegistrationId,recipientRegistrationId:f.scope.toRegistrationId,interestId:f.scope.interestId,shareToken:"stale",includeImages:false})).rejects.toThrow();

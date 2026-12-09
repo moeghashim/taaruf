@@ -3,7 +3,7 @@
 ## Historical PR233 baseline
 Fresh read-only provider inventory at 2026-12-02T22:26:37Z confirms both www.1plus1match.com and taaruf.vercel.app serve deployment dpl_3D8QgEiizoKfhMaWpB7duUTz1dxJ, source 2c569966805bc2a37e1e32c76d0794ffbfa2995a (PR233), tree d065a0aca6a67d0569f1718b091fe746e6f8dabd. All120 backend module hashes, backend/frontend environment digests and build settings match the PR233 receipt (preserving PR232); no active production deployment. origin/main is older and was not used as baseline. No participant data was read or changed by inventory.
 
-This inventory records the original status work, not the serving baseline for the later integration. See the 2026-12-03 entry in [the integration history](../progress.md) for the PR234/PR236 merge lineage. Validation of that candidate uses PR236 commit `963557dc5c44a6f48d56f400f26bbf584cc1c177` as its baseline; the earlier receipts below do not certify the integrated source.
+This inventory records the original status work. The later integration ancestry, comparison base and release boundary are owned by the [selected-event baseline](selected7733-baseline.md#current-integration-and-release-boundary-2026-12-03); the earlier receipts below do not certify the integrated source.
 
 ## Participant status and entrypoints
 See the [workflow guide](female-website-interest-flow.md#applicant-final-approval-status) for applicant-facing approval messages, exception precedence and consent provenance. Review tokens enter /dashboard?femaleReview=…&reviewToken=…; /share/[token] is a profile display, not a final-review action surface.

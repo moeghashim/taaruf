@@ -47,11 +47,11 @@ for(const female of [false,true]) {
   expect((await f.notices(target)).notices[0].heading).toBe("You Have Received An Interest");
   await f.accept();
   expect((await f.notices(sender)).notices[0]).toMatchObject({heading:"Your review is needed",copy:"This connection is awaiting your review."});
-  if(female) await f.t.mutation(api.femaleInterestWorkflow.confirm,{sessionHash:sender,interestId:f.interestId,confirmed:true});
-  else await f.t.mutation(api.applicantInterests.giveFinalApproval,{sessionHash:sender,interestId:f.interestId,approved:true});
+  if(female) await f.t.mutation(api.femaleInterestWorkflow.confirm,{confirmationAcknowledged: true, sessionHash:sender,interestId:f.interestId,confirmed:true});
+  else await f.t.mutation(api.applicantInterests.giveFinalApproval,{confirmationAcknowledged: true, sessionHash:sender,interestId:f.interestId,approved:true});
   expect((await f.notices(sender)).notices).toEqual([]);
-  if(female) await f.t.mutation(api.femaleInterestWorkflow.brotherFinal,{sessionHash:target,interestId:f.interestId,approved:true});
-  if(!female) await f.t.mutation(api.applicantInterests.giveFinalApproval,{sessionHash:target,interestId:f.interestId,approved:true});
+  if(female) await f.t.mutation(api.femaleInterestWorkflow.brotherFinal,{confirmationAcknowledged: true, sessionHash:target,interestId:f.interestId,approved:true});
+  if(!female) await f.t.mutation(api.applicantInterests.giveFinalApproval,{confirmationAcknowledged: true, sessionHash:target,interestId:f.interestId,approved:true});
   expect((await f.notices(sender)).notices).toEqual([]);
   if(female) await f.t.mutation(api.femaleInterestWorkflow.releaseContacts,{adminSecret,interestId:f.interestId});
   else {const row=await f.t.run(ctx=>ctx.db.get(f.interestId));await f.t.mutation(api.matches.updateStatus,{adminSecret,id:row!.matchId!,status:"contact_shared"});}

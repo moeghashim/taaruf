@@ -83,7 +83,8 @@ test("shared bearer/admin profiles retain DOB isolation and photo/revocation gat
   const { t, shareId } = await fixture();
   await rollover(t);
   const shared = await t.query(api.profileShares.getByShareToken, { shareToken: "synthetic-share" });
-  expect(shared).toMatchObject({ owner: { age: 26, imageStorageIds: [] }, includeImages: false, images: [] });
+  expect(shared).toMatchObject({ owner: { age: 26 }, includeImages: false, images: [] });
+  expect(shared?.owner).not.toHaveProperty("imageStorageIds");
   expect(shared?.owner).not.toHaveProperty("email");
   expect(shared?.owner).not.toHaveProperty("phone");
   const adminShares = await t.query(api.profileShares.getAll, { adminSecret });
@@ -111,9 +112,9 @@ test.each(["rejected", "failed background check"])("birthday rollover preserves 
   if (reason === "rejected") await t.mutation(api.registrations.updateStatus, { adminSecret, id: male, status: "rejected" });
   else await t.run(ctx => ctx.db.patch(male, { backgroundCheck: "failed" }));
   const before = await t.run(ctx => ctx.db.get(eventRegistrationId));
-  const events = await t.query(api.events.getApplicantEvents, { sessionHash: "brother" });
+  const events = await t.mutation(api.events.getApplicantEventsFresh, { sessionHash: "brother" });
   privateDobAbsent(events);
-  for (const kind of ["approved", "waitlisted", "confirmation_request", "cancelled", "reminder"] as const) await expect(t.mutation(api.events.claimEventRegistrationEmail, { adminSecret, eventRegistrationId, kind, force: true })).rejects.toThrow("unavailable");
+  for (const kind of ["approved", "waitlisted", "confirmation_request", "cancelled", "reminder"] as const) await expect(t.mutation(api.events.claimEventRegistrationEmailV2, { token: "test-attempt",  adminSecret, eventRegistrationId, kind, force: true })).rejects.toThrow("unavailable");
   await expect(t.mutation(api.events.confirmParticipation, { sessionHash: "brother", eventRegistrationId })).rejects.toThrow("unavailable");
   await expect(t.mutation(api.events.addRegistration, { adminSecret, eventId, registrationId: male })).rejects.toThrow("unavailable");
   const admin = await t.query(api.events.getDetail, { adminSecret, eventId });
@@ -124,7 +125,7 @@ test.each(["rejected", "failed background check"])("birthday rollover preserves 
 });
 
 
-test("feature97 drafts stay private and presented/current/historical partners use current age", async () => {
+test("feature97 drafts stay private, active ages stay current and terminal receipts stay neutral", async () => {
   const { t, male, female, interestId, shareId } = await fixture();
   await t.run(async ctx => { await ctx.db.delete(interestId); await ctx.db.delete(shareId); });
   const matchId = await t.mutation(api.matches.create, { adminSecret, maleRegistrationId: male, femaleRegistrationId: female, adminNotes: "private draft note" });
@@ -150,11 +151,16 @@ test("feature97 drafts stay private and presented/current/historical partners us
     expect(mine.matches[0].partner?.images).toEqual([]);
     expect(mine.matches[0].partner).not.toHaveProperty("email"); expect(mine.matches[0].partner).not.toHaveProperty("phone");
     privateDobAbsent(mine); expect(JSON.stringify(mine)).not.toContain("private draft note");
-    await t.mutation(api.matchmakerMatching.approve, { sessionHash, matchId });
+    await t.mutation(api.matchmakerMatching.approve, {confirmationAcknowledged: true,  sessionHash, matchId });
   }
   await t.mutation(api.matchmakerMatching.releaseContacts, { adminSecret, matchId });
   await t.mutation(api.matches.updateStatus, { adminSecret, id: matchId, status: "closed" });
-  const historical = await t.query(api.matchmakerMatching.getMine, { sessionHash: "brother" });
-  expect(historical.matches[0]).toMatchObject({ contactShared: true, partner: { age: 26, email: "sister@example.invalid" } });
-  privateDobAbsent(historical);
+  for (const sessionHash of ["brother", "sister"]) {
+    const historical = await t.query(api.matchmakerMatching.getMine, { sessionHash });
+    expect(historical.matches[0]).toMatchObject({ status: "closed", connectionNotice: "closed", contactShared: true, partner: null });
+    privateDobAbsent(historical);
+  }
+  const adminHistory = await t.query(api.matches.getAll, {adminSecret});
+  expect(adminHistory[0]).toMatchObject({status:"closed",maleRegistration:{age:26},femaleRegistration:{age:26}});
+  privateDobAbsent(adminHistory);
 });

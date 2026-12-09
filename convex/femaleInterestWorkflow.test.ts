@@ -33,14 +33,14 @@ test("private -> authenticated read only review -> explicit accept -> one pendin
   expect(read.profile.email).toBeNull(); expect(read.profile.imageUrls).toEqual([]);
   expect(await t.run(ctx => ctx.db.query("femaleWorkflowDeliveries").take(100))).toMatchObject([{ kind: "brother_review", status: "failed" }]);
   expect((await t.run(ctx => ctx.db.get(interestId)))?.femaleWorkflow?.state).toBe("awaiting_brother_review");
-  await expect(t.mutation(api.femaleInterestWorkflow.confirm, { sessionHash: "sister", interestId, confirmed: true })).rejects.toThrow("Review unavailable");
+  await expect(t.mutation(api.femaleInterestWorkflow.confirm, {confirmationAcknowledged: true,  sessionHash: "sister", interestId, confirmed: true })).rejects.toThrow("Review unavailable");
   await t.mutation(api.femaleInterestWorkflow.respond, { sessionHash: "brother", interestId, decision: "accept" });
   await t.mutation(api.femaleInterestWorkflow.respond, { sessionHash: "brother", interestId, decision: "accept" });
   expect((await t.run(ctx => ctx.db.query("femaleWorkflowDeliveries").take(100))).filter(row => row.kind !== "final_request")).toHaveLength(2);
-  const first = await t.mutation(api.femaleInterestWorkflow.confirm, { sessionHash: "sister", interestId, confirmed: true });
-  await t.mutation(api.femaleInterestWorkflow.brotherFinal, { sessionHash: "brother", interestId: interestId, approved: true });
-  const second = await t.mutation(api.femaleInterestWorkflow.confirm, { sessionHash: "sister", interestId, confirmed: true });
-  await t.mutation(api.femaleInterestWorkflow.brotherFinal, { sessionHash: "brother", interestId: interestId, approved: true });
+  const first = await t.mutation(api.femaleInterestWorkflow.confirm, {confirmationAcknowledged: true,  sessionHash: "sister", interestId, confirmed: true });
+  await t.mutation(api.femaleInterestWorkflow.brotherFinal, {confirmationAcknowledged: true,  sessionHash: "brother", interestId: interestId, approved: true });
+  const second = await t.mutation(api.femaleInterestWorkflow.confirm, {confirmationAcknowledged: true,  sessionHash: "sister", interestId, confirmed: true });
+  await t.mutation(api.femaleInterestWorkflow.brotherFinal, {confirmationAcknowledged: true,  sessionHash: "brother", interestId: interestId, approved: true });
   expect(first).toEqual({ ownDecision: "approved" });
   expect(second).toEqual(first);
   const matchId = (await t.run(ctx => ctx.db.get(interestId)))!.matchId!;
@@ -70,7 +70,7 @@ test("legacy bypass and legacy no-backfill", async () => {
   const { t, interestId } = await accepted();
   await expect(t.mutation(api.interests.convertToMatch, { adminSecret, interestId })).rejects.toThrow("female website");
   await expect(t.mutation(api.interests.updateStatus, { adminSecret, id: interestId, status: "active" })).rejects.toThrow("female website");
-  await expect(t.mutation(api.applicantInterests.giveFinalApproval, { sessionHash: "sister", interestId, approved: true })).rejects.toThrow("female website");
+  await expect(t.mutation(api.applicantInterests.giveFinalApproval, {confirmationAcknowledged: true,  sessionHash: "sister", interestId, approved: true })).rejects.toThrow("female website");
   await t.run(ctx => ctx.db.patch(interestId, { femaleWorkflow: undefined }));
   await expect(t.mutation(api.interests.convertToMatch, { adminSecret, interestId })).rejects.toThrow("female website");
   await t.mutation(api.femaleInterestWorkflow.createReview, { adminSecret, interestId, reviewTokenHash: hash });
@@ -82,13 +82,13 @@ test("legacy bypass and legacy no-backfill", async () => {
 });
 test("declines never create matches; reset cancels outbox", async () => {
   const { t, interestId } = await accepted();
-  await t.mutation(api.femaleInterestWorkflow.confirm, { decisionNote: "Synthetic decision reason", sessionHash: "sister", interestId, confirmed: false });
+  await t.mutation(api.femaleInterestWorkflow.confirm, {confirmationAcknowledged: true,  decisionNote: "Synthetic decision reason", sessionHash: "sister", interestId, confirmed: false });
   expect(await t.run(ctx => ctx.db.query("matches").take(100))).toEqual([]);
   expect(await t.mutation(internal.femaleWorkflowDelivery.claim, {})).toEqual([]);
   expect((await t.run(ctx => ctx.db.query("femaleWorkflowDeliveries").withIndex("by_kind_and_status_and_nextAttemptAt", q => q.eq("kind", "sister_confirmation")).first()))?.status).toBe("cancelled");
   const f = await accepted();
   await f.t.run(ctx => ctx.db.patch(f.interestId, { testReset: { at: Date.now(), reason: "synthetic", actor: "admin" } }));
-  await expect(f.t.mutation(api.femaleInterestWorkflow.confirm, { sessionHash: "sister", interestId: f.interestId, confirmed: true })).rejects.toThrow("unavailable");
+  await expect(f.t.mutation(api.femaleInterestWorkflow.confirm, {confirmationAcknowledged: true,  sessionHash: "sister", interestId: f.interestId, confirmed: true })).rejects.toThrow("unavailable");
   expect(await f.t.mutation(internal.femaleWorkflowDelivery.claim, {})).toEqual([]);
 });
 test("disabled email fails closed; per-recipient retry and provider idempotency", async () => {
@@ -115,8 +115,8 @@ test("disabled email fails closed; per-recipient retry and provider idempotency"
 
 test("one recipient failure never resends successful sibling; abandoned lease recovers safely", async () => {
   const { t, interestId } = await accepted();
-  await t.mutation(api.femaleInterestWorkflow.confirm, { sessionHash: "sister", interestId, confirmed: true });
-  await t.mutation(api.femaleInterestWorkflow.brotherFinal, { sessionHash: "brother", interestId: interestId, approved: true });
+  await t.mutation(api.femaleInterestWorkflow.confirm, {confirmationAcknowledged: true,  sessionHash: "sister", interestId, confirmed: true });
+  await t.mutation(api.femaleInterestWorkflow.brotherFinal, {confirmationAcknowledged: true,  sessionHash: "brother", interestId: interestId, approved: true });
   vi.stubEnv("FEMALE_WORKFLOW_EMAIL_MODE", "isolated"); vi.stubEnv("FEMALE_WORKFLOW_EMAIL_ALLOWED_RECIPIENTS", "sister@example.com,brother@example.com"); vi.stubEnv("FEMALE_WORKFLOW_PORTAL_URL", "https://synthetic.example.com"); vi.stubEnv("FEMALE_WORKFLOW_EMAIL_FROM", "test@example.com"); vi.stubEnv("FEMALE_WORKFLOW_RESEND_API_KEY", "synthetic-only");
   const fetchMock = vi.fn().mockResolvedValueOnce(new Response("{}", { status: 200 })).mockResolvedValueOnce(new Response("", { status: 500 })).mockResolvedValue(new Response("{}", { status: 200 })); vi.stubGlobal("fetch", fetchMock);
   await t.action(internal.femaleWorkflowDelivery.drain, {});
@@ -136,8 +136,8 @@ test("one recipient failure never resends successful sibling; abandoned lease re
 });
 test("closed match, revoked session and unrelated bound match cannot expose review", async () => {
   const { t, interestId } = await accepted();
-  await t.mutation(api.femaleInterestWorkflow.confirm, { sessionHash: "sister", interestId, confirmed: true });
-  await t.mutation(api.femaleInterestWorkflow.brotherFinal, { sessionHash: "brother", interestId: interestId, approved: true });
+  await t.mutation(api.femaleInterestWorkflow.confirm, {confirmationAcknowledged: true,  sessionHash: "sister", interestId, confirmed: true });
+  await t.mutation(api.femaleInterestWorkflow.brotherFinal, {confirmationAcknowledged: true,  sessionHash: "brother", interestId: interestId, approved: true });
   const matchId = (await t.run(ctx => ctx.db.get(interestId)))!.matchId!;
   await t.mutation(api.matches.updateStatus, { adminSecret, id: matchId, status: "closed" });
   await expect(t.query(api.femaleInterestWorkflow.getReviewAccess, { sessionHash: "brother", interestId })).rejects.toThrow("unavailable");
@@ -177,7 +177,7 @@ test("PR61 cutoff also denies female portal reads and actions for old sessions",
  await expect(t.query(api.femaleInterestWorkflow.getDashboard,{sessionHash:"brother"})).rejects.toThrow("Unauthorized");
  await expect(t.query(api.femaleInterestWorkflow.getReviewAccess,{sessionHash:"brother",interestId})).rejects.toThrow("Unauthorized");
  await expect(t.mutation(api.femaleInterestWorkflow.respond,{sessionHash:"brother",interestId,decision:"accept"})).rejects.toThrow("Unauthorized");
- await expect(t.mutation(api.femaleInterestWorkflow.confirm,{sessionHash:"sister",interestId,confirmed:true})).rejects.toThrow("Unauthorized");
+ await expect(t.mutation(api.femaleInterestWorkflow.confirm,{confirmationAcknowledged: true, sessionHash:"sister",interestId,confirmed:true})).rejects.toThrow("Unauthorized");
  expect((await t.run(ctx=>ctx.db.get(interestId)))?.femaleWorkflow?.state).toBe("awaiting_brother_review");
 });
 
@@ -205,8 +205,8 @@ test("serialized brother review surfaces grant first name only after exact initi
     }
     expect(dashboard.inbound).toHaveLength(1);
     expect(dashboard.outbound).toHaveLength(1);
-    expect(dashboard.outbound[0].counterparty).not.toHaveProperty("name");
-    expect(dashboard.outbound[0].counterparty?.label).toBe("Applicant #73");
+    if (dashboard.outbound[0].holdStatus) expect(dashboard.outbound[0].counterparty).toBeNull();
+    else { expect(dashboard.outbound[0].counterparty).not.toHaveProperty("name"); expect(dashboard.outbound[0].counterparty?.label).toBe("Applicant #73"); }
     expect(JSON.stringify(dashboard.inbound)).not.toContain("Synthetic Sister");
     expect((await t.query(api.applicantInterests.getDashboard, { sessionHash: "sister" })).applicant.name).toBe("Synthetic Sister");
     expect((await t.query(api.applicantProfile.getProfile, { sessionHash: "sister" })).registration.name).toBe("Synthetic Sister");
@@ -221,8 +221,8 @@ test("serialized brother review surfaces grant first name only after exact initi
   await check("in_review");
   await t.mutation(api.femaleInterestWorkflow.respond, { sessionHash: "brother", interestId, decision: "accept" });
   await check("in_review", true);
-  await t.mutation(api.femaleInterestWorkflow.confirm, { sessionHash: "sister", interestId, confirmed: true });
-  await t.mutation(api.femaleInterestWorkflow.brotherFinal, { sessionHash: "brother", interestId: interestId, approved: true });
+  await t.mutation(api.femaleInterestWorkflow.confirm, {confirmationAcknowledged: true,  sessionHash: "sister", interestId, confirmed: true });
+  await t.mutation(api.femaleInterestWorkflow.brotherFinal, {confirmationAcknowledged: true,  sessionHash: "brother", interestId: interestId, approved: true });
   await check("in_review", true);
   vi.stubEnv("FEMALE_WORKFLOW_EMAIL_MODE", "isolated");
   vi.stubEnv("FEMALE_WORKFLOW_EMAIL_ALLOWED_RECIPIENTS", "sister@example.com,brother@example.com");
@@ -253,10 +253,10 @@ for (const preference of ["yes", "no", "ask_me_first"] as const) test("3945 stab
   });
   const read = () => f.t.query(api.femaleInterestWorkflow.getReviewAccess, { sessionHash: "sister", interestId: f.interestId });
   expect((await read()).profile.imageUrls).toHaveLength(preference === "yes" ? 1 : 0);
-  await f.t.mutation(api.femaleInterestWorkflow.brotherFinal, { sessionHash: "brother", interestId: f.interestId, approved: true });
+  await f.t.mutation(api.femaleInterestWorkflow.brotherFinal, {confirmationAcknowledged: true,  sessionHash: "brother", interestId: f.interestId, approved: true });
   expect((await read()).profile.imageUrls).toHaveLength(preference === "yes" ? 1 : 0);
   expect((await read()).profile.email).toBeNull();
-  await f.t.mutation(api.femaleInterestWorkflow.confirm, { sessionHash: "sister", interestId: f.interestId, confirmed: true });
+  await f.t.mutation(api.femaleInterestWorkflow.confirm, {confirmationAcknowledged: true,  sessionHash: "sister", interestId: f.interestId, confirmed: true });
   expect((await read()).profile.imageUrls).toHaveLength(preference === "yes" ? 1 : 0);
   await f.t.run(ctx => ctx.db.patch(f.brother, { photoSharingPermission: "no" }));
   expect((await read()).profile.imageUrls).toEqual([]);
