@@ -243,7 +243,7 @@ for (const shared of [false,true]) {
  });
 }
 
-test.each(["brother-decline","sister-decline","bilateral"])("shared workflow %s cannot aggregate progressed unlinked ordinary consent",async action=>{
+test.each(["brother-decline","sister-decline","bilateral"])("shared workflow %s cannot aggregate progressed unlinked ordinary consent",async ()=>{
  const f=await fixture();await f.toggle();const female=await reverse(f);const male=await f.submit();
  await f.t.mutation(api.applicantInterests.respondToInbound,{sessionHash:"recipient-session",interestId:male.interestId,decision:"accept"});
  await f.t.mutation(api.applicantInterests.giveFinalApproval,{confirmationAcknowledged: true, sessionHash:"selection-session",interestId:male.interestId,approved:true});
