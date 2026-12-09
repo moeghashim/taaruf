@@ -1,0 +1,225 @@
+PASS event/0/held owner browser exit and both-side neutral closure receipts
+PASS event/0/interest created during commitment remains held after closure
+PASS event/0/legacy approvals offer explicit recertification without old final reuse
+PASS event/0/saved bearer share pane and photo revoke on focus
+PASS event/0/saved bearer share pane and photo revoke on poll
+PASS event/0/stale initial responses cannot bypass private commitment exit
+PASS event/0/same-connection reservation blocks reopening
+PASS event/0/legacy contacts require two fresh reservation-backed approvals
+PASS event/0/selected legacy match protects sibling review and shares only
+PASS event/0/reopening preserves historical timestamp metadata
+PASS event/0/terminal decline releases both participants
+PASS event/0/reopen denied until both available
+PASS event/0/fresh reopen exact consent fields
+PASS event/0/real photo proxy bytes and old URL denial after hold
+PASS event/0/stale open pane focus revocation real photo
+PASS event/0/stale open pane poll revocation real photo
+PASS event/0/legacy flags not explicit reservation
+PASS event/0/admin gate and pause retains
+PASS event/0/HTTP missing acknowledgment zero mutation
+PASS event/0/API acknowledgment atomic rejection
+PASS event/0/own reservation counterpart free and retained neutral cards
+PASS event/0/close reason quota privacy explicit reopen
+PASS event/0/two-choice race exactly one winner
+PASS event/0/final versus close retry
+PASS event/0/390/false/browser first Cancel zero requests Confirm once
+PASS event/0/1280/false/browser first Cancel zero requests Confirm once
+PASS event/1/held owner browser exit and both-side neutral closure receipts
+PASS event/1/interest created during commitment remains held after closure
+PASS event/1/legacy approvals offer explicit recertification without old final reuse
+PASS event/1/saved bearer share pane and photo revoke on focus
+PASS event/1/saved bearer share pane and photo revoke on poll
+PASS event/1/stale initial responses cannot bypass private commitment exit
+PASS event/1/same-connection reservation blocks reopening
+PASS event/1/legacy contacts require two fresh reservation-backed approvals
+PASS event/1/selected legacy match protects sibling review and shares only
+PASS event/1/reopening preserves historical timestamp metadata
+PASS event/1/terminal decline releases both participants
+PASS event/1/reopen denied until both available
+PASS event/1/fresh reopen exact consent fields
+PASS event/1/real photo proxy bytes and old URL denial after hold
+PASS event/1/stale open pane focus revocation real photo
+PASS event/1/stale open pane poll revocation real photo
+PASS event/1/legacy flags not explicit reservation
+PASS event/1/admin gate and pause retains
+PASS event/1/HTTP missing acknowledgment zero mutation
+PASS event/1/API acknowledgment atomic rejection
+PASS event/1/own reservation counterpart free and retained neutral cards
+PASS event/1/close reason quota privacy explicit reopen
+PASS event/1/two-choice race exactly one winner
+PASS event/1/final versus close retry
+PASS event/1/390/false/browser first Cancel zero requests Confirm once
+PASS event/1/1280/false/browser first Cancel zero requests Confirm once
+PASS platform/0/held owner browser exit and both-side neutral closure receipts
+PASS platform/0/interest created during commitment remains held after closure
+PASS platform/0/legacy approvals offer explicit recertification without old final reuse
+PASS platform/0/saved bearer share pane and photo revoke on focus
+PASS platform/0/saved bearer share pane and photo revoke on poll
+PASS platform/0/stale initial responses cannot bypass private commitment exit
+PASS platform/0/same-connection reservation blocks reopening
+PASS platform/0/legacy contacts require two fresh reservation-backed approvals
+PASS platform/0/reopening preserves historical timestamp metadata
+PASS platform/0/terminal decline releases both participants
+PASS platform/0/reopen denied until both available
+PASS platform/0/fresh reopen exact consent fields
+PASS platform/0/real photo proxy bytes and old URL denial after hold
+PASS platform/0/stale open pane focus revocation real photo
+PASS platform/0/stale open pane poll revocation real photo
+PASS platform/0/legacy flags not explicit reservation
+PASS platform/0/admin gate and pause retains
+PASS platform/0/HTTP missing acknowledgment zero mutation
+PASS platform/0/API acknowledgment atomic rejection
+PASS platform/0/own reservation counterpart free and retained neutral cards
+PASS platform/0/close reason quota privacy explicit reopen
+PASS platform/0/two-choice race exactly one winner
+PASS platform/0/final versus close retry
+PASS platform/0/390/false/browser first Cancel zero requests Confirm once
+PASS platform/0/1280/false/browser first Cancel zero requests Confirm once
+PASS platform/1/held owner browser exit and both-side neutral closure receipts
+PASS platform/1/interest created during commitment remains held after closure
+PASS platform/1/legacy approvals offer explicit recertification without old final reuse
+PASS platform/1/saved bearer share pane and photo revoke on focus
+PASS platform/1/saved bearer share pane and photo revoke on poll
+PASS platform/1/stale initial responses cannot bypass private commitment exit
+PASS platform/1/same-connection reservation blocks reopening
+PASS platform/1/legacy contacts require two fresh reservation-backed approvals
+PASS platform/1/reopening preserves historical timestamp metadata
+PASS platform/1/terminal decline releases both participants
+PASS platform/1/reopen denied until both available
+PASS platform/1/fresh reopen exact consent fields
+PASS platform/1/real photo proxy bytes and old URL denial after hold
+PASS platform/1/stale open pane focus revocation real photo
+PASS platform/1/stale open pane poll revocation real photo
+PASS platform/1/legacy flags not explicit reservation
+PASS platform/1/admin gate and pause retains
+PASS platform/1/HTTP missing acknowledgment zero mutation
+PASS platform/1/API acknowledgment atomic rejection
+PASS platform/1/own reservation counterpart free and retained neutral cards
+PASS platform/1/close reason quota privacy explicit reopen
+PASS platform/1/two-choice race exactly one winner
+PASS platform/1/final versus close retry
+PASS platform/1/390/false/browser first Cancel zero requests Confirm once
+PASS platform/1/1280/false/browser first Cancel zero requests Confirm once
+PASS female/0/held owner browser exit and both-side neutral closure receipts
+PASS female/0/interest created during commitment remains held after closure
+PASS female/0/accepted reopened token retains final stage in browser
+PASS female/0/canonical alias reopen restores photos and requires fresh consent
+PASS female/0/legacy approvals offer explicit recertification without old final reuse
+PASS female/0/same-connection reservation blocks reopening
+PASS female/0/legacy contacts require two fresh reservation-backed approvals
+PASS female/0/selected legacy match protects sibling review and shares only
+PASS female/0/reopening preserves historical timestamp metadata
+PASS female/0/terminal decline releases both participants
+PASS female/0/reopen denied until both available
+PASS female/0/fresh reopen exact consent fields
+PASS female/0/old token invalid after reopen read and final
+PASS female/0/real photo proxy bytes and old URL denial after hold
+PASS female/0/stale open pane focus revocation real photo
+PASS female/0/stale open pane poll revocation real photo
+PASS female/0/legacy flags not explicit reservation
+PASS female/0/admin gate and pause retains
+PASS female/0/HTTP missing acknowledgment zero mutation
+PASS female/0/API acknowledgment atomic rejection
+PASS female/0/own reservation counterpart free and retained neutral cards
+PASS female/0/close reason quota privacy explicit reopen
+PASS female/0/two-choice race exactly one winner
+PASS female/0/final versus close retry
+PASS female/0/390/false/browser first Cancel zero requests Confirm once
+PASS female/0/390/true/browser first Cancel zero requests Confirm once
+PASS female/0/1280/false/browser first Cancel zero requests Confirm once
+PASS female/0/1280/true/browser first Cancel zero requests Confirm once
+PASS female/1/held owner browser exit and both-side neutral closure receipts
+PASS female/1/interest created during commitment remains held after closure
+PASS female/1/accepted reopened token retains final stage in browser
+PASS female/1/canonical alias reopen restores photos and requires fresh consent
+PASS female/1/legacy approvals offer explicit recertification without old final reuse
+PASS female/1/same-connection reservation blocks reopening
+PASS female/1/legacy contacts require two fresh reservation-backed approvals
+PASS female/1/selected legacy match protects sibling review and shares only
+PASS female/1/reopening preserves historical timestamp metadata
+PASS female/1/terminal decline releases both participants
+PASS female/1/reopen denied until both available
+PASS female/1/fresh reopen exact consent fields
+PASS female/1/old token invalid after reopen read and final
+PASS female/1/real photo proxy bytes and old URL denial after hold
+PASS female/1/stale open pane focus revocation real photo
+PASS female/1/stale open pane poll revocation real photo
+PASS female/1/legacy flags not explicit reservation
+PASS female/1/admin gate and pause retains
+PASS female/1/HTTP missing acknowledgment zero mutation
+PASS female/1/API acknowledgment atomic rejection
+PASS female/1/own reservation counterpart free and retained neutral cards
+PASS female/1/close reason quota privacy explicit reopen
+PASS female/1/two-choice race exactly one winner
+PASS female/1/final versus close retry
+PASS female/1/390/false/browser first Cancel zero requests Confirm once
+PASS female/1/1280/false/browser first Cancel zero requests Confirm once
+PASS matchmaker/0/held owner browser exit and both-side neutral closure receipts
+PASS matchmaker/0/legacy approvals offer explicit recertification without old final reuse
+PASS matchmaker/0/same-connection reservation blocks reopening
+PASS matchmaker/0/legacy contacts require two fresh reservation-backed approvals
+PASS matchmaker/0/paused pending introduction retains private close
+PASS matchmaker/0/competing confirmation triggers bind to latest introduction
+PASS matchmaker/0/terminal decline releases both participants
+PASS matchmaker/0/reopen denied until both available
+PASS matchmaker/0/fresh reopen exact consent fields
+PASS matchmaker/0/real photo proxy bytes and old URL denial after hold
+PASS matchmaker/0/stale open pane focus revocation real photo
+PASS matchmaker/0/stale open pane poll revocation real photo
+PASS matchmaker/0/legacy timestamps preserved not migrated and fresh reopen clears
+PASS matchmaker/0/admin gate and pause retains
+PASS matchmaker/0/HTTP missing acknowledgment zero mutation
+PASS matchmaker/0/API acknowledgment atomic rejection
+PASS matchmaker/0/own reservation counterpart free and retained neutral cards
+PASS matchmaker/0/close reason quota privacy explicit reopen
+PASS matchmaker/0/two-choice race exactly one winner
+PASS matchmaker/0/final versus close retry
+PASS matchmaker/0/390/false/browser first Cancel zero requests Confirm once
+PASS matchmaker/0/1280/false/browser first Cancel zero requests Confirm once
+PASS matchmaker/1/held owner browser exit and both-side neutral closure receipts
+PASS matchmaker/1/legacy approvals offer explicit recertification without old final reuse
+PASS matchmaker/1/same-connection reservation blocks reopening
+PASS matchmaker/1/legacy contacts require two fresh reservation-backed approvals
+PASS matchmaker/1/paused pending introduction retains private close
+PASS matchmaker/1/competing confirmation triggers bind to latest introduction
+PASS matchmaker/1/terminal decline releases both participants
+PASS matchmaker/1/reopen denied until both available
+PASS matchmaker/1/fresh reopen exact consent fields
+PASS matchmaker/1/real photo proxy bytes and old URL denial after hold
+PASS matchmaker/1/stale open pane focus revocation real photo
+PASS matchmaker/1/stale open pane poll revocation real photo
+PASS matchmaker/1/legacy timestamps preserved not migrated and fresh reopen clears
+PASS matchmaker/1/admin gate and pause retains
+PASS matchmaker/1/HTTP missing acknowledgment zero mutation
+PASS matchmaker/1/API acknowledgment atomic rejection
+PASS matchmaker/1/own reservation counterpart free and retained neutral cards
+PASS matchmaker/1/close reason quota privacy explicit reopen
+PASS matchmaker/1/two-choice race exactly one winner
+PASS matchmaker/1/final versus close retry
+PASS matchmaker/1/390/false/browser first Cancel zero requests Confirm once
+PASS matchmaker/1/1280/false/browser first Cancel zero requests Confirm once
+PASS event/0/closure audit gated_stale_timestamp
+PASS event/0/closure audit admin_released
+PASS event/0/closure audit ungated_legacy
+PASS event/1/closure audit gated_stale_timestamp
+PASS event/1/closure audit admin_released
+PASS event/1/closure audit ungated_legacy
+PASS female/0/closure audit gated_stale_timestamp
+PASS female/0/closure audit admin_released
+PASS female/0/closure audit ungated_legacy
+PASS female/1/closure audit gated_stale_timestamp
+PASS female/1/closure audit admin_released
+PASS female/1/closure audit ungated_legacy
+PASS canonical cross-origin alias cannot bypass reservation
+PASS event/0/paused held connection explicitly reopens without resume or old consent
+PASS event/1/paused held connection explicitly reopens without resume or old consent
+PASS female/0/paused held connection explicitly reopens without resume or old consent
+PASS female/1/paused held connection explicitly reopens without resume or old consent
+PASS matchmaker/0/paused held connection explicitly reopens without resume or old consent
+PASS matchmaker/1/paused held connection explicitly reopens without resume or old consent
+PASS linked consent/0/sibling projection retains exit and suppresses redundant final reminder
+PASS linked consent/1/sibling projection retains exit and suppresses redundant final reminder
+PASS private documented sister photo remains visible while brother pre-share access denied
+PASS warning ribbon is labelled, keyboard cancellable, and zero mutation
+PASS unreleased paused female review preserves baseline privacy projection
+PASS live237/236 regressions copied exact source

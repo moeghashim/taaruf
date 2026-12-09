@@ -1,0 +1,11 @@
+PASS event/0/paused held connection explicitly reopens without resume or old consent
+PASS event/1/paused held connection explicitly reopens without resume or old consent
+PASS female/0/paused held connection explicitly reopens without resume or old consent
+PASS female/1/paused held connection explicitly reopens without resume or old consent
+PASS matchmaker/0/paused held connection explicitly reopens without resume or old consent
+PASS matchmaker/1/paused held connection explicitly reopens without resume or old consent
+PASS linked consent/0/sibling projection retains exit and suppresses redundant final reminder
+PASS linked consent/1/sibling projection retains exit and suppresses redundant final reminder
+PASS private documented sister photo remains visible while brother pre-share access denied
+PASS warning ribbon is labelled, keyboard cancellable, and zero mutation
+REPORT ~/.no-mistakes/evidence/01M8Z25TA3PTP38QWAJZRG8ZJN/supplemental-report.json

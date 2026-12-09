@@ -1,0 +1,55 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.6 [39m[90m/Users/moeghashim/.no-mistakes/worktrees/1d6337ed7fe3/01M8Z25TA3PTP38QWAJZRG8ZJN/privateops/runtime7843/run-zXiSL5/app[39m
+
+ [32m✓[39m convex/withdrawal.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 156[2mms[22m[39m
+ [32m✓[39m convex/privateDecisionMatchmaker.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 226[2mms[22m[39m
+ [32m✓[39m convex/workbenchAdminClose.test.ts [2m([22m[2m19 tests[22m[2m)[22m[32m 233[2mms[22m[39m
+ [31m❯[39m convex/femaleReviewDecisionPrivacy.test.ts [2m([22m[2m9 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[32m 235[2mms[22m[39m
+   [32m✓[39m both applicant roles receive only neutral status and their own decision/action[32m 184[2mms[22m[39m
+   [32m✓[39m neutral closure preserves only own decision: brother[32m 5[2mms[22m[39m
+   [32m✓[39m neutral closure preserves only own decision: sister[32m 3[2mms[22m[39m
+   [32m✓[39m own closed shared-workflow receipt: initial[32m 12[2mms[22m[39m
+   [32m✓[39m own closed shared-workflow receipt: brother-final[32m 4[2mms[22m[39m
+   [32m✓[39m own closed shared-workflow receipt: sister-final[32m 3[2mms[22m[39m
+   [32m✓[39m own closed shared-workflow receipt: withdraw[32m 2[2mms[22m[39m
+   [32m✓[39m neutral email copy preserves delivery gates and frozen retry payloads[32m 4[2mms[22m[39m
+[31m   [31m×[31m expiry, reset, pause and authorization retain their gates[39m[32m 17[2mms[22m[39m
+ [32m✓[39m convex/finalConsentProjection.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 234[2mms[22m[39m
+ [32m✓[39m convex/terminalMatchAvailability.test.ts [2m([22m[2m68 tests[22m[2m)[22m[32m 166[2mms[22m[39m
+ [32m✓[39m convex/privateDecisionNotes.test.ts [2m([22m[2m32 tests[22m[2m)[22m[33m 451[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m convex/femaleReviewDecisionPrivacy.test.ts[2m > [22mexpiry, reset, pause and authorization retain their gates
+[31m[1mAssertionError[22m: expected { approvalNote: null, …(14) } to match object { Object (paused, ownAction, ...) }
+(12 matching properties omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[2m    "ownAction": null,[22m
+[32m-   "paused": false,[39m
+[31m+   "paused": true,[39m
+[2m    "profile": {[22m
+[2m      "email": null,[22m
+[2m      "phone": null,[22m
+[2m    },[22m
+[2m  }[22m
+
+[36m [2m❯[22m convex/femaleReviewDecisionPrivacy.test.ts:[2m95:102[22m[39m
+    [90m 93|[39m   await t.mutation(api.femaleInterestWorkflow.brotherFinal, {confirmat…
+    [90m 94|[39m  await t.run(async ctx=>{const row=(await ctx.db.get(interestId))!;awa…
+    [90m 95|[39m  expect(await t.query(api.femaleInterestWorkflow.getReviewAccess,{sess…
+    [90m   |[39m                                                                                                      [31m^[39m
+    [90m 96|[39m  await expect(t.mutation(api.femaleInterestWorkflow.releaseContacts,{a…
+    [90m 97|[39m  await t.run(ctx=>ctx.db.patch(interestId,{testReset:{at:Date.now(),ac…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m6 passed[39m[22m[90m (7)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m152 passed[39m[22m[90m (153)[39m
+[2m   Start at [22m 18:01:04
+[2m   Duration [22m 1.09s[2m (transform 2.59s, setup 0ms, import 2.30s, tests 1.70s, environment 556ms)[22m
+

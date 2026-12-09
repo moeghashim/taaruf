@@ -1,0 +1,17 @@
+{
+  "oracle": "Author intent plus recorded privacy-preservation decision; isolated local product with synthetic applicants only",
+  "scenarios": [
+    "Both genders open and cancel final approval without writes, then explicitly confirm across event, platform, female, token and matchmaker screens at mobile and desktop widths",
+    "Missing or false acknowledgment is rejected through HTTP and backend without changing applicant state",
+    "Own confirmation immediately holds competing connections while counterpart can choose independently and retained cards stay neutral",
+    "Simultaneous different choices and final-versus-close retries preserve one commitment and terminal closure",
+    "Held or paused commitment owner closes with a required private reason, neutral receipts and unchanged submission/withdrawal accounting",
+    "Terminal decline releases commitments, and explicit reopening requires both applicants free and fresh bilateral finals",
+    "Historical approvals and linked canonical aliases cannot substitute for fresh consent; previous approval evidence survives",
+    "Saved authenticated and bearer photo URLs and open profile panes revoke access on hold through focus and polling",
+    "Female review tokens invalidate on reopening and renewed tokens retain the correct approval stage",
+    "Competing matchmaker approval triggers confirm only the latest selected introduction",
+    "Contacts remain admin gated and pause retains commitment; unreleased paused female reviews mask pause while preserving private exits",
+    "New interests created during commitment remain held after closure until explicitly reopened"
+  ]
+}

@@ -1,0 +1,16 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.6 [39m[90m/Users/moeghashim/.no-mistakes/worktrees/1d6337ed7fe3/01M8Z25TA3PTP38QWAJZRG8ZJN/privateops/runtime7843/run-mJRtwy/app[39m
+
+ [32m✓[39m convex/withdrawal.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 133[2mms[22m[39m
+ [32m✓[39m convex/workbenchAdminClose.test.ts [2m([22m[2m19 tests[22m[2m)[22m[32m 159[2mms[22m[39m
+ [32m✓[39m convex/finalConsentProjection.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 160[2mms[22m[39m
+ [32m✓[39m convex/privateDecisionMatchmaker.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 169[2mms[22m[39m
+ [32m✓[39m convex/femaleReviewDecisionPrivacy.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 198[2mms[22m[39m
+ [32m✓[39m convex/terminalMatchAvailability.test.ts [2m([22m[2m68 tests[22m[2m)[22m[32m 153[2mms[22m[39m
+ [32m✓[39m convex/privateDecisionNotes.test.ts [2m([22m[2m32 tests[22m[2m)[22m[33m 373[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m7 passed[39m[22m[90m (7)[39m
+[2m      Tests [22m [1m[32m153 passed[39m[22m[90m (153)[39m
+[2m   Start at [22m 18:23:35
+[2m   Duration [22m 662ms[2m (transform 1.04s, setup 0ms, import 804ms, tests 1.35s, environment 262ms)[22m
+

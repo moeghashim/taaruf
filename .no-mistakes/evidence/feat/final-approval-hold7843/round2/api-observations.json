@@ -1,0 +1,280 @@
+{
+  "closureAudit": [
+    {
+      "mode": "event",
+      "who": 0,
+      "release": "gated_stale_timestamp",
+      "notes": [
+        {
+          "action": "close",
+          "authorName": "SECRET_NAME_0",
+          "authorRegistrationId": "pd7d69vsxf5hng6n73x1w7v8998ks1xa",
+          "createdAt": 1796775811620,
+          "id": "nh792stbrd121gdpw2wfsdtn998krm2v",
+          "note": "PRIVATE_REASON_7843",
+          "stage": "final_commitment"
+        }
+      ]
+    },
+    {
+      "mode": "event",
+      "who": 0,
+      "release": "admin_released",
+      "notes": [
+        {
+          "action": "close",
+          "authorName": "SECRET_NAME_0",
+          "authorRegistrationId": "pd7ap9t6d04yegx32jq8qt517d8ksxea",
+          "createdAt": 1796775811713,
+          "id": "nh74d0g1wbgzhktq24emdcc73x8ksz78",
+          "note": "PRIVATE_REASON_7843",
+          "stage": "contacts_released"
+        }
+      ]
+    },
+    {
+      "mode": "event",
+      "who": 0,
+      "release": "ungated_legacy",
+      "notes": [
+        {
+          "action": "close",
+          "authorName": "SECRET_NAME_0",
+          "authorRegistrationId": "pd73kn42v4q1t4s907pgr6ex5s8ks6wv",
+          "createdAt": 1796775811762,
+          "id": "nh78zm5v1p3xz4mrz55xaef0ch8ksn5r",
+          "note": "PRIVATE_REASON_7843",
+          "stage": "contacts_released"
+        }
+      ]
+    },
+    {
+      "mode": "event",
+      "who": 1,
+      "release": "gated_stale_timestamp",
+      "notes": [
+        {
+          "action": "close",
+          "authorName": "SECRET_NAME_1",
+          "authorRegistrationId": "pd70dh7pm7x473pfh0fy7ern6x8kr6mp",
+          "createdAt": 1796775811817,
+          "id": "nh767sce1e69dypzn8zhbbw98s8ksqwq",
+          "note": "PRIVATE_REASON_7843",
+          "stage": "final_commitment"
+        }
+      ]
+    },
+    {
+      "mode": "event",
+      "who": 1,
+      "release": "admin_released",
+      "notes": [
+        {
+          "action": "close",
+          "authorName": "SECRET_NAME_1",
+          "authorRegistrationId": "pd78j8srrrr9zndkr5q4ax1yhn8krgmt",
+          "createdAt": 1796775811899,
+          "id": "nh733yxjmx0030kr84zd3x1sax8kr6y4",
+          "note": "PRIVATE_REASON_7843",
+          "stage": "contacts_released"
+        }
+      ]
+    },
+    {
+      "mode": "event",
+      "who": 1,
+      "release": "ungated_legacy",
+      "notes": [
+        {
+          "action": "close",
+          "authorName": "SECRET_NAME_1",
+          "authorRegistrationId": "pd739np5vmtbs110zgkcakwp358ksczd",
+          "createdAt": 1796775811944,
+          "id": "nh70kzne953xts1rkyf9thbqrx8ks8g4",
+          "note": "PRIVATE_REASON_7843",
+          "stage": "contacts_released"
+        }
+      ]
+    },
+    {
+      "mode": "female",
+      "who": 0,
+      "release": "gated_stale_timestamp",
+      "notes": [
+        {
+          "action": "close",
+          "authorName": "SECRET_NAME_0",
+          "authorRegistrationId": "pd7b4wfzm951fyw0yjc99ra4ys8krtf7",
+          "createdAt": 1796775812002,
+          "id": "nh7d6nyp57n5s31dzdaa1erngs8ksx50",
+          "note": "PRIVATE_REASON_7843",
+          "stage": "final_commitment"
+        }
+      ]
+    },
+    {
+      "mode": "female",
+      "who": 0,
+      "release": "admin_released",
+      "notes": [
+        {
+          "action": "close",
+          "authorName": "SECRET_NAME_0",
+          "authorRegistrationId": "pd74vrqywf5yhnmqtnbtc2m9ts8ksy87",
+          "createdAt": 1796775812086,
+          "id": "nh7bdwg0c61172jkjjbhjwfh318ksg3f",
+          "note": "PRIVATE_REASON_7843",
+          "stage": "contacts_released"
+        }
+      ]
+    },
+    {
+      "mode": "female",
+      "who": 0,
+      "release": "ungated_legacy",
+      "notes": [
+        {
+          "action": "close",
+          "authorName": "SECRET_NAME_0",
+          "authorRegistrationId": "pd79004ve0ghf51yfs5ng7rjsd8krm4w",
+          "createdAt": 1796775812134,
+          "id": "nh71x10g8cwrgkckgpbjndfpsh8kspp2",
+          "note": "PRIVATE_REASON_7843",
+          "stage": "contacts_released"
+        }
+      ]
+    },
+    {
+      "mode": "female",
+      "who": 1,
+      "release": "gated_stale_timestamp",
+      "notes": [
+        {
+          "action": "close",
+          "authorName": "SECRET_NAME_1",
+          "authorRegistrationId": "pd7d1qy0xw35k1x2gw143tmhhn8krhnj",
+          "createdAt": 1796775812186,
+          "id": "nh72qa2wrm9dn37srje9qqc4pd8ksyx4",
+          "note": "PRIVATE_REASON_7843",
+          "stage": "final_commitment"
+        }
+      ]
+    },
+    {
+      "mode": "female",
+      "who": 1,
+      "release": "admin_released",
+      "notes": [
+        {
+          "action": "close",
+          "authorName": "SECRET_NAME_1",
+          "authorRegistrationId": "pd7d917656pe0x21fgz773m54d8ks6af",
+          "createdAt": 1796775812272,
+          "id": "nh7f1p87ffamqx5nms74meaj2d8krxt2",
+          "note": "PRIVATE_REASON_7843",
+          "stage": "contacts_released"
+        }
+      ]
+    },
+    {
+      "mode": "female",
+      "who": 1,
+      "release": "ungated_legacy",
+      "notes": [
+        {
+          "action": "close",
+          "authorName": "SECRET_NAME_1",
+          "authorRegistrationId": "pd75ht3sga62qqe5m3kw2mamdh8kryza",
+          "createdAt": 1796775812317,
+          "id": "nh7dk6x2h0vqypjfbhf65h7zbn8ksg46",
+          "note": "PRIVATE_REASON_7843",
+          "stage": "contacts_released"
+        }
+      ]
+    }
+  ],
+  "pausePrivacy": [
+    {
+      "who": 0,
+      "result": {
+        "approvalNote": null,
+        "canCloseCommitment": true,
+        "canPause": false,
+        "canView": true,
+        "connectionNotice": "paused",
+        "holdStatus": null,
+        "interestId": "mx70rar2tg3h3a0ebxm5bw8tpd8krdrg",
+        "ownAction": null,
+        "ownActionStage": null,
+        "ownDecision": "approved",
+        "paused": false,
+        "profile": {
+          "age": 30,
+          "applicantNumber": 1796775913941,
+          "education": "SECRET_EDUCATION_1",
+          "email": null,
+          "ethnicity": null,
+          "hijabResponse": null,
+          "imageUrls": [
+            "/api/applicant/connection-photo?interestId=mx70rar2tg3h3a0ebxm5bw8tpd8krdrg&photo=66964b17d3e1595b599fdebd6785070b9026e6dbd596031536a5d072816ab14a"
+          ],
+          "job": "SECRET_JOB_1",
+          "label": "SECRET_NAME_1",
+          "maritalStatus": "single",
+          "name": "SECRET_NAME_1",
+          "phone": null,
+          "prayerCommitment": null,
+          "requirementsVisible": true,
+          "shareableBio": "SECRET_BIO_1",
+          "spouseRequirement1": "SECRET_REQUIREMENT_1",
+          "spouseRequirement2": null,
+          "spouseRequirement3": null
+        },
+        "reviewExpired": false,
+        "role": "brother",
+        "state": "in_review"
+      }
+    },
+    {
+      "who": 1,
+      "result": {
+        "approvalNote": null,
+        "canCloseCommitment": true,
+        "canPause": false,
+        "canView": true,
+        "connectionNotice": "paused",
+        "holdStatus": null,
+        "interestId": "mx70rar2tg3h3a0ebxm5bw8tpd8krdrg",
+        "ownAction": null,
+        "ownActionStage": null,
+        "ownDecision": "approved",
+        "paused": false,
+        "profile": {
+          "age": 30,
+          "applicantNumber": 1796775913940,
+          "education": "SECRET_EDUCATION_0",
+          "email": null,
+          "ethnicity": null,
+          "hijabResponse": null,
+          "imageUrls": [
+            "/api/applicant/connection-photo?interestId=mx70rar2tg3h3a0ebxm5bw8tpd8krdrg&photo=66964b17d3e1595b599fdebd6785070b9026e6dbd596031536a5d072816ab14a"
+          ],
+          "job": "SECRET_JOB_0",
+          "label": "SECRET_NAME_0",
+          "maritalStatus": "single",
+          "name": "SECRET_NAME_0",
+          "phone": null,
+          "prayerCommitment": null,
+          "requirementsVisible": true,
+          "shareableBio": "SECRET_BIO_0",
+          "spouseRequirement1": "SECRET_REQUIREMENT_0",
+          "spouseRequirement2": null,
+          "spouseRequirement3": null
+        },
+        "reviewExpired": false,
+        "role": "sister",
+        "state": "in_review"
+      }
+    }
+  ]
+}

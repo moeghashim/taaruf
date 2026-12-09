@@ -1,0 +1,12 @@
+{
+  "head": "5616e55fcfdaf59f4ddb2e2f639b22740320b1ec",
+  "matrix_exit": 0,
+  "warning_exit": 0,
+  "targeted_tests_exit": 0,
+  "targeted_command": "node node_modules/vitest/vitest.mjs run convex/finalHoldReviewRegression.test.ts convex/finalApprovalHoldExitGap.test.ts convex/connectionPhotos.test.ts convex/finalApprovalHistory.test.ts convex/selectedMatchCommitment.test.ts convex/finalRequest.test.ts",
+  "driver_hashes": {
+    "live-driver.mjs": "b0911c6a39737297cde796b143750251bbb09df9588c3ee2423228e5ea8dc5de",
+    "warning-driver.mjs": "d74b17db6b5e1ef79e579f9959bc8c534fdee5a545c096aa09fc8381d6e9eecf"
+  },
+  "scope": "Local test phase only. Fresh isolated synthetic Convex and Next instances. No hosted preview or production validation, deployment, full suite, lint, typecheck, push, PR or CI."
+}
