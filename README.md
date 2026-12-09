@@ -62,7 +62,7 @@ Event-interest withdrawals are limited to three successful applicant withdrawals
 
 For the temporary yellow confirmation shown after a successful interest withdrawal, see the [withdrawal receipt guide](docs/withdrawal-ribbon7579.md).
 
-For profile reviews, participant approvals, and final admin contact release, see the [interest workflow guide](docs/female-website-interest-flow.md). For event queue and confirmation behavior, see [event-only waitlists](docs/event-only-waitlists-review.md#implemented). For submission photo choices and revocation, see [photo consent](docs/issue58-photo-consent.md#behavior). For invalidated links and fresh sign-in recovery, see [capability cutoff and recovery](docs/capability-cutoff-recovery.md).
+For profile reviews, participant approvals, and final admin contact release, see the [interest workflow guide](docs/female-website-interest-flow.md). For confirming a choice, held connections and reopening, see the [final approval commitment policy](docs/final-approval-commitment.md). For event queue and confirmation behavior, see [event-only waitlists](docs/event-only-waitlists-review.md#implemented). For submission photo choices and revocation, see [photo consent](docs/issue58-photo-consent.md#behavior). For invalidated links and fresh sign-in recovery, see [capability cutoff and recovery](docs/capability-cutoff-recovery.md).
 
 See [private participant decision notes](docs/private-decision-notes.md) for required reasons, covered actions, withdrawal exclusions, and admin access to the answers.
 

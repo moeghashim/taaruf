@@ -2,7 +2,7 @@ import { isManualMatchDraft } from "../src/lib/manual-match-draft";
 import type { Doc, Id } from "./_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
 
-/** Unreleased presented introductions do not reserve either participant. */
+/** Presentation alone does not make an unreleased introduction a blocking match. */
 export function isPresentedIntroduction(m: Doc<"matches">) {
  return !m.interestId && (m.interestType === "admin_suggested" || m.initiatedBy === "admin_recommendation") && m.matchmakerPresentedAt !== undefined && m.status === "reviewing" && m.contactGate !== "contacts_released" && m.adminReleasedAt === undefined && m.contactSharedNotificationSentAt === undefined;
 }

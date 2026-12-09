@@ -2,15 +2,15 @@
 
 A final-approval click opens an inline warning; only **Confirm final approval** submits consent. Cancel does not change a connection. Each participant commits independently: their confirmation reserves their choice immediately, without waiting for the other person. It does not authorize contact disclosure.
 
-Other connections remain recorded, with bio/photo review and acceptance unavailable. Participants see neutral unavailable/no-response-needed copy, not the identity or reason for another person’s choice. Admins retain audit and private decision history.
+The selected connection remains available for the other participant to finish their own confirmation. Other connections remain recorded, with bio/photo review, acceptance and final approval unavailable; held approval reminders are suppressed. Participants see neutral unavailable/no-response-needed copy, not the identity or reason for another person’s choice. Admins retain audit and private decision history.
 
 An applicant can close their committed connection before contact release with a mandatory reason visible only to admins. Closing ends that connection; it does not delete the account, refund a submission slot, consume a withdrawal, or automatically select another person. Pausing an active connection retains its commitment.
 
-A held connection may be explicitly reopened only when both people are available. Current-cycle final approvals must be given again; earlier audit history is retained. No automatic fallback matches or approval propagation are authorized.
+A held connection may be explicitly reopened only when both people are available and neither retains a commitment, including to that same connection. Reopening preserves an existing pause until separately resumed. Current-cycle final approvals must be given again; earlier audit history is retained before approvals are cleared or replaced. No automatic fallback matches or approval propagation are authorized.
 
 ## Accounting and privacy
 
-Existing submission limits and withdrawal counters remain unchanged. Holds and commitment closures neither mint slots nor reset counters. No historical consent is migrated into commitments.
+Existing submission limits and withdrawal counters remain unchanged. Holds and commitment closures neither mint slots nor reset counters. No historical consent is migrated into commitments. Before first contact disclosure, both participants must give fresh reservation-backed final consent, including for unreleased legacy matches; already-released disclosure history is preserved.
 
 New connection photo delivery is session-authenticated; bearer profile shares use their exact share capability. Both reauthorize every fetch and return private/no-store image bytes, never storage URLs. Previously downloaded content cannot be recalled. Previously issued raw storage URLs remain accessible until the originals are removed: revocation is incomplete until the separately approved production migration below is completed. This is a release prerequisite, not a policy exception.
 

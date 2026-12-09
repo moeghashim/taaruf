@@ -1,5 +1,5 @@
 import { preserveFinalApprovalHistory } from "./finalApprovalHistory";
-import { hasConnectionFinalConsent, hasCurrentMatchConsent, hasCurrentFinalConsent, reserve, commitment, matchHoldStatus, assertConnectionAvailable, conflictingCommitment } from "./finalCommitment";
+import { hasConnectionFinalConsent, hasCurrentMatchConsent, hasCurrentFinalConsent, reserve, matchHoldStatus, assertConnectionAvailable, conflictingCommitment } from "./finalCommitment";
 import { isManualMatchDraft } from "../src/lib/manual-match-draft";
 import { hasBlockingMatch } from "./matchAvailability";
 import { enqueueReleasedContacts } from "./contactReleaseEmail";

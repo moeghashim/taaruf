@@ -279,8 +279,8 @@ export async function activateInterestAndQueueCompetitors(
     const match = await ctx.db.get(interest.matchId);
     if (!match || ![match.maleRegistrationId, match.femaleRegistrationId].includes(interest.fromRegistrationId) || ![match.maleRegistrationId, match.femaleRegistrationId].includes(interest.toRegistrationId) || ["closed", "declined"].includes(match.status)) throw new Error("Match is not active");
   }
-  // Recording preference/consent while queued remains allowed. Formation and
-  // disclosure, not the first response, enforce participant availability.
+  // Queue position alone does not prevent a response; durable commitment
+  // holds still block acceptance before formation or disclosure.
   await assertCanonicalAction(ctx, interest);
   await assertConnectionAvailable(ctx, interest);
   await assertMatchingParticipants(ctx, interest.fromRegistrationId, interest.toRegistrationId);
