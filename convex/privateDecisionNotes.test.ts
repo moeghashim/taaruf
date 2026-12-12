@@ -41,7 +41,7 @@ async function publicWorld() {
     }
   }
   async function approve(interestId: Id<"interests">, person: number) {
-    return await t.mutation(api.applicantInterests.giveFinalApproval, { adminSecret: workflowAdmin, sessionHash: `session-${person}`, interestId, approved: true });
+    return await t.mutation(api.applicantInterests.giveFinalApproval, {confirmationAcknowledged: true,  adminSecret: workflowAdmin, sessionHash: `session-${person}`, interestId, approved: true });
   }
   return { t, ...ids, submit, open, approve };
 }
@@ -58,7 +58,7 @@ for (const direction of ["male_initial", "male_final_brother", "male_final_siste
  else if (!initial) await w.open(interestId);
  const actor = initial ? (female ? 0 : 1) : direction.endsWith("brother") ? 0 : 1;
  const notes = request(direction);
- const decline = (input: {decisionNote?: string; decisionRequestId?: string} = notes) => female ? initial ? w.t.mutation(api.femaleInterestWorkflow.respond,{sessionHash:"session-0",interestId,reviewTokenHash:reviewHash,decision:"decline",...input}) : actor === 0 ? w.t.mutation(api.femaleInterestWorkflow.brotherFinal,{sessionHash:"session-0",interestId,approved:false,...input}) : w.t.mutation(api.femaleInterestWorkflow.confirm,{sessionHash:"session-1",interestId,confirmed:false,...input}) : initial ? w.t.mutation(api.applicantInterests.respondToInbound,{sessionHash:"session-1",interestId,decision:"decline",...input}) : w.t.mutation(api.applicantInterests.giveFinalApproval,{sessionHash:"session-"+actor,interestId,approved:false,...input});
+ const decline = (input: {decisionNote?: string; decisionRequestId?: string} = notes) => female ? initial ? w.t.mutation(api.femaleInterestWorkflow.respond,{sessionHash:"session-0",interestId,reviewTokenHash:reviewHash,decision:"decline",...input}) : actor === 0 ? w.t.mutation(api.femaleInterestWorkflow.brotherFinal,{confirmationAcknowledged: true, sessionHash:"session-0",interestId,approved:false,...input}) : w.t.mutation(api.femaleInterestWorkflow.confirm,{confirmationAcknowledged: true, sessionHash:"session-1",interestId,confirmed:false,...input}) : initial ? w.t.mutation(api.applicantInterests.respondToInbound,{sessionHash:"session-1",interestId,decision:"decline",...input}) : w.t.mutation(api.applicantInterests.giveFinalApproval,{confirmationAcknowledged: true, sessionHash:"session-"+actor,interestId,approved:false,...input});
  for (const decisionNote of [undefined, "", " \n "]) {
   await expect(decline({decisionNote})).rejects.toThrow("A private reason is required");
   expect((await w.t.run(ctx => ctx.db.get(interestId)))?.status).not.toBe("declined");
@@ -103,8 +103,8 @@ async function releasedWorld(femaleOrigin = false) {
  await w.open(interestId, femaleOrigin);
  if (femaleOrigin) {
   await w.t.mutation(api.femaleInterestWorkflow.respond, { sessionHash: "session-0", interestId, decision: "accept" });
-  await w.t.mutation(api.femaleInterestWorkflow.brotherFinal, { sessionHash: "session-0", interestId, approved: true });
-  await w.t.mutation(api.femaleInterestWorkflow.confirm, { sessionHash: "session-1", interestId, confirmed: true });
+  await w.t.mutation(api.femaleInterestWorkflow.brotherFinal, {confirmationAcknowledged: true,  sessionHash: "session-0", interestId, approved: true });
+  await w.t.mutation(api.femaleInterestWorkflow.confirm, {confirmationAcknowledged: true,  sessionHash: "session-1", interestId, confirmed: true });
  } else {
   await w.approve(interestId, 0);
   await w.approve(interestId, 1);

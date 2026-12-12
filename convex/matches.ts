@@ -442,8 +442,7 @@ export const updateStatus = mutation({
     }
 
     if (["closed", "declined"].includes(args.status)) {
-      await promoteOldestQueuedForRegistration(ctx, match.maleRegistrationId);
-      await promoteOldestQueuedForRegistration(ctx, match.femaleRegistrationId);
+      // Terminal closure never automatically promotes a held alternative.
     }
 
     return args.id;

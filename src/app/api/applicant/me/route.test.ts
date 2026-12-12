@@ -44,13 +44,13 @@ async function fixture(source: Doc<"interests">["source"], female: boolean, olde
     await t.mutation(api.femaleInterestWorkflow.createReview, { adminSecret: secret, interestId: id, reviewTokenHash: "a".repeat(64) });
     await t.query(api.femaleInterestWorkflow.getReviewAccess, { sessionHash: "brother", interestId: id });
     await t.mutation(api.femaleInterestWorkflow.respond, { sessionHash: "brother", interestId: id, decision: "accept" });
-    await t.mutation(api.femaleInterestWorkflow.brotherFinal, { sessionHash: "brother", interestId: id, approved: true });
-    await t.mutation(api.femaleInterestWorkflow.confirm, { sessionHash: "sister", interestId: id, confirmed: true });
+    await t.mutation(api.femaleInterestWorkflow.brotherFinal, { sessionHash: "brother", interestId: id, approved: true, confirmationAcknowledged: true });
+    await t.mutation(api.femaleInterestWorkflow.confirm, { sessionHash: "sister", interestId: id, confirmed: true, confirmationAcknowledged: true });
   } else if (complete) {
     const discovered = await t.query(api.applicantInterests.getDashboard, { sessionHash: "sister", connectionId: id });
     expect(discovered.inbound.some(row => row.interestId === id)).toBe(true);
     await t.mutation(api.applicantInterests.respondToInbound, { sessionHash: "sister", interestId: id, decision: "accept" });
-    for (const sessionHash of ["brother", "sister"]) await t.mutation(api.applicantInterests.giveFinalApproval, { sessionHash, interestId: id, approved: true });
+    for (const sessionHash of ["brother", "sister"]) await t.mutation(api.applicantInterests.giveFinalApproval, { sessionHash, interestId: id, approved: true, confirmationAcknowledged: true });
   }
   mocks.query.mockImplementation((fn, args) => t.query(fn, args));
   mocks.mutation.mockResolvedValue(true);
@@ -169,7 +169,7 @@ test("both ordinary emitted notification URLs resolve their connection beyond 11
   }
   await land(0, "sister", "awaiting_inbound_response");
   expect((await post({ action: "respond", interestId: id, decision: "accept" })).status).toBe(200);
-  expect((await post({ action: "final_approval", interestId: id, approved: true })).status).toBe(200);
+  expect((await post({ action: "final_approval", interestId: id, approved: true, confirmationAcknowledged: true })).status).toBe(200);
   expect(mocks.send).toHaveBeenCalledTimes(2);
   await land(1, "brother", "awaiting_final_approvals");
 });
@@ -191,7 +191,7 @@ for (const confirmed of [false, true]) test(`selected older female review suppor
   expect(firstPage.page.some(row => row.interestId === id)).toBe(false);
   const get = () => reviewGET(new NextRequest(`https://synthetic.invalid/api/applicant/female-review?interestId=${id}`));
   expect((await (await get()).json()).state).toBe("in_review");
-  const decide = () => reviewPOST(new NextRequest("https://synthetic.invalid/api/applicant/female-review", { method: "POST", headers: { origin: "https://synthetic.invalid", host: "synthetic.invalid" }, body: JSON.stringify({ action: "confirm", interestId: id, confirmed, decisionNote: "Synthetic decision reason" }) }));
+  const decide = () => reviewPOST(new NextRequest("https://synthetic.invalid/api/applicant/female-review", { method: "POST", headers: { origin: "https://synthetic.invalid", host: "synthetic.invalid" }, body: JSON.stringify({ action: "confirm", interestId: id, confirmed, confirmationAcknowledged: confirmed, decisionNote: "Synthetic decision reason" }) }));
   mocks.session.mockResolvedValue("other"); expect((await decide()).status).toBe(401);
   mocks.session.mockResolvedValue(null); expect((await decide()).status).toBe(401);
   mocks.session.mockResolvedValue("sister"); expect((await decide()).status).toBe(200);
@@ -203,7 +203,7 @@ for (const confirmed of [false, true]) test(`selected older female review suppor
     expect(await response.json()).toEqual({error: "Pause unavailable until contact release"});
   }
   expect((await t.run(ctx => ctx.db.get(id)))?.matchId).toBeUndefined();
-  await t.mutation(api.femaleInterestWorkflow.brotherFinal, {sessionHash: "brother", interestId: id, approved: true});
+  await t.mutation(api.femaleInterestWorkflow.brotherFinal, {sessionHash: "brother", interestId: id, approved: true, confirmationAcknowledged: true});
   await t.mutation(api.femaleInterestWorkflow.releaseContacts, {adminSecret: secret, interestId: id});
   for (const paused of [true, false]) {
     const action = paused ? "pause_connection" : "resume_connection";
@@ -343,9 +343,9 @@ test("real sister projection moves at actual share before target acceptance", as
  expect(shared.outbound[0].counterparty?.email).toBeNull();
  await t.mutation(api.femaleInterestWorkflow.respond,{sessionHash:"brother",interestId:id,decision:"accept"});
  expect((await categories()).outbound.map(row=>row.interestId)).toEqual([id]);
- await t.mutation(api.femaleInterestWorkflow.confirm,{sessionHash:"sister",interestId:id,confirmed:true});
+ await t.mutation(api.femaleInterestWorkflow.confirm,{sessionHash:"sister",interestId:id,confirmed:true,confirmationAcknowledged:true});
  expect((await t.run(ctx=>ctx.db.get(id)))!.matchId).toBeUndefined();
- await t.mutation(api.femaleInterestWorkflow.brotherFinal,{sessionHash:"brother",interestId:id,approved:true});
+ await t.mutation(api.femaleInterestWorkflow.brotherFinal,{sessionHash:"brother",interestId:id,approved:true,confirmationAcknowledged:true});
  const matchId=(await t.run(ctx=>ctx.db.get(id)))!.matchId!;
  await t.mutation(api.matches.updateStatus,{adminSecret:secret,id:matchId,status:"contact_shared"});
  expect((await categories()).outbound[0].counterparty?.email).toBe("brother@example.invalid");
@@ -387,11 +387,11 @@ for (const shared of [false, true]) for (const viewer of ["brother", "sister"] a
   if (shared) {
     await t.mutation(api.femaleInterestWorkflow.createReview, { adminSecret: secret, interestId: id, reviewTokenHash: "a".repeat(64) });
     await t.mutation(api.femaleInterestWorkflow.respond, { sessionHash: "brother", interestId: id, decision: "accept" });
-    if (viewer === "brother") await t.mutation(api.femaleInterestWorkflow.confirm, { sessionHash: "sister", interestId: id, confirmed: true });
-    else await t.mutation(api.femaleInterestWorkflow.brotherFinal, { sessionHash: "brother", interestId: id, approved: true });
+    if (viewer === "brother") await t.mutation(api.femaleInterestWorkflow.confirm, { sessionHash: "sister", interestId: id, confirmed: true, confirmationAcknowledged: true });
+    else await t.mutation(api.femaleInterestWorkflow.brotherFinal, { sessionHash: "brother", interestId: id, approved: true, confirmationAcknowledged: true });
   } else {
     await t.mutation(api.applicantInterests.respondToInbound, { sessionHash: "sister", interestId: id, decision: "accept" });
-    await t.mutation(api.applicantInterests.giveFinalApproval, { sessionHash: viewer === "brother" ? "sister" : "brother", interestId: id, approved: true });
+    await t.mutation(api.applicantInterests.giveFinalApproval, { sessionHash: viewer === "brother" ? "sister" : "brother", interestId: id, approved: true, confirmationAcknowledged: true });
   }
   await t.run(async ctx => {
     const other = await ctx.db.insert("registrations", { name: "DO NOT LEAK OTHER", gender: activeSide === "brother" ? "female" : "male", email: "private-other@example.invalid", age: 30, maritalStatus: "single", education: "College", job: "Test", phone: "PRIVATE-PHONE", status: "approved", createdAt: Date.now() });
@@ -402,7 +402,7 @@ for (const shared of [false, true]) for (const viewer of ["brother", "sister"] a
   const before = await snapshot();
   mocks.session.mockResolvedValue(viewer);
   mocks.mutation.mockImplementation((fn, args) => t.mutation(fn, args));
-  const body = shared ? viewer === "brother" ? { action: "brother_final", approved: true } : { action: "confirm", confirmed: true } : { action: "final_approval", approved: true };
+  const body = shared ? viewer === "brother" ? { action: "brother_final", approved: true, confirmationAcknowledged: true } : { action: "confirm", confirmed: true, confirmationAcknowledged: true } : { action: "final_approval", approved: true, confirmationAcknowledged: true };
   const endpoint = shared ? "female-review" : "interests";
   const response = await (shared ? reviewPOST : interestPOST)(new NextRequest("https://synthetic.invalid/api/applicant/" + endpoint, { method: "POST", headers: { origin: "https://synthetic.invalid" }, body: JSON.stringify({ ...body, interestId: id }) }));
   expect(response.status).toBe(409);

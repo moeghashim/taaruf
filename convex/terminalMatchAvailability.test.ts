@@ -40,9 +40,9 @@ test.each(["closed","declined"] as const)("stale %s pointer allows new interest,
   const interestId = await t.mutation(api.interests.create,{adminSecret,fromRegistrationId:male,toRegistrationId:other,eventId:event,source:"admin_entered"});
   expect((await t.run(ctx=>ctx.db.get(interestId)))?.status).toBe("new");
   await t.mutation(api.applicantInterests.respondToInbound,{sessionHash:"other",interestId,decision:"accept"});
-  await t.mutation(api.applicantInterests.giveFinalApproval,{sessionHash:"male",interestId,approved:true});
+  await t.mutation(api.applicantInterests.giveFinalApproval,{confirmationAcknowledged: true, sessionHash:"male",interestId,approved:true});
   expect((await t.run(ctx=>ctx.db.get(interestId)))?.matchId).toBeUndefined();
-  await t.mutation(api.applicantInterests.giveFinalApproval,{sessionHash:"other",interestId,approved:true});
+  await t.mutation(api.applicantInterests.giveFinalApproval,{confirmationAcknowledged: true, sessionHash:"other",interestId,approved:true});
   const fresh = (await t.run(ctx=>ctx.db.get(interestId)))!.matchId!;
   expect(fresh).not.toBe(match);
   expect(await t.run(ctx=>ctx.db.get(fresh))).toMatchObject({status:"reviewing",contactGate:"pending_admin_approval"});
@@ -59,8 +59,8 @@ test.each(["active","missing","foreign","paused"])("%s pointer remains blocking"
   const id = await t.mutation(api.interests.create,{adminSecret,fromRegistrationId:male,toRegistrationId:other,eventId:event,source:"admin_entered"});
   expect((await t.run(ctx=>ctx.db.get(id)))?.status).toBe("queued");
   await t.mutation(api.applicantInterests.respondToInbound,{sessionHash:"other",interestId:id,decision:"accept"});
-  await t.mutation(api.applicantInterests.giveFinalApproval,{sessionHash:"male",interestId:id,approved:true});
-  await expect(t.mutation(api.applicantInterests.giveFinalApproval,{sessionHash:"other",interestId:id,approved:true})).rejects.toThrow("active match");
+  await expect(t.mutation(api.applicantInterests.giveFinalApproval,{confirmationAcknowledged: true, sessionHash:"male",interestId:id,approved:true})).rejects.toThrow("active match");
+  await expect(t.mutation(api.applicantInterests.giveFinalApproval,{confirmationAcknowledged: true, sessionHash:"other",interestId:id,approved:true})).rejects.toThrow("active match");
 });
 test.each(["closed","declined"] as const)("late %s preserves newer pointer, including resetPair", async status => {
   const {t,male,other,match,female} = await fixture();
@@ -115,7 +115,7 @@ test.each(occupancyCases)('actual occupancy $gender/$pointer/$status/$index bloc
   const target = gender === 'male' ? other : male;
   await t.run(async ctx => {
     await ctx.db.patch(person,{activeMatchId:pointer === 'absent' ? undefined : match});
-    await ctx.db.insert('matches',{maleRegistrationId:index === 'maleRegistrationId' ? person : other,femaleRegistrationId:index === 'femaleRegistrationId' ? person : other,status,interestType:'admin_suggested',matchmakerPresentedAt:2,createdAt:2,updatedAt:2});
+    await ctx.db.insert('matches',{maleRegistrationId:index === 'maleRegistrationId' ? person : other,femaleRegistrationId:index === 'femaleRegistrationId' ? person : other,status,interestType:'mutual_interest',matchmakerPresentedAt:2,createdAt:2,updatedAt:2});
   });
   expect((await t.query(api.matches.getCandidates,{adminSecret})).map(p=>p._id)).not.toContain(person);
   const id = await t.mutation(api.interests.create,{adminSecret,fromRegistrationId:person,toRegistrationId:target,eventId:event,source:'admin_entered'});
@@ -171,7 +171,7 @@ test('matchmaker withdrawal and retry preserve newer pointers and consent histor
   for(let i=0;i<2;i++) await t.mutation(api.matchmakerMatching.withdraw,{sessionHash:'male',matchId:match});
   expect((await t.run(ctx=>ctx.db.get(male)))?.activeMatchId).toBe(newer);
   expect(await t.run(ctx=>ctx.db.get(match))).toMatchObject({status:'closed',maleMatchmakerApprovalAt:2});
-  await expect(t.mutation(api.matchmakerMatching.approve,{sessionHash:'male',matchId:match})).rejects.toThrow();
+  await expect(t.mutation(api.matchmakerMatching.approve,{confirmationAcknowledged: true, sessionHash:'male',matchId:match})).rejects.toThrow();
 });
 test.each(['closed','declined'] as const)('terminal %s linked pair cannot be reopened through direct interest routes',async status=>{
   const {t,male,other,match,event}=await fixture(status);

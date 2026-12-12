@@ -28,21 +28,21 @@ for (const sessionHash of ["sister", "brother"]) test("synthetic bio timestamp c
   });
   const dashboard = await f.t.query(api.applicantInterests.getDashboard, { sessionHash });
   expect([...dashboard.inbound, ...dashboard.outbound].find(row => row?.interestId === f.interestId)?.canFinalApprove).toBe(false);
-  await expect(f.t.mutation(api.applicantInterests.giveFinalApproval, { sessionHash, interestId: f.interestId, approved: true })).rejects.toThrow("Bio review is not open");
+  await expect(f.t.mutation(api.applicantInterests.giveFinalApproval, {confirmationAcknowledged: true,  sessionHash, interestId: f.interestId, approved: true })).rejects.toThrow("Bio review is not open");
   expect(await f.t.run(ctx => ctx.db.get(f.flowId))).toMatchObject({ requesterFinalApproval: "pending", recipientFinalApproval: "pending" });
   expect(await f.t.run(ctx => ctx.db.query("interestFlowEvents").collect())).toEqual([]);
   // Genuine initial acceptance, not a fabricated timestamp, enables final consent.
   await f.t.run(ctx => ctx.db.patch(f.flowId, { recipientDecision: "accepted" }));
   const accepted = await f.t.query(api.applicantInterests.getDashboard, { sessionHash });
   expect([...accepted.inbound, ...accepted.outbound].find(row => row?.interestId === f.interestId)?.canFinalApprove).toBe(true);
-  await f.t.mutation(api.applicantInterests.giveFinalApproval, { sessionHash, interestId: f.interestId, approved: true });
+  await f.t.mutation(api.applicantInterests.giveFinalApproval, {confirmationAcknowledged: true,  sessionHash, interestId: f.interestId, approved: true });
 });
 
 test("already disclosed historical final remains an immutable idempotent receipt", async () => {
   const f = await fixture();
   await f.t.run(ctx => ctx.db.patch(f.flowId, { contactSharedAt: Date.now(), flowStatus: "contact_shared" }));
   const before = await f.t.run(ctx => ctx.db.get(f.flowId));
-  expect(await f.t.mutation(api.applicantInterests.giveFinalApproval, { sessionHash: "brother", interestId: f.interestId, approved: true })).toMatchObject({ alreadyRecorded: true });
+  expect(await f.t.mutation(api.applicantInterests.giveFinalApproval, {confirmationAcknowledged: true,  sessionHash: "brother", interestId: f.interestId, approved: true })).toMatchObject({ alreadyRecorded: true });
   expect(await f.t.run(ctx => ctx.db.get(f.flowId))).toEqual(before);
 });
 

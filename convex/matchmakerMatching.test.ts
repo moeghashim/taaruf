@@ -1,3 +1,4 @@
+import { commitment } from "./finalCommitment";
 import { convexTest } from "convex-test";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { api, internal } from "./_generated/api";
@@ -27,7 +28,7 @@ async function fixture() {
 test("draft is invisible, cannot approve or notify; consent defaults false",async()=>{
  const {t,matchId,male}=await fixture();
  expect(await t.query(mm.getMine,{sessionHash:"male"})).toMatchObject({optedIn:false,matches:[]});
- await expect(t.mutation(mm.approve,{sessionHash:"male",matchId})).rejects.toThrow("unavailable");
+ await expect(t.mutation(mm.approve,{confirmationAcknowledged:true,sessionHash:"male",matchId})).rejects.toThrow("unavailable");
  await expect(t.mutation(mm.claimNotification,{adminSecret:secret,matchId,recipientId:male})).rejects.toThrow("unavailable");
  expect(await t.run(ctx=>ctx.db.query("matchmakerNotifications").collect())).toEqual([]);
 });
@@ -63,19 +64,19 @@ test("global optout independent from match approval, withdrawal closes only matc
  const {t,optin,present,matchId}=await fixture(); await optin();await present();
  await t.mutation(mm.setConsent,{sessionHash:"male",optedIn:false});
  expect((await t.query(mm.getMine,{sessionHash:"male"})).matches).toHaveLength(1);
- await t.mutation(mm.approve,{sessionHash:"male",matchId});
+ await t.mutation(mm.approve,{confirmationAcknowledged:true,sessionHash:"male",matchId});
  await t.mutation(mm.withdraw,{sessionHash:"female",matchId});
  expect((await t.query(mm.getMine,{sessionHash:"female"})).optedIn).toBe(true);
  await expect(t.mutation(mm.releaseContacts,{adminSecret:secret,matchId})).rejects.toThrow("not active");
  await expect(present()).rejects.toThrow("unavailable");
- await expect(t.mutation(mm.approve,{sessionHash:"male",matchId})).rejects.toThrow("unavailable");
+ await expect(t.mutation(mm.approve,{confirmationAcknowledged:true,sessionHash:"male",matchId})).rejects.toThrow("unavailable");
 });
 test("both approvals and explicit admin release; shared history retained after optout, followups isolated",async()=>{
  const {t,optin,present,matchId,male,female}=await fixture();await optin();await present();
  const release=()=>t.mutation(mm.releaseContacts,{adminSecret:secret,matchId});
  await expect(release()).rejects.toThrow("Both applicants");
- await t.mutation(mm.approve,{sessionHash:"male",matchId});await expect(release()).rejects.toThrow("Both applicants");
- await t.mutation(mm.approve,{sessionHash:"female",matchId});
+ await t.mutation(mm.approve,{confirmationAcknowledged:true,sessionHash:"male",matchId});await expect(release()).rejects.toThrow("Both applicants");
+ await t.mutation(mm.approve,{confirmationAcknowledged:true,sessionHash:"female",matchId});
  expect((await t.query(mm.getMine,{sessionHash:"male"})).matches[0].contactShared).toBe(false);
  await release();await release();
  await t.mutation(mm.setConsent,{sessionHash:"male",optedIn:false});
@@ -104,7 +105,7 @@ test("photo permission revocation and closed match stop new photo URLs",async()=
  await t.run(ctx=>ctx.db.patch(female,{imageStorageIds:[storageId],photoSharingPermission:"yes"}));await optin();await present();
  expect((await t.query(mm.getMine,{sessionHash:"male"})).matches[0].partner?.images).toHaveLength(1);
  await t.run(ctx=>ctx.db.patch(female,{photoSharingPermission:"no"}));expect((await t.query(mm.getMine,{sessionHash:"male"})).matches[0].partner?.images).toEqual([]);
- await t.run(ctx=>ctx.db.patch(female,{photoSharingPermission:"yes"}));await t.mutation(mm.withdraw,{sessionHash:"male",matchId});expect((await t.query(mm.getMine,{sessionHash:"male"})).matches[0].partner?.images).toEqual([]);
+ await t.run(ctx=>ctx.db.patch(female,{photoSharingPermission:"yes"}));await t.mutation(mm.withdraw,{sessionHash:"male",matchId});expect((await t.query(mm.getMine,{sessionHash:"male"})).matches[0].partner).toBeNull();
 });
 test("eligibility rechecked after draft and followup forbidden before sharing",async()=>{
  const {t,optin,present,matchId,female}=await fixture();await optin();await t.run(ctx=>ctx.db.patch(female,{searchStatus:"paused"}));await expect(present()).rejects.toThrow("actively searching");
@@ -121,15 +122,19 @@ test("notification bookkeeping cannot fabricate contact release and admin resets
 });
 
 
-test.each(["paused", "closed", "declined"] as const)("%s introductions remain withdrawable without offering approval", async status => {
- const {t,optin,present,matchId}=await fixture();await optin();await present();
- for(const sessionHash of ["male","female"]) await t.mutation(mm.approve,{sessionHash,matchId});
+test.each(["paused", "closed", "declined"] as const)("%s introductions retain or release commitment according to lifecycle", async status => {
+ const {t,optin,present,matchId,male}=await fixture();await optin();await present();
+ for(const sessionHash of ["male","female"]) await t.mutation(mm.approve,{confirmationAcknowledged:true,sessionHash,matchId});
  await t.mutation(api.matches.updateStatus,{adminSecret:secret,id:matchId,status});
- expect((await t.query(mm.getMine,{sessionHash:"male"})).matches[0]).toMatchObject({canWithdraw:true,canApprove:false});
- await expect(t.mutation(mm.approve,{sessionHash:"male",matchId})).rejects.toThrow("unavailable");
- await t.mutation(mm.withdraw,{sessionHash:"male",matchId});
- expect((await t.query(mm.getMine,{sessionHash:"male"})).matches[0]).toMatchObject({canWithdraw:false,canApprove:false,withdrawnAt:expect.any(Number)});
- await expect(t.mutation(api.matches.resume,{adminSecret:secret,id:matchId})).rejects.toThrow();
+ expect((await t.query(mm.getMine,{sessionHash:"male"})).matches[0]).toMatchObject({canWithdraw:false,canApprove:false});
+ await expect(t.mutation(mm.approve,{confirmationAcknowledged:true,sessionHash:"male",matchId})).rejects.toThrow("unavailable");
+ if (status === "paused") {
+  await expect(t.mutation(mm.withdraw,{sessionHash:"male",matchId})).rejects.toThrow("private reason");
+ } else {
+  expect(await t.run(ctx => commitment(ctx, male))).toBeNull();
+  await t.mutation(mm.withdraw,{sessionHash:"male",matchId});
+  expect((await t.query(mm.getMine,{sessionHash:"male"})).matches[0]).toMatchObject({partner:null,canWithdraw:false});
+ }
  await expect(t.mutation(mm.releaseContacts,{adminSecret:secret,matchId})).rejects.toThrow();
 });
 
@@ -137,7 +142,7 @@ test.each([false,true])("missing partner retains introduction history (shared=%s
  const {t,optin,present,matchId,female}=await fixture();await optin();await present();
  expect((await t.query(mm.getMine,{sessionHash:"male"})).matches[0].canApprove).toBe(true);
  if(shared){
-  for(const sessionHash of ["male","female"]) await t.mutation(mm.approve,{sessionHash,matchId});
+  for(const sessionHash of ["male","female"]) await t.mutation(mm.approve,{confirmationAcknowledged:true,sessionHash,matchId});
   await t.mutation(mm.releaseContacts,{adminSecret:secret,matchId});
   await t.mutation(mm.followup,{sessionHash:"female",matchId,status:"contact_made"});
  }
@@ -191,7 +196,7 @@ test('generic settings cannot create or change matching activation cutoff', asyn
 test("both roles see only their own matchmaker decision; admin retains counterpart agreement", async () => {
  const {t,optin,present,matchId}=await fixture(); await optin(); await present();
  for (const [viewer, partner] of [["male","female"],["female","male"]]) {
-  await t.mutation(mm.approve,{sessionHash:partner,matchId});
+  await t.mutation(mm.approve,{confirmationAcknowledged:true,sessionHash:partner,matchId});
   const row=(await t.query(mm.getMine,{sessionHash:viewer})).matches[0];
   expect(row).not.toHaveProperty("partnerApproval"); expect(row).not.toHaveProperty("partnerFollowup");
   expect(row.myApproval).toBe(viewer === "female");
@@ -204,11 +209,11 @@ test("both roles see only their own matchmaker decision; admin retains counterpa
 for (const first of ['male','female']) test('final status first=' + first, async () => {
  const f=await fixture(); await f.optin(); await f.present();
  const other=first==='male'?'female':'male';
- await f.t.mutation(mm.approve,{sessionHash:first,matchId:f.matchId});
+ await f.t.mutation(mm.approve,{confirmationAcknowledged:true,sessionHash:first,matchId:f.matchId});
  expect((await f.t.query(mm.getMine,{sessionHash:first})).matches[0].approvalNote).toBe(first==='male'?'awaiting_sister':'awaiting_brother');
  expect((await f.t.query(mm.getMine,{sessionHash:other})).matches[0].approvalNote).toBeNull();
- await f.t.mutation(mm.approve,{sessionHash:other,matchId:f.matchId});
- await f.t.mutation(mm.approve,{sessionHash:other,matchId:f.matchId});
+ await f.t.mutation(mm.approve,{confirmationAcknowledged:true,sessionHash:other,matchId:f.matchId});
+ await f.t.mutation(mm.approve,{confirmationAcknowledged:true,sessionHash:other,matchId:f.matchId});
  for(const sessionHash of [first,other]) { const m=(await f.t.query(mm.getMine,{sessionHash})).matches[0]; expect(m.approvalNote).toBe('both_approved'); expect(m.contactShared).toBe(false); expect(m.partner).not.toHaveProperty('email'); }
  await f.t.run(ctx=>ctx.db.patch(f.matchId,{status:'paused'}));
  expect((await f.t.query(mm.getMine,{sessionHash:first})).matches[0].approvalNote).toBeNull();
@@ -218,4 +223,91 @@ test('blocked before own approval is unavailable without exposing the reason',as
  const f=await fixture();await f.optin();await f.present();
  await f.t.run(async ctx=>{const m=await ctx.db.insert('matches',{maleRegistrationId:f.other,femaleRegistrationId:f.female,interestType:'mutual_interest',status:'reviewing',createdAt:Date.now(),updatedAt:Date.now()});await ctx.db.patch(f.female,{activeMatchId:m});});
  const m=(await f.t.query(mm.getMine,{sessionHash:'male'})).matches[0];expect(m.connectionNotice).toBe('unavailable');expect(m.approvalNote).toBeNull();expect(m.myApproval).toBe(false);expect(m.canApprove).toBe(false);expect(JSON.stringify(m)).not.toContain(f.other);
+});
+
+test.each(["male", "female"] as const)("multiple presented introductions reserve only own final (%s), durable hold and private exit", async first => {
+ const {t,male,female,other,matchId,optin,present}=await fixture(); await optin(); await present();
+ const second = await t.run(async ctx => {
+  const counterpart = first === "female" ? other : await ctx.db.insert("registrations",{name:"Second",gender:"female",age:30,maritalStatus:"single",education:"College",job:"Test",phone:"555",status:"approved",email:"second@example.invalid",createdAt:1});
+  return await ctx.db.insert("matches",{maleRegistrationId:first === "male" ? male : counterpart, femaleRegistrationId:first === "male" ? counterpart : female, interestType:"admin_suggested",status:"reviewing",matchmakerPresentedAt:Date.now(),createdAt:Date.now(),updatedAt:Date.now()});
+ });
+ const actor = first === "male" ? male : female, partner = first === "male" ? female : male;
+ await expect(t.mutation(mm.approve,{sessionHash:first,matchId})).rejects.toThrow("acknowledgement");
+ await t.mutation(mm.approve,{sessionHash:first,matchId,confirmationAcknowledged:true});
+ expect(await t.run(ctx=>commitment(ctx,actor))).toMatchObject({matchId});
+ expect(await t.run(ctx=>commitment(ctx,partner))).toBeNull();
+ expect((await t.query(mm.getMine,{sessionHash:first})).matches.find(m=>m._id===second)).toMatchObject({holdStatus:"held",partner:null,canApprove:false});
+ await expect(t.mutation(mm.withdraw,{sessionHash:first,matchId})).rejects.toThrow("private reason");
+ await expect(t.mutation(mm.closeConnection,{sessionHash:first,matchId})).rejects.toThrow("reason");
+ await t.mutation(mm.closeConnection,{sessionHash:first,matchId,decisionNote:"Private close"});
+ expect((await t.query(mm.getMine,{sessionHash:first})).matches.find(m=>m._id===second)).toMatchObject({holdStatus:"reopen_available",partner:null});
+ await expect(t.mutation(mm.approve,{sessionHash:first,matchId:second,confirmationAcknowledged:true})).rejects.toThrow("hold");
+ await t.mutation(mm.reopenHeldConnection,{sessionHash:first,matchId:second});
+ expect(await t.run(ctx=>ctx.db.get(second))).toMatchObject({matchmakerConsentHistory:[{reopenedBy:actor}]});
+ await t.mutation(mm.approve,{sessionHash:first,matchId:second,confirmationAcknowledged:true});
+ expect(JSON.stringify(await t.query(mm.getMine,{sessionHash:first === "male" ? "female" : "male"}))).not.toContain("Private close");
+});
+test.each([false,true])("close serializes with second approval (%s)",async secondFirst=>{
+ const {t,matchId,optin,present,male,female}=await fixture();await optin();await present();
+ await t.mutation(mm.approve,{sessionHash:"male",matchId,confirmationAcknowledged:true});
+ if(secondFirst) await t.mutation(mm.approve,{sessionHash:"female",matchId,confirmationAcknowledged:true});
+ await t.mutation(mm.closeConnection,{sessionHash:"male",matchId,decisionNote:"Private"});
+ await expect(t.mutation(mm.approve,{sessionHash:"female",matchId,confirmationAcknowledged:true})).rejects.toThrow();
+ expect(await t.run(ctx=>commitment(ctx,male))).toBeNull();expect(await t.run(ctx=>commitment(ctx,female))).toBeNull();
+ await expect(t.mutation(mm.releaseContacts,{adminSecret:secret,matchId})).rejects.toThrow();
+});
+
+test("manual competing finals and close-vs-approval remain atomic",async()=>{
+ const {t,matchId,optin,present,male,other,female}=await fixture();await optin();await present();
+ const alternative=await t.run(ctx=>ctx.db.insert("matches",{maleRegistrationId:other,femaleRegistrationId:female,interestType:"admin_suggested",status:"reviewing",matchmakerPresentedAt:2,createdAt:2,updatedAt:2}));
+ const competing=await Promise.allSettled([matchId,alternative].map(id=>t.mutation(mm.approve,{sessionHash:"female",matchId:id,confirmationAcknowledged:true})));
+ expect(competing.filter(r=>r.status==="fulfilled")).toHaveLength(1);
+ const chosen=(await t.run(ctx=>commitment(ctx,female)))!.matchId!;
+ const partnerHash=chosen===matchId?"male":"other";
+ const race=await Promise.allSettled([
+  t.mutation(mm.closeConnection,{sessionHash:"female",matchId:chosen,decisionNote:"Private concurrent close"}),
+  t.mutation(mm.approve,{sessionHash:partnerHash,matchId:chosen,confirmationAcknowledged:true}),
+ ]);
+ expect(race[0].status).toBe("fulfilled");
+ expect(await t.run(ctx=>ctx.db.get(chosen))).toMatchObject({status:"closed"});
+ for(const id of [male,female,other]) expect(await t.run(ctx=>commitment(ctx,id))).toBeNull();
+});
+test("manual legacy approval timestamps are not new explicit consent",async()=>{
+ const {t,matchId,optin,present}=await fixture();await optin();await present();
+ await t.run(ctx=>ctx.db.patch(matchId,{maleMatchmakerApprovalAt:1,femaleMatchmakerApprovalAt:1}));
+ await expect(t.mutation(mm.releaseContacts,{adminSecret:secret,matchId})).rejects.toThrow("final approval");
+ await expect(t.mutation(mm.approve,{sessionHash:"male",matchId})).rejects.toThrow("acknowledgement");
+ for(const sessionHash of ["male","female"]) await t.mutation(mm.approve,{sessionHash,matchId,confirmationAcknowledged:true});
+ await t.mutation(mm.releaseContacts,{adminSecret:secret,matchId});
+});
+
+test.each(["male","female"])("paused pre-release commitment retains a private owner exit (%s)",async sessionHash=>{
+ const f=await fixture();await f.optin();await f.present();
+ const actor=sessionHash==="male"?f.male:f.female;
+ const alternative=await f.t.run(async ctx=>{
+  const now=Date.now();
+  const outsider=await ctx.db.insert("registrations",{name:"Independent",gender:sessionHash==="male"?"female":"male",email:"independent@paused.invalid",phone:"555",age:30,maritalStatus:"single",education:"College",job:"Test",status:"approved",createdAt:now});
+  return ctx.db.insert("matches",{maleRegistrationId:sessionHash==="male"?actor:outsider,femaleRegistrationId:sessionHash==="female"?actor:outsider,interestType:"admin_suggested",matchmakerPresentedAt:now,status:"reviewing",createdAt:now,updatedAt:now});
+ });
+ await f.t.mutation(mm.approve,{sessionHash,matchId:f.matchId,confirmationAcknowledged:true});
+ await f.t.mutation(api.matches.updateStatus,{adminSecret:secret,id:f.matchId,status:"paused"});
+ expect(await f.t.run(ctx=>commitment(ctx,actor))).toMatchObject({matchId:f.matchId});
+ expect((await f.t.query(mm.getMine,{sessionHash})).matches.find(m=>m._id===f.matchId)).toMatchObject({status:"paused",canCloseCommitment:true,canApprove:false,canWithdraw:false});
+ await expect(f.t.mutation(mm.withdraw,{sessionHash,matchId:f.matchId})).rejects.toThrow("private reason");
+ await expect(f.t.mutation(mm.closeConnection,{sessionHash,matchId:f.matchId})).rejects.toThrow("reason");
+ expect((await f.t.run(ctx=>ctx.db.get(f.matchId)))?.status).toBe("paused");
+ expect(await f.t.run(ctx=>commitment(ctx,actor))).toMatchObject({matchId:f.matchId});
+ await f.t.mutation(mm.closeConnection,{sessionHash,matchId:f.matchId,decisionNote:"Private paused exit",decisionRequestId:"paused-exit-request-123"});
+ await f.t.mutation(mm.closeConnection,{sessionHash,matchId:f.matchId,decisionNote:"Private paused exit",decisionRequestId:"paused-exit-request-123"});
+ expect((await f.t.run(ctx=>ctx.db.get(f.matchId)))?.status).toBe("closed");
+ expect(await f.t.run(ctx=>commitment(ctx,actor))).toBeNull();
+ const chosen=(await f.t.query(mm.getMine,{sessionHash})).matches.find(m=>m._id===alternative);
+ expect(chosen).toMatchObject({holdStatus:"reopen_available",myApproval:false});
+ for(const viewer of ["male","female"]){
+  const receipt=(await f.t.query(mm.getMine,{sessionHash:viewer})).matches.find(m=>m._id===f.matchId);
+  expect(receipt).toMatchObject({status:"closed",partner:null,connectionNotice:"closed"});
+  expect(JSON.stringify(receipt)).not.toContain("Private paused exit");
+ }
+ const notes=await f.t.query(api.privateDecisionNotes.forSelection,{adminSecret:secret,matchId:f.matchId});
+ expect(notes).toHaveLength(1);expect(notes[0].note).toBe("Private paused exit");
 });

@@ -68,21 +68,41 @@ export default function SharedProfilePage({
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    async function load() {
+    let active = true;
+    let pending: AbortController | null = null;
+    async function load(clear = false) {
+      pending?.abort();
+      const request = new AbortController();
+      pending = request;
+      if (clear) { setData(null); setError(null); }
       try {
         const { token } = await params;
-        const response = await fetch(`/api/share/${token}`);
+        if (!active || request.signal.aborted) return;
+        const response = await fetch(`/api/share/${encodeURIComponent(token)}`, { cache: "no-store", signal: request.signal });
         const payload = await response.json();
-        if (!response.ok) {
-          throw new Error(payload.error || "Failed to load shared profile");
-        }
+        if (!active || request.signal.aborted || pending !== request) return;
+        if (!response.ok || !payload.share?.owner || !payload.share?.recipient) throw new Error(payload.error || "Shared profile unavailable");
         setData(payload);
+        setError(null);
       } catch (err) {
+        if (!active || request.signal.aborted || pending !== request) return;
+        setData(null);
         setError(err instanceof Error ? err.message : String(err));
       }
     }
-
-    void load();
+    const refresh = () => { void load(true); };
+    const visible = () => { if (document.visibilityState === "visible") refresh(); };
+    const timer = window.setInterval(() => { if (document.visibilityState === "visible") void load(); }, 10000);
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", visible);
+    void load(true);
+    return () => {
+      active = false;
+      pending?.abort();
+      window.clearInterval(timer);
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", visible);
+    };
   }, [params]);
 
   if (error) {

@@ -26,8 +26,8 @@ async function fixture() {
 
 async function shared() { const f = await fixture(); await f.t.mutation(api.femaleInterestWorkflow.createReview, {adminSecret, interestId:f.interestId, reviewTokenHash:hash}); return f; }
 const accept = (f:Awaited<ReturnType<typeof fixture>>) => f.t.mutation(api.femaleInterestWorkflow.respond,{sessionHash:"brother",interestId:f.interestId,decision:"accept"});
-const final = (f:Awaited<ReturnType<typeof fixture>>, approved=true) => f.t.mutation(api.femaleInterestWorkflow.brotherFinal,{ decisionNote: "Synthetic decision reason",sessionHash:"brother",interestId:f.interestId,approved});
-const confirm = (f:Awaited<ReturnType<typeof fixture>>) => f.t.mutation(api.femaleInterestWorkflow.confirm,{sessionHash:"sister",interestId:f.interestId,confirmed:true});
+const final = (f:Awaited<ReturnType<typeof fixture>>, approved=true) => f.t.mutation(api.femaleInterestWorkflow.brotherFinal,{confirmationAcknowledged: true,  decisionNote: "Synthetic decision reason",sessionHash:"brother",interestId:f.interestId,approved});
+const confirm = (f:Awaited<ReturnType<typeof fixture>>) => f.t.mutation(api.femaleInterestWorkflow.confirm,{confirmationAcknowledged: true, sessionHash:"sister",interestId:f.interestId,confirmed:true});
 for(const sisterFirst of [false,true]) test("initial acceptance is not final; either final order and duplicate requests: "+sisterFirst,async()=>{
  const f=await shared();
  await expect(final(f)).rejects.toThrow("Initial acceptance");
@@ -41,8 +41,11 @@ for(const sisterFirst of [false,true]) test("initial acceptance is not final; ei
  expect(await f.t.run(ctx=>ctx.db.query("matches").take(10))).toHaveLength(0);
  if(sisterFirst) await Promise.all([final(f),final(f)]); else await Promise.all([confirm(f),confirm(f)]);
  expect(await f.t.run(ctx=>ctx.db.query("matches").take(10))).toHaveLength(1);
- const snapshot=await f.t.run(ctx=>ctx.db.get(f.interestId));await accept(f);await final(f);await confirm(f);
- expect(await f.t.run(ctx=>ctx.db.get(f.interestId))).toEqual(snapshot);
+ const state=()=>f.t.run(async ctx=>({interest:await ctx.db.get(f.interestId),flows:await ctx.db.query("interestFlows").collect(),matches:await ctx.db.query("matches").collect(),events:await ctx.db.query("interestFlowEvents").collect(),deliveries:await ctx.db.query("femaleWorkflowDeliveries").collect(),people:await ctx.db.query("registrations").collect()}));
+ const snapshot=await state();
+ const clock=vi.spyOn(Date,"now").mockReturnValue(Date.now()+1000);
+ try {await accept(f);await final(f);await confirm(f);expect(await state()).toEqual(snapshot);}
+ finally {clock.mockRestore();}
  for(const role of ["sister","brother"]) expect((await f.t.query(api.femaleInterestWorkflow.getReviewAccess,{sessionHash:role,interestId:f.interestId})).profile.email).toBeNull();
 });
 test("legacy implicit approval and propagated reverse event cannot join; fresh final preserves history",async()=>{
@@ -62,7 +65,7 @@ test("legacy implicit approval and propagated reverse event cannot join; fresh f
 });
 for(const invalid of ["expiry","wrong token","revoked session","archive","reset","revoked review","initial missing"] as const)test("final fails closed: "+invalid,async()=>{
  const f=await shared();await accept(f);
- if(invalid==="wrong token") {await expect(f.t.mutation(api.femaleInterestWorkflow.brotherFinal,{sessionHash:"brother",interestId:f.interestId,approved:true,reviewTokenHash:"wrong"})).rejects.toThrow();return;}
+ if(invalid==="wrong token") {await expect(f.t.mutation(api.femaleInterestWorkflow.brotherFinal,{confirmationAcknowledged: true, sessionHash:"brother",interestId:f.interestId,approved:true,reviewTokenHash:"wrong"})).rejects.toThrow();return;}
  await f.t.run(async ctx=>{
   const i=(await ctx.db.get(f.interestId))!;
   if(invalid==="expiry")await ctx.db.patch(i._id,{femaleWorkflow:{...i.femaleWorkflow!,reviewExpiresAt:1}});
@@ -84,9 +87,11 @@ test("genuine reciprocal explicit final survives; initial accept alone never joi
   await ctx.db.insert("interestFlows",{interestId:id,fromRegistrationId:f.brother,toRegistrationId:f.sister,recipientDecision:"pending",flowStatus:"awaiting_inbound_response",requesterFinalApproval:"pending",recipientFinalApproval:"pending",photoDecision:"pending",createdAt:now,updatedAt:now});return id;
  });
  await f.t.mutation(api.applicantInterests.respondToInbound,{sessionHash:"sister",interestId:reverse,decision:"accept"});
- await f.t.mutation(api.applicantInterests.giveFinalApproval,{sessionHash:"brother",interestId:reverse,approved:true});
- await accept(f);expect(await f.t.run(ctx=>ctx.db.query("matches").take(10))).toHaveLength(0);
- await confirm(f);expect(await f.t.run(ctx=>ctx.db.query("matches").take(10))).toHaveLength(1);
+ await f.t.mutation(api.applicantInterests.giveFinalApproval,{confirmationAcknowledged: true, sessionHash:"brother",interestId:reverse,approved:true});
+ await expect(accept(f)).rejects.toThrow("hold");
+ await expect(confirm(f)).rejects.toThrow("hold");
+ await f.t.mutation(api.applicantInterests.giveFinalApproval,{confirmationAcknowledged:true,sessionHash:"sister",interestId:reverse,approved:true});
+ expect(await f.t.run(ctx=>ctx.db.query("matches").take(10))).toHaveLength(1);
 });
 
 for (const token of [false, true]) for (const approved of [false, true]) test("legacy fresh final remains authorized token=" + token + " approved=" + approved, async () => {
@@ -105,7 +110,7 @@ for (const token of [false, true]) for (const approved of [false, true]) test("l
   expect(detail.profile.email).toBeNull();
   expect(detail.profile.phone).toBeNull();
   expect(await f.t.run(ctx => ctx.db.query("matches").take(10))).toHaveLength(0);
-  await f.t.mutation(api.femaleInterestWorkflow.brotherFinal, { ...args, approved, decisionNote: "Synthetic review decision" });
+  await f.t.mutation(api.femaleInterestWorkflow.brotherFinal, {confirmationAcknowledged: true,  ...args, approved, decisionNote: "Synthetic review decision" });
   const flow = await f.t.run(ctx => ctx.db.query("interestFlows").first());
   expect(flow?.recipientFinalApproval).toBe(approved ? "approved" : "declined");
   if (approved) expect(flow?.recipientExplicitFinalAt).toEqual(expect.any(Number));
@@ -132,12 +137,12 @@ for (const stage of ["brother-initial", "brother-final", "sister-final"] as cons
   expect(detail).toMatchObject({ ownAction: "review", ownActionStage: stage === "brother-initial" ? "initial" : "final", connectionNotice: "unavailable", approvalNote: null });
   expect(detail.profile.email).toBeNull();
   expect(detail.profile.phone).toBeNull();
-  if (stage === "brother-final") await expect(f.t.mutation(api.femaleInterestWorkflow.brotherFinal, { ...args, approved: true })).rejects.toThrow("active match");
-  if (stage === "sister-final") await expect(f.t.mutation(api.femaleInterestWorkflow.confirm, { sessionHash, interestId: f.interestId, confirmed: true })).rejects.toThrow("active match");
+  if (stage === "brother-final") await expect(f.t.mutation(api.femaleInterestWorkflow.brotherFinal, {confirmationAcknowledged: true,  ...args, approved: true })).rejects.toThrow("active match");
+  if (stage === "sister-final") await expect(f.t.mutation(api.femaleInterestWorkflow.confirm, {confirmationAcknowledged: true,  sessionHash, interestId: f.interestId, confirmed: true })).rejects.toThrow("active match");
   const decisionNote = "Synthetic decline while unavailable";
   if (stage === "brother-initial") await f.t.mutation(api.femaleInterestWorkflow.respond, { ...args, decision: "decline", decisionNote });
-  else if (stage === "brother-final") await f.t.mutation(api.femaleInterestWorkflow.brotherFinal, { ...args, approved: false, decisionNote });
-  else await f.t.mutation(api.femaleInterestWorkflow.confirm, { sessionHash, interestId: f.interestId, confirmed: false, decisionNote });
+  else if (stage === "brother-final") await f.t.mutation(api.femaleInterestWorkflow.brotherFinal, {confirmationAcknowledged: true,  ...args, approved: false, decisionNote });
+  else await f.t.mutation(api.femaleInterestWorkflow.confirm, {confirmationAcknowledged: true,  sessionHash, interestId: f.interestId, confirmed: false, decisionNote });
   expect(await f.t.run(ctx => ctx.db.get(f.interestId))).toMatchObject({ status: "declined" });
   expect(await f.t.run(ctx => ctx.db.query("matches").take(10))).toHaveLength(1);
 });

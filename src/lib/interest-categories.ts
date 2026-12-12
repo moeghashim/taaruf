@@ -17,12 +17,12 @@ export function interestCategories<T extends Interest>(outbound: T[], privateDoc
 
 // Mutual membership comes only from the authorized review projection.
 export function visibleWorkflowReviews(reviews: ReviewNoticeInput[], direction: "inbound" | "outbound") {
-  return reviews.filter(row => row.canView === true && !row.reviewExpired && !["closed", "declined", "withdrawn", "revoked", "expired"].includes(row.state) && (direction === "inbound" ? row.role === "brother" || row.mutualInterest === true : row.role === "sister" && !row.mutualInterest));
+  return reviews.filter(row => (row.canView === true || !!row.holdStatus) && !row.reviewExpired && !["closed", "declined", "withdrawn", "revoked", "expired"].includes(row.state) && (direction === "inbound" ? row.role === "brother" || row.mutualInterest === true : row.role === "sister" && !row.mutualInterest));
 }
 
 export function selectedWorkflowReview(reviews: ReviewNoticeInput[], requestedId: string | null, hasExplicitSelection: boolean) {
   // An explicit link must reach the authoritative detail GET even when absent
   // from a partial, stale, expired or failed list. Selection is not authorization.
   if (hasExplicitSelection) return requestedId;
-  return reviews.find(row => row.role === "sister" && row.ownAction === "review" && row.ownActionStage === "final" && !row.paused)?.interestId ?? reviews.find(row => row.mutualInterest)?.interestId ?? null;
+  return reviews.find(row => row.role === "sister" && row.ownAction === "review" && row.ownActionStage === "final" && !row.holdStatus && !row.paused)?.interestId ?? reviews.find(row => row.mutualInterest)?.interestId ?? null;
 }

@@ -48,9 +48,9 @@ async function accept(f: Fixture, general: boolean) {
   }
 }
 async function decide(f: Fixture, general: boolean, who: "brother" | "sister") {
-  if (general) return f.t.mutation(api.applicantInterests.giveFinalApproval, { adminSecret, sessionHash: who, interestId: f.interestId, approved: true });
-  if (who === "brother") return f.t.mutation(api.femaleInterestWorkflow.brotherFinal, { sessionHash: who, interestId: f.interestId, approved: true });
-  return f.t.mutation(api.femaleInterestWorkflow.confirm, { sessionHash: who, interestId: f.interestId, confirmed: true });
+  if (general) return f.t.mutation(api.applicantInterests.giveFinalApproval, {confirmationAcknowledged: true,  adminSecret, sessionHash: who, interestId: f.interestId, approved: true });
+  if (who === "brother") return f.t.mutation(api.femaleInterestWorkflow.brotherFinal, {confirmationAcknowledged: true,  sessionHash: who, interestId: f.interestId, approved: true });
+  return f.t.mutation(api.femaleInterestWorkflow.confirm, {confirmationAcknowledged: true,  sessionHash: who, interestId: f.interestId, confirmed: true });
 }
 async function rows(f: Fixture) { return f.t.run(ctx => ctx.db.query("femaleWorkflowDeliveries").withIndex("by_kind_and_status_and_nextAttemptAt", q => q.eq("kind", "final_request")).take(10)); }
 for (const general of [true, false]) {
