@@ -47,7 +47,8 @@ test("admin lists and bearer shares do not expose reusable credentials or privat
   }
   const share = await t.query(api.profileShares.getByShareToken, { shareToken: "share-bearer" });
   expect(share?.includeImages).toBe(false);
-  expect(share?.owner?.imageStorageIds).toEqual([]);
+  expect(share?.owner).not.toHaveProperty("imageStorageIds");
+  expect(share?.images).toEqual([]);
   expect(JSON.stringify(share)).not.toMatch(/m@example|private-profile-token|private-checkout|share-bearer/);
 });
 test("share consent follows linked sender no, yes, revoke, private, reset", async () => {
@@ -88,6 +89,8 @@ test("unlinked and match-only shares cannot bypass recipient-specific consent", 
   await expect(t.mutation(api.profileShares.create, {adminSecret: secret, ownerRegistrationId: male, recipientRegistrationId: female, includeImages:true, shareToken:"new-unlinked"})).rejects.toThrow("context");
   const match = await t.run(async ctx => {
     const id = await ctx.db.insert("matches", {maleRegistrationId:male, femaleRegistrationId:female, interestId:interest, status:"new", interestType:"mutual_interest", initiatedBy:"interest_signal", createdAt:Date.now(), updatedAt:Date.now()});
+    await ctx.db.patch(interest, { matchId: id });
+    await ctx.db.insert("interestFlows", { interestId: interest, fromRegistrationId: male, toRegistrationId: female, flowStatus: "awaiting_inbound_response", recipientDecision: "pending", requesterFinalApproval: "pending", recipientFinalApproval: "pending", photoDecision: "pending", createdAt: Date.now(), updatedAt: Date.now() });
     await ctx.db.patch(share, {matchId:id}); return id;
   });
   expect((await get())?.includeImages).toBe(false);

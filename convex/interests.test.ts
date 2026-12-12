@@ -285,8 +285,8 @@ describe("interest rules", () => {
       for (const [registrationId, sessionHash] of [[male, "consent-m"], [female, "consent-f"]] as const) await ctx.db.insert("applicantSessions", { registrationId, sessionHash, createdAt: now, expiresAt: now + 100000 });
     });
     await t.mutation(api.applicantInterests.respondToInbound, { sessionHash: "consent-f", interestId, decision: "accept" });
-    await t.mutation(api.applicantInterests.giveFinalApproval, { adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!, sessionHash: "consent-m", interestId, approved: true });
-    const approved = await t.mutation(api.applicantInterests.giveFinalApproval, { adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!, sessionHash: "consent-f", interestId, approved: true });
+    await t.mutation(api.applicantInterests.giveFinalApproval, {confirmationAcknowledged: true,  adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!, sessionHash: "consent-m", interestId, approved: true });
+    const approved = await t.mutation(api.applicantInterests.giveFinalApproval, {confirmationAcknowledged: true,  adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!, sessionHash: "consent-f", interestId, approved: true });
     const matchId = approved.matchId!;
 
     const activeAlternative = await createAdminInterest(t, {
@@ -330,7 +330,7 @@ describe("interest rules", () => {
       status: "closed",
     });
     await expect(getInterest(t, activeAlternative)).resolves.toMatchObject({
-      status: "active",
+      status: "queued",
     });
     await expect(getInterest(t, queuedInbound)).resolves.toMatchObject({
       status: "queued",
@@ -636,7 +636,7 @@ describe("interest rules", () => {
       decision: "accept",
     });
 
-    const firstApproval = await t.mutation(api.applicantInterests.giveFinalApproval, { adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!,
+    const firstApproval = await t.mutation(api.applicantInterests.giveFinalApproval, {confirmationAcknowledged: true,  adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!,
       sessionHash: femaleSession,
       interestId: result.interestId,
       approved: true,
@@ -660,7 +660,7 @@ describe("interest rules", () => {
       flowStatus: "in_progress", ownFinalApproval: "pending", canFinalApprove: true,
     });
 
-    const duplicateApproval = await t.mutation(api.applicantInterests.giveFinalApproval, { adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!,
+    const duplicateApproval = await t.mutation(api.applicantInterests.giveFinalApproval, {confirmationAcknowledged: true,  adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!,
       sessionHash: femaleSession,
       interestId: result.interestId,
       approved: true,
@@ -670,7 +670,7 @@ describe("interest rules", () => {
       alreadyRecorded: true,
     });
 
-    const secondApproval = await t.mutation(api.applicantInterests.giveFinalApproval, { adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!,
+    const secondApproval = await t.mutation(api.applicantInterests.giveFinalApproval, {confirmationAcknowledged: true,  adminSecret: process.env.ATTENDANCE_ADMIN_SECRET!,
       sessionHash: maleSession,
       interestId: result.interestId,
       approved: true,
@@ -825,7 +825,7 @@ for (const action of ["initial", "male-final", "female-final", "withdraw"] as co
  const {interestId}=await t.mutation(api.applicantInterests.submitInterestNumber,{sessionHash:ms,expectedEventId:await getTestEvent(t),applicantNumber:2,applicantName:"Own"});
  if(action === "initial") await t.mutation(api.applicantInterests.respondToInbound,{ decisionNote: "Synthetic decision reason",sessionHash:fs,interestId,decision:"decline"});
  else if(action === "withdraw") await t.mutation(api.applicantInterests.withdrawOutbound,{sessionHash:ms,interestId});
- else { await t.mutation(api.applicantInterests.respondToInbound,{sessionHash:fs,interestId,decision:"accept"}); await t.mutation(api.applicantInterests.giveFinalApproval,{ decisionNote: "Synthetic decision reason",sessionHash:action === "male-final" ? ms : fs,interestId,approved:false}); }
+ else { await t.mutation(api.applicantInterests.respondToInbound,{sessionHash:fs,interestId,decision:"accept"}); await t.mutation(api.applicantInterests.giveFinalApproval,{confirmationAcknowledged: true,  decisionNote: "Synthetic decision reason",sessionHash:action === "male-final" ? ms : fs,interestId,approved:false}); }
  const owner = action === "male-final" || action === "withdraw" ? ms : fs;
  for(const sessionHash of [ms,fs]) {
   const dashboard=await t.query(api.applicantInterests.getDashboard,{sessionHash});
@@ -846,9 +846,9 @@ test("public final approval receipts hide delivery eligibility and preserve own 
  const ms=await createSession(t,male),fs=await createSession(t,female);
  const {interestId}=await t.mutation(api.applicantInterests.submitInterestNumber,{sessionHash:ms,expectedEventId:await getTestEvent(t),applicantNumber:2,applicantName:"Receipt"});
  await t.mutation(api.applicantInterests.respondToInbound,{sessionHash:fs,interestId,decision:"accept"});
- const first=await t.mutation(api.applicantInterests.giveFinalApproval,{sessionHash:ms,interestId,approved:true});
+ const first=await t.mutation(api.applicantInterests.giveFinalApproval,{confirmationAcknowledged: true, sessionHash:ms,interestId,approved:true});
  expect(first).toMatchObject({flowId:null,matchId:null,finalApprovalNotification:null});
- const second=await t.mutation(api.applicantInterests.giveFinalApproval,{sessionHash:fs,interestId,approved:true});
+ const second=await t.mutation(api.applicantInterests.giveFinalApproval,{confirmationAcknowledged: true, sessionHash:fs,interestId,approved:true});
  expect(second).toMatchObject({flowId:null,matchId:null,finalApprovalNotification:null});
  expect(await t.run(ctx=>ctx.db.get(interestId))).toMatchObject({matchId:expect.any(String)});
  await t.run(ctx=>ctx.db.patch(interestId,{status:"closed"}));

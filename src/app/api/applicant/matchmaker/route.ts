@@ -32,6 +32,7 @@ export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => null);
   if (!body || typeof body !== "object" || Array.isArray(body)) return privateJson({ error: "Invalid request." }, 400);
   const allowed = body.action === "emails" ? ["action", "suppressed"] : body.action === "consent" ? ["action", "optedIn"] : body.action === "followup" ? ["action", "matchId", "status"] : ["action", "matchId"];
+  if (body.action === "approve") allowed.push("confirmationAcknowledged");
   if (needsPrivateDecisionNote(body)) allowed.push("decisionNote", "decisionRequestId");
   if (Object.keys(body).some(key => !allowed.includes(key))) return privateJson({ error: "Invalid request." }, 400);
   try {
@@ -46,7 +47,9 @@ export async function POST(request: NextRequest) {
     } else {
       if (typeof body.matchId !== "string" || !/^[a-zA-Z0-9_-]{1,128}$/.test(body.matchId)) return privateJson({ error: "Invalid match." }, 400);
       const args = { sessionHash, matchId: body.matchId as Id<"matches"> };
-      if (body.action === "approve") await convex.mutation(api.matchmakerMatching.approve, args);
+      if (body.action === "approve") await convex.mutation(api.matchmakerMatching.approve, { ...args, ...(body.confirmationAcknowledged === true ? { confirmationAcknowledged: true } : {}) });
+      else if (body.action === "close_connection") await convex.mutation(api.matchmakerMatching.closeConnection, { ...args, ...note });
+      else if (body.action === "reopen_connection") await convex.mutation(api.matchmakerMatching.reopenHeldConnection, args);
       else if (body.action === "withdraw") await convex.mutation(api.matchmakerMatching.withdraw, args);
       else if (body.action === "followup" && ["contact_made", "getting_to_know", "not_proceeding", "engaged"].includes(body.status)) await convex.mutation(api.matchmakerMatching.followup, { ...args, ...note, status: body.status });
       else return privateJson({ error: "Invalid action." }, 400);

@@ -749,6 +749,10 @@ export function RegistrationForm({ event }: { event?: RegistrationEvent | null }
           )}
         </form.Field>
 
+        <p className="mute">
+          <Link href="/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy (opens in a new tab)</Link>
+        </p>
+
         {emailAlreadyRegistered && (
           <p className="notice warning" role="alert" aria-live="polite">
             {duplicateEmailMessage}{" "}

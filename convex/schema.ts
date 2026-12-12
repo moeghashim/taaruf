@@ -138,6 +138,12 @@ const eventWaitlistStatus = v.union(
 );
 
 export default defineSchema({
+  externalProfileGrantsV2: defineTable({
+    version: v.literal(2), ownerRegistrationId: v.id("registrations"), tokenHash: v.string(),
+    fields: v.array(v.union(v.literal("name"), v.literal("bio"), v.literal("career"), v.literal("lookingFor"), v.literal("photos"))),
+    consentStatement: v.string(), consentRecordedAt: v.number(), photoConsentConfirmed: v.boolean(),
+    createdAt: v.number(), expiresAt: v.number(), revokedAt: v.optional(v.number()), createdBy: v.optional(v.literal("authenticated_shared_admin")),
+  }).index("by_tokenHash", ["tokenHash"]).index("by_ownerRegistrationId", ["ownerRegistrationId"]),
   externalProfileShares: defineTable({
     ownerRegistrationId: v.id("registrations"), tokenHash: v.string(),
     createdAt: v.number(), expiresAt: v.number(),
@@ -234,6 +240,9 @@ export default defineSchema({
     email: v.string(), activationAt: v.optional(v.number()), attempts: v.number(), nextAt: v.number(), firstAttemptAt: v.optional(v.number()), providerId: v.optional(v.string()),
   }).index("by_key", ["key"]).index("by_state_and_nextAt", ["state", "nextAt"]),
   registrations: defineTable({
+    finalCommitmentInterestId: v.optional(v.id("interests")),
+    finalCommitmentMatchId: v.optional(v.id("matches")),
+    finalCommitmentAt: v.optional(v.number()),
     matchingEmailSuppressed: v.optional(v.boolean()),
     // Permanent retirement: rollback must preserve securityRetiredAt.
     mergedIntoRegistrationId: v.optional(v.id("registrations")),
@@ -359,6 +368,8 @@ export default defineSchema({
     updatedAt: v.number(),
   }).index("by_registrationId_and_eventId", ["registrationId", "eventId"]),
   interests: defineTable({
+    finalHoldAt: v.optional(v.number()),
+    finalReopenedAt: v.optional(v.number()),
     applicantWithdrawnAt: v.optional(v.number()),
     adminRemovedAt: v.optional(v.number()),
     canonicalInterestId: v.optional(v.id("interests")),
@@ -366,7 +377,7 @@ export default defineSchema({
     slotReturnedAt: v.optional(v.number()),
     femaleWorkflow: v.optional(v.object({
       state: v.union(v.literal("private_documented"), v.literal("awaiting_brother_review"), v.literal("awaiting_sister_confirmation"), v.literal("pending_admin_approval"), v.literal("contacts_released"), v.literal("declined"), v.literal("revoked")),
-      reviewTokenHash: v.optional(v.string()), reviewExpiresAt: v.optional(v.number()),
+      reviewTokenHash: v.optional(v.string()), reviewTokenIssuedAt: v.optional(v.number()), reviewExpiresAt: v.optional(v.number()),
       brotherAcceptedAt: v.optional(v.number()), sisterConfirmedAt: v.optional(v.number()), adminReleasedAt: v.optional(v.number()),
     })),
     senderPhotoConsent: v.optional(v.union(v.literal("yes"), v.literal("no"))),
@@ -543,6 +554,9 @@ export default defineSchema({
     suggestionOptinStartedAt: v.optional(v.number()),
     suggestionOptinAlertAt: v.optional(v.number()),
     suggestionDeliveryAlertAt: v.optional(v.number()),
+    finalHoldAt: v.optional(v.number()),
+    matchmakerApprovalHistory: v.optional(v.array(v.object({actorRegistrationId: v.id("registrations"), previousApprovalAt: v.number(), confirmedAt: v.number()}))),
+    matchmakerConsentHistory: v.optional(v.array(v.object({ maleApprovalAt: v.optional(v.number()), femaleApprovalAt: v.optional(v.number()), reopenedAt: v.number(), reopenedBy: v.id("registrations") }))),
     matchmakerPresentedAt: v.optional(v.number()),
     matchmakerWithdrawnAt: v.optional(v.number()),
     matchmakerWithdrawnBy: v.optional(v.id("registrations")),

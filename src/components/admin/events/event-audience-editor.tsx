@@ -56,7 +56,7 @@ export function EventAudienceFields({ value, onChange, applicants, disabled = fa
         })}
       </ul>}
       <label className="field"><span>Find applicants</span><input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder="Name, applicant #, or profile ID" aria-describedby={id + "-results"} /></label>
-      <p id={id + "-results"} role="status" style={{ margin: 0 }}>{applicants === undefined ? "Loading applicants…" : matches.length === 0 ? "No unselected applicants match. Try another name or number." : matches.length > 30 ? "Showing 30 of " + matches.length + " matches. Refine your search to find an applicant." : matches.length + " applicants available"}</p>
+      <p id={id + "-results"} role="status" style={{ margin: 0 }}>{applicants === undefined ? "Loading applicants…" : matches.length === 0 ? "No unselected applicants match. Try another name or number." : matches.length > 30 ? "Showing " + Math.min(30, matches.length) + " of " + matches.length + " applicants. Refine your search to find an applicant." : matches.length + (matches.length === 1 ? " applicant available" : " applicants available")}</p>
       <ul aria-label="Available applicants" style={{ listStyle: "none", padding: 0, margin: 0, maxHeight: 280, overflowY: "auto" }}>
         {matches.slice(0, 30).map(applicant => <li key={applicant._id} style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center", justifyContent: "space-between", paddingBlock: 6, borderBottom: "1px solid var(--line)" }}>
           <span style={{ minWidth: 0, overflowWrap: "anywhere", flex: "1 1 160px" }}>{applicantLabel(applicant)}</span>

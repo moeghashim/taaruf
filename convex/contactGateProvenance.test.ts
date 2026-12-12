@@ -19,7 +19,7 @@ async function fixture(state: "revoked" | "closed" | "reset" | "active" = "revok
     await ctx.db.insert("interestFlowEvents", { interestFlowId: reverseFlow, interestId: reverse, actor: "applicant", actorRegistrationId: brother, eventType: "final_approval_given", createdAt: 10 });
     return { sister, brother, origin, originFlow, reverse, reverseFlow };
   });
-  const final = (actor: "sister" | "brother", approved = true) => t.run(async ctx => recordPairApproval(ctx, (await ctx.db.get(ids.reverse))!, ids[actor], approved));
+  const final = (actor: "sister" | "brother", approved = true) => t.run(async ctx => recordPairApproval(ctx, (await ctx.db.get(ids.reverse))!, ids[actor], approved, true));
   return { t, ...ids, final };
 }
 
@@ -38,18 +38,21 @@ for (const state of ["revoked", "closed", "reset"] as const) test(
     expect(await f.t.run(ctx => ctx.db.query("interestFlowEvents").withIndex("by_interestId", q => q.eq("interestId", f.reverse)).take(10))).toEqual(expect.arrayContaining([expect.objectContaining({eventType: "final_approval_given", createdAt: 10})]));
   });
 
-test("genuine informed legacy reciprocal final survives historical origin", async () => {
+test("legacy reciprocal final requires fresh explicit consent despite historical origin", async () => {
   const f = await fixture();
   await f.t.run(async ctx => {
     await ctx.db.patch(f.reverseFlow, {requesterFinalApprovalAt: 20});
     await ctx.db.insert("interestFlowEvents", {interestId: f.reverse, interestFlowId: f.reverseFlow, actor: "applicant", actorRegistrationId: f.brother, eventType: "final_approval_given", createdAt: 20});
   });
-  expect(await f.final("sister")).toBeTruthy();
+  expect(await f.final("sister")).toBeNull();
+  expect(await f.t.run(ctx => ctx.db.query("matches").take(10))).toHaveLength(0);
+  expect(await f.final("brother")).toBeTruthy();
 });
 
 test("different-event female history does not change ordinary male-only consent", async () => {
   const f = await fixture("revoked", true);
-  expect(await f.final("sister")).toBeTruthy();
+  expect(await f.final("sister")).toBeNull();
+  expect(await f.final("brother")).toBeTruthy();
   expect((await f.t.run(ctx => ctx.db.get(f.origin)))?.matchId).toBeUndefined();
 });
 
@@ -62,21 +65,23 @@ test("existing legacy match never authorizes newly unmatched reverse; existing h
     return id;
   });
   const before = await f.t.run(async ctx => ({match: await ctx.db.get(matchId), origin: await ctx.db.get(f.origin), flow: await ctx.db.get(f.originFlow)}));
-  expect(await f.final("sister")).toBeNull();
+  await expect(f.final("sister")).rejects.toThrow("active match");
   expect((await f.t.run(ctx => ctx.db.get(f.reverse)))?.matchId).toBeUndefined();
   expect(await f.t.run(async ctx => ({match: await ctx.db.get(matchId), origin: await ctx.db.get(f.origin), flow: await ctx.db.get(f.originFlow)}))).toEqual(before);
-  expect(await f.final("brother")).toBe(matchId);
+  await expect(f.final("brother")).rejects.toThrow("active match");
   expect(await f.t.run(ctx => ctx.db.query("matches").take(10))).toHaveLength(1);
 });
 
-test("contradictory active final flags fail closed regardless of explicit approval elsewhere", async () => {
+test("independent origin decline cannot supply or veto fresh source consent", async () => {
   const f = await fixture("active");
   await f.t.run(async ctx => {
     await ctx.db.patch(f.originFlow, {recipientFinalApproval: "declined"});
     await ctx.db.patch(f.reverseFlow, {requesterExplicitFinalAt: 20, recipientFinalApproval: "approved", recipientExplicitFinalAt: 21});
   });
   expect(await f.t.run(async ctx => joinApprovedPair(ctx, (await ctx.db.get(f.reverse))!))).toBeNull();
-  expect(await f.t.run(ctx => ctx.db.query("matches").take(10))).toHaveLength(0);
+  expect(await f.final("sister")).toBeNull();
+  expect(await f.final("brother")).toBeTruthy();
+  expect(await f.t.run(ctx => ctx.db.query("matches").take(10))).toHaveLength(1);
 });
 
 for (const declineFirst of [true, false]) test("concurrent contradictory final actions cannot reverse terminal decision: " + declineFirst, async () => {
@@ -91,7 +96,7 @@ for (const declineFirst of [true, false]) test("concurrent contradictory final a
 });
 
 
-test("legacy pending match remains admin-release eligible without retroactive explicit certification", async () => {
+test("legacy pending match cannot disclose contacts while already-released history stays intact", async () => {
   const f = await fixture("active");
   const matchId = await f.t.run(async ctx => {
     // Exclude the unrelated unlinked reverse; preserve the original historical pair.
@@ -103,8 +108,14 @@ test("legacy pending match remains admin-release eligible without retroactive ex
   const before = await f.t.run(ctx => ctx.db.get(f.originFlow));
   expect(before?.recipientExplicitFinalAt).toBeUndefined();
   expect(before?.requesterExplicitFinalAt).toBeUndefined();
+  await expect(f.t.run(async ctx => releasePairContacts(ctx, (await ctx.db.get(matchId))!))).rejects.toThrow("fresh final approval");
+  expect(await f.t.run(ctx=>ctx.db.get(f.originFlow))).toEqual(before);
+  await f.t.run(async ctx=>{
+    await ctx.db.patch(matchId,{status:"contact_shared",contactGate:"contacts_released",adminReleasedAt:12});
+    await ctx.db.patch(f.originFlow,{flowStatus:"contact_shared",contactSharedAt:12});
+  });
   await f.t.run(async ctx => releasePairContacts(ctx, (await ctx.db.get(matchId))!));
-  expect(await f.t.run(ctx => ctx.db.get(matchId))).toMatchObject({status: "contact_shared", contactGate: "contacts_released"});
+  expect(await f.t.run(ctx => ctx.db.get(matchId))).toMatchObject({status: "contact_shared", contactGate: "contacts_released",adminReleasedAt:12});
   const after = await f.t.run(ctx => ctx.db.get(f.originFlow));
   expect(after?.recipientExplicitFinalAt).toBeUndefined();
   expect(after?.requesterExplicitFinalAt).toBeUndefined();

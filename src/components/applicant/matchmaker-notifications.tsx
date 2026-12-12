@@ -4,6 +4,7 @@ import { matchCreatedCopy, matchCreatedHeading } from "@/lib/received-interest-u
 
 export const MATCHMAKER_UPDATED_EVENT = "matchmaker-updated";
 type NoticeMatch = {
+  holdStatus?: "held" | "reopen_available" | null;
   _id: string;
   status: string;
   presentedAt?: number;
@@ -19,7 +20,7 @@ export function isVisibleMatchmakerMatch(match: NoticeMatch) {
   return match.status !== "draft" && (typeof match.presentedAt === "number" || match.contactShared === true);
 }
 export function matchmakerContactsReady(match: NoticeMatch) {
-  return isVisibleMatchmakerMatch(match) && match.contactShared === true &&
+  return !match.holdStatus && isVisibleMatchmakerMatch(match) && match.contactShared === true &&
     match.withdrawnAt === undefined && !["closed", "declined", "rejected", "paused", "withdrawn", "revoked", "expired"].includes(match.status) &&
     !!(match.partner?.email?.trim() || match.partner?.phone?.trim());
 }
@@ -41,7 +42,7 @@ export function MatchmakerNotifications() {
         if (!response.ok) throw new Error("Unavailable");
         const payload = await response.json();
         if (!Array.isArray(payload.matches)) throw new Error("Unavailable");
-        const next: Notice[] = payload.matches.filter(isVisibleMatchmakerMatch).filter((match: NoticeMatch) => !["closed", "declined", "rejected", "withdrawn", "revoked", "expired", "kept_open"].includes(match.status)).map((match: NoticeMatch) => ({
+        const next: Notice[] = payload.matches.filter(isVisibleMatchmakerMatch).filter((match: NoticeMatch) => !match.holdStatus && !["closed", "declined", "rejected", "withdrawn", "revoked", "expired", "kept_open"].includes(match.status)).map((match: NoticeMatch) => ({
           id: match._id,
           kind: matchmakerContactsReady(match) ? "contacts" :
             match.canApprove === true && match.myApproval === false && !match.contactShared &&

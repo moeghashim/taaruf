@@ -10,6 +10,7 @@ const CRUMBS: Record<string, string> = {
   "/admin/dashboard": "Dashboard",
   "/admin/inbox": "Inbox",
   "/admin/profiles": "Profiles",
+  "/admin/profile-links": "Make a link",
   "/admin/pending": "Pending",
   "/admin/workbench": "Match workbench",
   "/admin/pipeline": "Pipeline",

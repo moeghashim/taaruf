@@ -27,7 +27,7 @@ test.each(["male","female"] as const)("archived %s blocks drafts, presentation, 
   await f.t.run(ctx=>ctx.db.patch(f[side],{archivedAt:0}));
   await expect(f.present()).rejects.toThrow(/archived/i);
   await expect(f.t.mutation(api.matches.create,{adminSecret:secret,maleRegistrationId:f.male,femaleRegistrationId:f.female})).rejects.toThrow(/archived/i);
-  await expect(f.t.mutation(mm.approve,{sessionHash:"male",matchId:f.matchId})).rejects.toThrow(/archived/i);
+  await expect(f.t.mutation(mm.approve,{confirmationAcknowledged:true, sessionHash:"male",matchId:f.matchId})).rejects.toThrow(/archived/i);
   await expect(f.t.mutation(mm.claimNotification,{adminSecret:secret,matchId:f.matchId,recipientId:f.male})).rejects.toThrow(/archived/i);
   await expect(f.t.mutation(mm.setConsent,{sessionHash:side,optedIn:true})).rejects.toThrow(/archived/i);
   await f.t.mutation(mm.setConsent,{sessionHash:side,optedIn:false});
@@ -36,7 +36,7 @@ test.each(["male","female"] as const)("archived %s blocks drafts, presentation, 
 });
 test.each(["male","female"] as const)("archiving %s preserves disclosures but suppresses contacts/photos permanently across restore",async side=>{
   const f=await fixture();await f.present();
-  for(const sessionHash of ["male","female"]) await f.t.mutation(mm.approve,{sessionHash,matchId:f.matchId});
+  for(const sessionHash of ["male","female"]) await f.t.mutation(mm.approve,{confirmationAcknowledged:true, sessionHash,matchId:f.matchId});
   await f.t.mutation(mm.releaseContacts,{adminSecret:secret,matchId:f.matchId});
   const before=await f.t.run(ctx=>ctx.db.get(f.matchId));
   expect((await f.t.query(mm.getMine,{sessionHash:"male"})).matches[0].partner?.images).toHaveLength(1);

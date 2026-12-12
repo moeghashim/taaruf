@@ -1,3 +1,4 @@
+import { conflictingCommitment, holdStatus, assertConnectionAvailable } from "./finalCommitment";
 import { canAccessEvent } from "./eventAccess";
 import { hasBlockingMatch } from "./matchAvailability";
 import { assertCanonicalAction } from "./reciprocalConnection";
@@ -205,6 +206,7 @@ export async function createInterestWithRules(
     rank: args.rank,
     source: args.source,
     ...(visibility === "internal_only" ? { femaleWorkflow: { state: "private_documented" as const } } : {}),
+    finalHoldAt: await conflictingCommitment(ctx, [args.fromRegistrationId, args.toRegistrationId]) ? now : undefined,
     status: initialStatus,
     visibility,
     adminStatus: "pending",
@@ -277,9 +279,10 @@ export async function activateInterestAndQueueCompetitors(
     const match = await ctx.db.get(interest.matchId);
     if (!match || ![match.maleRegistrationId, match.femaleRegistrationId].includes(interest.fromRegistrationId) || ![match.maleRegistrationId, match.femaleRegistrationId].includes(interest.toRegistrationId) || ["closed", "declined"].includes(match.status)) throw new Error("Match is not active");
   }
-  // Recording preference/consent while queued remains allowed. Formation and
-  // disclosure, not the first response, enforce participant availability.
+  // Queue position alone does not prevent a response; durable commitment
+  // holds still block acceptance before formation or disclosure.
   await assertCanonicalAction(ctx, interest);
+  await assertConnectionAvailable(ctx, interest);
   await assertMatchingParticipants(ctx, interest.fromRegistrationId, interest.toRegistrationId);
   const now = Date.now();
   const inboundCompetitors = await ctx.db
@@ -343,7 +346,7 @@ export async function promoteOldestQueuedForRegistration(
   const registration = await ctx.db.get(registrationId);
   if (!registration || (registration.archivedAt !== undefined || isSecurityRetired(registration))) return null;
   for (const queued of await getQueuedInterestsForRegistration(ctx, registrationId)) {
-    if (queued.canonicalInterestId) continue;
+    if (queued.canonicalInterestId || await holdStatus(ctx, queued)) continue;
     const pair = await Promise.all([ctx.db.get(queued.fromRegistrationId), ctx.db.get(queued.toRegistrationId)]);
     if (pair.some(person => !person || (person.archivedAt !== undefined || isSecurityRetired(person)))) continue;
     if ((await Promise.all(pair.map(person => hasBlockingMatch(ctx, person!)))).some(Boolean)) continue;

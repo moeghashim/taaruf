@@ -5,9 +5,9 @@ Participants must give a nonempty reason for initial and final/bio interest decl
 The prompt states: “Your answer is visible only to our admins, never to the other participant. It helps us suggest more suitable profiles in the future.” No automated profiling is performed.
 
 ## Coverage
-- Both genders in the applicant portal: inbound initial decline, final/bio decline, released connection close and pause. Outbound withdrawal proceeds without a reason.
+- Both genders in the applicant portal: inbound initial decline, final/bio decline, released connection close and pause, plus [commitment closure](final-approval-commitment.md). Eligible outbound withdrawal proceeds without a reason.
 - Sister-origin shared review component in both /me and /dashboard: brother initial decline, brother final decline, sister final decline. Email review-token entry uses the same authenticated action routes.
-- Both matchmaker participants: post-release Not proceeding follow-up requires a reason; pre-release withdrawal does not. Existing matchmaker follow-up semantics are unchanged; Not proceeding is not silently converted to a match-status mutation. This feature adds no previously unavailable matchmaker pause/close capability.
+- Both matchmaker participants: post-release Not proceeding follow-up requires a reason; eligible pre-release withdrawal does not. Existing matchmaker follow-up semantics are unchanged; Not proceeding is not silently converted to a match-status mutation. Pre-release commitment closure follows the [commitment policy](final-approval-commitment.md).
 - Legacy /share/[token] is read-only apart from view marking; it has no participant decision endpoint to retrofit.
 - Admin close/pause does not fabricate a participant answer.
 

@@ -14,6 +14,7 @@ const statusCopy: Record<ConnectionNotice, string> = {
 };
 /** Only the canonical server projection authorizes a note; old payloads remain neutral. */
 export function ReviewDecision({ decision, approvalNote, connectionNotice }: { decision?: string; approvalNote?: ApplicantApprovalNote; connectionNotice?: ConnectionNotice | null }) {
+  if (decision === "closed") return <p className="notice">This connection is closed. No response is needed.</p>;
   if (decision !== "approved" && decision !== "declined" && decision !== "withdrawn") return connectionNotice ? <p className="notice">{statusCopy[connectionNotice]}</p> : null;
   return <div className="review-decision">
     <p className="review-decision-label">Your decision: <span className={"pill " + (decision === "approved" ? "green" : "rose")}>{decision}</span>.</p>

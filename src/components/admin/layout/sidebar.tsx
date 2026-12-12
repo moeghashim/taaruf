@@ -30,6 +30,7 @@ const NAV: NavGroup[] = [
     heading: "People",
     items: [
       { href: "/admin/profiles", label: "Profiles", icon: Ico.people },
+      { href: "/admin/profile-links", label: "Make a link", icon: Ico.people },
       { href: "/admin/pending", label: "Pending review", icon: Ico.people },
     ],
   },

@@ -202,7 +202,7 @@ test("deleted-parent legacy bios cannot surface or enable applicant actions and 
         expect(await f.t.run(ctx => ctx.db.get(orphan.interestId))).toBeNull();
         const args = { sessionHash, interestId: orphan.interestId };
         for (const decision of ["accept", "decline", "keep_open"] as const) await expect(f.t.mutation(api.applicantInterests.respondToInbound, { ...args, decision })).rejects.toThrow("Interest not found");
-        for (const approved of [true, false]) await expect(f.t.mutation(api.applicantInterests.giveFinalApproval, { ...args, approved })).rejects.toThrow("Interest not found");
+        for (const approved of [true, false]) await expect(f.t.mutation(api.applicantInterests.giveFinalApproval, {confirmationAcknowledged: true,  ...args, approved })).rejects.toThrow("Interest not found");
         await expect(f.t.mutation(api.applicantInterests.withdrawOutbound, args)).rejects.toThrow("Interest not found");
         await expect(f.t.mutation(api.applicantInterests.closeConnection, args)).rejects.toThrow("Interest not found");
       }
