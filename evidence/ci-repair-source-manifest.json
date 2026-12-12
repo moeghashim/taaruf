@@ -1,0 +1,21 @@
+{
+  "baseCommit": "8a236191aa4a12f45cc21f2accd914f2fda94efa",
+  "files": {
+    "convex/eventLogisticsPrivacy.test.ts": "04177e1c2375bdbb598cd95b8296a5a42751eb26e46eb70d092208e074c64746",
+    "src/app/admin/(shell)/layout.tsx": "2b6253d44316931cdec77304b226ceeedda7fb9c4de2b0f73410700de560b040",
+    "src/app/fonts.ts": "529e304652a313723b29fe0c4f870e3e19c4a62a89006555b0a463304f9b2eac",
+    "src/app/fonts/README.md": "ed5c263b6c4b34624cf835883c8ada8c43f972215bd31b2f02b50107a2732393",
+    "src/app/fonts/cormorant-garamond-500-italic.woff": "b09fede50199bbaf9b3cc5ba23a4d1158ab8fd2c937a069e1d70459657a5fd5f",
+    "src/app/fonts/cormorant-garamond-500-normal.woff": "ae6f7dc5dc978d6abaaa027a05cadba6c78ba6bf516212363a5113357dfe1b75",
+    "src/app/fonts/cormorantgaramond-OFL.txt": "60700d351cac4650c51f3f9db318d2a420f8b45052dba2715eb5fec41f0f6956",
+    "src/app/fonts/inter-tight-400-normal.woff": "ef37b335bf6bca6cef165d46d9a27785eee8404dc1d9889e0da3a5bf1ecbd17a",
+    "src/app/fonts/inter-tight-500-normal.woff": "416dcc548c16de591ec1d1b03cd2a8ce658ba3eed8ae3965b4ef96c6cf5b8613",
+    "src/app/fonts/inter-tight-600-normal.woff": "4f2285d24f91c7de86c5c989d77604539cca5ed202a0d70d6d9f0390f7dd45d8",
+    "src/app/fonts/intertight-OFL.txt": "50240ab035cf1b6b3307940235481d515c4b6de3ab1fa843dbe59e7892cb9d58",
+    "src/app/fonts/jetbrains-mono-400-normal.woff": "fee766da2b6d368f5bc076d5e869bb106d688e2f4f2a0a52b28a54e7c9c20d25",
+    "src/app/fonts/jetbrains-mono-500-normal.woff": "bc1ce0d6fcf7d7cad4bceaa3999b676c4c0ac6ee1be324ba3f538b1d3da485f3",
+    "src/app/fonts/jetbrainsmono-OFL.txt": "b2fe5e8987594e9ffd1d2ca52a2f5d73eb8335243893c5d6254b5ad69269591d",
+    "src/app/layout.tsx": "1f7026c3086612f295638945fa13210e7ad7558f90341ad43d6b26bb0d972f12",
+    "src/app/public-event-availability.test.ts": "fa64b94ba1fc366d144671385ed5aae6e9a8f688ac589e92bfdebdf7da0f92f3"
+  }
+}

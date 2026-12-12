@@ -1,0 +1,32 @@
+
+> taaruf-app@0.1.0 start
+> next start -p 3218
+
+   ▲ Next.js 15.5.14
+   - Local:        http://localhost:3218
+   - Network:      http://192.168.1.187:3218
+
+ ✓ Starting...
+ ⚠ Warning: Next.js inferred your workspace root, but it may not be correct.
+ We detected multiple lockfiles and selected the directory of /Users/moeghashim/package-lock.json as the root directory.
+ To silence this warning, set `outputFileTracingRoot` in your Next.js config, or consider removing one of the lockfiles if it's not needed.
+   See https://nextjs.org/docs/app/api-reference/config/next-config-js/output#caveats for more information.
+ Detected additional lockfiles: 
+   * /Users/moeghashim/.no-mistakes/worktrees/1d6337ed7fe3/01M8YAFWVV9W5F2RP3KEP35Z2S/package-lock.json
+
+ ✓ Ready in 242ms
+Failed to load public events Error: Convex URL not configured
+    at bi (.next/server/chunks/ssr/_no-mistakes_worktrees_1d6337ed7fe3_01M8YAFWVV9W5F2RP3KEP35Z2S_587c9c6a._.js:3:5041)
+    at j (.next/server/chunks/ssr/[root-of-the-server]__7df5f118._.js:1:6548)
+    at k (.next/server/chunks/ssr/[root-of-the-server]__7df5f118._.js:1:6775)
+    at stringify (<anonymous>)
+Failed to load public events Error: Convex URL not configured
+    at bi (.next/server/chunks/ssr/_no-mistakes_worktrees_1d6337ed7fe3_01M8YAFWVV9W5F2RP3KEP35Z2S_587c9c6a._.js:3:5041)
+    at j (.next/server/chunks/ssr/[root-of-the-server]__7df5f118._.js:1:6548)
+    at k (.next/server/chunks/ssr/[root-of-the-server]__7df5f118._.js:1:6775)
+    at stringify (<anonymous>)
+Failed to load public events Error: Convex URL not configured
+    at bi (.next/server/chunks/ssr/_no-mistakes_worktrees_1d6337ed7fe3_01M8YAFWVV9W5F2RP3KEP35Z2S_587c9c6a._.js:3:5041)
+    at j (.next/server/chunks/ssr/[root-of-the-server]__7df5f118._.js:1:6548)
+    at k (.next/server/chunks/ssr/[root-of-the-server]__7df5f118._.js:1:6775)
+    at stringify (<anonymous>)

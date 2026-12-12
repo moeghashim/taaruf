@@ -1,0 +1,506 @@
+[
+  {
+    "name": "desktop",
+    "route": "/",
+    "status": 200,
+    "fonts": [
+      {
+        "family": "cormorant",
+        "status": "loaded",
+        "weight": "500",
+        "style": "normal"
+      },
+      {
+        "family": "cormorant",
+        "status": "loaded",
+        "weight": "500",
+        "style": "italic"
+      },
+      {
+        "family": "cormorant Fallback",
+        "status": "loaded",
+        "weight": "normal",
+        "style": "normal"
+      },
+      {
+        "family": "interTight",
+        "status": "loaded",
+        "weight": "400",
+        "style": "normal"
+      },
+      {
+        "family": "interTight",
+        "status": "loaded",
+        "weight": "500",
+        "style": "normal"
+      },
+      {
+        "family": "interTight",
+        "status": "unloaded",
+        "weight": "600",
+        "style": "normal"
+      },
+      {
+        "family": "interTight Fallback",
+        "status": "loaded",
+        "weight": "normal",
+        "style": "normal"
+      },
+      {
+        "family": "jetbrainsMono",
+        "status": "loaded",
+        "weight": "400",
+        "style": "normal"
+      },
+      {
+        "family": "jetbrainsMono",
+        "status": "unloaded",
+        "weight": "500",
+        "style": "normal"
+      },
+      {
+        "family": "jetbrainsMono Fallback",
+        "status": "loaded",
+        "weight": "normal",
+        "style": "normal"
+      }
+    ],
+    "overflow": false,
+    "fontResponses": [
+      {
+        "status": 200,
+        "url": "http://localhost:3218/_next/static/media/cormorant_garamond_500_italic-s.p.0d93f17b.woff"
+      },
+      {
+        "status": 200,
+        "url": "http://localhost:3218/_next/static/media/cormorant_garamond_500_normal-s.p.1c62019c.woff"
+      },
+      {
+        "status": 200,
+        "url": "http://localhost:3218/_next/static/media/inter_tight_500_normal-s.p.4f7e6ce5.woff"
+      },
+      {
+        "status": 200,
+        "url": "http://localhost:3218/_next/static/media/inter_tight_400_normal-s.p.ac637a78.woff"
+      },
+      {
+        "status": 200,
+        "url": "http://localhost:3218/_next/static/media/jetbrains_mono_500_normal-s.p.d9dcf6a2.woff"
+      },
+      {
+        "status": 200,
+        "url": "http://localhost:3218/_next/static/media/jetbrains_mono_400_normal-s.p.f628ca41.woff"
+      },
+      {
+        "status": 200,
+        "url": "http://localhost:3218/_next/static/media/inter_tight_600_normal-s.p.5494453b.woff"
+      },
+      {
+        "status": 200,
+        "url": "http://localhost:3218/_next/static/media/cormorant_garamond_500_italic-s.p.0d93f17b.woff"
+      },
+      {
+        "status": 200,
+        "url": "http://localhost:3218/_next/static/media/cormorant_garamond_500_normal-s.p.1c62019c.woff"
+      },
+      {
+        "status": 200,
+        "url": "http://localhost:3218/_next/static/media/inter_tight_400_normal-s.p.ac637a78.woff"
+      },
+      {
+        "status": 200,
+        "url": "http://localhost:3218/_next/static/media/inter_tight_500_normal-s.p.4f7e6ce5.woff"
+      },
+      {
+        "status": 200,
+        "url": "http://localhost:3218/_next/static/media/inter_tight_600_normal-s.p.5494453b.woff"
+      },
+      {
+        "status": 200,
+        "url": "http://localhost:3218/_next/static/media/jetbrains_mono_400_normal-s.p.f628ca41.woff"
+      },
+      {
+        "status": 200,
+        "url": "http://localhost:3218/_next/static/media/jetbrains_mono_500_normal-s.p.d9dcf6a2.woff"
+      }
+    ]
+  },
+  {
+    "name": "desktop",
+    "route": "/admin",
+    "status": 200,
+    "fonts": [
+      {
+        "family": "cormorant",
+        "status": "loaded",
+        "weight": "500",
+        "style": "normal"
+      },
+      {
+        "family": "cormorant",
+        "status": "unloaded",
+        "weight": "500",
+        "style": "italic"
+      },
+      {
+        "family": "cormorant Fallback",
+        "status": "loaded",
+        "weight": "normal",
+        "style": "normal"
+      },
+      {
+        "family": "interTight",
+        "status": "loaded",
+        "weight": "400",
+        "style": "normal"
+      },
+      {
+        "family": "interTight",
+        "status": "unloaded",
+        "weight": "500",
+        "style": "normal"
+      },
+      {
+        "family": "interTight",
+        "status": "unloaded",
+        "weight": "600",
+        "style": "normal"
+      },
+      {
+        "family": "interTight Fallback",
+        "status": "loaded",
+        "weight": "normal",
+        "style": "normal"
+      },
+      {
+        "family": "jetbrainsMono",
+        "status": "loaded",
+        "weight": "400",
+        "style": "normal"
+      },
+      {
+        "family": "jetbrainsMono",
+        "status": "unloaded",
+        "weight": "500",
+        "style": "normal"
+      },
+      {
+        "family": "jetbrainsMono Fallback",
+        "status": "loaded",
+        "weight": "normal",
+        "style": "normal"
+      }
+    ],
+    "overflow": false,
+    "fontResponses": [
+      {
+        "status": 200,
+        "url": "http://localhost:3218/_next/static/media/cormorant_garamond_500_italic-s.p.0d93f17b.woff"
+      },
+      {
+        "status": 200,
+        "url": "http://localhost:3218/_next/static/media/cormorant_garamond_500_normal-s.p.1c62019c.woff"
+      },
+      {
+        "status": 200,
+        "url": "http://localhost:3218/_next/static/media/inter_tight_500_normal-s.p.4f7e6ce5.woff"
+      },
+      {
+        "status": 200,
+        "url": "http://localhost:3218/_next/static/media/inter_tight_400_normal-s.p.ac637a78.woff"
+      },
+      {
+        "status": 200,
+        "url": "http://localhost:3218/_next/static/media/jetbrains_mono_500_normal-s.p.d9dcf6a2.woff"
+      },
+      {
+        "status": 200,
+        "url": "http://localhost:3218/_next/static/media/jetbrains_mono_400_normal-s.p.f628ca41.woff"
+      },
+      {
+        "status": 200,
+        "url": "http://localhost:3218/_next/static/media/inter_tight_600_normal-s.p.5494453b.woff"
+      },
+      {
+        "status": 200,
+        "url": "http://localhost:3218/_next/static/media/cormorant_garamond_500_italic-s.p.0d93f17b.woff"
+      },
+      {
+        "status": 200,
+        "url": "http://localhost:3218/_next/static/media/cormorant_garamond_500_normal-s.p.1c62019c.woff"
+      },
+      {
+        "status": 200,
+        "url": "http://localhost:3218/_next/static/media/inter_tight_400_normal-s.p.ac637a78.woff"
+      },
+      {
+        "status": 200,
+        "url": "http://localhost:3218/_next/static/media/inter_tight_500_normal-s.p.4f7e6ce5.woff"
+      },
+      {
+        "status": 200,
+        "url": "http://localhost:3218/_next/static/media/inter_tight_600_normal-s.p.5494453b.woff"
+      },
+      {
+        "status": 200,
+        "url": "http://localhost:3218/_next/static/media/jetbrains_mono_400_normal-s.p.f628ca41.woff"
+      },
+      {
+        "status": 200,
+        "url": "http://localhost:3218/_next/static/media/jetbrains_mono_500_normal-s.p.d9dcf6a2.woff"
+      }
+    ]
+  },
+  {
+    "name": "mobile",
+    "route": "/",
+    "status": 200,
+    "fonts": [
+      {
+        "family": "cormorant",
+        "status": "loaded",
+        "weight": "500",
+        "style": "normal"
+      },
+      {
+        "family": "cormorant",
+        "status": "loaded",
+        "weight": "500",
+        "style": "italic"
+      },
+      {
+        "family": "cormorant Fallback",
+        "status": "loaded",
+        "weight": "normal",
+        "style": "normal"
+      },
+      {
+        "family": "interTight",
+        "status": "loaded",
+        "weight": "400",
+        "style": "normal"
+      },
+      {
+        "family": "interTight",
+        "status": "loaded",
+        "weight": "500",
+        "style": "normal"
+      },
+      {
+        "family": "interTight",
+        "status": "unloaded",
+        "weight": "600",
+        "style": "normal"
+      },
+      {
+        "family": "interTight Fallback",
+        "status": "loaded",
+        "weight": "normal",
+        "style": "normal"
+      },
+      {
+        "family": "jetbrainsMono",
+        "status": "loaded",
+        "weight": "400",
+        "style": "normal"
+      },
+      {
+        "family": "jetbrainsMono",
+        "status": "unloaded",
+        "weight": "500",
+        "style": "normal"
+      },
+      {
+        "family": "jetbrainsMono Fallback",
+        "status": "loaded",
+        "weight": "normal",
+        "style": "normal"
+      }
+    ],
+    "overflow": false,
+    "fontResponses": [
+      {
+        "status": 200,
+        "url": "http://localhost:3218/_next/static/media/cormorant_garamond_500_italic-s.p.0d93f17b.woff"
+      },
+      {
+        "status": 200,
+        "url": "http://localhost:3218/_next/static/media/jetbrains_mono_400_normal-s.p.f628ca41.woff"
+      },
+      {
+        "status": 200,
+        "url": "http://localhost:3218/_next/static/media/cormorant_garamond_500_normal-s.p.1c62019c.woff"
+      },
+      {
+        "status": 200,
+        "url": "http://localhost:3218/_next/static/media/inter_tight_600_normal-s.p.5494453b.woff"
+      },
+      {
+        "status": 200,
+        "url": "http://localhost:3218/_next/static/media/inter_tight_400_normal-s.p.ac637a78.woff"
+      },
+      {
+        "status": 200,
+        "url": "http://localhost:3218/_next/static/media/inter_tight_500_normal-s.p.4f7e6ce5.woff"
+      },
+      {
+        "status": 200,
+        "url": "http://localhost:3218/_next/static/media/jetbrains_mono_500_normal-s.p.d9dcf6a2.woff"
+      },
+      {
+        "status": 200,
+        "url": "http://localhost:3218/_next/static/media/cormorant_garamond_500_italic-s.p.0d93f17b.woff"
+      },
+      {
+        "status": 200,
+        "url": "http://localhost:3218/_next/static/media/cormorant_garamond_500_normal-s.p.1c62019c.woff"
+      },
+      {
+        "status": 200,
+        "url": "http://localhost:3218/_next/static/media/inter_tight_400_normal-s.p.ac637a78.woff"
+      },
+      {
+        "status": 200,
+        "url": "http://localhost:3218/_next/static/media/inter_tight_500_normal-s.p.4f7e6ce5.woff"
+      },
+      {
+        "status": 200,
+        "url": "http://localhost:3218/_next/static/media/inter_tight_600_normal-s.p.5494453b.woff"
+      },
+      {
+        "status": 200,
+        "url": "http://localhost:3218/_next/static/media/jetbrains_mono_400_normal-s.p.f628ca41.woff"
+      },
+      {
+        "status": 200,
+        "url": "http://localhost:3218/_next/static/media/jetbrains_mono_500_normal-s.p.d9dcf6a2.woff"
+      }
+    ]
+  },
+  {
+    "name": "mobile",
+    "route": "/admin",
+    "status": 200,
+    "fonts": [
+      {
+        "family": "cormorant",
+        "status": "loaded",
+        "weight": "500",
+        "style": "normal"
+      },
+      {
+        "family": "cormorant",
+        "status": "unloaded",
+        "weight": "500",
+        "style": "italic"
+      },
+      {
+        "family": "cormorant Fallback",
+        "status": "loaded",
+        "weight": "normal",
+        "style": "normal"
+      },
+      {
+        "family": "interTight",
+        "status": "loaded",
+        "weight": "400",
+        "style": "normal"
+      },
+      {
+        "family": "interTight",
+        "status": "unloaded",
+        "weight": "500",
+        "style": "normal"
+      },
+      {
+        "family": "interTight",
+        "status": "unloaded",
+        "weight": "600",
+        "style": "normal"
+      },
+      {
+        "family": "interTight Fallback",
+        "status": "loaded",
+        "weight": "normal",
+        "style": "normal"
+      },
+      {
+        "family": "jetbrainsMono",
+        "status": "loaded",
+        "weight": "400",
+        "style": "normal"
+      },
+      {
+        "family": "jetbrainsMono",
+        "status": "unloaded",
+        "weight": "500",
+        "style": "normal"
+      },
+      {
+        "family": "jetbrainsMono Fallback",
+        "status": "loaded",
+        "weight": "normal",
+        "style": "normal"
+      }
+    ],
+    "overflow": false,
+    "fontResponses": [
+      {
+        "status": 200,
+        "url": "http://localhost:3218/_next/static/media/cormorant_garamond_500_italic-s.p.0d93f17b.woff"
+      },
+      {
+        "status": 200,
+        "url": "http://localhost:3218/_next/static/media/jetbrains_mono_400_normal-s.p.f628ca41.woff"
+      },
+      {
+        "status": 200,
+        "url": "http://localhost:3218/_next/static/media/cormorant_garamond_500_normal-s.p.1c62019c.woff"
+      },
+      {
+        "status": 200,
+        "url": "http://localhost:3218/_next/static/media/inter_tight_600_normal-s.p.5494453b.woff"
+      },
+      {
+        "status": 200,
+        "url": "http://localhost:3218/_next/static/media/inter_tight_400_normal-s.p.ac637a78.woff"
+      },
+      {
+        "status": 200,
+        "url": "http://localhost:3218/_next/static/media/inter_tight_500_normal-s.p.4f7e6ce5.woff"
+      },
+      {
+        "status": 200,
+        "url": "http://localhost:3218/_next/static/media/jetbrains_mono_500_normal-s.p.d9dcf6a2.woff"
+      },
+      {
+        "status": 200,
+        "url": "http://localhost:3218/_next/static/media/cormorant_garamond_500_italic-s.p.0d93f17b.woff"
+      },
+      {
+        "status": 200,
+        "url": "http://localhost:3218/_next/static/media/cormorant_garamond_500_normal-s.p.1c62019c.woff"
+      },
+      {
+        "status": 200,
+        "url": "http://localhost:3218/_next/static/media/inter_tight_400_normal-s.p.ac637a78.woff"
+      },
+      {
+        "status": 200,
+        "url": "http://localhost:3218/_next/static/media/inter_tight_500_normal-s.p.4f7e6ce5.woff"
+      },
+      {
+        "status": 200,
+        "url": "http://localhost:3218/_next/static/media/inter_tight_600_normal-s.p.5494453b.woff"
+      },
+      {
+        "status": 200,
+        "url": "http://localhost:3218/_next/static/media/jetbrains_mono_400_normal-s.p.f628ca41.woff"
+      },
+      {
+        "status": 200,
+        "url": "http://localhost:3218/_next/static/media/jetbrains_mono_500_normal-s.p.d9dcf6a2.woff"
+      }
+    ]
+  }
+]
