@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { PageHead } from "@/components/admin/layout/page-head";
 import { DetailPane } from "@/components/admin/layout/detail-pane";
-import { Pill, StatusPill } from "@/components/admin/primitives/status-pill";
+import { StatusPill } from "@/components/admin/primitives/status-pill";
 import { WhoCell } from "@/components/admin/primitives/who-cell";
 import { Ico } from "@/components/admin/primitives/icons";
 import { ProfileDetail } from "@/components/admin/profiles/profile-detail";
@@ -41,11 +41,10 @@ export function DashboardPageClient() {
   // Pending registrations sorted oldest-first (longest-waiting first).
   const pendingQueue = useMemo(
     () =>
-      [...data.registrations]
-        .filter((r) => r.status === "pending")
+      data.filterRegistrations("pending", "all", "")
         .sort((a, b) => a._creationTime - b._creationTime)
         .slice(0, 5),
-    [data.registrations]
+    [data]
   );
 
   const openProfile = openProfileId
@@ -63,7 +62,7 @@ export function DashboardPageClient() {
   );
 
   const subtitleBits: string[] = [todayLabel()];
-  if (data.counts.pending > 0) {
+  if (!data.labels.error && !data.labels.loading && data.counts.pending > 0) {
     subtitleBits.push(
       `${data.counts.pending} registration${data.counts.pending === 1 ? "" : "s"} awaiting review`
     );
@@ -87,13 +86,13 @@ export function DashboardPageClient() {
         }
       />
 
+      {data.labels.error && <p role="alert">{data.labels.error} <button className="btn" onClick={() => void data.labels.reload()}>Retry labels</button></p>}
       <div className="stats">
         {[
           { label: "Approved applicants", count: data.counts.approved, href: "/admin/profiles?status=approved" },
           { label: "Pending review", count: data.counts.pending, href: "/admin/pending" },
           { label: "All applicants", count: data.counts.total, href: "/admin/profiles" },
-          { label: "Event waitlist", count: data.counts.waitlisted, href: "/admin/profiles?status=waitlisted" },
-        ].map(metric => <Link key={metric.label} href={metric.href} className="stat" style={{ color: "inherit", textDecoration: "none" }}><h4>{metric.label}</h4><div className="big">{data.isLoading ? "—" : metric.count}</div></Link>)}
+        ].map(metric => <Link key={metric.label} href={metric.href} className="stat" style={{ color: "inherit", textDecoration: "none" }}><h4>{metric.label}</h4><div className="big">{data.isLoading || (metric.label === "Pending review" && (data.labels.loading || data.labels.error)) ? "—" : metric.count}</div></Link>)}
       </div>
 
       <div className="two-col">
@@ -106,11 +105,11 @@ export function DashboardPageClient() {
               </Link>
             </div>
           </div>
-          {data.isLoading ? (
+          {data.isLoading || data.labels.loading ? (
             <div className="coming-soon" style={{ padding: "60px 20px" }}>
               <p>Loading…</p>
             </div>
-          ) : pendingQueue.length === 0 ? (
+          ) : data.labels.error ? <p>Pending review is unavailable until admin labels load.</p> : pendingQueue.length === 0 ? (
             <div className="coming-soon" style={{ padding: "60px 20px" }}>
               <div className="lede">All caught up.</div>
               <p>No registrations are waiting for review right now.</p>
@@ -128,7 +127,6 @@ export function DashboardPageClient() {
                     </div>
                   </div>
                   <StatusPill status={r.status} />
-                  {data.waitlistIds.has(r._id) ? <Pill tone="gold">Waitlist</Pill> : <span />}
                   <div className="actions">
                     <button className="btn btn-sm btn-ghost">Open</button>
                   </div>
@@ -210,8 +208,11 @@ export function DashboardPageClient() {
         {openProfile && (
           <ProfileDetail
             profile={openProfile}
+            pendingMoreInformation={data.informationLabels.ids.has(openProfile._id)} informationLabelsUnavailable={data.informationLabels.loading || !!data.informationLabels.error} onSetPendingInformation={data.informationLabels.setLabel}
+            nonResponsive={data.labels.ids.has(openProfile._id)}
+            labelsUnavailable={data.labels.loading || !!data.labels.error}
+            onSetNonResponsive={data.labels.setLabel}
             registrationNumber={data.registrationNumbers.get(openProfile._id)}
-            isWaitlisted={data.waitlistIds.has(openProfile._id)}
             onUpdateNotes={data.actions.updateAdminNotes}
             onUpdateStatus={data.actions.updateStatus}
             onDelete={data.actions.deleteRegistration}

@@ -1,0 +1,2 @@
+import { defineConfig } from '@playwright/test';
+export default defineConfig({testDir:'./e2e',testMatch:'portal-final7590.spec.ts',workers:2,use:{baseURL:'http://127.0.0.1:3759',headless:true,channel:'chrome'},webServer:{reuseExistingServer:process.env.FINAL7590_REUSE_LOCAL==='true',command:'npx next dev --hostname 127.0.0.1 --port 3759',url:'http://127.0.0.1:3759/dashboard',timeout:120000,env:{VERCEL_ENV:'preview',PREVIEW_BACKEND_ISOLATED:'false'}}});

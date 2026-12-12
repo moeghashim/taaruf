@@ -1,3 +1,4 @@
+import { openHomepageEvents } from "@/lib/homepage-events";
 import { formatEventDate } from "@/lib/event-date";
 import Link from "next/link";
 import { api } from "../../convex/_generated/api";
@@ -13,8 +14,6 @@ type PublicEvent = {
   eventCode: string;
   location: string;
   startsAt: number;
-  maleAvailable: number;
-  femaleAvailable: number;
   maleWaitlisted: boolean;
   femaleWaitlisted: boolean;
 };
@@ -22,7 +21,11 @@ type PublicEvent = {
 
 async function getActiveEvents(): Promise<PublicEvent[]> {
   try {
-    return await getConvexClient().query(api.events.getPublicActive, {});
+    const client = getConvexClient();
+    const events = await client.query(api.events.getPublicActive, {});
+    return await openHomepageEvents(events, eventCode =>
+      client.mutation(api.events.getPublicByCodeFresh, { eventCode }),
+    );
   } catch (error) {
     console.error("Failed to load public events", error);
     return [];
@@ -113,18 +116,15 @@ export default async function Home() {
               {activeEvents.map((event) => (
                 <article key={event._id} className="applicant-home-event">
                   <div>
-                    <div className="pill-row">
-                      <span className="pill green">{event.eventCode}</span>
-                    </div>
                     <h4>{event.title}</h4>
                     <p>{formatEventDate(event.startsAt)} · {event.location}</p>
                   </div>
                   <div className="applicant-home-event-slots">
                     <span className={`pill ${event.femaleWaitlisted ? "gold" : "green"}`}>
-                      Sisters {event.femaleWaitlisted ? "waitlist" : `${event.femaleAvailable} open`}
+                      Sisters {event.femaleWaitlisted ? "waitlist" : "open"}
                     </span>
                     <span className={`pill ${event.maleWaitlisted ? "gold" : "green"}`}>
-                      Brothers {event.maleWaitlisted ? "waitlist" : `${event.maleAvailable} open`}
+                      Brothers {event.maleWaitlisted ? "waitlist" : "open"}
                     </span>
                   </div>
                   <div className="applicant-home-event-actions">
@@ -182,6 +182,7 @@ export default async function Home() {
         </section>
 
         <footer className="applicant-home-foot">
+          <p><Link href="/privacy">Privacy Policy</Link></p>
           <p>
             New here?{" "}
             <Link href="/register">Start your registration</Link>. Already registered?{" "}
