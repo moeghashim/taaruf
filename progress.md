@@ -979,3 +979,6 @@ Append-only learning log for commits and deploys. Add new entries only at the en
 - hold7843: added executable pre-match exit-gap characterization and privateops/hold7843-audit.md; 24 tests pass. Reservation implementation blocked pending explicit applicant exit and quota semantics; no production changes. <!-- project: github.com/moeghashim/clawscrewskill -->
 
 - hold7843: explicit per-person commitment, private close/reopen, held bio/photo revocation, confirmation UI, tests and isolated TLS fixture. Final unit190files/2549tests, types and build passed; runtime/gate separate evidence. <!-- project: github.com/moeghashim/clawscrewskill -->
+
+## 2026-12-03
+- Refined Matchmaker Matching preference copy to use panel width with wrapping, consistent checkbox alignment and 44px labels; preserved copy/handlers and match-detail measure. Added eight synthetic viewport/keyboard/persistence tests. <!-- project: github.com/moeghashim/clawscrewskill -->
