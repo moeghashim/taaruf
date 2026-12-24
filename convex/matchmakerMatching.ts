@@ -121,14 +121,17 @@ export const approve = mutation({args: {...applicantMatchArgs, confirmationAckno
   }
   return null;
 }});
-export const withdraw = mutation({args: applicantMatchArgs, handler: async (ctx, args) => {
+export const withdraw = mutation({args: {...applicantMatchArgs, ...decisionNoteArgs}, handler: async (ctx, args) => {
   const {owner, match} = await ownMatch(ctx, args.sessionHash, args.matchId);
   if (released(match)) throw new Error("Contacts have already been shared; this record is retained");
   if ((await commitment(ctx, owner._id))?.matchId === match._id) throw new Error("Use Close connection with a private reason");
+  if (await decisionAlreadyRecorded(ctx, args, owner._id, "withdraw", {matchId: match._id})) return null;
   if (match.matchmakerWithdrawnAt !== undefined) {
     await clearMatchParticipantPointers(ctx, match);
     return null;
   }
+  if (!openConnection(match)) return null;
+  await saveDecisionNote(ctx, args, owner._id, "withdraw", "matchmaker_suggestion", {match});
   await ctx.db.patch(match._id, {status: "closed", matchmakerWithdrawnAt: Date.now(), matchmakerWithdrawnBy: owner._id, updatedAt: Date.now()});
   await clearMatchParticipantPointers(ctx, match);
   return null;

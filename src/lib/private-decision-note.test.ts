@@ -2,6 +2,7 @@ import { expect, test } from "vitest";
 import { decisionNoteInput, needsPrivateDecisionNote } from "./private-decision-note";
 
 for (const body of [
+ {action:"withdraw",matchId:"suggestion"},
  {action:"respond",decision:"decline"},
  {action:"brother_final",approved:false},
  {action:"confirm",confirmed:false},
@@ -16,6 +17,8 @@ for (const body of [
 
 for (const body of [
  {action:"withdraw"},
+ {action:"withdraw",interestId:"interest"},
+ {action:"withdraw",eventRegistrationId:"event"},
  {action:"withdraw",approved:false,decision:"decline"},
  {action:"respond",decision:"accept"},
  {action:"respond",decision:"keep_open"},

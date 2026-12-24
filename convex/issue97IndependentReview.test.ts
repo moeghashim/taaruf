@@ -41,7 +41,7 @@ test.each(["male", "female"] as const)("%s context-free shares cannot bypass pre
  await t.run(async ctx=>{ const match=await ctx.db.get(matchId); await ctx.db.insert("profileShares",{ownerRegistrationId,recipientRegistrationId,includeImages:false,shareToken:"prior-unscoped",status:"shared",createdAt:match!.createdAt,updatedAt:match!.createdAt}); });
  await t.mutation(api.profileShares.create,{...args,matchId,shareToken:"scoped-token"});
  expect(await t.query(api.profileShares.getByShareToken,{shareToken:"scoped-token"})).not.toBeNull();
- await t.mutation(api.matchmakerMatching.withdraw,{sessionHash:"f",matchId});
+ await t.mutation(api.matchmakerMatching.withdraw,{decisionNote:"Synthetic reason",sessionHash:"f",matchId});
  for (const shareToken of ["prior-unscoped","scoped-token"]) expect(await t.query(api.profileShares.getByShareToken,{shareToken})).toBeNull();
  await expect(t.mutation(api.profileShares.create,args)).rejects.toThrow("Share context is unavailable");
 });
@@ -55,7 +55,7 @@ test("older legitimate shares remain readable despite a later withdrawn recommen
   for(const [token,linked] of [["older-free",false],["older-linked",true]] as const) await ctx.db.insert("profileShares",{ownerRegistrationId:female,recipientRegistrationId:male,includeImages:false,shareToken:token,status:"shared",createdAt:match!.createdAt-1,updatedAt:match!.createdAt-1,...(linked?{matchId:olderId}:{})});
  });
  await t.mutation(api.matchmakerMatching.present,{adminSecret:"review-secret",matchId});
- await t.mutation(api.matchmakerMatching.withdraw,{sessionHash:"f",matchId});
+ await t.mutation(api.matchmakerMatching.withdraw,{decisionNote:"Synthetic reason",sessionHash:"f",matchId});
  for(const shareToken of ["older-free","older-linked"]) expect(await t.query(api.profileShares.getByShareToken,{shareToken})).not.toBeNull();
 });
 test("provider cooldown persists across requests without consuming another claim",async()=>{
