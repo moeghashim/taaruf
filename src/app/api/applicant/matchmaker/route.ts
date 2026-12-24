@@ -50,7 +50,7 @@ export async function POST(request: NextRequest) {
       if (body.action === "approve") await convex.mutation(api.matchmakerMatching.approve, { ...args, ...(body.confirmationAcknowledged === true ? { confirmationAcknowledged: true } : {}) });
       else if (body.action === "close_connection") await convex.mutation(api.matchmakerMatching.closeConnection, { ...args, ...note });
       else if (body.action === "reopen_connection") await convex.mutation(api.matchmakerMatching.reopenHeldConnection, args);
-      else if (body.action === "withdraw") await convex.mutation(api.matchmakerMatching.withdraw, args);
+      else if (body.action === "withdraw") await convex.mutation(api.matchmakerMatching.withdraw, { ...args, ...note });
       else if (body.action === "followup" && ["contact_made", "getting_to_know", "not_proceeding", "engaged"].includes(body.status)) await convex.mutation(api.matchmakerMatching.followup, { ...args, ...note, status: body.status });
       else return privateJson({ error: "Invalid action." }, 400);
     }

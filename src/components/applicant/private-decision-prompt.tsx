@@ -29,16 +29,17 @@ export function usePrivateDecisionPrompt() {
   setNote(""); setPending(body);
   return new Promise(done => { resolve.current = done; });
  }
+ const suggestion = pending?.action === "withdraw";
  const verb = pending?.action === "pause" || pending?.action === "pause_connection" ? "pause" : pending?.action === "close_connection" ? "close" : pending?.status === "not_proceeding" ? "stop proceeding" : "decline";
  const dialog = <Dialog open={!!pending} onOpenChange={open => { if (!open) finish(false); }}>
   <DialogContent>
-   <DialogTitle>Before you {verb}</DialogTitle>
-   <DialogDescription className="text-foreground">{PRIVATE_DECISION_COPY}</DialogDescription>
+   <DialogTitle>{suggestion ? "Let us know why you don’t think this is a good match." : `Before you ${verb}`}</DialogTitle>
+   <DialogDescription className="text-foreground">{suggestion ? "InshaAllah, your feedback will help your matchmaker suggest profiles that better fit what you’re looking for. We won’t share your reason with the other applicant." : PRIVATE_DECISION_COPY}</DialogDescription>
    <label htmlFor="private-decision-note">Reason (required)</label>
    <textarea id="private-decision-note" value={note} onChange={e => setNote(e.target.value)} maxLength={2000} required rows={4} autoComplete="off" className="w-full rounded-md border border-border bg-background p-3" aria-describedby="private-note-limit" />
    <p id="private-note-limit" className="text-sm">{note.length}/2000 characters. A reason is required to continue.</p>
    <div className="flex flex-wrap gap-3">
-    <button type="button" className="btn btn-primary" disabled={!note.trim()} onClick={() => finish(true)}>Continue with reason</button>
+    <button type="button" className="btn btn-primary" disabled={!note.trim()} onClick={() => finish(true)}>{suggestion ? "Confirm withdrawal" : "Continue with reason"}</button>
     <button type="button" className="btn" onClick={() => finish(false)}>Cancel</button>
    </div>
   </DialogContent>

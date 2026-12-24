@@ -14,6 +14,7 @@ beforeEach(()=>{vi.clearAllMocks();m.mutation.mockResolvedValue({});vi.stubEnv("
 afterEach(()=>vi.unstubAllEnvs());
 const post=(body:object)=>new NextRequest("https://synthetic.invalid/api",{method:"POST",headers:{origin:"https://synthetic.invalid"},body:JSON.stringify(body)});
 const actions = [
+ {handler:matchmaker,body:{action:"withdraw",matchId:"match"}},
  {handler:interests,body:{action:"respond",interestId:"interest",decision:"decline"}},
  {handler:interests,body:{action:"final_approval",interestId:"interest",approved:false}},
  {handler:interests,body:{action:"pause_connection",interestId:"interest"}},
@@ -40,7 +41,6 @@ for(const {handler,body} of actions) test("HTTP requires a reason before mutatio
 
 for(const [handler,body,fn,args] of [
  [interests,{action:"withdraw",interestId:"interest"},"applicantInterests:withdrawOutbound",{interestId:"interest"}],
- [matchmaker,{action:"withdraw",matchId:"match"},"matchmakerMatching:withdraw",{matchId:"match"}],
 ] as const) test("HTTP withdrawal carries no private reason: "+fn,async()=>{
  expect((await handler(post(body))).status).toBe(200);
  expect(m.mutation).toHaveBeenCalledOnce();
@@ -53,7 +53,7 @@ test("regular withdrawal drops unsolicited private-note fields",async()=>{
  expect((await interests(post({action:"withdraw",interestId:"interest",decisionNote:"Unsolicited private text",decisionRequestId:"invalid"}))).status).toBe(200);
  expect(m.mutation.mock.calls[0][1]).toEqual({sessionHash:"synthetic-session",interestId:"interest"});
 });
-test("matchmaker withdrawal rejects private-note fields",async()=>{
- expect((await matchmaker(post({action:"withdraw",matchId:"match",decisionNote:"Unsolicited private text"}))).status).toBe(400);
+test("matchmaker withdrawal rejects forged author",async()=>{
+ expect((await matchmaker(post({action:"withdraw",matchId:"match",authorRegistrationId:"other",decisionNote:"Unsolicited private text"}))).status).toBe(400);
  expect(m.mutation).not.toHaveBeenCalled();
 });

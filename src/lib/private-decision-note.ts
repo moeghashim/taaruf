@@ -1,6 +1,6 @@
 export const PRIVATE_DECISION_COPY = "Your answer is visible only to our admins, never to the other participant. It helps us suggest more suitable profiles in the future.";
 export function needsPrivateDecisionNote(body: Record<string, unknown>) {
- if (body.action === "withdraw") return false;
+ if (body.action === "withdraw") return typeof body.matchId === "string";
  return body.decision === "decline" || body.approved === false || body.confirmed === false || ["pause", "pause_connection", "close_connection"].includes(String(body.action)) || (body.action === "followup" && body.status === "not_proceeding");
 }
 /** Reject invalid values without reflecting private text in errors or logs. */

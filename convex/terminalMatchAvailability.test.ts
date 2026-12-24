@@ -168,7 +168,7 @@ test('matchmaker withdrawal and retry preserve newer pointers and consent histor
     const id=await ctx.db.insert('matches',{maleRegistrationId:male,femaleRegistrationId:other,status:'contact_shared',interestType:'man_interested',createdAt:2,updatedAt:2});
     await ctx.db.patch(male,{activeMatchId:id});return id;
   });
-  for(let i=0;i<2;i++) await t.mutation(api.matchmakerMatching.withdraw,{sessionHash:'male',matchId:match});
+  for(let i=0;i<2;i++) await t.mutation(api.matchmakerMatching.withdraw,{decisionNote:"Synthetic reason",sessionHash:'male',matchId:match});
   expect((await t.run(ctx=>ctx.db.get(male)))?.activeMatchId).toBe(newer);
   expect(await t.run(ctx=>ctx.db.get(match))).toMatchObject({status:'closed',maleMatchmakerApprovalAt:2});
   await expect(t.mutation(api.matchmakerMatching.approve,{confirmationAcknowledged: true, sessionHash:'male',matchId:match})).rejects.toThrow();

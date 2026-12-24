@@ -65,7 +65,7 @@ test("global optout independent from match approval, withdrawal closes only matc
  await t.mutation(mm.setConsent,{sessionHash:"male",optedIn:false});
  expect((await t.query(mm.getMine,{sessionHash:"male"})).matches).toHaveLength(1);
  await t.mutation(mm.approve,{confirmationAcknowledged:true,sessionHash:"male",matchId});
- await t.mutation(mm.withdraw,{sessionHash:"female",matchId});
+ await t.mutation(mm.withdraw,{decisionNote:"Synthetic reason",sessionHash:"female",matchId});
  expect((await t.query(mm.getMine,{sessionHash:"female"})).optedIn).toBe(true);
  await expect(t.mutation(mm.releaseContacts,{adminSecret:secret,matchId})).rejects.toThrow("not active");
  await expect(present()).rejects.toThrow("unavailable");
@@ -80,7 +80,7 @@ test("both approvals and explicit admin release; shared history retained after o
  expect((await t.query(mm.getMine,{sessionHash:"male"})).matches[0].contactShared).toBe(false);
  await release();await release();
  await t.mutation(mm.setConsent,{sessionHash:"male",optedIn:false});
- await expect(t.mutation(mm.withdraw,{sessionHash:"male",matchId})).rejects.toThrow("retained");
+ await expect(t.mutation(mm.withdraw,{decisionNote:"Synthetic reason",sessionHash:"male",matchId})).rejects.toThrow("retained");
  const view=(await t.query(mm.getMine,{sessionHash:"male"})).matches[0];expect(view.partner?.email).toBe("woman@example.invalid");
  for(const [sessionHash,status] of [["male","contact_made"],["female","engaged"],["male","getting_to_know"],["male","not_proceeding"]] as const) await t.mutation(mm.followup,{...(status === "not_proceeding" ? {decisionNote:"Synthetic decision reason"} : {}),sessionHash,matchId,status});
  const m=await t.run(ctx=>ctx.db.get(matchId));expect(m?.maleFollowup).toMatchObject({status:"not_proceeding",authorRegistrationId:male,updatedAt:expect.any(Number)});expect(m?.femaleFollowup).toMatchObject({status:"engaged",authorRegistrationId:female});
@@ -98,14 +98,14 @@ test("unauthenticated, expired and unrelated users cannot mutate or inspect pair
 test("legacy shared manual record visible without inferred global optin; never re-presented",async()=>{
  const {t,matchId,present}=await fixture(); await t.run(ctx=>ctx.db.patch(matchId,{status:"closed",adminReleasedAt:1}));
  const result=await t.query(mm.getMine,{sessionHash:"male"}); expect(result.optedIn).toBe(false);expect(result.matches[0].contactShared).toBe(true);
- await expect(t.mutation(mm.withdraw,{sessionHash:"male",matchId})).rejects.toThrow("retained");await expect(present()).rejects.toThrow();
+ await expect(t.mutation(mm.withdraw,{decisionNote:"Synthetic reason",sessionHash:"male",matchId})).rejects.toThrow("retained");await expect(present()).rejects.toThrow();
 });
 test("photo permission revocation and closed match stop new photo URLs",async()=>{
  const {t,female,optin,present,matchId}=await fixture();const storageId=await t.run(ctx=>ctx.storage.store(new Blob(["synthetic"])));
  await t.run(ctx=>ctx.db.patch(female,{imageStorageIds:[storageId],photoSharingPermission:"yes"}));await optin();await present();
  expect((await t.query(mm.getMine,{sessionHash:"male"})).matches[0].partner?.images).toHaveLength(1);
  await t.run(ctx=>ctx.db.patch(female,{photoSharingPermission:"no"}));expect((await t.query(mm.getMine,{sessionHash:"male"})).matches[0].partner?.images).toEqual([]);
- await t.run(ctx=>ctx.db.patch(female,{photoSharingPermission:"yes"}));await t.mutation(mm.withdraw,{sessionHash:"male",matchId});expect((await t.query(mm.getMine,{sessionHash:"male"})).matches[0].partner).toBeNull();
+ await t.run(ctx=>ctx.db.patch(female,{photoSharingPermission:"yes"}));await t.mutation(mm.withdraw,{decisionNote:"Synthetic reason",sessionHash:"male",matchId});expect((await t.query(mm.getMine,{sessionHash:"male"})).matches[0].partner).toBeNull();
 });
 test("eligibility rechecked after draft and followup forbidden before sharing",async()=>{
  const {t,optin,present,matchId,female}=await fixture();await optin();await t.run(ctx=>ctx.db.patch(female,{searchStatus:"paused"}));await expect(present()).rejects.toThrow("actively searching");
@@ -129,10 +129,10 @@ test.each(["paused", "closed", "declined"] as const)("%s introductions retain or
  expect((await t.query(mm.getMine,{sessionHash:"male"})).matches[0]).toMatchObject({canWithdraw:false,canApprove:false});
  await expect(t.mutation(mm.approve,{confirmationAcknowledged:true,sessionHash:"male",matchId})).rejects.toThrow("unavailable");
  if (status === "paused") {
-  await expect(t.mutation(mm.withdraw,{sessionHash:"male",matchId})).rejects.toThrow("private reason");
+  await expect(t.mutation(mm.withdraw,{decisionNote:"Synthetic reason",sessionHash:"male",matchId})).rejects.toThrow("private reason");
  } else {
   expect(await t.run(ctx => commitment(ctx, male))).toBeNull();
-  await t.mutation(mm.withdraw,{sessionHash:"male",matchId});
+  await t.mutation(mm.withdraw,{decisionNote:"Synthetic reason",sessionHash:"male",matchId});
   expect((await t.query(mm.getMine,{sessionHash:"male"})).matches[0]).toMatchObject({partner:null,canWithdraw:false});
  }
  await expect(t.mutation(mm.releaseContacts,{adminSecret:secret,matchId})).rejects.toThrow();
@@ -237,7 +237,7 @@ test.each(["male", "female"] as const)("multiple presented introductions reserve
  expect(await t.run(ctx=>commitment(ctx,actor))).toMatchObject({matchId});
  expect(await t.run(ctx=>commitment(ctx,partner))).toBeNull();
  expect((await t.query(mm.getMine,{sessionHash:first})).matches.find(m=>m._id===second)).toMatchObject({holdStatus:"held",partner:null,canApprove:false});
- await expect(t.mutation(mm.withdraw,{sessionHash:first,matchId})).rejects.toThrow("private reason");
+ await expect(t.mutation(mm.withdraw,{decisionNote:"Synthetic reason",sessionHash:first,matchId})).rejects.toThrow("private reason");
  await expect(t.mutation(mm.closeConnection,{sessionHash:first,matchId})).rejects.toThrow("reason");
  await t.mutation(mm.closeConnection,{sessionHash:first,matchId,decisionNote:"Private close"});
  expect((await t.query(mm.getMine,{sessionHash:first})).matches.find(m=>m._id===second)).toMatchObject({holdStatus:"reopen_available",partner:null});
